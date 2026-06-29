@@ -1,11 +1,9 @@
 package com.lolaspeak.lolaspeak.networking.model.episodes
 
-import android.os.Parcel
 import android.os.Parcelable
-import com.facebook.appevents.iap.InAppPurchaseConstants
+import kotlinx.parcelize.Parcelize
 import com.google.gson.annotations.SerializedName
-import com.mixpanel.android.util.MPConstants
-import java.util.List
+@Parcelize
 data class CourseData(
     val background: String,
     @SerializedName("background_136_192")
@@ -41,4 +39,4 @@ data class CourseData(
     @SerializedName("share_image")
     val shareImage: String,
     val title: String
-)
+) : Parcelable

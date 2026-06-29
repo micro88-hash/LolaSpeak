@@ -1,10 +1,9 @@
 package com.lolaspeak.lolaspeak.networking.model.episodes
 
-import android.os.Parcel
 import android.os.Parcelable
-import com.facebook.appevents.iap.InAppPurchaseConstants
+import kotlinx.parcelize.Parcelize
 import com.google.gson.annotations.SerializedName
-import com.mixpanel.android.util.MPConstants
+@Parcelize
 data class EpisodePreviewProgress(
     @SerializedName("oscar_quality")
     val oscarQuality: Float,
@@ -14,4 +13,4 @@ data class EpisodePreviewProgress(
     val tipsPassed: Int,
     @SerializedName("training_quality")
     val trainingQuality: Float
-)
+) : Parcelable

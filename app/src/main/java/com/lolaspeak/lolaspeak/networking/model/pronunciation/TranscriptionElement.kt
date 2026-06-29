@@ -1,11 +1,10 @@
 package com.lolaspeak.lolaspeak.networking.model.pronunciation
 
-import android.os.Parcel
 import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
 import androidx.media3.common.MimeTypes
-import com.facebook.appevents.iap.InAppPurchaseConstants
 import com.google.gson.annotations.SerializedName
-import com.mixpanel.android.util.MPConstants
+@Parcelize
 data class TranscriptionElement(
     val audio: String,
     val example: String,
@@ -16,4 +15,4 @@ data class TranscriptionElement(
     val watchVideoCover: String,
     @SerializedName("watch_video_id")
     val watchVideoId: Int
-)
+) : Parcelable

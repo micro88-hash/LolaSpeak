@@ -1,11 +1,10 @@
 package com.lolaspeak.lolaspeak.modules.leaderboardresult.model
 
-import android.os.Parcel
 import android.os.Parcelable
-import com.facebook.appevents.iap.InAppPurchaseConstants
+import kotlinx.parcelize.Parcelize
 import com.lolaspeak.lolaspeak.modules.leaderboard.model.LeaderboardZone
-import com.mixpanel.android.util.MPConstants
 import io.sentry.SentryBaseEvent
+@Parcelize
 data class LeaderboardResultData(
     val lowerLeague: LeaderboardResultLeague,
     val newLeague: LeaderboardResultLeague,
@@ -13,4 +12,4 @@ data class LeaderboardResultData(
     val upperLeague: LeaderboardResultLeague,
     val user: LeaderboardResultUser,
     val zone: LeaderboardZone
-)
+) : Parcelable

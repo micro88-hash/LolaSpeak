@@ -149,10 +149,37 @@ def extract_data_fields(text: str) -> list[tuple[str, str, str]]:
     return fields
 
 
+def is_parcelable(text: str) -> bool:
+    return "implements Parcelable" in text or "Landroid/os/Parcelable;" in text
+
+
+def extract_imports(text: str, parcelable: bool = False) -> str:
+    imports = []
+    for line in text.splitlines():
+        if not line.startswith("import "):
+            continue
+        if any(
+            skip in line
+            for skip in (
+                "kotlin.Metadata",
+                "Intrinsics",
+                "DefaultConstructorMarker",
+                "android.os.Parcel;",
+            )
+        ):
+            continue
+        imports.append(line.replace("import ", "import ").rstrip(";"))
+    if parcelable:
+        imports.append("import android.os.Parcelable")
+        imports.append("import kotlinx.parcelize.Parcelize")
+    return "\n".join(dict.fromkeys(imports))
+
+
 def convert_data_class(text: str, name: str, package: str) -> str:
     fields = extract_data_fields(text)
     if not fields:
         return convert_generic(text, name, package)
+    parcelable = is_parcelable(text)
     param_lines: list[str] = []
     for n, t, ann in fields:
         if ann:
@@ -166,7 +193,12 @@ def convert_data_class(text: str, name: str, package: str) -> str:
     )
     if companion:
         body = "\n\n    companion object {\n" + javaish_to_kotlinish(companion.group(1), indent=8) + "\n    }"
-    return f"package {package}\n\n{extract_imports(text)}\n\ndata class {name}(\n{params}\n){body}\n"
+    parcel_suffix = " : Parcelable" if parcelable else ""
+    parcel_ann = "@Parcelize\n" if parcelable else ""
+    return (
+        f"package {package}\n\n{extract_imports(text, parcelable=parcelable)}\n\n"
+        f"{parcel_ann}data class {name}(\n{params}\n){parcel_suffix}{body}\n"
+    )
 
 
 def convert_enum(text: str, name: str, package: str) -> str:
@@ -199,14 +231,6 @@ def convert_enum(text: str, name: str, package: str) -> str:
         f"{'    ' + ctor_assign if ctor_assign else ''}\n"
         f"}}\n"
     )
-
-
-def extract_imports(text: str) -> str:
-    imports = []
-    for line in text.splitlines():
-        if line.startswith("import ") and "kotlin.Metadata" not in line and "Intrinsics" not in line and "DefaultConstructorMarker" not in line:
-            imports.append(line.replace("import ", "import "))
-    return "\n".join(imports)
 
 
 def convert_interface(text: str, name: str, package: str) -> str:
