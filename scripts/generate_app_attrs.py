@@ -9,7 +9,9 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-JAVA_ROOT = ROOT / "app" / "src" / "main" / "java" / "com" / "lolaspeak"
+SOURCE_ROOTS = (
+    ROOT / "app" / "src" / "main" / "java" / "com" / "lolaspeak",
+)
 LAYOUT_ROOT = ROOT / "app" / "src" / "main" / "res" / "layout"
 LAYOUT_ATTR_RE = re.compile(r'app:([A-Za-z0-9_]+)=')
 CUSTOM_VIEW_RE = re.compile(r"<([a-z][a-z0-9_.]*)\.")
@@ -62,8 +64,11 @@ def match_styleable(full: str, names: set[str]) -> tuple[str, str] | None:
 def collect_styleables() -> dict[str, set[str]]:
     groups: dict[str, set[str]] = defaultdict(set)
     declared: set[str] = set()
-    java_files = list(JAVA_ROOT.rglob("*.java"))
-
+    java_files: list[Path] = []
+    for root in SOURCE_ROOTS:
+        if root.is_dir():
+            java_files.extend(root.rglob("*.java"))
+            java_files.extend(root.rglob("*.kt"))
     for path in java_files:
         text = path.read_text(encoding="utf-8", errors="ignore")
         for _var, name in STYLEABLE_ARRAY_DECL_RE.findall(text):
