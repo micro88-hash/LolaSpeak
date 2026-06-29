@@ -1,16 +1,11 @@
-package com.lolaspeak.lolaspeak.modules.guidedspeakingreward.interactor;
+package com.lolaspeak.lolaspeak.modules.guidedspeakingreward.interactor
 
-import kotlin.Metadata;
 
-/* compiled from: GuidedSpeakingRewardInteractorInput.kt */
-@Metadata(d1 = {"\u0000\u0012\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0000\n\u0002\u0010\u0002\n\u0002\b\u0004\bf\u0018\u00002\u00020\u0001J\b\u0010\u0002\u001a\u00020\u0003H&J\b\u0010\u0004\u001a\u00020\u0003H&J\b\u0010\u0005\u001a\u00020\u0003H&J\b\u0010\u0006\u001a\u00020\u0003H&¨\u0006\u0007À\u0006\u0003"}, d2 = {"Lcom/lolaspeak/lolaspeak/modules/guidedspeakingreward/interactor/GuidedSpeakingRewardInteractorInput;", "", "initialize", "", "requestToClose", "requestToRepeat", "notifyProgressAnimationEnd", "app_lolaspeakProdRelease"}, k = 1, mv = {2, 2, 0}, xi = 48)
-/* loaded from: classes5.dex */
-public interface GuidedSpeakingRewardInteractorInput {
-    void initialize();
 
-    void notifyProgressAnimationEnd();
+interface GuidedSpeakingRewardInteractorInput {
 
-    void requestToClose();
-
-    void requestToRepeat();
+    fun initialize(): Unit
+    fun notifyProgressAnimationEnd(): Unit
+    fun requestToClose(): Unit
+    fun requestToRepeat(): Unit
 }

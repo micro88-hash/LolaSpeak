@@ -1,390 +1,206 @@
-package com.lolaspeak.lolaspeak.services.analytics.mixpanel;
-
-import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementKind;
-import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarExerciseType;
-import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.AddWordsCollectionKind;
-import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.EpisodeMode;
-import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.GrammarExerciseSource;
-import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.JourneySectionType;
-import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.LeaderboardSource;
-import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.PermissionsResult;
-import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.PermissionsType;
-import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.SettingFieldName;
-import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source;
-import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.SpeakSearchType;
-import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.StudyBuddyTaskKind;
-import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.TrainingSetting;
-import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.WidgetAppOpenedSource;
-import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.WordsCollectionsSourceKind;
-import io.sentry.protocol.SentryStackFrame;
-import java.util.List;
-import java.util.Map;
-import kotlin.Metadata;
-import org.json.JSONObject;
-
-/* compiled from: MixpanelAnalyticsInput.kt */
-@Metadata(d1 = {"\u0000À\u0001\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0000\n\u0002\u0010\u0002\n\u0000\n\u0002\u0010 \n\u0002\u0010\u000e\n\u0002\b\u0002\n\u0002\u0010\u000b\n\u0002\b\u0006\n\u0002\u0010\b\n\u0002\b\u0003\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\b\u000f\n\u0002\u0010\u0007\n\u0002\b\u001f\n\u0002\u0018\u0002\n\u0002\b\u0011\n\u0002\u0018\u0002\n\u0002\b\u0011\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\b\u0006\n\u0002\u0018\u0002\n\u0002\b\u0003\n\u0002\u0018\u0002\n\u0002\b\u0010\n\u0002\u0018\u0002\n\u0002\b!\n\u0002\u0018\u0002\n\u0002\b\u0007\n\u0002\u0010$\n\u0002\b\u001d\n\u0002\u0018\u0002\n\u0002\b\n\n\u0002\u0018\u0002\n\u0002\b\u0007\n\u0002\u0018\u0002\n\u0002\b\u0007\n\u0002\u0018\u0002\n\u0002\b\f\n\u0002\u0018\u0002\n\u0002\b\u0007\n\u0002\u0018\u0002\n\u0002\b\u0006\n\u0002\u0018\u0002\n\u0002\b\u000e\bf\u0018\u00002\u00020\u0001J\u0016\u0010\u0002\u001a\u00020\u00032\f\u0010\u0004\u001a\b\u0012\u0004\u0012\u00020\u00060\u0005H&J\u0010\u0010\u0007\u001a\u00020\u00032\u0006\u0010\b\u001a\u00020\tH&J\b\u0010\n\u001a\u00020\u0003H&J\u0010\u0010\u000b\u001a\u00020\u00032\u0006\u0010\f\u001a\u00020\u0006H&J\b\u0010\r\u001a\u00020\u0003H&J\u0010\u0010\u000e\u001a\u00020\u00032\u0006\u0010\u000f\u001a\u00020\u0010H&J\u0010\u0010\u0011\u001a\u00020\u00032\u0006\u0010\u000f\u001a\u00020\u0010H&J \u0010\u0012\u001a\u00020\u00032\u0006\u0010\u0013\u001a\u00020\u00142\u0006\u0010\u0015\u001a\u00020\u00162\u0006\u0010\u0017\u001a\u00020\u0010H&J\u0018\u0010\u0018\u001a\u00020\u00032\u0006\u0010\u0013\u001a\u00020\u00142\u0006\u0010\u0019\u001a\u00020\u0006H&J\u0010\u0010\u001a\u001a\u00020\u00032\u0006\u0010\u0015\u001a\u00020\u0016H&J\u0010\u0010\u001b\u001a\u00020\u00032\u0006\u0010\u0019\u001a\u00020\u0006H&J\b\u0010\u001c\u001a\u00020\u0003H&J\u0010\u0010\u001d\u001a\u00020\u00032\u0006\u0010\u0015\u001a\u00020\u0016H&J\b\u0010\u001e\u001a\u00020\u0003H&J\b\u0010\u001f\u001a\u00020\u0003H&J\b\u0010 \u001a\u00020\u0003H&J(\u0010!\u001a\u00020\u00032\u0006\u0010\"\u001a\u00020\u00062\u0006\u0010#\u001a\u00020\u00062\u0006\u0010\u0017\u001a\u00020\u00062\u0006\u0010\u0013\u001a\u00020\u0014H&J0\u0010$\u001a\u00020\u00032\u0006\u0010\"\u001a\u00020\u00062\u0006\u0010#\u001a\u00020\u00062\u0006\u0010\u0017\u001a\u00020\u00062\u0006\u0010%\u001a\u00020&2\u0006\u0010\u0013\u001a\u00020\u0014H&J0\u0010'\u001a\u00020\u00032\u0006\u0010\"\u001a\u00020\u00062\u0006\u0010#\u001a\u00020\u00062\u0006\u0010\u0017\u001a\u00020\u00062\u0006\u0010(\u001a\u00020\u00062\u0006\u0010)\u001a\u00020\u0006H&J(\u0010*\u001a\u00020\u00032\u0006\u0010\"\u001a\u00020\u00062\u0006\u0010#\u001a\u00020\u00062\u0006\u0010\u0017\u001a\u00020\u00062\u0006\u0010%\u001a\u00020&H&J \u0010+\u001a\u00020\u00032\u0006\u0010\"\u001a\u00020\u00062\u0006\u0010#\u001a\u00020\u00062\u0006\u0010\u0017\u001a\u00020\u0006H&J \u0010,\u001a\u00020\u00032\u0006\u0010\"\u001a\u00020\u00062\u0006\u0010#\u001a\u00020\u00062\u0006\u0010\u0017\u001a\u00020\u0006H&J \u0010-\u001a\u00020\u00032\u0006\u0010\"\u001a\u00020\u00062\u0006\u0010#\u001a\u00020\u00062\u0006\u0010\u0017\u001a\u00020\u0006H&J(\u0010.\u001a\u00020\u00032\u0006\u0010\"\u001a\u00020\u00062\u0006\u0010#\u001a\u00020\u00062\u0006\u0010\u0017\u001a\u00020\u00062\u0006\u0010(\u001a\u00020\u0006H&J(\u0010/\u001a\u00020\u00032\u0006\u0010\"\u001a\u00020\u00062\u0006\u0010#\u001a\u00020\u00062\u0006\u0010\u0017\u001a\u00020\u00062\u0006\u0010(\u001a\u00020\u0006H&J(\u00100\u001a\u00020\u00032\u0006\u0010\"\u001a\u00020\u00062\u0006\u0010#\u001a\u00020\u00062\u0006\u0010\u0017\u001a\u00020\u00062\u0006\u0010%\u001a\u00020&H&J\b\u00101\u001a\u00020\u0003H&J\b\u00102\u001a\u00020\u0003H&J\u0010\u00103\u001a\u00020\u00032\u0006\u0010(\u001a\u00020\u0006H&J\u0018\u00104\u001a\u00020\u00032\u0006\u0010(\u001a\u00020\u00062\u0006\u00105\u001a\u00020\u0006H&J \u00106\u001a\u00020\u00032\u0006\u0010(\u001a\u00020\u00062\u0006\u00107\u001a\u00020\u00062\u0006\u00108\u001a\u00020\u0006H&J \u00109\u001a\u00020\u00032\u0006\u0010(\u001a\u00020\u00062\u0006\u00105\u001a\u00020\u00062\u0006\u0010:\u001a\u00020\u0006H&J(\u0010;\u001a\u00020\u00032\u0006\u0010(\u001a\u00020\u00062\u0006\u00105\u001a\u00020\u00062\u0006\u0010<\u001a\u00020\u00062\u0006\u0010=\u001a\u00020\u0006H&J\u0010\u0010>\u001a\u00020\u00032\u0006\u0010?\u001a\u00020\u0010H&J\u0010\u0010@\u001a\u00020\u00032\u0006\u0010\u0017\u001a\u00020\u0006H&J\u0010\u0010A\u001a\u00020\u00032\u0006\u0010B\u001a\u00020\u0010H&J\u0010\u0010C\u001a\u00020\u00032\u0006\u0010B\u001a\u00020\u0010H&J\u0010\u0010D\u001a\u00020\u00032\u0006\u0010E\u001a\u00020FH&J\b\u0010G\u001a\u00020\u0003H&J\u0010\u0010H\u001a\u00020\u00032\u0006\u0010I\u001a\u00020\u0010H&J\b\u0010J\u001a\u00020\u0003H&J\b\u0010K\u001a\u00020\u0003H&J(\u0010L\u001a\u00020\u00032\u0006\u0010M\u001a\u00020\u00062\u0006\u0010N\u001a\u00020\u00102\u0006\u0010\u0013\u001a\u00020\u00142\u0006\u0010O\u001a\u00020\u0006H&J\u0010\u0010P\u001a\u00020\u00032\u0006\u0010\f\u001a\u00020\u0006H&J\b\u0010Q\u001a\u00020\u0003H&J\b\u0010R\u001a\u00020\u0003H&J\u0018\u0010S\u001a\u00020\u00032\u0006\u0010M\u001a\u00020\u00062\u0006\u0010N\u001a\u00020\u0010H&J(\u0010T\u001a\u00020\u00032\u0006\u0010M\u001a\u00020\u00062\u0006\u0010N\u001a\u00020\u00102\u0006\u0010\u0013\u001a\u00020\u00142\u0006\u0010O\u001a\u00020\u0006H&J\u0010\u0010U\u001a\u00020\u00032\u0006\u0010\u0013\u001a\u00020\u0014H&J\u0010\u0010V\u001a\u00020\u00032\u0006\u0010\u0013\u001a\u00020\u0014H&J\u0010\u0010W\u001a\u00020\u00032\u0006\u0010\u0013\u001a\u00020XH&J\b\u0010Y\u001a\u00020\u0003H&J\b\u0010Z\u001a\u00020\u0003H&J\b\u0010[\u001a\u00020\u0003H&J\b\u0010\\\u001a\u00020\u0003H&J\b\u0010]\u001a\u00020\u0003H&J\b\u0010^\u001a\u00020\u0003H&J\b\u0010_\u001a\u00020\u0003H&J\u0010\u0010`\u001a\u00020\u00032\u0006\u0010a\u001a\u00020\u0006H&J\b\u0010b\u001a\u00020\u0003H&J\b\u0010c\u001a\u00020\u0003H&J\b\u0010d\u001a\u00020\u0003H&J\u0018\u0010e\u001a\u00020\u00032\u0006\u0010f\u001a\u00020\u00102\u0006\u0010g\u001a\u00020\u0010H&J\b\u0010h\u001a\u00020\u0003H&J \u0010i\u001a\u00020\u00032\u0006\u0010\u0013\u001a\u00020\u00142\u0006\u0010O\u001a\u00020j2\u0006\u0010k\u001a\u00020lH&J\b\u0010m\u001a\u00020\u0003H&J\b\u0010n\u001a\u00020\u0003H&J\b\u0010o\u001a\u00020\u0003H&J,\u0010p\u001a\u00020\u00032\b\u0010q\u001a\u0004\u0018\u00010\u00062\b\u0010\u0019\u001a\u0004\u0018\u00010\u00062\u0006\u0010r\u001a\u00020s2\u0006\u0010\u0013\u001a\u00020\u0014H&J,\u0010t\u001a\u00020\u00032\b\u0010q\u001a\u0004\u0018\u00010\u00062\b\u0010\u0019\u001a\u0004\u0018\u00010\u00062\u0006\u0010u\u001a\u00020\u00102\u0006\u0010v\u001a\u00020wH&J4\u0010x\u001a\u00020\u00032\b\u0010q\u001a\u0004\u0018\u00010\u00062\b\u0010\u0019\u001a\u0004\u0018\u00010\u00062\u0006\u0010y\u001a\u00020\t2\u0006\u0010%\u001a\u00020\u00102\u0006\u0010\u0013\u001a\u00020\u0014H&J(\u0010z\u001a\u00020\u00032\u0006\u0010q\u001a\u00020\u00062\u0006\u0010\u0019\u001a\u00020\u00062\u0006\u0010r\u001a\u00020s2\u0006\u0010\u0013\u001a\u00020\u0014H&J,\u0010{\u001a\u00020\u00032\b\u0010q\u001a\u0004\u0018\u00010\u00062\b\u0010\u0019\u001a\u0004\u0018\u00010\u00062\u0006\u0010r\u001a\u00020s2\u0006\u0010\u0013\u001a\u00020\u0014H&J \u0010|\u001a\u00020\u00032\u0006\u0010q\u001a\u00020\u00062\u0006\u0010\u0019\u001a\u00020\u00062\u0006\u0010}\u001a\u00020&H&J \u0010~\u001a\u00020\u00032\u0006\u0010\u0013\u001a\u00020\u00142\u0006\u0010O\u001a\u00020\u00062\u0006\u0010q\u001a\u00020\u0006H&J!\u0010\u007f\u001a\u00020\u00032\u0006\u0010\u0013\u001a\u00020\u00142\u0006\u0010O\u001a\u00020\u00062\u0007\u0010\u0080\u0001\u001a\u00020\u0006H&J\"\u0010\u0081\u0001\u001a\u00020\u00032\u0006\u0010\u0013\u001a\u00020\u00142\u0006\u0010O\u001a\u00020\u00062\u0007\u0010\u0080\u0001\u001a\u00020\u0006H&J3\u0010\u0082\u0001\u001a\u00020\u00032\u0006\u0010\u0013\u001a\u00020\u00142\u0006\u0010O\u001a\u00020\u00062\u0006\u0010q\u001a\u00020\u00062\u0007\u0010\u0080\u0001\u001a\u00020\u00062\u0007\u0010\u0083\u0001\u001a\u00020\tH&J\t\u0010\u0084\u0001\u001a\u00020\u0003H&J\t\u0010\u0085\u0001\u001a\u00020\u0003H&J\u0013\u0010\u0086\u0001\u001a\u00020\u00032\b\u0010\u0087\u0001\u001a\u00030\u0088\u0001H&J\u0012\u0010\u0089\u0001\u001a\u00020\u00032\u0007\u0010\u008a\u0001\u001a\u00020\u0006H&J\t\u0010\u008b\u0001\u001a\u00020\u0003H&J\t\u0010\u008c\u0001\u001a\u00020\u0003H&J\u0011\u0010\u008d\u0001\u001a\u00020\u00032\u0006\u0010\u0017\u001a\u00020\u0006H&J\u0018\u0010\u008e\u0001\u001a\u00020\u00032\r\u0010\u008f\u0001\u001a\b\u0012\u0004\u0012\u00020\u00100\u0005H&J\u0018\u0010\u0090\u0001\u001a\u00020\u00032\r\u0010\u008f\u0001\u001a\b\u0012\u0004\u0012\u00020\u00100\u0005H&J\u001b\u0010\u0091\u0001\u001a\u00020\u00032\u0007\u0010\u0092\u0001\u001a\u00020\u00102\u0007\u0010\u0093\u0001\u001a\u00020\u0006H&J\u001b\u0010\u0094\u0001\u001a\u00020\u00032\u0007\u0010\u0092\u0001\u001a\u00020\u00102\u0007\u0010\u0093\u0001\u001a\u00020\u0006H&J\u0018\u0010\u0095\u0001\u001a\u00020\u00032\r\u0010\u0096\u0001\u001a\b\u0012\u0004\u0012\u00020\u00100\u0005H&J\u0012\u0010\u0097\u0001\u001a\u00020\u00032\u0007\u0010\u0098\u0001\u001a\u00020\u0006H&J\u0011\u0010\u0099\u0001\u001a\u00020\u00032\u0006\u0010f\u001a\u00020\u0006H&J\u0018\u0010\u009a\u0001\u001a\u00020\u00032\r\u0010\u009b\u0001\u001a\b\u0012\u0004\u0012\u00020\u00100\u0005H&J\t\u0010\u009c\u0001\u001a\u00020\u0003H&J>\u0010\u009d\u0001\u001a\u00020\u00032\u0007\u0010\u009e\u0001\u001a\u00020\u00062\b\u0010q\u001a\u0004\u0018\u00010\u00062\u0006\u0010u\u001a\u00020\u00102\u0006\u0010%\u001a\u00020\u00102\u0007\u0010\u009f\u0001\u001a\u00020\u00062\u0007\u0010 \u0001\u001a\u00020\u0006H&J\u001d\u0010¡\u0001\u001a\u00020\u00032\b\u0010\u0019\u001a\u0004\u0018\u00010\u00062\b\u0010q\u001a\u0004\u0018\u00010\u0006H&J\u001d\u0010¢\u0001\u001a\u00020\u00032\b\u0010\u0019\u001a\u0004\u0018\u00010\u00062\b\u0010q\u001a\u0004\u0018\u00010\u0006H&J.\u0010£\u0001\u001a\u00020\u00032\b\u0010\u0019\u001a\u0004\u0018\u00010\u00062\b\u0010q\u001a\u0004\u0018\u00010\u00062\u0006\u0010u\u001a\u00020\u00102\u0007\u0010¤\u0001\u001a\u00020&H&J!\u0010¥\u0001\u001a\u00020\u00032\u0006\u0010\u0019\u001a\u00020\u00062\u0006\u0010q\u001a\u00020\u00062\u0006\u0010\u0013\u001a\u00020\u0014H&J\u0012\u0010¦\u0001\u001a\u00020\u00032\u0007\u0010§\u0001\u001a\u00020\u0006H&J\u0015\u0010¨\u0001\u001a\u00020\u00032\n\u0010©\u0001\u001a\u0005\u0018\u00010ª\u0001H&J\t\u0010«\u0001\u001a\u00020\u0003H&J\t\u0010¬\u0001\u001a\u00020\u0003H&J\t\u0010\u00ad\u0001\u001a\u00020\u0003H&J \u0010®\u0001\u001a\u00020\u00032\r\u0010¯\u0001\u001a\b\u0012\u0004\u0012\u00020\u00060\u00052\u0006\u0010\u0013\u001a\u00020\u0014H&J'\u0010°\u0001\u001a\u00020\u00032\u0014\u0010±\u0001\u001a\u000f\u0012\u0004\u0012\u00020\u0006\u0012\u0004\u0012\u00020\u00100²\u00012\u0006\u0010\u0013\u001a\u00020\u0014H&J\u0011\u0010³\u0001\u001a\u00020\u00032\u0006\u0010(\u001a\u00020\u0006H&J\u0013\u0010´\u0001\u001a\u00020\u00032\b\u0010(\u001a\u0004\u0018\u00010\u0006H&J!\u0010µ\u0001\u001a\u00020\u00032\u0006\u0010\u0019\u001a\u00020\u00062\u0006\u0010q\u001a\u00020\u00062\u0006\u0010%\u001a\u00020\u0010H&J+\u0010¶\u0001\u001a\u00020\u00032\u0006\u0010\u0019\u001a\u00020\u00062\u0006\u0010q\u001a\u00020\u00062\u0007\u0010·\u0001\u001a\u00020\u00102\u0007\u0010¸\u0001\u001a\u00020\u0010H&J\u0012\u0010¹\u0001\u001a\u00020\u00032\u0007\u0010º\u0001\u001a\u00020\u0006H&J\u0011\u0010»\u0001\u001a\u00020\u00032\u0006\u0010q\u001a\u00020\u0006H&J\u0011\u0010¼\u0001\u001a\u00020\u00032\u0006\u0010q\u001a\u00020\u0006H&J\t\u0010½\u0001\u001a\u00020\u0003H&J\t\u0010¾\u0001\u001a\u00020\u0003H&J\u0012\u0010¿\u0001\u001a\u00020\u00032\u0007\u0010\u0092\u0001\u001a\u00020\u0010H&J\t\u0010À\u0001\u001a\u00020\u0003H&J\u0012\u0010Á\u0001\u001a\u00020\u00032\u0007\u0010\u0092\u0001\u001a\u00020\u0010H&J\u0012\u0010Â\u0001\u001a\u00020\u00032\u0007\u0010\u0092\u0001\u001a\u00020\u0010H&J\t\u0010Ã\u0001\u001a\u00020\u0003H&J\t\u0010Ä\u0001\u001a\u00020\u0003H&J\u0013\u0010Å\u0001\u001a\u00020\u00032\b\u0010\u0017\u001a\u0004\u0018\u00010\u0006H&J\t\u0010Æ\u0001\u001a\u00020\u0003H&J\u0011\u0010Ç\u0001\u001a\u00020\u00032\u0006\u0010#\u001a\u00020\u0010H&J\t\u0010È\u0001\u001a\u00020\u0003H&J\t\u0010É\u0001\u001a\u00020\u0003H&J\u0012\u0010Ê\u0001\u001a\u00020\u00032\u0007\u0010\u0092\u0001\u001a\u00020\u0010H&J\t\u0010Ë\u0001\u001a\u00020\u0003H&J\u0011\u0010Ì\u0001\u001a\u00020\u00032\u0006\u0010\u0017\u001a\u00020\u0006H&J\t\u0010Í\u0001\u001a\u00020\u0003H&J\u001b\u0010Î\u0001\u001a\u00020\u00032\u0007\u0010Ï\u0001\u001a\u00020\u00062\u0007\u0010O\u001a\u00030Ð\u0001H&J\u001a\u0010Ñ\u0001\u001a\u00020\u00032\u0006\u0010#\u001a\u00020\u00062\u0007\u0010O\u001a\u00030Ð\u0001H&J\u0012\u0010Ò\u0001\u001a\u00020\u00032\u0007\u0010O\u001a\u00030Ð\u0001H&J\u0012\u0010Ó\u0001\u001a\u00020\u00032\u0007\u0010Ï\u0001\u001a\u00020\u0006H&J\u0011\u0010Ô\u0001\u001a\u00020\u00032\u0006\u0010\u0015\u001a\u00020\u0006H&J\u0011\u0010Õ\u0001\u001a\u00020\u00032\u0006\u0010\u0015\u001a\u00020\u0006H&J\u0011\u0010Ö\u0001\u001a\u00020\u00032\u0006\u0010\u0013\u001a\u00020\u0014H&J\t\u0010×\u0001\u001a\u00020\u0003H&J\u0018\u0010Ø\u0001\u001a\u00020\u00032\r\u0010Ù\u0001\u001a\b\u0012\u0004\u0012\u00020\u00060\u0005H&J\u001b\u0010Ú\u0001\u001a\u00020\u00032\u0007\u0010\u0013\u001a\u00030Û\u00012\u0007\u0010Ü\u0001\u001a\u00020\tH&J\u0012\u0010Ý\u0001\u001a\u00020\u00032\u0007\u0010Þ\u0001\u001a\u00020\tH&J\t\u0010ß\u0001\u001a\u00020\u0003H&J\t\u0010à\u0001\u001a\u00020\u0003H&J\u0011\u0010á\u0001\u001a\u00020\u00032\u0006\u0010\u0013\u001a\u00020\u0014H&J\u0012\u0010â\u0001\u001a\u00020\u00032\u0007\u0010\u0015\u001a\u00030ã\u0001H&J\t\u0010ä\u0001\u001a\u00020\u0003H&J\t\u0010å\u0001\u001a\u00020\u0003H&J\t\u0010æ\u0001\u001a\u00020\u0003H&J\t\u0010ç\u0001\u001a\u00020\u0003H&J\t\u0010è\u0001\u001a\u00020\u0003H&J\t\u0010é\u0001\u001a\u00020\u0003H&J\u0012\u0010ê\u0001\u001a\u00020\u00032\u0007\u0010\u0013\u001a\u00030ë\u0001H&J\t\u0010ì\u0001\u001a\u00020\u0003H&J\u0012\u0010í\u0001\u001a\u00020\u00032\u0007\u0010\u0013\u001a\u00030ë\u0001H&J\t\u0010î\u0001\u001a\u00020\u0003H&J\t\u0010ï\u0001\u001a\u00020\u0003H&J\t\u0010ð\u0001\u001a\u00020\u0003H&J\t\u0010ñ\u0001\u001a\u00020\u0003H&J\t\u0010ò\u0001\u001a\u00020\u0003H&J\t\u0010ó\u0001\u001a\u00020\u0003H&J\t\u0010ô\u0001\u001a\u00020\u0003H&J\t\u0010õ\u0001\u001a\u00020\u0003H&J\t\u0010ö\u0001\u001a\u00020\u0003H&J\u0012\u0010÷\u0001\u001a\u00020\u00032\u0007\u0010\u0013\u001a\u00030ø\u0001H&J\u0012\u0010ù\u0001\u001a\u00020\u00032\u0007\u0010\u0013\u001a\u00030ø\u0001H&J\t\u0010ú\u0001\u001a\u00020\u0003H&J\t\u0010û\u0001\u001a\u00020\u0003H&J\t\u0010ü\u0001\u001a\u00020\u0003H&J\t\u0010ý\u0001\u001a\u00020\u0003H&J\t\u0010þ\u0001\u001a\u00020\u0003H&J\u0012\u0010ÿ\u0001\u001a\u00020\u00032\u0007\u0010\u0013\u001a\u00030\u0080\u0002H&J\t\u0010\u0081\u0002\u001a\u00020\u0003H&J\t\u0010\u0082\u0002\u001a\u00020\u0003H&J\t\u0010\u0083\u0002\u001a\u00020\u0003H&J\t\u0010\u0084\u0002\u001a\u00020\u0003H&J\t\u0010\u0085\u0002\u001a\u00020\u0003H&J\u0012\u0010\u0086\u0002\u001a\u00020\u00032\u0007\u0010O\u001a\u00030\u0087\u0002H&J\t\u0010\u0088\u0002\u001a\u00020\u0003H&J\u0011\u0010\u0089\u0002\u001a\u00020\u00032\u0006\u0010\u0017\u001a\u00020\u0006H&J\u0012\u0010\u008a\u0002\u001a\u00020\u00032\u0007\u0010\u008b\u0002\u001a\u00020\tH&JQ\u0010\u008c\u0002\u001a\u00020\u00032\u0007\u0010\u008d\u0002\u001a\u00020\u00062\u0007\u0010\u008e\u0002\u001a\u00020&2\u0007\u0010\u008f\u0002\u001a\u00020&2\u0007\u0010\u0090\u0002\u001a\u00020&2\u0007\u0010\u0091\u0002\u001a\u00020&2\u0007\u0010\u0092\u0002\u001a\u00020\u00102\u0007\u0010\u0093\u0002\u001a\u00020\u00102\u0007\u0010\u0094\u0002\u001a\u00020&H&¨\u0006\u0095\u0002À\u0006\u0003"}, d2 = {"Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/MixpanelAnalyticsInput;", "", "setInactiveEvents", "", "inactiveEvents", "", "", "setMixpanelEnabled", "enabled", "", "WATCH_TAB_OPENED", "WATCH_PACK_OPENED", "packName", "RECENT_VIEW", "ACHIEVEMENTS_VIEW_TODAY_COMPLETED", "days", "", "ACHIEVEMENTS_SHARE_TODAY_COMPLETED", "ACHIEVEMENTS_VIEW_ACHIEVEMENT", "source", "Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/model/Source;", "kind", "Lcom/lolaspeak/lolaspeak/modules/achievement/model/AchievementKind;", "level", "ACHIEVEMENTS_VIEW_LOSCAR", "courseName", "ACHIEVEMENTS_SHARE_ACHIEVEMENT", "ACHIEVEMENTS_SHARE_LOSCAR", "ACHIEVEMENTS_VIEW_TODAY_COMPLETED_AWARD_PROGRESS_LIST", "ACHIEVEMENTS_VIEW_PROGRESS_NESTED_AWARD_LIST", "ACHIEVEMENTS_VIEW_PROGRESS_NESTED_LOSCAR_LIST", "PROGRESS_VIEW", "SETTINGS_VIEW", "CHATS_STARTED_TOPIC", "partner", "topic", "CHATS_FINISHED_TOPIC", "quality", "", "CHATS_PLAYED_RECORDED_PHRASE", "phrase", "mode", "CHATS_TAPPED_FINISH", "CHATS_TAPPED_CONTINUE", "CHATS_TAPPED_START_OVER", "CHATS_TAPPED_CLOSE", "CHATS_TAPPED_NATIVE_PHRASE", "CHATS_TAPPED_EXERCISE_TRANSLATE", "CHATS_TAPPED_TRY_AGAIN_REWARD", "CHATS_TAPPED_READ_MODE", "CHATS_TAPPED_LISTEN_MODE", "PRONUNCIATION_DETAILS_VIEW", "PRONUNCIATION_DETAILS_NATIVE_LISTENED_WORD", "word", "PRONUNCIATION_DETAILS_SCROLL_WORD", "fromWord", "toWord", "PRONUNCIATION_DETAILS_NATIVE_LISTENED_SYMBOL", "symbol", "PRONUNCIATION_DETAILS_SCROLL_SYMBOL", "fromSymbol", "toSymbol", "SETTINGS_CHANGED_ICON", "iconId", "SETTINGS_LEVEL_SELECTED", "FAVORITES_DELETE_WORD", "favoriteId", "FAVORITES_VOICEOVER_TAPPED", "FAVORITES_WORDS_ADDED", "props", "Lorg/json/JSONObject;", "FAQ_VIEW", "FAQ_TOPIC", "topicId", "FAQ_QUESTION", "WORDS_VIEW", "WORDS_START_DAILY_PRACTICE", "difficulty", "wordsCount", "type", "WORDS_VIEW_PACK", "WORDS_VIEW_IN_PROGRESS_LIST", "WORDS_VIEW_LEARNED", "WORDS_CHANGE_DAILY", "WORDS_VIEW_DAILY_PRACTICE_RESULT", "WIDGET_ADD", "WIDGET_SKIP", "WIDGET_APP_OPENED", "Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/model/WidgetAppOpenedSource;", "WIDGET_WORD_SKIP", "VOCABULARY_TEST_START", "VOCABULARY_TEST_SKIP", "VOCABULARY_TEST_VIEW_RESULT", "VOCABULARY_TEST_COMPLETE", "GRAMMAR_TEST_START", "GRAMMAR_TEST_SKIP", "GRAMMAR_TEST_VIEW_RESULT", "cefrScore", "GRAMMAR_TEST_PRESS_CLOSE", "LEXICAL_TEST_START", "LEXICAL_TEST_SKIP", "LEXICAL_TEST_VIEW_RESULT", "time", "correct", "LEXICAL_TEST_PRESS_CLOSE", "APPLICATION_PERMISSIONS", "Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/model/PermissionsType;", "result", "Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/model/PermissionsResult;", "ONBOARDING_STARTED", "ONBOARDING_SEEK", "ONBOARDING_COMPLETED", "EPISODE_START", "episodeName", "episodeMode", "Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/model/EpisodeMode;", "EPISODE_TRAINING_SETTING", "segmentIndex", "trainingSetting", "Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/model/TrainingSetting;", "EPISODE_FINISH", "actionMode", "REVIEW_STARTED", "REVIEW_FINISHED", "REVIEW_AUDIO_WAS_PROCESSED", "processingDuration", "PAYWALL_VIEW", "PAYWALL_PRESS_PURCHASE", "duration", "PAYWALL_PURCHASE_COMPLETED", "PAYWALL_TAPPED_OPTION", "isRepeatTap", "PAYWALL_CLOSE", "PAYWALL_SCROLL", "SETTINGS_PRESS_FIELD", "fieldName", "Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/model/SettingFieldName;", "FIRST_LAUNCH_LANGUAGE_SELECTED", "language", "FIRST_LAUNCH_NAME_SENT", "FIRST_LAUNCH_SKIP", "FIRST_LAUNCH_LEVEL_SELECTED", "FIRST_LAUNCH_SOURCE_OPTIONS_SELECTED", "ids", "FIRST_LAUNCH_REASON_OPTIONS_SELECTED", "FIRST_LAUNCH_HOW_YOU_FIND_US_SELECTED", "id", "title", "FIRST_LAUNCH_AGE_SELECTED", "FIRST_LAUNCH_TOPICS_SELECTED", "topics", "FIRST_LAUNCH_GOAL_SELECTED", "goal", "FIRST_LAUNCH_NOTIFICATIONS_TIME_SELECTED", "FIRST_LAUNCH_STRUGGLE_OPTIONS_SELECTED", "chosenOptions", "FIRST_LAUNCH_START_PERSONALIZATION", "TIPS_SEGMENT_FINISHED", "tipName", "segmentText", "recognizedText", "EPISODE_TRAINING_SETTING_OPENED", "EPISODE_VIDEO_SETTING_OPENED", "EPISODE_VIDEO_SPEED_CHANGED", "speed", "EPISODE_INFO_OPENED", "APPLICATION_OPENED_NOTIFICATION", "text", "JOURNEY_TAB_OPENED", "section", "Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/model/JourneySectionType;", "JOURNEY_UNIT_COMPLETED", "JOURNEY_SECTION_COMPLETED", "JOURNEY_VIEW_SECTION_LIST", "PRONUNCIATION_OPENED", "phrases", "PRONUNCIATION_CLOSED", "qualities", "", "PRONUNCIATION_RECORD_LISTENED", "PRONUNCIATION_TRANSLATION_VIEWED", "PRONUNCIATION_SCORE_VIEW", "PRONUNCIATION_SCORE_VIEW_ADVANCED_METRICS", "intonation", "fluency", "PRONUNCIATION_SCORE_LISTEN_SAMPLE", "sampleKind", "PRONUNCIATION_SCORE_CLOSE", "PRONUNCIATION_SCORE_SKIP", "SPEAK_VIEW", "SPEAK_AI_CHATS_VIEW", "SPEAK_AI_CHATS_TOPIC_VIEW", "SPEAK_EXPERIENCES_VIEW", "SPEAK_EXPERIENCES_EPISODE_LIST", "SPEAK_EXPERIENCES_COURSE_DETAILS", "SPEAK_PRONUNCIATION_VIEW", "SPEAK_PRONUNCIATION_LEVEL_FILTER_VIEW", "SPEAK_PRONUNCIATION_LEVEL_FILTER_APPLY", "SPEAK_PRONUNCIATION_TOPIC_FILTER_VIEW", "SPEAK_PRONUNCIATION_TOPIC_FILTER_APPLY", "SPEAK_PRONUNCIATION_FILTER_RESET", "SPEAK_READING_CHATS_VIEW", "SPEAK_READING_CHATS_PARTNER_TAP", "SPEAK_READING_CHATS_DIFFICULTY_VIEW", "SPEAK_READING_CHATS_DIFFICULTY_APPLY", "SPEAK_SEARCH_OPEN_SEARCH", "SPEAK_SEARCH_PRESS_SEARCH", "searchText", "Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/model/SpeakSearchType;", "SPEAK_SEARCH_RETURN_RESULT", "SPEAK_SEARCH_START_PRACTICE", "SPEAK_SEARCH_PRESS_SUGGESTION", "JOURNEY_SETTINGS_EXTENDED_FEEDBACK_MODAL", "JOURNEY_SETTINGS_DISABLED_KIND", "JOURNEY_SETTINGS_OPEN_FULL_SCREEN", "JOURNEY_SETTINGS_CLOSE_FULL_SCREEN", "JOURNEY_SETTINGS_SAVE_DISABLED_KINDS", "kinds", "WORDS_COLLECTIONS_VIEW_COLLECTION_LIST", "Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/model/WordsCollectionsSourceKind;", "isAdding", "WORDS_COLLECTIONS_VIEW_COLLECTION_EDITING", "isEditing", "WORDS_COLLECTIONS_CLOSE_COLLECTION_EDITING", "WORDS_COLLECTIONS_SAVE_COLLECTION", "WORDS_COLLECTIONS_VIEW_USER_COLLECTION", "WORDS_COLLECTIONS_ADD_WORD", "Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/model/AddWordsCollectionKind;", "GET_STARTED_VIEW", "GET_STARTED_TAPPED_GET_STARTED", "GET_STARTED_TAPPED_SIGN_IN", "GET_STARTED_TAPPED_CLOSE", "LEADERBOARD_FINISHED_WEEK_VIEW", "LEADERBOARD_FINISHED_WEEK_CLOSE", "LEADERBOARD_JOIN_VIEW", "Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/model/LeaderboardSource;", "LEADERBOARD_JOIN_CLOSE", "LEADERBOARD_TABLE_VIEW", "LEADERBOARD_TABLE_CLOSE", "LEADERBOARD_USER_INFO_VIEW", "LEADERBOARD_USER_INFO_CLOSE", "LEADERBOARD_USER_INFO_GENERATE_NAME", "LEADERBOARD_USER_INFO_SAVE", "BUDDY_OPEN", "BUDDY_CLOSE", "BUDDY_START_PRACTICE", "BUDDY_START_PHRASES", "BUDDY_HINT", "Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/model/StudyBuddyTaskKind;", "BUDDY_PAUSE", "BUDDY_MISTAKE_DETAILS", "BUDDY_VIEW_RESULTS", "BUDDY_NEXT_PRACTICE", "BUDDY_START_OVER", "GRAMMAR_TAB_OPEN", "GRAMMAR_VIEW_THEORY", "Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/model/GrammarExerciseSource;", "GRAMMAR_START_EXERCISES", "GRAMMAR_VIEW_EXERCISES_RESULT", "GRAMMAR_START_SPEAKING", "GRAMMAR_VIEW_SPEAKING_MISTAKE_DETAILS", "GRAMMAR_VIEW_SPEAKING_RESULT", "GRAMMAR_PRESS_NEXT_PRACTICE", "Lcom/lolaspeak/lolaspeak/networking/model/grammar/GrammarExerciseType;", "GRAMMAR_FEEDBACK_SHOWN", "GRAMMAR_LEVEL_CHANGE", "AB_TEST_ANDROID_PAYWALL_JAN_12_26", "isNew", "AI_SPEAKING_RECOGNITION_TEST", "recognitionModel", "recognitionTime", "userRecordedAudioTime", "phraseReRecordRate", "maxRecognitionTime", "phraseAttempts", "phraseSent", "avgRecognitionPerAttempt", "app_lolaspeakProdRelease"}, k = 1, mv = {2, 2, 0}, xi = 48)
-/* loaded from: classes5.dex */
-public interface MixpanelAnalyticsInput {
-    void AB_TEST_ANDROID_PAYWALL_JAN_12_26(boolean isNew);
-
-    void ACHIEVEMENTS_SHARE_ACHIEVEMENT(AchievementKind kind);
-
-    void ACHIEVEMENTS_SHARE_LOSCAR(String courseName);
-
-    void ACHIEVEMENTS_SHARE_TODAY_COMPLETED(int days);
-
-    void ACHIEVEMENTS_VIEW_ACHIEVEMENT(Source source, AchievementKind kind, int level);
-
-    void ACHIEVEMENTS_VIEW_LOSCAR(Source source, String courseName);
-
-    void ACHIEVEMENTS_VIEW_PROGRESS_NESTED_AWARD_LIST(AchievementKind kind);
-
-    void ACHIEVEMENTS_VIEW_PROGRESS_NESTED_LOSCAR_LIST();
-
-    void ACHIEVEMENTS_VIEW_TODAY_COMPLETED(int days);
-
-    void ACHIEVEMENTS_VIEW_TODAY_COMPLETED_AWARD_PROGRESS_LIST();
-
-    void AI_SPEAKING_RECOGNITION_TEST(String recognitionModel, float recognitionTime, float userRecordedAudioTime, float phraseReRecordRate, float maxRecognitionTime, int phraseAttempts, int phraseSent, float avgRecognitionPerAttempt);
-
-    void APPLICATION_OPENED_NOTIFICATION(String text);
-
-    void APPLICATION_PERMISSIONS(Source source, PermissionsType type, PermissionsResult result);
-
-    void BUDDY_CLOSE();
-
-    void BUDDY_HINT(StudyBuddyTaskKind source);
-
-    void BUDDY_MISTAKE_DETAILS();
-
-    void BUDDY_NEXT_PRACTICE();
-
-    void BUDDY_OPEN();
-
-    void BUDDY_PAUSE(StudyBuddyTaskKind source);
-
-    void BUDDY_START_OVER();
-
-    void BUDDY_START_PHRASES();
-
-    void BUDDY_START_PRACTICE();
-
-    void BUDDY_VIEW_RESULTS();
-
-    void CHATS_FINISHED_TOPIC(String partner, String topic, String level, float quality, Source source);
-
-    void CHATS_PLAYED_RECORDED_PHRASE(String partner, String topic, String level, String phrase, String mode);
-
-    void CHATS_STARTED_TOPIC(String partner, String topic, String level, Source source);
-
-    void CHATS_TAPPED_CLOSE(String partner, String topic, String level);
-
-    void CHATS_TAPPED_CONTINUE(String partner, String topic, String level);
-
-    void CHATS_TAPPED_EXERCISE_TRANSLATE(String partner, String topic, String level, String phrase);
-
-    void CHATS_TAPPED_FINISH(String partner, String topic, String level, float quality);
-
-    void CHATS_TAPPED_LISTEN_MODE();
-
-    void CHATS_TAPPED_NATIVE_PHRASE(String partner, String topic, String level, String phrase);
-
-    void CHATS_TAPPED_READ_MODE();
-
-    void CHATS_TAPPED_START_OVER(String partner, String topic, String level);
-
-    void CHATS_TAPPED_TRY_AGAIN_REWARD(String partner, String topic, String level, float quality);
-
-    void EPISODE_FINISH(String episodeName, String courseName, boolean actionMode, int quality, Source source);
-
-    void EPISODE_INFO_OPENED(String courseName, String episodeName, Source source);
-
-    void EPISODE_START(String episodeName, String courseName, EpisodeMode episodeMode, Source source);
-
-    void EPISODE_TRAINING_SETTING(String episodeName, String courseName, int segmentIndex, TrainingSetting trainingSetting);
-
-    void EPISODE_TRAINING_SETTING_OPENED(String courseName, String episodeName);
-
-    void EPISODE_VIDEO_SETTING_OPENED(String courseName, String episodeName);
-
-    void EPISODE_VIDEO_SPEED_CHANGED(String courseName, String episodeName, int segmentIndex, float speed);
-
-    void FAQ_QUESTION();
-
-    void FAQ_TOPIC(int topicId);
-
-    void FAQ_VIEW();
-
-    void FAVORITES_DELETE_WORD(int favoriteId);
-
-    void FAVORITES_VOICEOVER_TAPPED(int favoriteId);
-
-    void FAVORITES_WORDS_ADDED(JSONObject props);
-
-    void FIRST_LAUNCH_AGE_SELECTED(int id, String title);
-
-    void FIRST_LAUNCH_GOAL_SELECTED(String goal);
-
-    void FIRST_LAUNCH_HOW_YOU_FIND_US_SELECTED(int id, String title);
-
-    void FIRST_LAUNCH_LANGUAGE_SELECTED(String language);
-
-    void FIRST_LAUNCH_LEVEL_SELECTED(String level);
-
-    void FIRST_LAUNCH_NAME_SENT();
-
-    void FIRST_LAUNCH_NOTIFICATIONS_TIME_SELECTED(String time);
-
-    void FIRST_LAUNCH_REASON_OPTIONS_SELECTED(List<Integer> ids);
-
-    void FIRST_LAUNCH_SKIP();
-
-    void FIRST_LAUNCH_SOURCE_OPTIONS_SELECTED(List<Integer> ids);
-
-    void FIRST_LAUNCH_START_PERSONALIZATION();
-
-    void FIRST_LAUNCH_STRUGGLE_OPTIONS_SELECTED(List<Integer> chosenOptions);
-
-    void FIRST_LAUNCH_TOPICS_SELECTED(List<Integer> topics);
-
-    void GET_STARTED_TAPPED_CLOSE();
-
-    void GET_STARTED_TAPPED_GET_STARTED();
-
-    void GET_STARTED_TAPPED_SIGN_IN();
-
-    void GET_STARTED_VIEW();
-
-    void GRAMMAR_FEEDBACK_SHOWN();
-
-    void GRAMMAR_LEVEL_CHANGE(String level);
-
-    void GRAMMAR_PRESS_NEXT_PRACTICE(GrammarExerciseType type);
-
-    void GRAMMAR_START_EXERCISES();
-
-    void GRAMMAR_START_SPEAKING();
-
-    void GRAMMAR_TAB_OPEN();
-
-    void GRAMMAR_TEST_PRESS_CLOSE();
-
-    void GRAMMAR_TEST_SKIP();
-
-    void GRAMMAR_TEST_START();
-
-    void GRAMMAR_TEST_VIEW_RESULT(String cefrScore);
-
-    void GRAMMAR_VIEW_EXERCISES_RESULT();
-
-    void GRAMMAR_VIEW_SPEAKING_MISTAKE_DETAILS();
-
-    void GRAMMAR_VIEW_SPEAKING_RESULT();
-
-    void GRAMMAR_VIEW_THEORY(GrammarExerciseSource source);
-
-    void JOURNEY_SECTION_COMPLETED();
-
-    void JOURNEY_SETTINGS_CLOSE_FULL_SCREEN();
-
-    void JOURNEY_SETTINGS_DISABLED_KIND(String kind);
-
-    void JOURNEY_SETTINGS_EXTENDED_FEEDBACK_MODAL(String kind);
-
-    void JOURNEY_SETTINGS_OPEN_FULL_SCREEN(Source source);
-
-    void JOURNEY_SETTINGS_SAVE_DISABLED_KINDS(List<String> kinds);
-
-    void JOURNEY_TAB_OPENED(JourneySectionType section);
-
-    void JOURNEY_UNIT_COMPLETED();
-
-    void JOURNEY_VIEW_SECTION_LIST();
-
-    void LEADERBOARD_FINISHED_WEEK_CLOSE();
-
-    void LEADERBOARD_FINISHED_WEEK_VIEW();
-
-    void LEADERBOARD_JOIN_CLOSE();
-
-    void LEADERBOARD_JOIN_VIEW(LeaderboardSource source);
-
-    void LEADERBOARD_TABLE_CLOSE();
-
-    void LEADERBOARD_TABLE_VIEW(LeaderboardSource source);
-
-    void LEADERBOARD_USER_INFO_CLOSE();
-
-    void LEADERBOARD_USER_INFO_GENERATE_NAME();
-
-    void LEADERBOARD_USER_INFO_SAVE();
-
-    void LEADERBOARD_USER_INFO_VIEW();
-
-    void LEXICAL_TEST_PRESS_CLOSE();
-
-    void LEXICAL_TEST_SKIP();
-
-    void LEXICAL_TEST_START();
-
-    void LEXICAL_TEST_VIEW_RESULT(int time, int correct);
-
-    void ONBOARDING_COMPLETED();
-
-    void ONBOARDING_SEEK();
-
-    void ONBOARDING_STARTED();
-
-    void PAYWALL_CLOSE();
-
-    void PAYWALL_PRESS_PURCHASE(Source source, String type, String duration);
-
-    void PAYWALL_PURCHASE_COMPLETED(Source source, String type, String duration);
-
-    void PAYWALL_SCROLL();
-
-    void PAYWALL_TAPPED_OPTION(Source source, String type, String episodeName, String duration, boolean isRepeatTap);
-
-    void PAYWALL_VIEW(Source source, String type, String episodeName);
-
-    void PROGRESS_VIEW();
-
-    void PRONUNCIATION_CLOSED(Map<String, Integer> qualities, Source source);
-
-    void PRONUNCIATION_DETAILS_NATIVE_LISTENED_SYMBOL(String phrase, String word, String symbol);
-
-    void PRONUNCIATION_DETAILS_NATIVE_LISTENED_WORD(String phrase, String word);
-
-    void PRONUNCIATION_DETAILS_SCROLL_SYMBOL(String phrase, String word, String fromSymbol, String toSymbol);
-
-    void PRONUNCIATION_DETAILS_SCROLL_WORD(String phrase, String fromWord, String toWord);
-
-    void PRONUNCIATION_DETAILS_VIEW(String phrase);
-
-    void PRONUNCIATION_OPENED(List<String> phrases, Source source);
-
-    void PRONUNCIATION_RECORD_LISTENED(String phrase);
-
-    void PRONUNCIATION_SCORE_CLOSE(String episodeName);
-
-    void PRONUNCIATION_SCORE_LISTEN_SAMPLE(String sampleKind);
-
-    void PRONUNCIATION_SCORE_SKIP(String episodeName);
-
-    void PRONUNCIATION_SCORE_VIEW(String courseName, String episodeName, int quality);
-
-    void PRONUNCIATION_SCORE_VIEW_ADVANCED_METRICS(String courseName, String episodeName, int intonation, int fluency);
-
-    void PRONUNCIATION_TRANSLATION_VIEWED(String phrase);
-
-    void RECENT_VIEW();
-
-    void REVIEW_AUDIO_WAS_PROCESSED(String episodeName, String courseName, float processingDuration);
-
-    void REVIEW_FINISHED(String episodeName, String courseName, EpisodeMode episodeMode, Source source);
-
-    void REVIEW_STARTED(String episodeName, String courseName, EpisodeMode episodeMode, Source source);
-
-    void SETTINGS_CHANGED_ICON(int iconId);
-
-    void SETTINGS_LEVEL_SELECTED(String level);
-
-    void SETTINGS_PRESS_FIELD(SettingFieldName fieldName);
-
-    void SETTINGS_VIEW();
-
-    void SPEAK_AI_CHATS_TOPIC_VIEW(int id);
-
-    void SPEAK_AI_CHATS_VIEW();
-
-    void SPEAK_EXPERIENCES_COURSE_DETAILS(int id);
-
-    void SPEAK_EXPERIENCES_EPISODE_LIST(int id);
-
-    void SPEAK_EXPERIENCES_VIEW();
-
-    void SPEAK_PRONUNCIATION_FILTER_RESET();
-
-    void SPEAK_PRONUNCIATION_LEVEL_FILTER_APPLY(String level);
-
-    void SPEAK_PRONUNCIATION_LEVEL_FILTER_VIEW();
-
-    void SPEAK_PRONUNCIATION_TOPIC_FILTER_APPLY(int topic);
-
-    void SPEAK_PRONUNCIATION_TOPIC_FILTER_VIEW();
-
-    void SPEAK_PRONUNCIATION_VIEW();
-
-    void SPEAK_READING_CHATS_DIFFICULTY_APPLY(String level);
-
-    void SPEAK_READING_CHATS_DIFFICULTY_VIEW();
-
-    void SPEAK_READING_CHATS_PARTNER_TAP(int id);
-
-    void SPEAK_READING_CHATS_VIEW();
-
-    void SPEAK_SEARCH_OPEN_SEARCH();
-
-    void SPEAK_SEARCH_PRESS_SEARCH(String searchText, SpeakSearchType type);
-
-    void SPEAK_SEARCH_PRESS_SUGGESTION(String searchText);
-
-    void SPEAK_SEARCH_RETURN_RESULT(String topic, SpeakSearchType type);
-
-    void SPEAK_SEARCH_START_PRACTICE(SpeakSearchType type);
-
-    void SPEAK_VIEW();
-
-    void TIPS_SEGMENT_FINISHED(String tipName, String episodeName, int segmentIndex, int quality, String segmentText, String recognizedText);
-
-    void VOCABULARY_TEST_COMPLETE();
-
-    void VOCABULARY_TEST_SKIP();
-
-    void VOCABULARY_TEST_START();
-
-    void VOCABULARY_TEST_VIEW_RESULT();
-
-    void WATCH_PACK_OPENED(String packName);
-
-    void WATCH_TAB_OPENED();
-
-    void WIDGET_ADD(Source source);
-
-    void WIDGET_APP_OPENED(WidgetAppOpenedSource source);
-
-    void WIDGET_SKIP(Source source);
-
-    void WIDGET_WORD_SKIP();
-
-    void WORDS_CHANGE_DAILY(String difficulty, int wordsCount);
-
-    void WORDS_COLLECTIONS_ADD_WORD(AddWordsCollectionKind kind);
-
-    void WORDS_COLLECTIONS_CLOSE_COLLECTION_EDITING();
-
-    void WORDS_COLLECTIONS_SAVE_COLLECTION();
-
-    void WORDS_COLLECTIONS_VIEW_COLLECTION_EDITING(boolean isEditing);
-
-    void WORDS_COLLECTIONS_VIEW_COLLECTION_LIST(WordsCollectionsSourceKind source, boolean isAdding);
-
-    void WORDS_COLLECTIONS_VIEW_USER_COLLECTION(Source source);
-
-    void WORDS_START_DAILY_PRACTICE(String difficulty, int wordsCount, Source source, String type);
-
-    void WORDS_VIEW();
-
-    void WORDS_VIEW_DAILY_PRACTICE_RESULT(String difficulty, int wordsCount, Source source, String type);
-
-    void WORDS_VIEW_IN_PROGRESS_LIST();
-
-    void WORDS_VIEW_LEARNED();
-
-    void WORDS_VIEW_PACK(String packName);
-
-    void setInactiveEvents(List<String> inactiveEvents);
-
-    void setMixpanelEnabled(boolean enabled);
+package com.lolaspeak.lolaspeak.services.analytics.mixpanel
+
+import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementKind
+import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarExerciseType
+import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.AddWordsCollectionKind
+import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.EpisodeMode
+import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.GrammarExerciseSource
+import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.JourneySectionType
+import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.LeaderboardSource
+import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.PermissionsResult
+import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.PermissionsType
+import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.SettingFieldName
+import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
+import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.SpeakSearchType
+import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.StudyBuddyTaskKind
+import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.TrainingSetting
+import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.WidgetAppOpenedSource
+import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.WordsCollectionsSourceKind
+import io.sentry.protocol.SentryStackFrame
+import java.util.List
+import java.util.Map
+import org.json.JSONObject
+interface MixpanelAnalyticsInput {
+
+    fun AB_TEST_ANDROID_PAYWALL_JAN_12_26(isNew: Boolean): Unit
+    fun ACHIEVEMENTS_SHARE_ACHIEVEMENT(kind: AchievementKind): Unit
+    fun ACHIEVEMENTS_SHARE_LOSCAR(courseName: String): Unit
+    fun ACHIEVEMENTS_SHARE_TODAY_COMPLETED(days: Int): Unit
+    fun ACHIEVEMENTS_VIEW_ACHIEVEMENT(source: Source, kind: AchievementKind, level: Int): Unit
+    fun ACHIEVEMENTS_VIEW_LOSCAR(source: Source, courseName: String): Unit
+    fun ACHIEVEMENTS_VIEW_PROGRESS_NESTED_AWARD_LIST(kind: AchievementKind): Unit
+    fun ACHIEVEMENTS_VIEW_PROGRESS_NESTED_LOSCAR_LIST(): Unit
+    fun ACHIEVEMENTS_VIEW_TODAY_COMPLETED(days: Int): Unit
+    fun ACHIEVEMENTS_VIEW_TODAY_COMPLETED_AWARD_PROGRESS_LIST(): Unit
+    fun AI_SPEAKING_RECOGNITION_TEST(recognitionModel: String, recognitionTime: Float, userRecordedAudioTime: Float, phraseReRecordRate: Float, maxRecognitionTime: Float, phraseAttempts: Int, phraseSent: Int, avgRecognitionPerAttempt: Float): Unit
+    fun APPLICATION_OPENED_NOTIFICATION(text: String): Unit
+    fun APPLICATION_PERMISSIONS(source: Source, type: PermissionsType, result: PermissionsResult): Unit
+    fun BUDDY_CLOSE(): Unit
+    fun BUDDY_HINT(source: StudyBuddyTaskKind): Unit
+    fun BUDDY_MISTAKE_DETAILS(): Unit
+    fun BUDDY_NEXT_PRACTICE(): Unit
+    fun BUDDY_OPEN(): Unit
+    fun BUDDY_PAUSE(source: StudyBuddyTaskKind): Unit
+    fun BUDDY_START_OVER(): Unit
+    fun BUDDY_START_PHRASES(): Unit
+    fun BUDDY_START_PRACTICE(): Unit
+    fun BUDDY_VIEW_RESULTS(): Unit
+    fun CHATS_FINISHED_TOPIC(partner: String, topic: String, level: String, quality: Float, source: Source): Unit
+    fun CHATS_PLAYED_RECORDED_PHRASE(partner: String, topic: String, level: String, phrase: String, mode: String): Unit
+    fun CHATS_STARTED_TOPIC(partner: String, topic: String, level: String, source: Source): Unit
+    fun CHATS_TAPPED_CLOSE(partner: String, topic: String, level: String): Unit
+    fun CHATS_TAPPED_CONTINUE(partner: String, topic: String, level: String): Unit
+    fun CHATS_TAPPED_EXERCISE_TRANSLATE(partner: String, topic: String, level: String, phrase: String): Unit
+    fun CHATS_TAPPED_FINISH(partner: String, topic: String, level: String, quality: Float): Unit
+    fun CHATS_TAPPED_LISTEN_MODE(): Unit
+    fun CHATS_TAPPED_NATIVE_PHRASE(partner: String, topic: String, level: String, phrase: String): Unit
+    fun CHATS_TAPPED_READ_MODE(): Unit
+    fun CHATS_TAPPED_START_OVER(partner: String, topic: String, level: String): Unit
+    fun CHATS_TAPPED_TRY_AGAIN_REWARD(partner: String, topic: String, level: String, quality: Float): Unit
+    fun EPISODE_FINISH(episodeName: String, courseName: String, actionMode: Boolean, quality: Int, source: Source): Unit
+    fun EPISODE_INFO_OPENED(courseName: String, episodeName: String, source: Source): Unit
+    fun EPISODE_START(episodeName: String, courseName: String, episodeMode: EpisodeMode, source: Source): Unit
+    fun EPISODE_TRAINING_SETTING(episodeName: String, courseName: String, segmentIndex: Int, trainingSetting: TrainingSetting): Unit
+    fun EPISODE_TRAINING_SETTING_OPENED(courseName: String, episodeName: String): Unit
+    fun EPISODE_VIDEO_SETTING_OPENED(courseName: String, episodeName: String): Unit
+    fun EPISODE_VIDEO_SPEED_CHANGED(courseName: String, episodeName: String, segmentIndex: Int, speed: Float): Unit
+    fun FAQ_QUESTION(): Unit
+    fun FAQ_TOPIC(topicId: Int): Unit
+    fun FAQ_VIEW(): Unit
+    fun FAVORITES_DELETE_WORD(favoriteId: Int): Unit
+    fun FAVORITES_VOICEOVER_TAPPED(favoriteId: Int): Unit
+    fun FAVORITES_WORDS_ADDED(props: JSONObject): Unit
+    fun FIRST_LAUNCH_AGE_SELECTED(id: Int, title: String): Unit
+    fun FIRST_LAUNCH_GOAL_SELECTED(goal: String): Unit
+    fun FIRST_LAUNCH_HOW_YOU_FIND_US_SELECTED(id: Int, title: String): Unit
+    fun FIRST_LAUNCH_LANGUAGE_SELECTED(language: String): Unit
+    fun FIRST_LAUNCH_LEVEL_SELECTED(level: String): Unit
+    fun FIRST_LAUNCH_NAME_SENT(): Unit
+    fun FIRST_LAUNCH_NOTIFICATIONS_TIME_SELECTED(time: String): Unit
+    fun FIRST_LAUNCH_REASON_OPTIONS_SELECTED(ids: List<Integer>): Unit
+    fun FIRST_LAUNCH_SKIP(): Unit
+    fun FIRST_LAUNCH_SOURCE_OPTIONS_SELECTED(ids: List<Integer>): Unit
+    fun FIRST_LAUNCH_START_PERSONALIZATION(): Unit
+    fun FIRST_LAUNCH_STRUGGLE_OPTIONS_SELECTED(chosenOptions: List<Integer>): Unit
+    fun FIRST_LAUNCH_TOPICS_SELECTED(topics: List<Integer>): Unit
+    fun GET_STARTED_TAPPED_CLOSE(): Unit
+    fun GET_STARTED_TAPPED_GET_STARTED(): Unit
+    fun GET_STARTED_TAPPED_SIGN_IN(): Unit
+    fun GET_STARTED_VIEW(): Unit
+    fun GRAMMAR_FEEDBACK_SHOWN(): Unit
+    fun GRAMMAR_LEVEL_CHANGE(level: String): Unit
+    fun GRAMMAR_PRESS_NEXT_PRACTICE(type: GrammarExerciseType): Unit
+    fun GRAMMAR_START_EXERCISES(): Unit
+    fun GRAMMAR_START_SPEAKING(): Unit
+    fun GRAMMAR_TAB_OPEN(): Unit
+    fun GRAMMAR_TEST_PRESS_CLOSE(): Unit
+    fun GRAMMAR_TEST_SKIP(): Unit
+    fun GRAMMAR_TEST_START(): Unit
+    fun GRAMMAR_TEST_VIEW_RESULT(cefrScore: String): Unit
+    fun GRAMMAR_VIEW_EXERCISES_RESULT(): Unit
+    fun GRAMMAR_VIEW_SPEAKING_MISTAKE_DETAILS(): Unit
+    fun GRAMMAR_VIEW_SPEAKING_RESULT(): Unit
+    fun GRAMMAR_VIEW_THEORY(source: GrammarExerciseSource): Unit
+    fun JOURNEY_SECTION_COMPLETED(): Unit
+    fun JOURNEY_SETTINGS_CLOSE_FULL_SCREEN(): Unit
+    fun JOURNEY_SETTINGS_DISABLED_KIND(kind: String): Unit
+    fun JOURNEY_SETTINGS_EXTENDED_FEEDBACK_MODAL(kind: String): Unit
+    fun JOURNEY_SETTINGS_OPEN_FULL_SCREEN(source: Source): Unit
+    fun JOURNEY_SETTINGS_SAVE_DISABLED_KINDS(kinds: List<String>): Unit
+    fun JOURNEY_TAB_OPENED(section: JourneySectionType): Unit
+    fun JOURNEY_UNIT_COMPLETED(): Unit
+    fun JOURNEY_VIEW_SECTION_LIST(): Unit
+    fun LEADERBOARD_FINISHED_WEEK_CLOSE(): Unit
+    fun LEADERBOARD_FINISHED_WEEK_VIEW(): Unit
+    fun LEADERBOARD_JOIN_CLOSE(): Unit
+    fun LEADERBOARD_JOIN_VIEW(source: LeaderboardSource): Unit
+    fun LEADERBOARD_TABLE_CLOSE(): Unit
+    fun LEADERBOARD_TABLE_VIEW(source: LeaderboardSource): Unit
+    fun LEADERBOARD_USER_INFO_CLOSE(): Unit
+    fun LEADERBOARD_USER_INFO_GENERATE_NAME(): Unit
+    fun LEADERBOARD_USER_INFO_SAVE(): Unit
+    fun LEADERBOARD_USER_INFO_VIEW(): Unit
+    fun LEXICAL_TEST_PRESS_CLOSE(): Unit
+    fun LEXICAL_TEST_SKIP(): Unit
+    fun LEXICAL_TEST_START(): Unit
+    fun LEXICAL_TEST_VIEW_RESULT(time: Int, correct: Int): Unit
+    fun ONBOARDING_COMPLETED(): Unit
+    fun ONBOARDING_SEEK(): Unit
+    fun ONBOARDING_STARTED(): Unit
+    fun PAYWALL_CLOSE(): Unit
+    fun PAYWALL_PRESS_PURCHASE(source: Source, type: String, duration: String): Unit
+    fun PAYWALL_PURCHASE_COMPLETED(source: Source, type: String, duration: String): Unit
+    fun PAYWALL_SCROLL(): Unit
+    fun PAYWALL_TAPPED_OPTION(source: Source, type: String, episodeName: String, duration: String, isRepeatTap: Boolean): Unit
+    fun PAYWALL_VIEW(source: Source, type: String, episodeName: String): Unit
+    fun PROGRESS_VIEW(): Unit
+    fun PRONUNCIATION_CLOSED(qualities: Map<String, Integer>, source: Source): Unit
+    fun PRONUNCIATION_DETAILS_NATIVE_LISTENED_SYMBOL(phrase: String, word: String, symbol: String): Unit
+    fun PRONUNCIATION_DETAILS_NATIVE_LISTENED_WORD(phrase: String, word: String): Unit
+    fun PRONUNCIATION_DETAILS_SCROLL_SYMBOL(phrase: String, word: String, fromSymbol: String, toSymbol: String): Unit
+    fun PRONUNCIATION_DETAILS_SCROLL_WORD(phrase: String, fromWord: String, toWord: String): Unit
+    fun PRONUNCIATION_DETAILS_VIEW(phrase: String): Unit
+    fun PRONUNCIATION_OPENED(phrases: List<String>, source: Source): Unit
+    fun PRONUNCIATION_RECORD_LISTENED(phrase: String): Unit
+    fun PRONUNCIATION_SCORE_CLOSE(episodeName: String): Unit
+    fun PRONUNCIATION_SCORE_LISTEN_SAMPLE(sampleKind: String): Unit
+    fun PRONUNCIATION_SCORE_SKIP(episodeName: String): Unit
+    fun PRONUNCIATION_SCORE_VIEW(courseName: String, episodeName: String, quality: Int): Unit
+    fun PRONUNCIATION_SCORE_VIEW_ADVANCED_METRICS(courseName: String, episodeName: String, intonation: Int, fluency: Int): Unit
+    fun PRONUNCIATION_TRANSLATION_VIEWED(phrase: String): Unit
+    fun RECENT_VIEW(): Unit
+    fun REVIEW_AUDIO_WAS_PROCESSED(episodeName: String, courseName: String, processingDuration: Float): Unit
+    fun REVIEW_FINISHED(episodeName: String, courseName: String, episodeMode: EpisodeMode, source: Source): Unit
+    fun REVIEW_STARTED(episodeName: String, courseName: String, episodeMode: EpisodeMode, source: Source): Unit
+    fun SETTINGS_CHANGED_ICON(iconId: Int): Unit
+    fun SETTINGS_LEVEL_SELECTED(level: String): Unit
+    fun SETTINGS_PRESS_FIELD(fieldName: SettingFieldName): Unit
+    fun SETTINGS_VIEW(): Unit
+    fun SPEAK_AI_CHATS_TOPIC_VIEW(id: Int): Unit
+    fun SPEAK_AI_CHATS_VIEW(): Unit
+    fun SPEAK_EXPERIENCES_COURSE_DETAILS(id: Int): Unit
+    fun SPEAK_EXPERIENCES_EPISODE_LIST(id: Int): Unit
+    fun SPEAK_EXPERIENCES_VIEW(): Unit
+    fun SPEAK_PRONUNCIATION_FILTER_RESET(): Unit
+    fun SPEAK_PRONUNCIATION_LEVEL_FILTER_APPLY(level: String): Unit
+    fun SPEAK_PRONUNCIATION_LEVEL_FILTER_VIEW(): Unit
+    fun SPEAK_PRONUNCIATION_TOPIC_FILTER_APPLY(topic: Int): Unit
+    fun SPEAK_PRONUNCIATION_TOPIC_FILTER_VIEW(): Unit
+    fun SPEAK_PRONUNCIATION_VIEW(): Unit
+    fun SPEAK_READING_CHATS_DIFFICULTY_APPLY(level: String): Unit
+    fun SPEAK_READING_CHATS_DIFFICULTY_VIEW(): Unit
+    fun SPEAK_READING_CHATS_PARTNER_TAP(id: Int): Unit
+    fun SPEAK_READING_CHATS_VIEW(): Unit
+    fun SPEAK_SEARCH_OPEN_SEARCH(): Unit
+    fun SPEAK_SEARCH_PRESS_SEARCH(searchText: String, type: SpeakSearchType): Unit
+    fun SPEAK_SEARCH_PRESS_SUGGESTION(searchText: String): Unit
+    fun SPEAK_SEARCH_RETURN_RESULT(topic: String, type: SpeakSearchType): Unit
+    fun SPEAK_SEARCH_START_PRACTICE(type: SpeakSearchType): Unit
+    fun SPEAK_VIEW(): Unit
+    fun TIPS_SEGMENT_FINISHED(tipName: String, episodeName: String, segmentIndex: Int, quality: Int, segmentText: String, recognizedText: String): Unit
+    fun VOCABULARY_TEST_COMPLETE(): Unit
+    fun VOCABULARY_TEST_SKIP(): Unit
+    fun VOCABULARY_TEST_START(): Unit
+    fun VOCABULARY_TEST_VIEW_RESULT(): Unit
+    fun WATCH_PACK_OPENED(packName: String): Unit
+    fun WATCH_TAB_OPENED(): Unit
+    fun WIDGET_ADD(source: Source): Unit
+    fun WIDGET_APP_OPENED(source: WidgetAppOpenedSource): Unit
+    fun WIDGET_SKIP(source: Source): Unit
+    fun WIDGET_WORD_SKIP(): Unit
+    fun WORDS_CHANGE_DAILY(difficulty: String, wordsCount: Int): Unit
+    fun WORDS_COLLECTIONS_ADD_WORD(kind: AddWordsCollectionKind): Unit
+    fun WORDS_COLLECTIONS_CLOSE_COLLECTION_EDITING(): Unit
+    fun WORDS_COLLECTIONS_SAVE_COLLECTION(): Unit
+    fun WORDS_COLLECTIONS_VIEW_COLLECTION_EDITING(isEditing: Boolean): Unit
+    fun WORDS_COLLECTIONS_VIEW_COLLECTION_LIST(source: WordsCollectionsSourceKind, isAdding: Boolean): Unit
+    fun WORDS_COLLECTIONS_VIEW_USER_COLLECTION(source: Source): Unit
+    fun WORDS_START_DAILY_PRACTICE(difficulty: String, wordsCount: Int, source: Source, type: String): Unit
+    fun WORDS_VIEW(): Unit
+    fun WORDS_VIEW_DAILY_PRACTICE_RESULT(difficulty: String, wordsCount: Int, source: Source, type: String): Unit
+    fun WORDS_VIEW_IN_PROGRESS_LIST(): Unit
+    fun WORDS_VIEW_LEARNED(): Unit
+    fun WORDS_VIEW_PACK(packName: String): Unit
+    fun setInactiveEvents(inactiveEvents: List<String>): Unit
+    fun setMixpanelEnabled(enabled: Boolean): Unit
 }

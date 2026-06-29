@@ -1,192 +1,189 @@
-package com.lolaspeak.lolaspeak.services.analytics.mixpanel.model;
+package com.lolaspeak.lolaspeak.services.analytics.mixpanel.model
 
-import kotlin.Metadata;
 
-/* compiled from: MixpanelEvent.kt */
-@Metadata(d1 = {"\u0000\u0015\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0002\b\u0003\n\u0002\u0010\u000e\n\u0003\b³\u0001\bÆ\u0002\u0018\u00002\u00020\u0001B\t\b\u0002¢\u0006\u0004\b\u0002\u0010\u0003R\u000e\u0010\u0004\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u0006\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u0007\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\b\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\t\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\n\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u000b\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\f\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\r\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u000e\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u000f\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u0010\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u0011\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u0012\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u0013\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u0014\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u0015\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u0016\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u0017\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u0018\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u0019\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u001a\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u001b\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u001c\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u001d\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u001e\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u001f\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010 \u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010!\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\"\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010#\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010$\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010%\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010&\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010'\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010(\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010)\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010*\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010+\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010,\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010-\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010.\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010/\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u00100\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u00101\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u00102\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u00103\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u00104\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u00105\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u00106\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u00107\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u00108\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u00109\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010:\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010;\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010<\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010=\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010>\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010?\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010@\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010A\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010B\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010C\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010D\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010E\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010F\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010G\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010H\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010I\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010J\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010K\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010L\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010M\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010N\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010O\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010P\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010Q\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010R\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010S\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010T\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010U\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010V\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010W\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010X\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010Y\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010Z\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010[\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\\\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010]\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010^\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010_\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010`\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010a\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010b\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010c\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010d\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010e\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010f\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010g\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010h\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010i\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010j\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010k\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010l\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010m\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010n\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010o\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010p\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010q\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010r\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010s\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010t\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010u\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010v\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010w\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010x\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010y\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010z\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010{\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010|\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010}\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010~\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000e\u0010\u007f\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0080\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0081\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0082\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0083\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0084\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0085\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0086\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0087\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0088\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0089\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u008a\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u008b\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u008c\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u008d\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u008e\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u008f\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0090\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0091\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0092\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0093\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0094\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0095\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0096\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0097\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0098\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u0099\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u009a\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u009b\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u009c\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u009d\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u009e\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u009f\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010 \u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010¡\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010¢\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010£\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010¤\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010¥\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010¦\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010§\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010¨\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010©\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010ª\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010«\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010¬\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010\u00ad\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010®\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010¯\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010°\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010±\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010²\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010³\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010´\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010µ\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010¶\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000R\u000f\u0010·\u0001\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000¨\u0006¸\u0001"}, d2 = {"Lcom/lolaspeak/lolaspeak/services/analytics/mixpanel/model/MixpanelEvent;", "", "<init>", "()V", "APPLICATION_PERMISSIONS", "", "ONBOARDING_STARTED", "ONBOARDING_SEEK", "ONBOARDING_COMPLETED", "EPISODE_START", "EPISODE_TRAINING_SETTING", "EPISODE_FINISH", "REVIEW_STARTED", "REVIEW_FINISHED", "REVIEW_AUDIO_WAS_PROCESSED", "PAYWALL_VIEW", "PAYWALL_PRESS_PURCHASE", "PAYWALL_PURCHASE_COMPLETED", "PAYWALL_TAPPED_OPTION", "PAYWALL_CLOSE", "PAYWALL_SCROLL", "SETTINGS_PRESS_FIELD", "FIRST_LAUNCH_LANGUAGE_SELECTED", "FIRST_LAUNCH_LEVEL_SELECTED", "FIRST_LAUNCH_TOPICS_SELECTED", "FIRST_LAUNCH_SOURCE_OPTIONS_SELECTED", "FIRST_LAUNCH_REASON_OPTIONS_SELECTED", "FIRST_LAUNCH_HOW_YOU_FIND_US_SELECTED", "FIRST_LAUNCH_AGE_SELECTED", "FIRST_LAUNCH_NAME_SENT", "FIRST_LAUNCH_SKIP", "FIRST_LAUNCH_GOAL_SELECTED", "FIRST_LAUNCH_NOTIFICATIONS_TIME_SELECTED", "FIRST_LAUNCH_STRUGGLE_OPTIONS_SELECTED", "FIRST_LAUNCH_START_PERSONALIZATION", "EPISODE_INFO_OPENED", "TIPS_SEGMENT_FINISHED", "EPISODE_VIDEO_SPEED_CHANGED", "EPISODE_VIDEO_SETTING_OPENED", "EPISODE_TRAINING_SETTING_OPENED", "APPLICATION_OPENED_NOTIFICATION", "JOURNEY_TAB_OPENED", "JOURNEY_UNIT_COMPLETED", "JOURNEY_SECTION_COMPLETED", "JOURNEY_VIEW_SECTION_LIST", "PRONUNCIATION_OPENED", "PRONUNCIATION_CLOSED", "PRONUNCIATION_RECORD_LISTENED", "PRONUNCIATION_TRANSLATION_VIEWED", "PRONUNCIATION_SCORE_VIEW", "PRONUNCIATION_SCORE_VIEW_ADVANCED_METRICS", "PRONUNCIATION_SCORE_LISTEN_SAMPLE", "PRONUNCIATION_SCORE_CLOSE", "PRONUNCIATION_SCORE_SKIP", "WATCH_TAB_OPENED", "WATCH_PACK_OPENED", "RECENT_VIEW", "ACHIEVEMENTS_VIEW_TODAY_COMPLETED", "ACHIEVEMENTS_SHARE_TODAY_COMPLETED", "ACHIEVEMENTS_VIEW_ACHIEVEMENT", "ACHIEVEMENTS_VIEW_LOSCAR", "ACHIEVEMENTS_SHARE_ACHIEVEMENT", "ACHIEVEMENTS_SHARE_LOSCAR", "ACHIEVEMENTS_VIEW_TODAY_COMPLETED_AWARD_PROGRESS_LIST", "ACHIEVEMENTS_VIEW_PROGRESS_NESTED_AWARD_LIST", "ACHIEVEMENTS_VIEW_PROGRESS_NESTED_LOSCAR_LIST", "PROGRESS_VIEW", "SETTINGS_VIEW", "CHATS_STARTED_TOPIC", "CHATS_FINISHED_TOPIC", "CHATS_PLAYED_RECORDED_PHRASE", "CHATS_TAPPED_FINISH", "CHATS_TAPPED_CONTINUE", "CHATS_TAPPED_START_OVER", "CHATS_TAPPED_CLOSE", "CHATS_TAPPED_NATIVE_PHRASE", "CHATS_TAPPED_EXERCISE_TRANSLATE", "CHATS_TAPPED_TRY_AGAIN_REWARD", "CHATS_TAPPED_READ_MODE", "CHATS_TAPPED_LISTEN_MODE", "PRONUNCIATION_DETAILS_VIEW", "PRONUNCIATION_DETAILS_NATIVE_LISTENED_WORD", "PRONUNCIATION_DETAILS_SCROLL_WORD", "PRONUNCIATION_DETAILS_NATIVE_LISTENED_SYMBOL", "PRONUNCIATION_DETAILS_SCROLL_SYMBOL", "SETTINGS_CHANGED_ICON", "SETTINGS_LEVEL_SELECTED", "FAVORITES_DELETE_WORD", "FAVORITES_VOICEOVER_TAPPED", "FAVORITES_WORDS_ADDED", "FAQ_VIEW", "FAQ_TOPIC", "FAQ_QUESTION", "WORDS_VIEW", "WORDS_START_DAILY_PRACTICE", "WORDS_VIEW_PACK", "WORDS_VIEW_IN_PROGRESS_LIST", "WORDS_VIEW_LEARNED", "WORDS_CHANGE_DAILY", "WORDS_VIEW_DAILY_PRACTICE_RESULT", "WIDGET_ADD", "WIDGET_SKIP", "WIDGET_APP_OPENED", "WIDGET_WORD_SKIP", "VOCABULARY_TEST_START", "VOCABULARY_TEST_SKIP", "VOCABULARY_TEST_VIEW_RESULT", "VOCABULARY_TEST_COMPLETE", "GRAMMAR_TEST_START", "GRAMMAR_TEST_SKIP", "GRAMMAR_TEST_VIEW_RESULT", "GRAMMAR_TEST_PRESS_CLOSE", "LEXICAL_TEST_START", "LEXICAL_TEST_SKIP", "LEXICAL_TEST_VIEW_RESULT", "LEXICAL_TEST_PRESS_CLOSE", "SPEAK_VIEW", "SPEAK_AI_CHATS_VIEW", "SPEAK_AI_CHATS_TOPIC_VIEW", "SPEAK_EXPERIENCES_VIEW", "SPEAK_EXPERIENCES_EPISODE_LIST", "SPEAK_EXPERIENCES_COURSE_DETAILS", "SPEAK_PRONUNCIATION_VIEW", "SPEAK_PRONUNCIATION_LEVEL_FILTER_VIEW", "SPEAK_PRONUNCIATION_LEVEL_FILTER_APPLY", "SPEAK_PRONUNCIATION_TOPIC_FILTER_VIEW", "SPEAK_PRONUNCIATION_TOPIC_FILTER_APPLY", "SPEAK_PRONUNCIATION_FILTER_RESET", "SPEAK_READING_CHATS_VIEW", "SPEAK_READING_CHATS_PARTNER_TAP", "SPEAK_READING_CHATS_DIFFICULTY_VIEW", "SPEAK_READING_CHATS_DIFFICULTY_APPLY", "SPEAK_SEARCH_OPEN_SEARCH", "SPEAK_SEARCH_PRESS_SEARCH", "SPEAK_SEARCH_RETURN_RESULT", "SPEAK_SEARCH_START_PRACTICE", "SPEAK_SEARCH_PRESS_SUGGESTION", "JOURNEY_SETTINGS_EXTENDED_FEEDBACK_MODAL", "JOURNEY_SETTINGS_DISABLED_KIND", "JOURNEY_SETTINGS_OPEN_FULL_SCREEN", "JOURNEY_SETTINGS_CLOSE_FULL_SCREEN", "JOURNEY_SETTINGS_SAVE_DISABLED_KINDS", "WORDS_COLLECTIONS_VIEW_COLLECTION_LIST", "WORDS_COLLECTIONS_VIEW_COLLECTION_EDITING", "WORDS_COLLECTIONS_CLOSE_COLLECTION_EDITING", "WORDS_COLLECTIONS_SAVE_COLLECTION", "WORDS_COLLECTIONS_VIEW_USER_COLLECTION", "WORDS_COLLECTIONS_ADD_WORD", "GET_STARTED_VIEW", "GET_STARTED_TAPPED_GET_STARTED", "GET_STARTED_TAPPED_SIGN_IN", "GET_STARTED_TAPPED_CLOSE", "LEADERBOARD_FINISHED_WEEK_VIEW", "LEADERBOARD_FINISHED_WEEK_CLOSE", "LEADERBOARD_JOIN_VIEW", "LEADERBOARD_JOIN_CLOSE", "LEADERBOARD_TABLE_VIEW", "LEADERBOARD_TABLE_CLOSE", "LEADERBOARD_USER_INFO_VIEW", "LEADERBOARD_USER_INFO_CLOSE", "LEADERBOARD_USER_INFO_GENERATE_NAME", "LEADERBOARD_USER_INFO_SAVE", "BUDDY_OPEN", "BUDDY_CLOSE", "BUDDY_START_PRACTICE", "BUDDY_START_PHRASES", "BUDDY_HINT", "BUDDY_PAUSE", "BUDDY_MISTAKE_DETAILS", "BUDDY_VIEW_RESULTS", "BUDDY_NEXT_PRACTICE", "BUDDY_START_OVER", "GRAMMAR_TAB_OPEN", "GRAMMAR_VIEW_THEORY", "GRAMMAR_START_EXERCISES", "GRAMMAR_VIEW_EXERCISES_RESULT", "GRAMMAR_START_SPEAKING", "GRAMMAR_VIEW_SPEAKING_MISTAKE_DETAILS", "GRAMMAR_VIEW_SPEAKING_RESULT", "GRAMMAR_PRESS_NEXT_PRACTICE", "GRAMMAR_FEEDBACK_SHOWN", "GRAMMAR_LEVEL_CHANGE", "AB_TEST_ANDROID_PAYWALL_JAN_12_26", "AI_SPEAKING_RECOGNITION_TEST", "app_lolaspeakProdRelease"}, k = 1, mv = {2, 2, 0}, xi = 48)
-/* loaded from: classes5.dex */
-public final class MixpanelEvent {
-    public static final String AB_TEST_ANDROID_PAYWALL_JAN_12_26 = "AB Test Android: Paywall Jan 12 26";
-    public static final String ACHIEVEMENTS_SHARE_ACHIEVEMENT = "Achievements: Share Achievement";
-    public static final String ACHIEVEMENTS_SHARE_LOSCAR = "Achievements: Share Loscar";
-    public static final String ACHIEVEMENTS_SHARE_TODAY_COMPLETED = "Achievements: Share Today Completed";
-    public static final String ACHIEVEMENTS_VIEW_ACHIEVEMENT = "Achievements: View Achievement";
-    public static final String ACHIEVEMENTS_VIEW_LOSCAR = "Achievements: View Loscar";
-    public static final String ACHIEVEMENTS_VIEW_PROGRESS_NESTED_AWARD_LIST = "Achievements: View Progress Nested Award List";
-    public static final String ACHIEVEMENTS_VIEW_PROGRESS_NESTED_LOSCAR_LIST = "Achievements: View Progress Nested Loscar List";
-    public static final String ACHIEVEMENTS_VIEW_TODAY_COMPLETED = "Achievements: View Today Completed";
-    public static final String ACHIEVEMENTS_VIEW_TODAY_COMPLETED_AWARD_PROGRESS_LIST = "Achievements: View Today Completed Award Progress List";
-    public static final String AI_SPEAKING_RECOGNITION_TEST = "AI Speaking: Recognition Test";
-    public static final String APPLICATION_OPENED_NOTIFICATION = "Application: Opened Notification";
-    public static final String APPLICATION_PERMISSIONS = "Application: Permissions";
-    public static final String BUDDY_CLOSE = "Buddy: Close";
-    public static final String BUDDY_HINT = "Buddy: Hint";
-    public static final String BUDDY_MISTAKE_DETAILS = "Buddy: Mistake Details";
-    public static final String BUDDY_NEXT_PRACTICE = "Buddy: Next Practice";
-    public static final String BUDDY_OPEN = "Buddy: Open";
-    public static final String BUDDY_PAUSE = "Buddy: Pause";
-    public static final String BUDDY_START_OVER = "Buddy: Start Over";
-    public static final String BUDDY_START_PHRASES = "Buddy: Start Phrases";
-    public static final String BUDDY_START_PRACTICE = "Buddy: Start Practice";
-    public static final String BUDDY_VIEW_RESULTS = "Buddy: View Results";
-    public static final String CHATS_FINISHED_TOPIC = "Chats: Finished Topic";
-    public static final String CHATS_PLAYED_RECORDED_PHRASE = "Chats: Played Recorded Phrase";
-    public static final String CHATS_STARTED_TOPIC = "Chats: Started Topic";
-    public static final String CHATS_TAPPED_CLOSE = "Chats: Tapped Close";
-    public static final String CHATS_TAPPED_CONTINUE = "Chats: Tapped Continue";
-    public static final String CHATS_TAPPED_EXERCISE_TRANSLATE = "Chats: Tapped Exercise Translate";
-    public static final String CHATS_TAPPED_FINISH = "Chats: Tapped Finish";
-    public static final String CHATS_TAPPED_LISTEN_MODE = "Chats: Tapped listen mode";
-    public static final String CHATS_TAPPED_NATIVE_PHRASE = "Chats: Tapped Native Phrase";
-    public static final String CHATS_TAPPED_READ_MODE = "Chats: Tapped read mode";
-    public static final String CHATS_TAPPED_START_OVER = "Chats: Tapped Start Over";
-    public static final String CHATS_TAPPED_TRY_AGAIN_REWARD = "Chats: Tapped Try Again Reward";
-    public static final String EPISODE_FINISH = "Episode: Finish";
-    public static final String EPISODE_INFO_OPENED = "Episode: Info Opened";
-    public static final String EPISODE_START = "Episode: Start";
-    public static final String EPISODE_TRAINING_SETTING = "Episode: TrainingSetting";
-    public static final String EPISODE_TRAINING_SETTING_OPENED = "Episode: Training Settings Opened";
-    public static final String EPISODE_VIDEO_SETTING_OPENED = "Episode: Video Settings Opened";
-    public static final String EPISODE_VIDEO_SPEED_CHANGED = "Episode: Video Speed Changed";
-    public static final String FAQ_QUESTION = "FAQ: Question";
-    public static final String FAQ_TOPIC = "FAQ: Topic";
-    public static final String FAQ_VIEW = "FAQ: View";
-    public static final String FAVORITES_DELETE_WORD = "Favorites: Delete Word";
-    public static final String FAVORITES_VOICEOVER_TAPPED = "Favorites: Voiceover Tapped";
-    public static final String FAVORITES_WORDS_ADDED = "Favorites: Words Added";
-    public static final String FIRST_LAUNCH_AGE_SELECTED = "First Launch: Age Selected";
-    public static final String FIRST_LAUNCH_GOAL_SELECTED = "First Launch: Goal Selected";
-    public static final String FIRST_LAUNCH_HOW_YOU_FIND_US_SELECTED = "First Launch: How You Find Us Selected";
-    public static final String FIRST_LAUNCH_LANGUAGE_SELECTED = "First Launch: Language Selected";
-    public static final String FIRST_LAUNCH_LEVEL_SELECTED = "First Launch: Level Selected";
-    public static final String FIRST_LAUNCH_NAME_SENT = "First Launch: Name Sent";
-    public static final String FIRST_LAUNCH_NOTIFICATIONS_TIME_SELECTED = "First Launch: Notifications Time Selected";
-    public static final String FIRST_LAUNCH_REASON_OPTIONS_SELECTED = "First Launch: Reason Options Selected";
-    public static final String FIRST_LAUNCH_SKIP = "First Launch: Skip";
-    public static final String FIRST_LAUNCH_SOURCE_OPTIONS_SELECTED = "First Launch: Source Options Selected";
-    public static final String FIRST_LAUNCH_START_PERSONALIZATION = "First Launch: Start Personalization";
-    public static final String FIRST_LAUNCH_STRUGGLE_OPTIONS_SELECTED = "First Launch: Struggle Options Selected";
-    public static final String FIRST_LAUNCH_TOPICS_SELECTED = "First Launch: Topics Selected";
-    public static final String GET_STARTED_TAPPED_CLOSE = "Get Started: Tapped Close";
-    public static final String GET_STARTED_TAPPED_GET_STARTED = "Get Started: Tapped Get Started";
-    public static final String GET_STARTED_TAPPED_SIGN_IN = "Get Started: Tapped Sign In";
-    public static final String GET_STARTED_VIEW = "Get Started: View";
-    public static final String GRAMMAR_FEEDBACK_SHOWN = "Grammar: Feedback Shown";
-    public static final String GRAMMAR_LEVEL_CHANGE = "Grammar: Level Change";
-    public static final String GRAMMAR_PRESS_NEXT_PRACTICE = "Grammar: Press Next Practice";
-    public static final String GRAMMAR_START_EXERCISES = "Grammar: Start Exercises";
-    public static final String GRAMMAR_START_SPEAKING = "Grammar: Start Speaking";
-    public static final String GRAMMAR_TAB_OPEN = "Grammar: Tab Open";
-    public static final String GRAMMAR_TEST_PRESS_CLOSE = "Grammar Test: Press Close";
-    public static final String GRAMMAR_TEST_SKIP = "Grammar Test: Skip";
-    public static final String GRAMMAR_TEST_START = "Grammar Test: Start";
-    public static final String GRAMMAR_TEST_VIEW_RESULT = "Grammar Test: View Result";
-    public static final String GRAMMAR_VIEW_EXERCISES_RESULT = "Grammar: View Exercises Result";
-    public static final String GRAMMAR_VIEW_SPEAKING_MISTAKE_DETAILS = "Grammar: View Speaking Mistake Details";
-    public static final String GRAMMAR_VIEW_SPEAKING_RESULT = "Grammar: View Speaking Result";
-    public static final String GRAMMAR_VIEW_THEORY = "Grammar: View Theory";
-    public static final MixpanelEvent INSTANCE = new MixpanelEvent();
-    public static final String JOURNEY_SECTION_COMPLETED = "Journey: Section Completed";
-    public static final String JOURNEY_SETTINGS_CLOSE_FULL_SCREEN = "Journey Settings: Close Full Screen";
-    public static final String JOURNEY_SETTINGS_DISABLED_KIND = "Journey Settings: Disabled Kind";
-    public static final String JOURNEY_SETTINGS_EXTENDED_FEEDBACK_MODAL = "Journey Settings: Extended Feedback Modal";
-    public static final String JOURNEY_SETTINGS_OPEN_FULL_SCREEN = "Journey Settings: Open Full Screen";
-    public static final String JOURNEY_SETTINGS_SAVE_DISABLED_KINDS = "Journey Settings: Save Disabled Kinds";
-    public static final String JOURNEY_TAB_OPENED = "Journey: Tab Opened";
-    public static final String JOURNEY_UNIT_COMPLETED = "Journey: Unit Completed";
-    public static final String JOURNEY_VIEW_SECTION_LIST = "Journey: View Section List";
-    public static final String LEADERBOARD_FINISHED_WEEK_CLOSE = "Leaderboard Finished Week: Close";
-    public static final String LEADERBOARD_FINISHED_WEEK_VIEW = "Leaderboard Finished Week: View";
-    public static final String LEADERBOARD_JOIN_CLOSE = "Leaderboard Join: Close";
-    public static final String LEADERBOARD_JOIN_VIEW = "Leaderboard Join: View";
-    public static final String LEADERBOARD_TABLE_CLOSE = "Leaderboard Table: Close";
-    public static final String LEADERBOARD_TABLE_VIEW = "Leaderboard Table: View";
-    public static final String LEADERBOARD_USER_INFO_CLOSE = "Leaderboard User Info: Close";
-    public static final String LEADERBOARD_USER_INFO_GENERATE_NAME = "Leaderboard User Info: Generate Name";
-    public static final String LEADERBOARD_USER_INFO_SAVE = "Leaderboard User Info: Save";
-    public static final String LEADERBOARD_USER_INFO_VIEW = "Leaderboard User Info: View";
-    public static final String LEXICAL_TEST_PRESS_CLOSE = "Lexical Test: Press Close";
-    public static final String LEXICAL_TEST_SKIP = "Lexical Test: Skip";
-    public static final String LEXICAL_TEST_START = "Lexical Test: Start";
-    public static final String LEXICAL_TEST_VIEW_RESULT = "Lexical Test: View Result";
-    public static final String ONBOARDING_COMPLETED = "Onboarding: Completed";
-    public static final String ONBOARDING_SEEK = "Onboarding: Seek";
-    public static final String ONBOARDING_STARTED = "Onboarding: Started";
-    public static final String PAYWALL_CLOSE = "Paywall: Close";
-    public static final String PAYWALL_PRESS_PURCHASE = "Paywall: Press Purchase";
-    public static final String PAYWALL_PURCHASE_COMPLETED = "Paywall: Purchase Completed";
-    public static final String PAYWALL_SCROLL = "Paywall: Scroll";
-    public static final String PAYWALL_TAPPED_OPTION = "Paywall: Tapped Option";
-    public static final String PAYWALL_VIEW = "Paywall: View";
-    public static final String PROGRESS_VIEW = "Progress: View";
-    public static final String PRONUNCIATION_CLOSED = "Pronunciation: Closed";
-    public static final String PRONUNCIATION_DETAILS_NATIVE_LISTENED_SYMBOL = "Pronunciation Details: Native Listened Symbol";
-    public static final String PRONUNCIATION_DETAILS_NATIVE_LISTENED_WORD = "Pronunciation Details: Native Listened Word";
-    public static final String PRONUNCIATION_DETAILS_SCROLL_SYMBOL = "Pronunciation Details: Scroll Symbol";
-    public static final String PRONUNCIATION_DETAILS_SCROLL_WORD = "Pronunciation Details: Scroll Word";
-    public static final String PRONUNCIATION_DETAILS_VIEW = "Pronunciation Details: View";
-    public static final String PRONUNCIATION_OPENED = "Pronunciation: Opened";
-    public static final String PRONUNCIATION_RECORD_LISTENED = "Pronunciation: Record Listened";
-    public static final String PRONUNCIATION_SCORE_CLOSE = "Pronunciation Score: Close";
-    public static final String PRONUNCIATION_SCORE_LISTEN_SAMPLE = "Pronunciation Score: Listen Sample";
-    public static final String PRONUNCIATION_SCORE_SKIP = "Pronunciation Score: Skip";
-    public static final String PRONUNCIATION_SCORE_VIEW = "Pronunciation Score: View";
-    public static final String PRONUNCIATION_SCORE_VIEW_ADVANCED_METRICS = "Pronunciation Score: View Advanced Metrics";
-    public static final String PRONUNCIATION_TRANSLATION_VIEWED = "Pronunciation: Translation Viewed";
-    public static final String RECENT_VIEW = "Recent: View";
-    public static final String REVIEW_AUDIO_WAS_PROCESSED = "Review: Audio Was Processed";
-    public static final String REVIEW_FINISHED = "Review: Finish";
-    public static final String REVIEW_STARTED = "Review: Started";
-    public static final String SETTINGS_CHANGED_ICON = "Settings: Changed Icon";
-    public static final String SETTINGS_LEVEL_SELECTED = "Settings: Level Selected";
-    public static final String SETTINGS_PRESS_FIELD = "Settings: Press field";
-    public static final String SETTINGS_VIEW = "Settings: View";
-    public static final String SPEAK_AI_CHATS_TOPIC_VIEW = "Speak AI Chats: Topic View";
-    public static final String SPEAK_AI_CHATS_VIEW = "Speak AI Chats: View";
-    public static final String SPEAK_EXPERIENCES_COURSE_DETAILS = "Speak Experiences: Course Details";
-    public static final String SPEAK_EXPERIENCES_EPISODE_LIST = "Speak Experiences: Episode List";
-    public static final String SPEAK_EXPERIENCES_VIEW = "Speak Experiences: View";
-    public static final String SPEAK_PRONUNCIATION_FILTER_RESET = "Speak Pronunciation: Filter Reset";
-    public static final String SPEAK_PRONUNCIATION_LEVEL_FILTER_APPLY = "Speak Pronunciation: Level Filter Apply";
-    public static final String SPEAK_PRONUNCIATION_LEVEL_FILTER_VIEW = "Speak Pronunciation: Level Filter View";
-    public static final String SPEAK_PRONUNCIATION_TOPIC_FILTER_APPLY = "Speak Pronunciation: Topic Filter Apply";
-    public static final String SPEAK_PRONUNCIATION_TOPIC_FILTER_VIEW = "Speak Pronunciation: Topic Filter View";
-    public static final String SPEAK_PRONUNCIATION_VIEW = "Speak Pronunciation: View";
-    public static final String SPEAK_READING_CHATS_DIFFICULTY_APPLY = "Speak Reading Chats: Difficulty Apply";
-    public static final String SPEAK_READING_CHATS_DIFFICULTY_VIEW = "Speak Reading Chats: Difficulty View";
-    public static final String SPEAK_READING_CHATS_PARTNER_TAP = "Speak Reading Chats: Partner Tap";
-    public static final String SPEAK_READING_CHATS_VIEW = "Speak Reading Chats: View";
-    public static final String SPEAK_SEARCH_OPEN_SEARCH = "Speak Search: Open Search";
-    public static final String SPEAK_SEARCH_PRESS_SEARCH = "Speak Search: Press Search";
-    public static final String SPEAK_SEARCH_PRESS_SUGGESTION = "Speak Search: Press Suggestion";
-    public static final String SPEAK_SEARCH_RETURN_RESULT = "Speak Search: Return Result";
-    public static final String SPEAK_SEARCH_START_PRACTICE = "Speak Search: Start Practice";
-    public static final String SPEAK_VIEW = "Speak: View";
-    public static final String TIPS_SEGMENT_FINISHED = "Tips: Segment Finished";
-    public static final String VOCABULARY_TEST_COMPLETE = "Vocabulary Test: Complete";
-    public static final String VOCABULARY_TEST_SKIP = "Vocabulary Test: Skip";
-    public static final String VOCABULARY_TEST_START = "Vocabulary Test: Start";
-    public static final String VOCABULARY_TEST_VIEW_RESULT = "Vocabulary Test: View Result";
-    public static final String WATCH_PACK_OPENED = "Watch: Pack Opened";
-    public static final String WATCH_TAB_OPENED = "Watch: Tab Opened";
-    public static final String WIDGET_ADD = "Widget: Add";
-    public static final String WIDGET_APP_OPENED = "Widget: App Opened";
-    public static final String WIDGET_SKIP = "Widget: Skip";
-    public static final String WIDGET_WORD_SKIP = "Widget: Word skip";
-    public static final String WORDS_CHANGE_DAILY = "Words: Change Daily";
-    public static final String WORDS_COLLECTIONS_ADD_WORD = "Words Collections: Add Word";
-    public static final String WORDS_COLLECTIONS_CLOSE_COLLECTION_EDITING = "Words Collections: Close Collection Editing";
-    public static final String WORDS_COLLECTIONS_SAVE_COLLECTION = "Words Collections: Save Collection";
-    public static final String WORDS_COLLECTIONS_VIEW_COLLECTION_EDITING = "Words Collections: View Collection Editing";
-    public static final String WORDS_COLLECTIONS_VIEW_COLLECTION_LIST = "Words Collections: View Collection List";
-    public static final String WORDS_COLLECTIONS_VIEW_USER_COLLECTION = "Words Collections: View User Collection";
-    public static final String WORDS_START_DAILY_PRACTICE = "Words: Start Daily Practice";
-    public static final String WORDS_VIEW = "Words: View";
-    public static final String WORDS_VIEW_DAILY_PRACTICE_RESULT = "Words: View Daily Practice Result";
-    public static final String WORDS_VIEW_IN_PROGRESS_LIST = "Words: View In Progress List";
-    public static final String WORDS_VIEW_LEARNED = "Words: View Learned";
-    public static final String WORDS_VIEW_PACK = "Words: View Pack";
 
-    private MixpanelEvent() {
+object MixpanelEvent {
+    private var d2: ,
+    private var k: ,
+    private val ACHIEVEMENTS_SHARE_ACHIEVEMENT: String
+    private val ACHIEVEMENTS_SHARE_LOSCAR: String
+    private val ACHIEVEMENTS_SHARE_TODAY_COMPLETED: String
+    private val ACHIEVEMENTS_VIEW_ACHIEVEMENT: String
+    private val ACHIEVEMENTS_VIEW_LOSCAR: String
+    private val ACHIEVEMENTS_VIEW_PROGRESS_NESTED_AWARD_LIST: String
+    private val ACHIEVEMENTS_VIEW_PROGRESS_NESTED_LOSCAR_LIST: String
+    private val ACHIEVEMENTS_VIEW_TODAY_COMPLETED: String
+    private val ACHIEVEMENTS_VIEW_TODAY_COMPLETED_AWARD_PROGRESS_LIST: String
+    private val AI_SPEAKING_RECOGNITION_TEST: String
+    private val APPLICATION_OPENED_NOTIFICATION: String
+    private val APPLICATION_PERMISSIONS: String
+    private val BUDDY_CLOSE: String
+    private val BUDDY_HINT: String
+    private val BUDDY_MISTAKE_DETAILS: String
+    private val BUDDY_NEXT_PRACTICE: String
+    private val BUDDY_OPEN: String
+    private val BUDDY_PAUSE: String
+    private val BUDDY_START_OVER: String
+    private val BUDDY_START_PHRASES: String
+    private val BUDDY_START_PRACTICE: String
+    private val BUDDY_VIEW_RESULTS: String
+    private val CHATS_FINISHED_TOPIC: String
+    private val CHATS_PLAYED_RECORDED_PHRASE: String
+    private val CHATS_STARTED_TOPIC: String
+    private val CHATS_TAPPED_CLOSE: String
+    private val CHATS_TAPPED_CONTINUE: String
+    private val CHATS_TAPPED_EXERCISE_TRANSLATE: String
+    private val CHATS_TAPPED_FINISH: String
+    private val CHATS_TAPPED_LISTEN_MODE: String
+    private val CHATS_TAPPED_NATIVE_PHRASE: String
+    private val CHATS_TAPPED_READ_MODE: String
+    private val CHATS_TAPPED_START_OVER: String
+    private val CHATS_TAPPED_TRY_AGAIN_REWARD: String
+    private val EPISODE_FINISH: String
+    private val EPISODE_INFO_OPENED: String
+    private val EPISODE_START: String
+    private val EPISODE_TRAINING_SETTING: String
+    private val EPISODE_TRAINING_SETTING_OPENED: String
+    private val EPISODE_VIDEO_SETTING_OPENED: String
+    private val EPISODE_VIDEO_SPEED_CHANGED: String
+    private val FAQ_QUESTION: String
+    private val FAQ_TOPIC: String
+    private val FAQ_VIEW: String
+    private val FAVORITES_DELETE_WORD: String
+    private val FAVORITES_VOICEOVER_TAPPED: String
+    private val FAVORITES_WORDS_ADDED: String
+    private val FIRST_LAUNCH_AGE_SELECTED: String
+    private val FIRST_LAUNCH_GOAL_SELECTED: String
+    private val FIRST_LAUNCH_HOW_YOU_FIND_US_SELECTED: String
+    private val FIRST_LAUNCH_LANGUAGE_SELECTED: String
+    private val FIRST_LAUNCH_LEVEL_SELECTED: String
+    private val FIRST_LAUNCH_NAME_SENT: String
+    private val FIRST_LAUNCH_NOTIFICATIONS_TIME_SELECTED: String
+    private val FIRST_LAUNCH_REASON_OPTIONS_SELECTED: String
+    private val FIRST_LAUNCH_SKIP: String
+    private val FIRST_LAUNCH_SOURCE_OPTIONS_SELECTED: String
+    private val FIRST_LAUNCH_START_PERSONALIZATION: String
+    private val FIRST_LAUNCH_STRUGGLE_OPTIONS_SELECTED: String
+    private val FIRST_LAUNCH_TOPICS_SELECTED: String
+    private val GET_STARTED_TAPPED_CLOSE: String
+    private val GET_STARTED_TAPPED_GET_STARTED: String
+    private val GET_STARTED_TAPPED_SIGN_IN: String
+    private val GET_STARTED_VIEW: String
+    private val GRAMMAR_FEEDBACK_SHOWN: String
+    private val GRAMMAR_LEVEL_CHANGE: String
+    private val GRAMMAR_PRESS_NEXT_PRACTICE: String
+    private val GRAMMAR_START_EXERCISES: String
+    private val GRAMMAR_START_SPEAKING: String
+    private val GRAMMAR_TAB_OPEN: String
+    private val GRAMMAR_TEST_PRESS_CLOSE: String
+    private val GRAMMAR_TEST_SKIP: String
+    private val GRAMMAR_TEST_START: String
+    private val GRAMMAR_TEST_VIEW_RESULT: String
+    private val GRAMMAR_VIEW_EXERCISES_RESULT: String
+    private val GRAMMAR_VIEW_SPEAKING_MISTAKE_DETAILS: String
+    private val GRAMMAR_VIEW_SPEAKING_RESULT: String
+    private val GRAMMAR_VIEW_THEORY: String
+    private val JOURNEY_SECTION_COMPLETED: String
+    private val JOURNEY_SETTINGS_CLOSE_FULL_SCREEN: String
+    private val JOURNEY_SETTINGS_DISABLED_KIND: String
+    private val JOURNEY_SETTINGS_EXTENDED_FEEDBACK_MODAL: String
+    private val JOURNEY_SETTINGS_OPEN_FULL_SCREEN: String
+    private val JOURNEY_SETTINGS_SAVE_DISABLED_KINDS: String
+    private val JOURNEY_TAB_OPENED: String
+    private val JOURNEY_UNIT_COMPLETED: String
+    private val JOURNEY_VIEW_SECTION_LIST: String
+    private val LEADERBOARD_FINISHED_WEEK_CLOSE: String
+    private val LEADERBOARD_FINISHED_WEEK_VIEW: String
+    private val LEADERBOARD_JOIN_CLOSE: String
+    private val LEADERBOARD_JOIN_VIEW: String
+    private val LEADERBOARD_TABLE_CLOSE: String
+    private val LEADERBOARD_TABLE_VIEW: String
+    private val LEADERBOARD_USER_INFO_CLOSE: String
+    private val LEADERBOARD_USER_INFO_GENERATE_NAME: String
+    private val LEADERBOARD_USER_INFO_SAVE: String
+    private val LEADERBOARD_USER_INFO_VIEW: String
+    private val LEXICAL_TEST_PRESS_CLOSE: String
+    private val LEXICAL_TEST_SKIP: String
+    private val LEXICAL_TEST_START: String
+    private val LEXICAL_TEST_VIEW_RESULT: String
+    private val ONBOARDING_COMPLETED: String
+    private val ONBOARDING_SEEK: String
+    private val ONBOARDING_STARTED: String
+    private val PAYWALL_CLOSE: String
+    private val PAYWALL_PRESS_PURCHASE: String
+    private val PAYWALL_PURCHASE_COMPLETED: String
+    private val PAYWALL_SCROLL: String
+    private val PAYWALL_TAPPED_OPTION: String
+    private val PAYWALL_VIEW: String
+    private val PROGRESS_VIEW: String
+    private val PRONUNCIATION_CLOSED: String
+    private val PRONUNCIATION_DETAILS_NATIVE_LISTENED_SYMBOL: String
+    private val PRONUNCIATION_DETAILS_NATIVE_LISTENED_WORD: String
+    private val PRONUNCIATION_DETAILS_SCROLL_SYMBOL: String
+    private val PRONUNCIATION_DETAILS_SCROLL_WORD: String
+    private val PRONUNCIATION_DETAILS_VIEW: String
+    private val PRONUNCIATION_OPENED: String
+    private val PRONUNCIATION_RECORD_LISTENED: String
+    private val PRONUNCIATION_SCORE_CLOSE: String
+    private val PRONUNCIATION_SCORE_LISTEN_SAMPLE: String
+    private val PRONUNCIATION_SCORE_SKIP: String
+    private val PRONUNCIATION_SCORE_VIEW: String
+    private val PRONUNCIATION_SCORE_VIEW_ADVANCED_METRICS: String
+    private val PRONUNCIATION_TRANSLATION_VIEWED: String
+    private val RECENT_VIEW: String
+    private val REVIEW_AUDIO_WAS_PROCESSED: String
+    private val REVIEW_FINISHED: String
+    private val REVIEW_STARTED: String
+    private val SETTINGS_CHANGED_ICON: String
+    private val SETTINGS_LEVEL_SELECTED: String
+    private val SETTINGS_PRESS_FIELD: String
+    private val SETTINGS_VIEW: String
+    private val SPEAK_AI_CHATS_TOPIC_VIEW: String
+    private val SPEAK_AI_CHATS_VIEW: String
+    private val SPEAK_EXPERIENCES_COURSE_DETAILS: String
+    private val SPEAK_EXPERIENCES_EPISODE_LIST: String
+    private val SPEAK_EXPERIENCES_VIEW: String
+    private val SPEAK_PRONUNCIATION_FILTER_RESET: String
+    private val SPEAK_PRONUNCIATION_LEVEL_FILTER_APPLY: String
+    private val SPEAK_PRONUNCIATION_LEVEL_FILTER_VIEW: String
+    private val SPEAK_PRONUNCIATION_TOPIC_FILTER_APPLY: String
+    private val SPEAK_PRONUNCIATION_TOPIC_FILTER_VIEW: String
+    private val SPEAK_PRONUNCIATION_VIEW: String
+    private val SPEAK_READING_CHATS_DIFFICULTY_APPLY: String
+    private val SPEAK_READING_CHATS_DIFFICULTY_VIEW: String
+    private val SPEAK_READING_CHATS_PARTNER_TAP: String
+    private val SPEAK_READING_CHATS_VIEW: String
+    private val SPEAK_SEARCH_OPEN_SEARCH: String
+    private val SPEAK_SEARCH_PRESS_SEARCH: String
+    private val SPEAK_SEARCH_PRESS_SUGGESTION: String
+    private val SPEAK_SEARCH_RETURN_RESULT: String
+    private val SPEAK_SEARCH_START_PRACTICE: String
+    private val SPEAK_VIEW: String
+    private val TIPS_SEGMENT_FINISHED: String
+    private val VOCABULARY_TEST_COMPLETE: String
+    private val VOCABULARY_TEST_SKIP: String
+    private val VOCABULARY_TEST_START: String
+    private val VOCABULARY_TEST_VIEW_RESULT: String
+    private val WATCH_PACK_OPENED: String
+    private val WATCH_TAB_OPENED: String
+    private val WIDGET_ADD: String
+    private val WIDGET_APP_OPENED: String
+    private val WIDGET_SKIP: String
+    private val WIDGET_WORD_SKIP: String
+    private val WORDS_CHANGE_DAILY: String
+    private val WORDS_COLLECTIONS_ADD_WORD: String
+    private val WORDS_COLLECTIONS_CLOSE_COLLECTION_EDITING: String
+    private val WORDS_COLLECTIONS_SAVE_COLLECTION: String
+    private val WORDS_COLLECTIONS_VIEW_COLLECTION_EDITING: String
+    private val WORDS_COLLECTIONS_VIEW_COLLECTION_LIST: String
+    private val WORDS_COLLECTIONS_VIEW_USER_COLLECTION: String
+    private val WORDS_START_DAILY_PRACTICE: String
+    private val WORDS_VIEW: String
+    private val WORDS_VIEW_DAILY_PRACTICE_RESULT: String
+    private val WORDS_VIEW_IN_PROGRESS_LIST: String
+    private val WORDS_VIEW_LEARNED: String
+    private val WORDS_VIEW_PACK: String
+    fun MixpanelEvent(): private {
+
     }
 }

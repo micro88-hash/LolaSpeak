@@ -1,15 +1,9 @@
-package com.lolaspeak.lolaspeak.modules.achievementlist.interactor;
+package com.lolaspeak.lolaspeak.modules.achievementlist.interactor
 
-import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem;
-import kotlin.Metadata;
+import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem
+interface AchievementListInteractorInput {
 
-/* compiled from: AchievementListInteractorInput.kt */
-@Metadata(d1 = {"\u0000\u0018\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0000\n\u0002\u0010\u0002\n\u0002\b\u0003\n\u0002\u0018\u0002\n\u0000\bf\u0018\u00002\u00020\u0001J\b\u0010\u0002\u001a\u00020\u0003H&J\b\u0010\u0004\u001a\u00020\u0003H&J\u0010\u0010\u0005\u001a\u00020\u00032\u0006\u0010\u0006\u001a\u00020\u0007H&¨\u0006\bÀ\u0006\u0003"}, d2 = {"Lcom/lolaspeak/lolaspeak/modules/achievementlist/interactor/AchievementListInteractorInput;", "", "close", "", "initialize", "openAchievement", "item", "Lcom/lolaspeak/lolaspeak/modules/achievement/model/AchievementItem;", "app_lolaspeakProdRelease"}, k = 1, mv = {2, 2, 0}, xi = 48)
-/* loaded from: classes5.dex */
-public interface AchievementListInteractorInput {
-    void close();
-
-    void initialize();
-
-    void openAchievement(AchievementItem item);
+    fun close(): Unit
+    fun initialize(): Unit
+    fun openAchievement(item: AchievementItem): Unit
 }

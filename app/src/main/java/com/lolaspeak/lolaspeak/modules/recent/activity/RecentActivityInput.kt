@@ -1,27 +1,16 @@
-package com.lolaspeak.lolaspeak.modules.recent.activity;
+package com.lolaspeak.lolaspeak.modules.recent.activity
 
-import com.lolaspeak.lolaspeak.modules.recent.model.RecentActivityItem;
-import com.lolaspeak.lolaspeak.modules.tips.model.TipsSource;
-import java.util.List;
-import kotlin.Metadata;
+import com.lolaspeak.lolaspeak.modules.recent.model.RecentActivityItem
+import com.lolaspeak.lolaspeak.modules.tips.model.TipsSource
+import java.util.List
+interface RecentActivityInput {
 
-/* compiled from: RecentActivityInput.kt */
-@Metadata(d1 = {"\u0000.\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0000\n\u0002\u0010\u0002\n\u0002\b\u0003\n\u0002\u0010 \n\u0002\u0018\u0002\n\u0002\b\u0002\n\u0002\u0010\b\n\u0002\b\u0003\n\u0002\u0018\u0002\n\u0002\b\u0005\bf\u0018\u00002\u00020\u0001J\b\u0010\u0002\u001a\u00020\u0003H&J\b\u0010\u0004\u001a\u00020\u0003H&J\u0016\u0010\u0005\u001a\u00020\u00032\f\u0010\u0006\u001a\b\u0012\u0004\u0012\u00020\b0\u0007H&J\u0010\u0010\t\u001a\u00020\u00032\u0006\u0010\n\u001a\u00020\u000bH&J\u0018\u0010\f\u001a\u00020\u00032\u0006\u0010\r\u001a\u00020\u000b2\u0006\u0010\u000e\u001a\u00020\u000fH&J\u0010\u0010\u0010\u001a\u00020\u00032\u0006\u0010\u0011\u001a\u00020\u000bH&J\b\u0010\u0012\u001a\u00020\u0003H&J\b\u0010\u0013\u001a\u00020\u0003H&¨\u0006\u0014À\u0006\u0003"}, d2 = {"Lcom/lolaspeak/lolaspeak/modules/recent/activity/RecentActivityInput;", "", "hideLoader", "", "close", "displayRecentItems", "items", "", "Lcom/lolaspeak/lolaspeak/modules/recent/model/RecentActivityItem;", "displayEpisodeInfo", "episodeId", "", "displayTip", "tipId", "tipsSource", "Lcom/lolaspeak/lolaspeak/modules/tips/model/TipsSource;", "displayPronunciation", "packId", "displayPaywall", "displayWinbackOffer", "app_lolaspeakProdRelease"}, k = 1, mv = {2, 2, 0}, xi = 48)
-/* loaded from: classes5.dex */
-public interface RecentActivityInput {
-    void close();
-
-    void displayEpisodeInfo(int episodeId);
-
-    void displayPaywall();
-
-    void displayPronunciation(int packId);
-
-    void displayRecentItems(List<RecentActivityItem> items);
-
-    void displayTip(int tipId, TipsSource tipsSource);
-
-    void displayWinbackOffer();
-
-    void hideLoader();
+    fun close(): Unit
+    fun displayEpisodeInfo(episodeId: Int): Unit
+    fun displayPaywall(): Unit
+    fun displayPronunciation(packId: Int): Unit
+    fun displayRecentItems(items: List<RecentActivityItem>): Unit
+    fun displayTip(tipId: Int, tipsSource: TipsSource): Unit
+    fun displayWinbackOffer(): Unit
+    fun hideLoader(): Unit
 }

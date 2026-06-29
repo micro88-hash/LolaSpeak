@@ -1,109 +1,69 @@
-package com.lolaspeak.lolaspeak.components;
+package com.lolaspeak.lolaspeak.components
 
-import android.app.Dialog;
-import android.content.Context;
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Button;
-import androidx.constraintlayout.widget.ConstraintLayout;
-import com.facebook.appevents.internal.ViewHierarchyConstants;
-import com.lolaspeak.lolaspeak.R;
-import com.lolaspeak.lolaspeak.databinding.UpdateNeededModalBinding;
-import com.lolaspeak.lolaspeak.extensions.ContextExtKt;
-import com.lolaspeak.lolaspeak.helpers.BackgroundFactory;
-import kotlin.Metadata;
-import kotlin.jvm.internal.DefaultConstructorMarker;
-import kotlin.jvm.internal.Intrinsics;
-
-/* compiled from: UpdateNeededModal.kt */
-@Metadata(d1 = {"\u0000:\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\b\u0003\n\u0002\u0018\u0002\n\u0002\b\u0004\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\u0002\n\u0002\b\u0005\u0018\u0000 \u00182\u00020\u0001:\u0001\u0018B\u0007¢\u0006\u0004\b\u0002\u0010\u0003J\u0012\u0010\t\u001a\u00020\n2\b\u0010\u000b\u001a\u0004\u0018\u00010\fH\u0016J$\u0010\r\u001a\u00020\u000e2\u0006\u0010\u000f\u001a\u00020\u00102\b\u0010\u0011\u001a\u0004\u0018\u00010\u00122\b\u0010\u000b\u001a\u0004\u0018\u00010\fH\u0016J\u001a\u0010\u0013\u001a\u00020\u00142\u0006\u0010\u0015\u001a\u00020\u000e2\b\u0010\u000b\u001a\u0004\u0018\u00010\fH\u0016J\b\u0010\u0016\u001a\u00020\u0014H\u0002J\b\u0010\u0017\u001a\u00020\u0014H\u0016R\u0010\u0010\u0004\u001a\u0004\u0018\u00010\u0005X\u0082\u000e¢\u0006\u0002\n\u0000R\u0014\u0010\u0006\u001a\u00020\u00058BX\u0082\u0004¢\u0006\u0006\u001a\u0004\b\u0007\u0010\b¨\u0006\u0019"}, d2 = {"Lcom/lolaspeak/lolaspeak/components/UpdateNeededModal;", "Lcom/lolaspeak/lolaspeak/components/EdgeToEdgeBottomSheetDialogFragment;", "<init>", "()V", "_binding", "Lcom/lolaspeak/lolaspeak/databinding/UpdateNeededModalBinding;", "binding", "getBinding", "()Lcom/lolaspeak/lolaspeak/databinding/UpdateNeededModalBinding;", "onCreateDialog", "Landroid/app/Dialog;", "savedInstanceState", "Landroid/os/Bundle;", "onCreateView", "Landroid/view/View;", "inflater", "Landroid/view/LayoutInflater;", "container", "Landroid/view/ViewGroup;", "onViewCreated", "", "view", "configureView", "onDestroyView", "Companion", "app_lolaspeakProdRelease"}, k = 1, mv = {2, 2, 0}, xi = 48)
-/* loaded from: classes3.dex */
-public final class UpdateNeededModal extends EdgeToEdgeBottomSheetDialogFragment {
-
-    /* renamed from: Companion, reason: from kotlin metadata */
-    public static final Companion INSTANCE = new Companion(null);
-    public static final String TAG = "UpdateNeededModal";
-    private UpdateNeededModalBinding _binding;
-
-    private final UpdateNeededModalBinding getBinding() {
-        UpdateNeededModalBinding updateNeededModalBinding = this._binding;
-        Intrinsics.checkNotNull(updateNeededModalBinding);
-        return updateNeededModalBinding;
+import android.app.Dialog
+import android.content.Context
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import androidx.constraintlayout.widget.ConstraintLayout
+import com.facebook.appevents.internal.ViewHierarchyConstants
+import com.lolaspeak.lolaspeak.R
+import com.lolaspeak.lolaspeak.databinding.UpdateNeededModalBinding
+import com.lolaspeak.lolaspeak.extensions.ContextExtKt
+import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
+class UpdateNeededModal : EdgeToEdgeBottomSheetDialogFragment {
+    private var xi: ,
+    private val TAG: String
+    private var _binding: UpdateNeededModalBinding
+    fun getBinding(): UpdateNeededModalBinding {
+        val updateNeededModalBinding: UpdateNeededModalBinding = _binding
+        Intrinsics.checkNotNull(updateNeededModalBinding)
+        return updateNeededModalBinding
     }
-
-    @Override // com.lolaspeak.lolaspeak.components.EdgeToEdgeBottomSheetDialogFragment, com.google.android.material.bottomsheet.BottomSheetDialogFragment, androidx.appcompat.app.AppCompatDialogFragment, androidx.fragment.app.DialogFragment
-    public Dialog onCreateDialog(Bundle savedInstanceState) {
-        Dialog onCreateDialog = super.onCreateDialog(savedInstanceState);
-        onCreateDialog.getContext().setTheme(R.style.BottomSheetDialogTheme);
-        return onCreateDialog;
+    fun onCreateDialog(savedInstanceState: Bundle): Dialog {
+        val onCreateDialog: Dialog = super.onCreateDialog(savedInstanceState)
+        onCreateDialog.getContext().setTheme(R.style.BottomSheetDialogTheme)
+        return onCreateDialog
     }
-
-    @Override // androidx.fragment.app.Fragment
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-        Intrinsics.checkNotNullParameter(inflater, "inflater");
-        this._binding = UpdateNeededModalBinding.inflate(inflater, container, false);
-        ConstraintLayout root = getBinding().getRoot();
-        Intrinsics.checkNotNullExpressionValue(root, "getRoot(...)");
-        return root;
+    fun onCreateView(inflater: LayoutInflater, container: ViewGroup, savedInstanceState: Bundle): View {
+        _binding = UpdateNeededModalBinding.inflate(inflater, container, false)
+        val root: ConstraintLayout = getBinding().getRoot()
+        Intrinsics.checkNotNullExpressionValue(root, "getRoot(...)")
+        return root
     }
-
-    @Override // androidx.fragment.app.Fragment
-    public void onViewCreated(View view, Bundle savedInstanceState) {
-        Intrinsics.checkNotNullParameter(view, "view");
-        super.onViewCreated(view, savedInstanceState);
-        configureView();
+    fun onViewCreated(view: View, savedInstanceState: Bundle): Unit {
+        super.onViewCreated(view, savedInstanceState)
+        configureView()
     }
-
-    private final void configureView() {
+    fun configureView(): Unit {
         if (getContext() != null) {
-            Button button = getBinding().updateButton;
-            BackgroundFactory backgroundFactory = BackgroundFactory.INSTANCE;
-            Context requireContext = requireContext();
-            Intrinsics.checkNotNullExpressionValue(requireContext, "requireContext(...)");
-            button.setBackground(backgroundFactory.primaryButton(requireContext, 16.0f, 1.0f));
-        }
-        getBinding().updateButton.setOnClickListener(new View.OnClickListener() { // from class: com.lolaspeak.lolaspeak.components.UpdateNeededModal$$ExternalSyntheticLambda0
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                UpdateNeededModal.configureView$lambda$0(UpdateNeededModal.this, view);
-            }
-        });
-        getBinding().skipTextView.setOnClickListener(new View.OnClickListener() { // from class: com.lolaspeak.lolaspeak.components.UpdateNeededModal$$ExternalSyntheticLambda1
-            @Override // android.view.View.OnClickListener
-            public final void onClick(View view) {
-                UpdateNeededModal.this.dismiss();
-            }
-        });
+        val button: Button = getBinding().updateButton
+        val backgroundFactory: BackgroundFactory = BackgroundFactory.INSTANCE
+        val requireContext: Context = requireContext()
+        Intrinsics.checkNotNullExpressionValue(requireContext, "requireContext(...)")
+        button.setBackground(backgroundFactory.primaryButton(requireContext, 16.0f, 1.0f))
+        getBinding().updateButton.setOnClickListener(View.OnClickListener() {             override // android.view.View.OnClickListener
+        void onClick(View view) {
+        UpdateNeededModal.configureView$lambda$0(UpdateNeededModal.this, view)
+        })
+        getBinding().skipTextView.setOnClickListener(View.OnClickListener() {             override // android.view.View.OnClickListener
+        void onClick(View view) {
+        UpdateNeededModal.dismiss()
+        })
     }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public static final void configureView$lambda$0(UpdateNeededModal updateNeededModal, View view) {
-        Context context = updateNeededModal.getContext();
-        if (context != null) {
-            ContextExtKt.openGooglePlayAppDetails(context);
-        }
+    private var context: Context
+    fun onDestroyView(): Unit {
+        super.onDestroyView()
+        _binding = null
     }
+    private var d2: ,
+    private var k: ,
+    fun Companion(): private {
 
-    @Override // androidx.fragment.app.DialogFragment, androidx.fragment.app.Fragment
-    public void onDestroyView() {
-        super.onDestroyView();
-        this._binding = null;
     }
-
-    /* compiled from: UpdateNeededModal.kt */
-    @Metadata(d1 = {"\u0000\u0018\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0002\b\u0003\n\u0002\u0010\u000e\n\u0000\n\u0002\u0018\u0002\n\u0000\b\u0086\u0003\u0018\u00002\u00020\u0001B\t\b\u0002¢\u0006\u0004\b\u0002\u0010\u0003J\u0006\u0010\u0006\u001a\u00020\u0007R\u000e\u0010\u0004\u001a\u00020\u0005X\u0086T¢\u0006\u0002\n\u0000¨\u0006\b"}, d2 = {"Lcom/lolaspeak/lolaspeak/components/UpdateNeededModal$Companion;", "", "<init>", "()V", "TAG", "", "newInstance", "Lcom/lolaspeak/lolaspeak/components/UpdateNeededModal;", "app_lolaspeakProdRelease"}, k = 1, mv = {2, 2, 0}, xi = 48)
-    public static final class Companion {
-        public /* synthetic */ Companion(DefaultConstructorMarker defaultConstructorMarker) {
-            this();
-        }
-
-        private Companion() {
-        }
-
-        public final UpdateNeededModal newInstance() {
-            return new UpdateNeededModal();
-        }
+    fun newInstance(): UpdateNeededModal {
+        return UpdateNeededModal()
     }
 }

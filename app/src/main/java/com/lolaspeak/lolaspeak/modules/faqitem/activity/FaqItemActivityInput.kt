@@ -1,13 +1,8 @@
-package com.lolaspeak.lolaspeak.modules.faqitem.activity;
+package com.lolaspeak.lolaspeak.modules.faqitem.activity
 
-import com.lolaspeak.lolaspeak.networking.model.faq.FaqItem;
-import kotlin.Metadata;
+import com.lolaspeak.lolaspeak.networking.model.faq.FaqItem
+interface FaqItemActivityInput {
 
-/* compiled from: FaqItemActivityInput.kt */
-@Metadata(d1 = {"\u0000\u0018\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0000\n\u0002\u0010\u0002\n\u0002\b\u0002\n\u0002\u0018\u0002\n\u0000\bf\u0018\u00002\u00020\u0001J\b\u0010\u0002\u001a\u00020\u0003H&J\u0010\u0010\u0004\u001a\u00020\u00032\u0006\u0010\u0005\u001a\u00020\u0006H&¨\u0006\u0007À\u0006\u0003"}, d2 = {"Lcom/lolaspeak/lolaspeak/modules/faqitem/activity/FaqItemActivityInput;", "", "close", "", "displayFaqItem", "item", "Lcom/lolaspeak/lolaspeak/networking/model/faq/FaqItem;", "app_lolaspeakProdRelease"}, k = 1, mv = {2, 2, 0}, xi = 48)
-/* loaded from: classes5.dex */
-public interface FaqItemActivityInput {
-    void close();
-
-    void displayFaqItem(FaqItem item);
+    fun close(): Unit
+    fun displayFaqItem(item: FaqItem): Unit
 }

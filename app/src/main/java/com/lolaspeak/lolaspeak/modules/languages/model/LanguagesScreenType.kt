@@ -1,44 +1,11 @@
-package com.lolaspeak.lolaspeak.modules.languages.model;
+package com.lolaspeak.lolaspeak.modules.languages.model
 
-import kotlin.Metadata;
-import kotlin.enums.EnumEntries;
-import kotlin.enums.EnumEntriesKt;
+import kotlin.enums.EnumEntries
+import kotlin.enums.EnumEntriesKt
+enum class LanguagesScreenType {
+    FIRST_LAUNCH("FIRST_LAUNCH", 0),
+    COMMON_LANGUAGE("COMMON_LANGUAGE", 1),
+    INTERFACE_LANGUAGE("INTERFACE_LANGUAGE", 2),
+    NATIVE_LANGUAGE("NATIVE_LANGUAGE", 3)
 
-/* JADX WARN: Failed to restore enum class, 'enum' modifier and super class removed */
-/* JADX WARN: Unknown enum class pattern. Please report as an issue! */
-/* compiled from: LanguagesScreenType.kt */
-@Metadata(d1 = {"\u0000\f\n\u0002\u0018\u0002\n\u0002\u0010\u0010\n\u0002\b\u0007\b\u0086\u0081\u0002\u0018\u00002\b\u0012\u0004\u0012\u00020\u00000\u0001B\t\b\u0002¢\u0006\u0004\b\u0002\u0010\u0003j\u0002\b\u0004j\u0002\b\u0005j\u0002\b\u0006j\u0002\b\u0007¨\u0006\b"}, d2 = {"Lcom/lolaspeak/lolaspeak/modules/languages/model/LanguagesScreenType;", "", "<init>", "(Ljava/lang/String;I)V", "FIRST_LAUNCH", "COMMON_LANGUAGE", "INTERFACE_LANGUAGE", "NATIVE_LANGUAGE", "app_lolaspeakProdRelease"}, k = 1, mv = {2, 2, 0}, xi = 48)
-/* loaded from: classes5.dex */
-public final class LanguagesScreenType {
-    private static final /* synthetic */ EnumEntries $ENTRIES;
-    private static final /* synthetic */ LanguagesScreenType[] $VALUES;
-    public static final LanguagesScreenType FIRST_LAUNCH = new LanguagesScreenType("FIRST_LAUNCH", 0);
-    public static final LanguagesScreenType COMMON_LANGUAGE = new LanguagesScreenType("COMMON_LANGUAGE", 1);
-    public static final LanguagesScreenType INTERFACE_LANGUAGE = new LanguagesScreenType("INTERFACE_LANGUAGE", 2);
-    public static final LanguagesScreenType NATIVE_LANGUAGE = new LanguagesScreenType("NATIVE_LANGUAGE", 3);
-
-    private static final /* synthetic */ LanguagesScreenType[] $values() {
-        return new LanguagesScreenType[]{FIRST_LAUNCH, COMMON_LANGUAGE, INTERFACE_LANGUAGE, NATIVE_LANGUAGE};
-    }
-
-    public static EnumEntries<LanguagesScreenType> getEntries() {
-        return $ENTRIES;
-    }
-
-    public static LanguagesScreenType valueOf(String str) {
-        return (LanguagesScreenType) Enum.valueOf(LanguagesScreenType.class, str);
-    }
-
-    public static LanguagesScreenType[] values() {
-        return (LanguagesScreenType[]) $VALUES.clone();
-    }
-
-    private LanguagesScreenType(String str, int i) {
-    }
-
-    static {
-        LanguagesScreenType[] $values = $values();
-        $VALUES = $values;
-        $ENTRIES = EnumEntriesKt.enumEntries($values);
-    }
 }

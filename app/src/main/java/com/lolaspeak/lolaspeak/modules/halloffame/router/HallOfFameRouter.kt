@@ -1,66 +1,44 @@
-package com.lolaspeak.lolaspeak.modules.halloffame.router;
+package com.lolaspeak.lolaspeak.modules.halloffame.router
 
-import android.content.Intent;
-import android.os.Parcelable;
-import com.lolaspeak.lolaspeak.modules.achievement.activity.AchievementActivity;
-import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem;
-import com.lolaspeak.lolaspeak.modules.achievementlist.activity.AchievementListActivity;
-import com.lolaspeak.lolaspeak.modules.episodes.activity.EpisodesActivity;
-import com.lolaspeak.lolaspeak.modules.halloffame.activity.HallOfFameActivity;
-import java.lang.ref.WeakReference;
-import java.util.List;
-import kotlin.Metadata;
-import kotlin.jvm.internal.Intrinsics;
-
-/* compiled from: HallOfFameRouter.kt */
-@Metadata(d1 = {"\u0000>\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\b\u0003\n\u0002\u0010\u0002\n\u0002\b\u0002\n\u0002\u0010 \n\u0002\u0018\u0002\n\u0002\b\u0002\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\u000b\n\u0002\b\u0002\n\u0002\u0010\b\n\u0000\u0018\u00002\u00020\u0001B\u0015\u0012\f\u0010\u0002\u001a\b\u0012\u0004\u0012\u00020\u00040\u0003¢\u0006\u0004\b\u0005\u0010\u0006J\b\u0010\u0007\u001a\u00020\bH\u0016J\u0016\u0010\t\u001a\u00020\b2\f\u0010\n\u001a\b\u0012\u0004\u0012\u00020\f0\u000bH\u0016J\u0018\u0010\r\u001a\u00020\b2\u0006\u0010\u000e\u001a\u00020\u000f2\u0006\u0010\u0010\u001a\u00020\u0011H\u0016J\u0010\u0010\u0012\u001a\u00020\b2\u0006\u0010\u0013\u001a\u00020\u0014H\u0016R\u0014\u0010\u0002\u001a\b\u0012\u0004\u0012\u00020\u00040\u0003X\u0082\u0004¢\u0006\u0002\n\u0000¨\u0006\u0015"}, d2 = {"Lcom/lolaspeak/lolaspeak/modules/halloffame/router/HallOfFameRouter;", "Lcom/lolaspeak/lolaspeak/modules/halloffame/router/HallOfFameRouterInput;", "activity", "Ljava/lang/ref/WeakReference;", "Lcom/lolaspeak/lolaspeak/modules/halloffame/activity/HallOfFameActivity;", "<init>", "(Ljava/lang/ref/WeakReference;)V", "close", "", "openAchievementsList", "achievementsList", "", "Landroid/os/Parcelable;", "openAchievement", "item", "Lcom/lolaspeak/lolaspeak/modules/achievement/model/AchievementItem;", "isNew", "", "openCourse", "id", "", "app_lolaspeakProdRelease"}, k = 1, mv = {2, 2, 0}, xi = 48)
-/* loaded from: classes5.dex */
-public final class HallOfFameRouter implements HallOfFameRouterInput {
-    private final WeakReference<HallOfFameActivity> activity;
-
-    public HallOfFameRouter(WeakReference<HallOfFameActivity> activity) {
-        Intrinsics.checkNotNullParameter(activity, "activity");
-        this.activity = activity;
+import android.content.Intent
+import android.os.Parcelable
+import com.lolaspeak.lolaspeak.modules.achievement.activity.AchievementActivity
+import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem
+import com.lolaspeak.lolaspeak.modules.achievementlist.activity.AchievementListActivity
+import com.lolaspeak.lolaspeak.modules.episodes.activity.EpisodesActivity
+import com.lolaspeak.lolaspeak.modules.halloffame.activity.HallOfFameActivity
+import java.lang.ref.WeakReference
+import java.util.List
+class HallOfFameRouter : HallOfFameRouterInput {
+    private var xi: ,
+    fun HallOfFameRouter(activity: WeakReference<HallOfFameActivity>): public {
+        activity = activity
     }
-
-    @Override // com.lolaspeak.lolaspeak.modules.halloffame.router.HallOfFameRouterInput
-    public void close() {
-        HallOfFameActivity hallOfFameActivity = this.activity.get();
+    fun close(): Unit {
+        val hallOfFameActivity: HallOfFameActivity = activity.get()
         if (hallOfFameActivity != null) {
-            hallOfFameActivity.finish();
-        }
+        hallOfFameActivity.finish()
     }
-
-    @Override // com.lolaspeak.lolaspeak.modules.halloffame.router.HallOfFameRouterInput
-    public void openAchievementsList(List<? extends Parcelable> achievementsList) {
-        Intrinsics.checkNotNullParameter(achievementsList, "achievementsList");
-        HallOfFameActivity hallOfFameActivity = this.activity.get();
+    fun openAchievementsList(achievementsList: List<Parcelable>): Unit {
+        val hallOfFameActivity: HallOfFameActivity = activity.get()
         if (hallOfFameActivity != null) {
-            Intent intent = new Intent(hallOfFameActivity, (Class<?>) AchievementListActivity.class);
-            intent.putExtra(AchievementListActivity.ACHIEVEMENTS_LIST_EXTRA, (Parcelable[]) achievementsList.toArray(new Parcelable[0]));
-            hallOfFameActivity.startActivity(intent);
-        }
+        val intent: Intent = Intent(hallOfFameActivity, (Class<?>) AchievementListActivity.class)
+        intent.putExtra(AchievementListActivity.ACHIEVEMENTS_LIST_EXTRA, (Parcelable[]) achievementsList.toArray(Parcelable[0]))
+        hallOfFameActivity.startActivity(intent)
     }
-
-    @Override // com.lolaspeak.lolaspeak.modules.halloffame.router.HallOfFameRouterInput
-    public void openAchievement(AchievementItem item, boolean isNew) {
-        Intrinsics.checkNotNullParameter(item, "item");
-        HallOfFameActivity hallOfFameActivity = this.activity.get();
+    fun openAchievement(item: AchievementItem, isNew: Boolean): Unit {
+        val hallOfFameActivity: HallOfFameActivity = activity.get()
         if (hallOfFameActivity != null) {
-            Intent intent = new Intent(hallOfFameActivity, (Class<?>) AchievementActivity.class);
-            intent.putExtra(AchievementActivity.ACHIEVEMENT_ITEM_EXTRA, item);
-            intent.putExtra(AchievementActivity.IS_NEW_ACHIEVEMENT_EXTRA, isNew);
-            hallOfFameActivity.startActivity(intent);
-        }
+        val intent: Intent = Intent(hallOfFameActivity, (Class<?>) AchievementActivity.class)
+        intent.putExtra(AchievementActivity.ACHIEVEMENT_ITEM_EXTRA, item)
+        intent.putExtra(AchievementActivity.IS_NEW_ACHIEVEMENT_EXTRA, isNew)
+        hallOfFameActivity.startActivity(intent)
     }
-
-    @Override // com.lolaspeak.lolaspeak.modules.halloffame.router.HallOfFameRouterInput
-    public void openCourse(int id) {
-        HallOfFameActivity hallOfFameActivity = this.activity.get();
+    fun openCourse(id: Int): Unit {
+        val hallOfFameActivity: HallOfFameActivity = activity.get()
         if (hallOfFameActivity != null) {
-            Intent intent = new Intent(hallOfFameActivity, (Class<?>) EpisodesActivity.class);
-            intent.putExtra(EpisodesActivity.COURSE_ID_EXTRA, id);
-            hallOfFameActivity.startActivity(intent);
-        }
+        val intent: Intent = Intent(hallOfFameActivity, (Class<?>) EpisodesActivity.class)
+        intent.putExtra(EpisodesActivity.COURSE_ID_EXTRA, id)
+        hallOfFameActivity.startActivity(intent)
     }
 }

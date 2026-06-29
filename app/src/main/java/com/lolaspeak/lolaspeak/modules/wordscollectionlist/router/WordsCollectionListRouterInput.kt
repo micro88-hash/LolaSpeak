@@ -1,15 +1,9 @@
-package com.lolaspeak.lolaspeak.modules.wordscollectionlist.router;
+package com.lolaspeak.lolaspeak.modules.wordscollectionlist.router
 
-import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind;
-import kotlin.Metadata;
+import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
+interface WordsCollectionListRouterInput {
 
-/* compiled from: WordsCollectionListRouterInput.kt */
-@Metadata(d1 = {"\u0000&\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0000\n\u0002\u0010\u0002\n\u0002\b\u0003\n\u0002\u0018\u0002\n\u0000\n\u0002\u0010\b\n\u0000\n\u0002\u0010\u000e\n\u0002\b\u0005\bf\u0018\u00002\u00020\u0001J\b\u0010\u0002\u001a\u00020\u0003H&J\b\u0010\u0004\u001a\u00020\u0003H&J@\u0010\u0005\u001a\u00020\u00032\u0006\u0010\u0006\u001a\u00020\u00072\u0006\u0010\b\u001a\u00020\t2\u0006\u0010\n\u001a\u00020\u000b2\u0006\u0010\f\u001a\u00020\u000b2\u0006\u0010\r\u001a\u00020\u000b2\u0006\u0010\u000e\u001a\u00020\u000b2\u0006\u0010\u000f\u001a\u00020\tH&¨\u0006\u0010À\u0006\u0003"}, d2 = {"Lcom/lolaspeak/lolaspeak/modules/wordscollectionlist/router/WordsCollectionListRouterInput;", "", "close", "", "openWordsCollectionAdd", "openWordsList", "wordsCollectionKind", "Lcom/lolaspeak/lolaspeak/modules/words/model/WordsCollectionKind;", "packId", "", "packTitle", "", "packCover", "packEmoji", "difficulty", "wordsCount", "app_lolaspeakProdRelease"}, k = 1, mv = {2, 2, 0}, xi = 48)
-/* loaded from: classes5.dex */
-public interface WordsCollectionListRouterInput {
-    void close();
-
-    void openWordsCollectionAdd();
-
-    void openWordsList(WordsCollectionKind wordsCollectionKind, int packId, String packTitle, String packCover, String packEmoji, String difficulty, int wordsCount);
+    fun close(): Unit
+    fun openWordsCollectionAdd(): Unit
+    fun openWordsList(wordsCollectionKind: WordsCollectionKind, packId: Int, packTitle: String, packCover: String, packEmoji: String, difficulty: String, wordsCount: Int): Unit
 }
