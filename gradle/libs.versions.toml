@@ -20,7 +20,7 @@ exifinterface = "1.3.6"
 swiperefreshlayout = "1.0.0"
 credentials = "1.2.0-rc01"
 work = "2.10.3"
-room = "2.6.1"
+room = "2.7.2"
 # From metadata/firebase-*.properties (analytics 23.0.0, auth 24.0.1)
 firebaseBom = "34.0.0"
 # From metadata/play-services-*.properties
@@ -71,6 +71,7 @@ media3 = "1.8.0"
 kotlinxCoroutines = "1.10.2"
 # Kotlin 2.2.x compatible serialization (bundled in original APK)
 kotlinxSerialization = "1.8.0"
+ksp = "2.2.20-2.0.2"
 playReview = "2.0.2"
 junit = "4.13.2"
 junitVersion = "1.2.1"
@@ -99,6 +100,7 @@ androidx-credentials-play-services = { group = "androidx.credentials", name = "c
 androidx-work-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
@@ -149,5 +151,6 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 kotlin-parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 google-services = { id = "com.google.gms.google-services", version = "4.4.2" }
 sentry-android = { id = "io.sentry.android.gradle", version.ref = "sentryPlugin" }

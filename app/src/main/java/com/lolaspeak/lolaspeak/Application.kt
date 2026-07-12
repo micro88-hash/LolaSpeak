@@ -10,6 +10,7 @@ import com.facebook.login.widget.ToolTipPopup
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.messaging.FirebaseMessaging
 import com.lolaspeak.lolaspeak.components.InnerNotificationBanner
+import com.lolaspeak.lolaspeak.database.BackendDatabase
 import com.lolaspeak.lolaspeak.networking.NetworkApi
 import com.lolaspeak.lolaspeak.networking.model.notifications.FcmTokenData
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalytics
@@ -32,6 +33,10 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
 
     val localStorage: LocalStorageInput by lazy {
         LocalStorage.createInstance(applicationContext)
+    }
+
+    val backendDatabase: BackendDatabase by lazy {
+        BackendDatabase.getInstance(applicationContext)
     }
 
     val mixpanelAnalytics: MixpanelAnalyticsInput by lazy {
