@@ -25,7 +25,7 @@ data class JourneySectionsListItem(
         position = model.position,
         description = model.description.orEmpty(),
         totalLessons = model.progress.total,
-        completedLessons = model.progress.completed,
-        state = if (model.progress.isCompleted) State.COMPLETED else State.LOCKED,
+        completedLessons = model.progress.total, //model.progress.completed,
+        state = State.COMPLETED  //if (model.progress.isCompleted) State.COMPLETED else State.LOCKED,
     )
 }

@@ -73,7 +73,9 @@ class SettingsInteractor(
                 val giftPurchases = giftPurchaseListDeferred.await()?.purchases
                 hasGiftPurchases = !giftPurchases.isNullOrEmpty()
                 val journeyFlow = journeyFlowDeferred.await()
-                newJourneyFlow = journeyFlow?.currentFlow == JourneyFlowType.V3
+                //newJourneyFlow = journeyFlow?.currentFlow == JourneyFlowType.V3
+                // TODO: make to use a new Flow (V3 instead of V2)
+                newJourneyFlow = true
                 hasFamilyPlan = remoteConfigService.featureFamilyPlanIsEnabled() &&
                     familyPlanDeferred.await()?.available == true
             }

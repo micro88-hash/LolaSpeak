@@ -77,7 +77,11 @@ class JourneySectionsListInteractor(
                 presenter.presentSelectedSectionResult(section.id)
                 close()
             }
-            JourneySectionsListItem.State.LOCKED -> presenter.presentFutureContentHint()
+            JourneySectionsListItem.State.LOCKED -> {
+                //presenter.presentFutureContentHint()
+                presenter.presentSelectedSectionResult(section.id)
+                close()
+            }
         }
     }
 }

@@ -194,7 +194,9 @@ class PaywallService(
     override suspend fun getSubscriptionData(): SubscriptionData {
         return try {
             val data = apiService.isSubscribed()
-            SubscriptionData(data.isSubscribed, SubscriptionSource.parse(data.subscriptionSource))
+            //SubscriptionData(data.isSubscribed, SubscriptionSource.parse(data.subscriptionSource))
+            // TODO: make subscribed flag manually
+            SubscriptionData(true, SubscriptionSource.PROMO)
         } catch (_: Exception) {
             SubscriptionData()
         }

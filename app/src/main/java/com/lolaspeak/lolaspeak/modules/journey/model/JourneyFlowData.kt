@@ -10,11 +10,14 @@ data class JourneyFlowData(
     companion object {
 
         fun parse(model: JourneyFlowVersionResponse): JourneyFlowData {
+            val journeyFlowType = JourneyFlowType.V3
+            /*
             val journeyFlowType = when (model.currentFlow) {
                 "v2" -> JourneyFlowType.V2
                 "v3" -> JourneyFlowType.V3
                 else -> JourneyFlowType.UNDEFINED
             }
+            */
 
             return JourneyFlowData(
                 useBothFlows = model.useBothFlows,
