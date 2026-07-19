@@ -196,7 +196,7 @@ class PaywallService(
             val data = apiService.isSubscribed()
             //SubscriptionData(data.isSubscribed, SubscriptionSource.parse(data.subscriptionSource))
             // TODO: make subscribed flag manually
-            SubscriptionData(true, SubscriptionSource.PROMO)
+            SubscriptionData(true, SubscriptionSource.STRIPE)
         } catch (_: Exception) {
             SubscriptionData()
         }

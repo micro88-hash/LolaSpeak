@@ -356,7 +356,7 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
     }
 
     override fun displayYourSubscription(subscribed: Boolean) {
-        binding.subscriptionContainer.visibility = if (subscribed) View.GONE else View.VISIBLE
+        binding.subscriptionContainer.visibility = View.VISIBLE
     }
 
     override fun displayPaywall() {

@@ -40,13 +40,15 @@ class PaywallInteractor(
 
     override fun initialize() {
         val currentPaywallInfo = paywallService.getCurrentPaywallInfo()
-        val paywallType = currentPaywallInfo?.paywallType ?: PaywallType.NONE
+//        val paywallType = currentPaywallInfo?.paywallType ?: PaywallType.NONE
+        val paywallType = PaywallType.SPECIAL_OFFER
         val annualFreeTrialAvailable = currentPaywallInfo?.annualFreeTrial?.isAvailable == true
-        offerDuration = if (isWeeklyThreeMonthTest && annualFreeTrialAvailable) {
-            OfferDuration.THREE_MONTH
-        } else {
-            OfferDuration.ANNUAL
-        }
+        offerDuration = OfferDuration.THREE_MONTH
+//        offerDuration = if (isWeeklyThreeMonthTest && annualFreeTrialAvailable) {
+//            OfferDuration.THREE_MONTH
+//        } else {
+//            OfferDuration.ANNUAL
+//        }
         launch(Dispatchers.IO) {
             mixpanelAnalytics.PAYWALL_VIEW(activitySource, paywallType.analyticsName, episodeName)
             internalAnalyticsV2.paywallOpen(paywallSessionId, paywallType.analyticsName)

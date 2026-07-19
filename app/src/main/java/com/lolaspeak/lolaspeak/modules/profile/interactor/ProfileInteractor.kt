@@ -276,11 +276,11 @@ class ProfileInteractor(
 
     override fun requestPaywall() {
         val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType ?: PaywallType.NONE
-        if (paywallType == PaywallType.NONE) return
-        if (paywallType == PaywallType.WINBACK_OFFER) {
-            presenter.presentWinbackOffer()
-        } else {
+//        if (paywallType == PaywallType.NONE) return
+//        if (paywallType == PaywallType.WINBACK_OFFER) {
+//            presenter.presentWinbackOffer()
+//        } else {
             presenter.presentPaywall()
-        }
+//        }
     }
 }
