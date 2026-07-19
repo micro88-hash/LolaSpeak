@@ -73,6 +73,6 @@ interface PracticeActivityInput {
     fun prepareAudioTracks(tracks: Map<Int, String>)
     fun repeatEpisode()
     fun seekVideoTo(positionMs: Int)
-    fun setTextToSpeechEnabled(enabled: Boolean?)
+    fun setTextToSpeechEnabled(enabled: Boolean)
     fun textToSpeech(text: String)
 }

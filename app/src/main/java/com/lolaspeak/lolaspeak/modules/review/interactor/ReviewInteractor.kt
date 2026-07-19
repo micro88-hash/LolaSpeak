@@ -178,9 +178,7 @@ class ReviewInteractor(
     }
 
     private fun setEmptySegment() {
-        subtitlesService.setSubtitles(
-            SubtitlesService.Subtitles("", "", false, "", emptyList()),
-        )
+        subtitlesService.setSubtitles( SubtitlesService.Subtitles.empty() )
     }
 
     override fun requestClose() {

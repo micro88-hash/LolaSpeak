@@ -5,16 +5,16 @@ import android.animation.ValueAnimator
 import android.content.Intent
 import android.graphics.BlurMaskFilter
 import android.media.MediaPlayer
-import android.media.PlaybackParams
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.speech.tts.TextToSpeech
 import android.text.SpannableString
+import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.MaskFilterSpan
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
@@ -27,9 +27,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
-import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
+import com.airbnb.lottie.LottieDrawable
 import com.bumptech.glide.Glide
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
@@ -59,18 +58,17 @@ import com.lolaspeak.lolaspeak.modules.practice.services.SubtitlesService
 import com.lolaspeak.lolaspeak.modules.practice.services.TitleState
 import com.lolaspeak.lolaspeak.modules.practice.services.UIService
 import com.lolaspeak.lolaspeak.modules.practice.services.UIServiceInput
-import com.lolaspeak.lolaspeak.modules.reward.activity.RewardActivity
-import com.lolaspeak.lolaspeak.modules.wordscollectionlist.activity.WordsCollectionListActivity
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 import com.lolaspeak.lolaspeak.networking.model.practice.WordIndex
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.PermissionsResult
 import com.skydoves.balloon.BalloonAlign
-import rm.com.audiowave.OnProgressListener
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.max
+import rm.com.audiowave.OnProgressListener
+import androidx.core.view.isVisible
+import androidx.core.view.isGone
 import androidx.core.net.toUri
-import com.airbnb.lottie.LottieDrawable
 
 class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
     MediaPlayer.OnPreparedListener, MediaPlayer.OnErrorListener,
@@ -91,8 +89,9 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
     private var textToSpeech: TextToSpeech? = null
 
     private var progressUpdateHandler = Handler()
+    private val progressUpdateInterval = 40
     private var lastText = ""
-    private var rate = 1f
+    private var rate = 1.0f
     private var speakAnimate = false
     private var destroyed = false
     private var readyToPlay = false
@@ -103,7 +102,7 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             val data = result.data
             if (result.resultCode == RESULT_OK && data != null) {
-                if (data.getBooleanExtra(RewardActivity.TRY_AGAIN_EXTRA, false)) {
+                if (data.getBooleanExtra(TRY_AGAIN_EXTRA, false)) {
                     interactor?.requestRepeat()
                 } else {
                     interactor?.backToEpisodeInfo()
@@ -117,9 +116,9 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             val data = result.data
             if (result.resultCode == RESULT_OK && data != null) {
-                val packId = data.getIntExtra(WordsCollectionListActivity.WORDS_USER_PACK_ID_EXTRA, 0)
-                val kind = data.getSerializableExtra(WordsCollectionListActivity.WORDS_COLLECTION_KIND_EXTRA)
-                val collectionKind = kind as? WordsCollectionKind
+                val packId = data.getIntExtra(WORDS_USER_PACK_ID_EXTRA, 0)
+                val collectionKind =
+                    data.getSerializableExtra(WORDS_COLLECTION_KIND_EXTRA) as WordsCollectionKind?
                 if (collectionKind != null) {
                     interactor?.requestAddToFavorites(collectionKind, packId)
                 }
@@ -134,6 +133,10 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
             favoritesJustClosed = true
             favoritesOpen = false
         }
+
+    override fun onError(mp: MediaPlayer?, what: Int, extra: Int): Boolean = false
+
+    override fun onInfo(mp: MediaPlayer?, what: Int, extra: Int): Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -168,15 +171,16 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
 
         progressUpdateHandler = Handler(Looper.getMainLooper())
         textToSpeech = TextToSpeech(this) { status ->
-            if (status == TextToSpeech.ERROR || textToSpeech == null) return@TextToSpeech
-            textToSpeech?.language = Locale.US
+            if (status != TextToSpeech.ERROR) {
+                textToSpeech?.language = Locale.US
+            }
         }
 
         binding.favoritesButton.setOnClickListener { interactor?.requestWordsCollectionSelector() }
         binding.subtitleView.setWordClickListener { word, _ -> interactor?.onWordClicked(word) }
         binding.modeChooserButton.setOnClickListener {
             interactor?.requestPause()
-            binding.modeChooser.isVisible = true
+            binding.modeChooser.visibility = View.VISIBLE
             interactor?.notifyModeSettingOpened()
         }
 
@@ -199,9 +203,11 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
             override fun onAnimationEnd(animation: Animator) = Unit
             override fun onAnimationCancel(animation: Animator) = Unit
             override fun onAnimationRepeat(animation: Animator) {
-                binding.micAnimation.setAnimation(
-                    if (speakAnimate) "Amplitude.json" else "DancingDots.json",
-                )
+                if (speakAnimate) {
+                    binding.micAnimation.setAnimation("Amplitude.json")
+                } else {
+                    binding.micAnimation.setAnimation("DancingDots.json")
+                }
                 binding.micAnimation.playAnimation()
             }
         })
@@ -214,7 +220,7 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
         )
 
         binding.audioWaveIndicator.onProgressListener = object : OnProgressListener {
-            override fun onProgressChanged(progress: Float, fromUser: Boolean) = Unit
+            override fun onProgressChanged(progress: Float, byUser: Boolean) = Unit
             override fun onStartTracking(progress: Float) = Unit
             override fun onStopTracking(progress: Float) {
                 audioService?.seekToPercent(progress)
@@ -222,26 +228,37 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
         }
 
         binding.playAudioButton.setOnClickListener {
-            if (audioService?.isPlaying() == true) return@setOnClickListener
-            interactor?.requestPlayAudio()
+            if (audioService?.isPlaying() == false) {
+                interactor?.requestPlayAudio()
+            }
         }
         binding.audioWavePlayAnimation.setOnClickListener {
-            val service = audioService
-            if (service != null) {
-                if (service.isPlaying()) interactor?.requestPauseAudio() else interactor?.requestPlayAudio()
+            val service = audioService ?: return@setOnClickListener
+            if (service.isPlaying()) {
+                interactor?.requestPauseAudio()
+            } else {
+                interactor?.requestPlayAudio()
             }
         }
         binding.audioWaveButton.setOnClickListener {
-            val service = audioService
-            if (service != null) {
-                if (service.isPlaying()) interactor?.requestPauseAudio() else interactor?.requestPlayAudio()
+            val service = audioService ?: return@setOnClickListener
+            if (service.isPlaying()) {
+                interactor?.requestPauseAudio()
+            } else {
+                interactor?.requestPlayAudio()
             }
         }
         binding.videoView.setOnClickListener {
-            if (binding.videoView.isPlaying) interactor?.requestPause() else interactor?.requestPlay()
+            if (binding.videoView.isPlaying) {
+                interactor?.requestPause()
+            } else {
+                interactor?.requestPlay()
+            }
         }
         binding.micButton.setOnClickListener {
-            if (audioService?.isPlaying() == true) interactor?.requestPauseAudio()
+            if (audioService?.isPlaying() == true) {
+                interactor?.requestPauseAudio()
+            }
             binding.micButton.performHapticFeedback()
             interactor?.requestRecognition()
         }
@@ -272,15 +289,15 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
         textToSpeech?.speak(text, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString())
     }
 
-    override fun setTextToSpeechEnabled(enabled: Boolean?) {
-        binding.subtitleView.isEnabled = enabled == true
+    override fun setTextToSpeechEnabled(enabled: Boolean) {
+        binding.subtitleView.isEnabled = enabled
     }
 
     private fun destroyAudio() {
-        val service = audioService ?: return
-        binding.audioWaveButton.isVisible = false
-        binding.audioWavePlayAnimation.isVisible = true
-        service.stop()
+        val audioService = audioService ?: return
+        binding.audioWaveButton.visibility = View.GONE
+        binding.audioWavePlayAnimation.visibility = View.VISIBLE
+        audioService.stop()
     }
 
     private fun setPlayerListeners() {
@@ -293,13 +310,16 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
     private fun configureVideo() {
         progressUpdateRunnable = Runnable {
             if (destroyed) {
-                progressUpdateRunnable?.let { progressUpdateHandler.removeCallbacks(it) }
+                progressUpdateHandler.removeCallbacks(progressUpdateRunnable!!)
                 return@Runnable
             }
             if (binding.videoView.isPlaying) {
                 interactor?.setVideoProgress(binding.videoView.currentPosition)
             }
-            progressUpdateRunnable?.let { progressUpdateHandler.postDelayed(it, 40L) }
+            progressUpdateHandler.postDelayed(
+                progressUpdateRunnable!!,
+                progressUpdateInterval.toLong(),
+            )
         }
     }
 
@@ -307,14 +327,16 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
         if (binding.videoView.isPlaying) return
         Thread {
             try {
-                val params = mediaPlayer?.playbackParams ?: return@Thread
-                params.speed = rate
+                val mediaPlayer = mediaPlayer ?: return@Thread
+
+                val playbackParams = mediaPlayer.playbackParams
+                playbackParams.speed = rate
                 progressUpdateHandler.post {
                     try {
-                        mediaPlayer?.playbackParams = params
+                        mediaPlayer.playbackParams = playbackParams
                     } catch (_: Exception) {
                     }
-                    progressUpdateRunnable?.let { progressUpdateHandler.post(it) }
+                    progressUpdateHandler.post(progressUpdateRunnable!!)
                 }
             } catch (_: Exception) {
             }
@@ -323,64 +345,73 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
 
     private fun pause() {
         if (!binding.videoView.isPlaying) {
-            progressUpdateRunnable?.let { progressUpdateHandler.removeCallbacks(it) }
+            progressUpdateHandler.removeCallbacks(progressUpdateRunnable!!)
         } else {
             binding.videoView.pause()
-            progressUpdateRunnable?.let { progressUpdateHandler.removeCallbacks(it) }
+            progressUpdateHandler.removeCallbacks(progressUpdateRunnable!!)
         }
     }
 
     private fun setModeButtonsListeners() {
         binding.modeChooser.setCallback(object : ModeChooserComponent.Callback {
-            override fun onShuffleModeChanged(enabled: Boolean) {
-                if (enabled) binding.modeChooserButton.setImageResource(R.drawable.ic_shuffle_dialog)
+            override fun onShuffleModeChanged(checked: Boolean) {
+                if (checked) {
+                    binding.modeChooserButton.setImageResource(R.drawable.ic_shuffle_dialog)
+                }
                 interactor?.toggleShuffleMode()
             }
 
-            override fun onCurrentModeChanged(modeIndex: Int) {
-                val mode = PracticeMode.getItem(modeIndex)
-                binding.modeChooserButton.setImageResource(modeIcon(mode))
-                interactor?.setPracticeMode(mode)
+            override fun onCurrentModeChanged(index: Int) {
+                when (PracticeMode.getItem(index)) {
+                    PracticeMode.READ_SPEAK ->
+                        binding.modeChooserButton.setImageResource(R.drawable.ic_read_speak)
+                    PracticeMode.LISTEN_SPEAK ->
+                        binding.modeChooserButton.setImageResource(R.drawable.ic_listen_speak)
+                    PracticeMode.HIDDEN_WORDS ->
+                        binding.modeChooserButton.setImageResource(R.drawable.ic_hidden_words)
+                }
+                interactor?.setPracticeMode(PracticeMode.getItem(index))
             }
 
             override fun onCloseRequested() {
-                binding.modeChooser.isVisible = false
+                binding.modeChooser.visibility = View.GONE
                 interactor?.requestPlay()
             }
         })
     }
 
-    private fun modeIcon(mode: PracticeMode): Int = when (mode) {
-        PracticeMode.READ_SPEAK -> R.drawable.ic_read_speak
-        PracticeMode.LISTEN_SPEAK -> R.drawable.ic_listen_speak
-        PracticeMode.HIDDEN_WORDS -> R.drawable.ic_hidden_words
-        else -> R.drawable.ic_read_speak
-    }
-
     private fun animationScaleUp() {
-        binding.micButton.animate().scaleX(0.84f).scaleY(0.84f).setDuration(1000L).withEndAction {
-            animationScaleDown()
-        }
+        binding.micButton.animate()
+            .scaleX(0.84f)
+            .scaleY(0.84f)
+            .setDuration(1000L)
+            .withEndAction { animationScaleDown() }
     }
 
     private fun animationScaleDown() {
-        binding.micButton.animate().scaleX(1f).scaleY(1f).setDuration(1000L).withEndAction {
-            if (binding.micButton.isVisible) animationScaleUp()
-        }
+        binding.micButton.animate()
+            .scaleX(1.0f)
+            .scaleY(1.0f)
+            .setDuration(1000L)
+            .withEndAction {
+                if (binding.micButton.isVisible) {
+                    animationScaleUp()
+                }
+            }
     }
 
     private fun setPlayerRate(newRate: Float) {
         rate = newRate
-        val player = mediaPlayer ?: return
+        val mediaPlayer = mediaPlayer ?: return
         try {
-            if (player.isPlaying) {
+            if (mediaPlayer.isPlaying) {
                 Thread {
                     try {
-                        val params = player.playbackParams
-                        params.speed = newRate
+                        val playbackParams = mediaPlayer.playbackParams
+                        playbackParams.speed = newRate
                         progressUpdateHandler.post {
                             try {
-                                player.playbackParams = params
+                                mediaPlayer.playbackParams = playbackParams
                             } catch (_: Exception) {
                             }
                         }
@@ -399,57 +430,76 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
 
     private fun setHiddenWords(indices: List<WordIndex>) {
         stopBlurAnimation()
-        val animator = ValueAnimator.ofFloat(0f, 15f).apply {
-            interpolator = AccelerateInterpolator()
-            repeatCount = ValueAnimator.INFINITE
-            repeatMode = ValueAnimator.REVERSE
-            duration = 1000L
-            addUpdateListener { valueAnimator ->
-                val blurRadius = valueAnimator.animatedValue as Float
-                if (blurRadius <= 0f) {
-                    binding.subtitleView.text = binding.subtitleView.text.toString()
+        val animator = ValueAnimator.ofFloat(0f, 15f)
+        blurAnimator = animator
+        animator.interpolator = AccelerateInterpolator()
+        animator.repeatCount = ValueAnimator.INFINITE
+        animator.repeatMode = ValueAnimator.REVERSE
+        animator.duration = 1000L
+        animator.addUpdateListener { valueAnimator ->
+            val blurRadius = (valueAnimator.animatedValue as Float)
+            if (blurRadius <= 0f) {
+                binding.subtitleView.text = binding.subtitleView.text.toString()
+                return@addUpdateListener
+            }
+            val blur = BlurMaskFilter(blurRadius, BlurMaskFilter.Blur.NORMAL)
+            val spannable = SpannableString(lastText)
+            for (wordIndex in indices) {
+                if (wordIndex.end > lastText.length) {
                     return@addUpdateListener
                 }
-                val blur = BlurMaskFilter(blurRadius, BlurMaskFilter.Blur.NORMAL)
-                val spannable = SpannableString(lastText)
-                for (index in indices) {
-                    if (index.end > lastText.length) return@addUpdateListener
-                    spannable.setSpan(MaskFilterSpan(blur), index.start, index.end, SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    spannable.setSpan(
-                        ForegroundColorSpan(ContextCompat.getColor(this@PracticeActivity, R.color.m_subtitles_black_blur)),
-                        index.start,
-                        index.end,
-                        SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
-                    )
-                }
-                binding.subtitleView.setText(spannable, TextView.BufferType.SPANNABLE)
+                spannable.setSpan(
+                    MaskFilterSpan(blur),
+                    wordIndex.start,
+                    wordIndex.end,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+                )
+                spannable.setSpan(
+                    ForegroundColorSpan(
+                        ContextCompat.getColor(this@PracticeActivity, R.color.m_subtitles_black_blur),
+                    ),
+                    wordIndex.start,
+                    wordIndex.end,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+                )
             }
+            binding.subtitleView.setText(spannable, TextView.BufferType.SPANNABLE)
         }
-        blurAnimator = animator
         animator.start()
     }
 
     private fun showCloseDialog() {
-        val dialogBinding = MenuCloseDialogBinding.inflate(LayoutInflater.from(binding.videoView.context))
-        val screenSize = getFullScreenSize()
-        val insets = getSystemInsets()
-        dialogBinding.root.minimumWidth = screenSize.width
-        dialogBinding.root.minimumHeight = screenSize.height
-        dialogBinding.root.setPadding(0, insets.top, 0, insets.bottom)
-        dialogBinding.dismissCloseMenuButton.setOnClickListener { interactor?.requestToggleCloseMenu() }
-        dialogBinding.buttonDismiss.setOnClickListener { interactor?.requestToggleCloseMenu() }
-        dialogBinding.leavingEpisode.setOnClickListener { interactor?.requestLeavingEpisode() }
-        dialogBinding.leavingEpisode.background = BackgroundFactory.primaryButton(this)
-
-        val dialog = AlertDialog.Builder(this, R.style.FullscreenDialogBlack)
-            .setView(dialogBinding.root)
-            .create()
+        val builder = AlertDialog.Builder(this, R.style.FullscreenDialogBlack)
+        val dialogBinding = MenuCloseDialogBinding.inflate(
+            LayoutInflater.from(binding.videoView.context),
+            null,
+            false,
+        )
+        val fullScreenSize = getFullScreenSize()
+        val systemInsets = getSystemInsets()
+        dialogBinding.root.minimumWidth = fullScreenSize.width
+        dialogBinding.root.minimumHeight = fullScreenSize.height
+        dialogBinding.root.setPadding(0, systemInsets.top, 0, systemInsets.bottom)
+        dialogBinding.dismissCloseMenuButton.setOnClickListener {
+            interactor?.requestToggleCloseMenu()
+        }
+        dialogBinding.buttonDismiss.setOnClickListener {
+            interactor?.requestToggleCloseMenu()
+        }
+        dialogBinding.leavingEpisode.setOnClickListener {
+            interactor?.requestLeavingEpisode()
+        }
+        dialogBinding.leavingEpisode.background =
+            BackgroundFactory.primaryButton(this, 24f, 1f)
+        builder.setView(dialogBinding.root)
+        val dialog = builder.create()
         closeAlertDialog = dialog
-        dialog.window?.let { window ->
+        val window = dialog.window
+        if (window != null) {
             WindowCompat.enableEdgeToEdge(window)
-            val controller = WindowCompat.getInsetsController(window, window.decorView)
-            controller.isAppearanceLightStatusBars = false
-            controller.isAppearanceLightNavigationBars = false
+            val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+            insetsController.isAppearanceLightStatusBars = false
+            insetsController.isAppearanceLightNavigationBars = false
             window.isNavigationBarContrastEnforced = false
         }
         try {
@@ -458,14 +508,23 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
         }
     }
 
-    private fun showSettingDialog(translations: Boolean, phrases: Boolean, showTranslations: Boolean) {
-        val dialogBinding = MenuEpisodeSettingBinding.inflate(LayoutInflater.from(binding.videoView.context))
-        val screenSize = getFullScreenSize()
-        val insets = getSystemInsets()
-        dialogBinding.root.minimumWidth = screenSize.width
-        dialogBinding.root.setPadding(0, 0, 0, insets.bottom)
-        dialogBinding.switchParentPhrases.isChecked = phrases
-        dialogBinding.switchTranslations.isChecked = translations
+    private fun showSettingDialog(
+        translationsVisible: Boolean,
+        phrasesVisible: Boolean,
+        showTranslations: Boolean,
+    ) {
+        val builder = AlertDialog.Builder(this, R.style.SettingAlertDialog)
+        val dialogBinding = MenuEpisodeSettingBinding.inflate(
+            LayoutInflater.from(binding.videoView.context),
+            null,
+            false,
+        )
+        val fullScreenSize = getFullScreenSize()
+        val systemInsets = getSystemInsets()
+        dialogBinding.root.minimumWidth = fullScreenSize.width
+        dialogBinding.root.setPadding(0, 0, 0, systemInsets.bottom)
+        dialogBinding.switchParentPhrases.isChecked = phrasesVisible
+        dialogBinding.switchTranslations.isChecked = translationsVisible
         dialogBinding.switchParentPhrases.setOnCheckedChangeListener { _, checked ->
             interactor?.switchPhrases(checked)
         }
@@ -473,51 +532,53 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
             interactor?.switchTranslations(checked)
         }
         if (!showTranslations) {
-            dialogBinding.translationContainer.isVisible = false
-            dialogBinding.dividerTop.isVisible = false
+            dialogBinding.translationContainer.visibility = View.GONE
+            dialogBinding.dividerTop.visibility = View.GONE
         }
-        dialogBinding.issueContainer.setOnClickListener { interactor?.reportIssue() }
-
-        val dialog = AlertDialog.Builder(this, R.style.SettingAlertDialog)
-            .setView(dialogBinding.root)
-            .create()
+        dialogBinding.issueContainer.setOnClickListener {
+            interactor?.reportIssue()
+        }
+        builder.setView(dialogBinding.root)
+        val dialog = builder.create()
         settingAlertDialog = dialog
-        dialog.window?.let { window ->
+        val window = dialog.window
+        if (window != null) {
             WindowCompat.enableEdgeToEdge(window)
-            val controller = WindowCompat.getInsetsController(window, window.decorView)
-            controller.isAppearanceLightStatusBars = false
-            controller.isAppearanceLightNavigationBars = false
+            val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+            insetsController.isAppearanceLightStatusBars = false
+            insetsController.isAppearanceLightNavigationBars = false
             window.isNavigationBarContrastEnforced = false
         }
-        dialog.setOnDismissListener { interactor?.notifySettingMenuDismissed() }
+        dialog.setOnDismissListener {
+            interactor?.notifySettingMenuDismissed()
+        }
         try {
             dialog.show()
-            dialog.window?.setGravity(android.view.Gravity.BOTTOM)
-            dialog.window?.setLayout(ConstraintLayout.LayoutParams.MATCH_PARENT, ConstraintLayout.LayoutParams.WRAP_CONTENT)
+            dialog.window?.setGravity(Gravity.BOTTOM)
+            dialog.window?.setLayout(
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+            )
         } catch (_: WindowManager.BadTokenException) {
         }
     }
 
     private fun showPermissionsAlertDialog() {
-        AlertDialog.Builder(this, R.style.Dialog)
-            .setMessage(getString(R.string.screen_onboarding_permissions_alert_message))
+        val builder = AlertDialog.Builder(this, R.style.Dialog)
+        builder.setMessage(resources.getString(R.string.screen_onboarding_permissions_alert_message))
             .setTitle(R.string.screen_onboarding_permissions_alert_title_android)
             .setCancelable(false)
             .setPositiveButton(R.string.screen_setting_title) { _, _ ->
-                startActivity(
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = Uri.fromParts("package", packageName, null)
-                    },
-                )
+                val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                intent.data = Uri.fromParts("package", packageName, null)
+                startActivity(intent)
                 interactor?.requestLeavingEpisode()
             }
-            .setNegativeButton(R.string.common_cancel) { _, _ -> interactor?.requestLeavingEpisode() }
-            .create()
-            .show()
+            .setNegativeButton(R.string.common_cancel) { _, _ ->
+                interactor?.requestLeavingEpisode()
+            }
+        builder.create().show()
     }
-
-    override fun onError(mp: MediaPlayer?, what: Int, extra: Int): Boolean = false
-    override fun onInfo(mp: MediaPlayer?, what: Int, extra: Int): Boolean = false
 
     override fun onCompletion(mp: MediaPlayer?) {
         pause()
@@ -525,24 +586,20 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
         interactor?.setVideoCompleted()
     }
 
-    override fun onPrepared(mp: MediaPlayer?) {
-        val player = mp ?: return
-
-        binding.videoView.post {
-            val videoWidth = player.videoWidth
-            val videoHeight = player.videoHeight
-            val viewWidth = binding.videoView.width
-            val viewHeight = binding.videoView.height
-            if (videoWidth <= 0 || videoHeight <= 0 || viewWidth <= 0 || viewHeight <= 0) return@post
-            val videoRatio = videoWidth.toFloat() / videoHeight
-            val viewRatio = viewWidth.toFloat() / viewHeight
-            val scale = videoRatio / viewRatio
-            if (!scale.isFinite()) return@post
-            if (scale >= 1f) binding.videoView.scaleX = scale else binding.videoView.scaleY = 1f / scale
+    override fun onPrepared(player: MediaPlayer) {
+        val videoRatio = player.videoWidth.toFloat() / player.videoHeight.toFloat()
+        val viewRatio = binding.videoView.width.toFloat() / binding.videoView.height.toFloat()
+        val scale = videoRatio / viewRatio
+        if (scale >= 1.0f) {
+            binding.videoView.scaleX = scale
+        } else {
+            binding.videoView.scaleY = 1.0f / scale
         }
         mediaPlayer = player
-        player.setOnSeekCompleteListener { interactor?.notifySeekingCompleted() }
-        if (!binding.counter.isVisible && !favoritesOpen) {
+        player.setOnSeekCompleteListener {
+            interactor?.notifySeekingCompleted()
+        }
+        if (binding.counter.isGone && !favoritesOpen) {
             if (favoritesJustClosed) {
                 favoritesJustClosed = false
                 interactor?.favoritesClosed()
@@ -562,7 +619,9 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
 
     override fun displayFirstEpisodeLocalVideo() {
         try {
-            binding.videoView.setVideoURI("android.resource://$packageName/${R.raw.remember_yesterday_16mb}".toUri())
+            binding.videoView.setVideoURI(
+                "android.resource://$packageName/${R.raw.remember_yesterday_16mb}".toUri(),
+            )
         } catch (_: Exception) {
         }
     }
@@ -581,7 +640,6 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
                 binding.modeChooserButton.setImageResource(R.drawable.ic_listen_speak)
             PracticeMode.HIDDEN_WORDS ->
                 binding.modeChooserButton.setImageResource(R.drawable.ic_hidden_words)
-            else -> Unit
         }
     }
 
@@ -594,21 +652,29 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
         lastText = subtitles.original
         binding.subtitleView.text = subtitles.original
         binding.subtitleTranslation.text = subtitles.translation
-        val titleState = when {
-            subtitles.original.isNotEmpty() && subtitles.isInteractive -> TitleState.USER
-            subtitles.original.isNotEmpty() -> TitleState.PARENT
-            else -> TitleState.HIDDEN
+        var titleState = TitleState.HIDDEN
+        if (subtitles.original.isNotEmpty() && subtitles.isInteractive) {
+            titleState = TitleState.USER
+        } else if (subtitles.original.isNotEmpty()) {
+            titleState = TitleState.PARENT
         }
-        val translationState = if (subtitles.translation.isNotEmpty()) TitleState.USER else TitleState.HIDDEN
+        var translationState = TitleState.HIDDEN
+        if (subtitles.translation.isNotEmpty()) {
+            translationState = TitleState.USER
+        }
         uiService.setSubtitlesState(titleState, translationState)
     }
 
     override fun congratulate() {
-        binding.fire.isVisible = true
+        binding.fire.visibility = View.VISIBLE
         binding.fire.performHapticFeedback()
-        if (congratulateSound == null) congratulateSound = MediaPlayer.create(this, R.raw.fire_sound)
+        if (congratulateSound == null) {
+            congratulateSound = MediaPlayer.create(this, R.raw.fire_sound)
+        }
         congratulateSound?.start()
-        congratulateSound?.setOnCompletionListener { binding.fire.isVisible = false }
+        congratulateSound?.setOnCompletionListener {
+            binding.fire.visibility = View.GONE
+        }
     }
 
     override fun backToEpisodeInfo() {
@@ -617,41 +683,41 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
 
     override fun displayRewardActivity(
         episodeId: Int,
-        episodeTitle: String,
+        episodeName: String,
         quality: Int,
-        tryAgainAvailable: Boolean,
-        nextEpisodeAvailable: Boolean,
-        correctWords: Int,
-        totalWords: Int,
-        episodeImage: String,
-        streakDays: Int,
-        streakGoal: Int,
-        streakProgress: Int,
+        finished: Boolean,
+        tipsPassed: Boolean,
+        tipsCount: Int,
+        tipsWithProgress: Int,
+        courseId: String,
+        pronunciationScore: Int,
+        pronunciationPassed: Int,
+        readAndSpeakOnly: Int,
     ) {
         router?.goToReward(
             rewardResultLauncher,
             episodeId,
-            episodeTitle,
+            episodeName,
             quality,
-            tryAgainAvailable,
-            nextEpisodeAvailable,
-            correctWords,
-            totalWords,
-            episodeImage,
-            streakDays,
-            streakGoal,
-            streakProgress,
+            finished,
+            tipsPassed,
+            tipsCount,
+            tipsWithProgress,
+            courseId,
+            pronunciationScore,
+            pronunciationPassed,
+            readAndSpeakOnly,
         )
     }
 
-    override fun displayCounter(title: String, subtitle: String) {
+    override fun displayCounter(current: String, total: String) {
         binding.counter.start(
-            title,
-            subtitle,
+            current,
+            total,
             "android.resource://$packageName/${R.raw.start_counter}",
             object : PracticeCounterComponent.Callback {
                 override fun onSkipClicked() {
-                    binding.counter.isVisible = false
+                    binding.counter.visibility = View.GONE
                     if (readyToPlay) play()
                 }
 
@@ -660,17 +726,19 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
                 }
 
                 override fun onCompleted() {
-                    binding.counter.isVisible = false
+                    binding.counter.visibility = View.GONE
                     if (readyToPlay) play()
                 }
             },
         )
     }
 
-    override fun repeatEpisode() = recreate()
+    override fun repeatEpisode() {
+        recreate()
+    }
 
     override fun displayTooFastWizard(visible: Boolean) {
-        binding.tooFastWizard.isVisible = visible
+        binding.tooFastWizard.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
     override fun displayIssueReportModal(episodeId: Int) {
@@ -680,8 +748,10 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
     override fun displayPressToSpeakWizard(visible: Boolean) {
         if (visible) {
             val x = max(
-                binding.subtitleTranslation.x + binding.subtitleTranslation.width + UIHelper.dip2px(this, 12f),
-                binding.subtitleContainer.x + binding.subtitleContainer.width + UIHelper.dip2px(this, 24f),
+                binding.subtitleTranslation.x + binding.subtitleTranslation.width +
+                    UIHelper.dip2px(this, 12f),
+                binding.subtitleContainer.x + binding.subtitleContainer.width +
+                    UIHelper.dip2px(this, 24f),
             )
             binding.pressToSpeakWizardText.x = x
             binding.pressToSpeakWizardAnimation.x = x
@@ -694,7 +764,9 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
             binding.pressToSpeakWizard.postDelayed({
                 binding.pressToSpeakWizardAnimation.playAnimation()
             }, 200L)
-        } else if (binding.pressToSpeakWizard.isVisible) {
+            return
+        }
+        if (binding.pressToSpeakWizard.isVisible) {
             binding.pressToSpeakWizard.gone()
             binding.pressToSpeakWizard.postDelayed({
                 binding.micButton.elevation = 0f
@@ -710,47 +782,51 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
         binding.subtitlesSettingsWizardAnimation.playAnimation()
     }
 
-    override fun displayAlignedText(length: Int) {
-        if (length > lastText.length) return
+    override fun displayAlignedText(position: Int) {
+        if (position > lastText.length) {
+            return
+        }
         val spannable = SpannableString(lastText)
         spannable.setSpan(
             ForegroundColorSpan(ContextCompat.getColor(this, R.color.text_label01)),
             0,
-            length,
-            SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
+            position,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
         )
         binding.subtitleView.setText(spannable, TextView.BufferType.SPANNABLE)
     }
 
     override fun displayFavoritesScreen(
-        phraseId: Int,
-        phraseText: String,
-        phraseTranslation: String,
-        source: FavoritesWordsAddedSource,
         episodeId: Int,
-        courseName: String,
-        wordsCollectionKind: WordsCollectionKind,
-        wordsUserPackId: Int,
+        phraseId: String,
+        phraseText: String,
+        source: FavoritesWordsAddedSource,
+        wordId: Int,
+        wordText: String,
+        collectionKind: WordsCollectionKind,
+        collectionId: Int,
     ) {
         router?.openFavoritesScreen(
             favoritesResultLauncher,
+            episodeId,
             phraseId,
             phraseText,
-            phraseTranslation,
             source,
-            episodeId,
-            courseName,
-            wordsCollectionKind,
-            wordsUserPackId,
+            wordId,
+            wordText,
+            collectionKind,
+            collectionId,
         )
     }
 
     override fun displayFavoritesButton(visible: Boolean) {
-        binding.favoritesButton.isVisible = visible
+        binding.favoritesButton.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
-    override fun displayActivityResult(quality: Int) {
-        setResult(RESULT_OK, Intent().putExtra(EPISODE_QUALITY_EXTRA, quality))
+    override fun displayActivityResult(result: Int) {
+        val intent = Intent()
+        intent.putExtra(EPISODE_QUALITY_EXTRA, result)
+        setResult(RESULT_OK, intent)
     }
 
     override fun displayPracticeModeTooltip() {
@@ -764,7 +840,9 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
             ModalTextTooltip.AnchorActionType.CLICK,
             R.string.video_hint_training_setting,
         ).setOnDismissListener { anchorTouched ->
-            if (!anchorTouched) interactor?.requestPlay()
+            if (!anchorTouched) {
+                interactor?.requestPlay()
+            }
         }.show()
     }
 
@@ -774,19 +852,28 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
     }
 
     override fun displayCurrentState(state: PracticeState, mode: PracticeMode) {
-        if (audioService != null) destroyAudio()
+        if (audioService != null) {
+            destroyAudio()
+        }
         try {
-            when {
-                state == PracticeState.RECOGNITION && binding.videoView.isEnabled ->
+            if (state == PracticeState.RECOGNITION) {
+                if (binding.videoView.isEnabled)
                     mediaPlayer?.setVolume(0.01f, 0.01f)
-                binding.videoView.isEnabled -> mediaPlayer?.setVolume(1f, 1f)
+            } else {
+                if (binding.videoView.isEnabled)
+                    mediaPlayer?.setVolume(1.0f, 1.0f)
             }
         } catch (_: IllegalStateException) {
         } catch (_: NullPointerException) {
         }
-        val paused = state == PracticeState.PAUSED || state == PracticeState.WAITING_FOR_RECOGNITION
-        if (binding.videoView.isPlaying && paused) pause()
-        if (!binding.videoView.isPlaying && !paused) play()
+        val paused =
+            state == PracticeState.PAUSED || state == PracticeState.WAITING_FOR_RECOGNITION
+        if (binding.videoView.isPlaying && paused) {
+            pause()
+        }
+        if (!binding.videoView.isPlaying && !paused) {
+            play()
+        }
         uiService.setState(state)
     }
 
@@ -794,102 +881,128 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
         binding.arcProgress.progress = progress
     }
 
-    override fun seekVideoTo(position: Int) {
+    override fun seekVideoTo(positionMs: Int) {
         try {
-            mediaPlayer?.seekTo(position.toLong(), MediaPlayer.SEEK_CLOSEST)
-                ?: binding.videoView.seekTo(position)
+            val player = mediaPlayer
+            if (player != null) {
+                player.seekTo(positionMs.toLong(), MediaPlayer.SEEK_CLOSEST)
+            } else {
+                binding.videoView.seekTo(positionMs)
+            }
         } catch (_: Exception) {
         }
     }
 
-    override fun displayRecognitionPhrase(correct: List<WordIndex>, all: List<WordIndex>) {
+    override fun displayRecognitionPhrase(correct: List<WordIndex>, incorrect: List<WordIndex>) {
         stopBlurAnimation()
         val spannable = SpannableString(lastText)
         val blur = BlurMaskFilter(15f, BlurMaskFilter.Blur.NORMAL)
-        for (index in all) {
-            if (index.end <= lastText.length && !correct.contains(index)) {
-                spannable.setSpan(MaskFilterSpan(blur), index.start, index.end, SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE)
+        for (wordIndex in incorrect) {
+            if (wordIndex.end <= lastText.length && !correct.contains(wordIndex)) {
+                spannable.setSpan(
+                    MaskFilterSpan(blur),
+                    wordIndex.start,
+                    wordIndex.end,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+                )
                 spannable.setSpan(
                     ForegroundColorSpan(ContextCompat.getColor(this, R.color.m_black_80)),
-                    index.start,
-                    index.end,
-                    SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
+                    wordIndex.start,
+                    wordIndex.end,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
                 )
             }
         }
-        for (index in correct) {
-            if (index.end > lastText.length) return
+        for (wordIndex in correct) {
+            if (wordIndex.end > lastText.length) {
+                return
+            }
             spannable.setSpan(
                 ForegroundColorSpan(ContextCompat.getColor(this, R.color.m_green)),
-                index.start,
-                index.end,
-                SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
+                wordIndex.start,
+                wordIndex.end,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
             )
         }
         binding.subtitleView.setText(spannable, TextView.BufferType.SPANNABLE)
     }
 
-    override fun displaySpeakAnimation(enabled: Boolean) {
-        speakAnimate = enabled
+    override fun displaySpeakAnimation(visible: Boolean) {
+        speakAnimate = visible
     }
 
-    override fun displayRateState(slow: Boolean) {
-        if (slow) {
+    override fun displayRateState(visible: Boolean) {
+        if (!visible) {
+            binding.speedButton.setImageResource(R.drawable.ic_1x)
+            setPlayerRate(1.0f)
+        } else {
             binding.speedButton.setImageResource(R.drawable.ic_75x)
             setPlayerRate(0.75f)
-        } else {
-            binding.speedButton.setImageResource(R.drawable.ic_1x)
-            setPlayerRate(1f)
         }
     }
 
-    override fun playAudio(trackId: Int) {
+    override fun playAudio(trackIndex: Int) {
         val service = audioService ?: return
-        service.play(trackId)
-        binding.audioWaveButton.isVisible = true
-        binding.audioWavePlayAnimation.isVisible = false
+        service.play(trackIndex)
+        binding.audioWaveButton.visibility = View.VISIBLE
+        binding.audioWavePlayAnimation.visibility = View.GONE
     }
 
-    override fun displayAudioWave(trackId: Int) {
-        audioService?.drawWave(binding.audioWaveIndicator, trackId)
+    override fun displayAudioWave(amplitude: Int) {
+        val service = audioService ?: return
+        service.drawWave(binding.audioWaveIndicator, amplitude)
     }
 
     override fun pauseAudio() {
         val service = audioService ?: return
         service.pause()
-        binding.audioWaveButton.isVisible = false
-        binding.audioWavePlayAnimation.isVisible = true
+        binding.audioWaveButton.visibility = View.GONE
+        binding.audioWavePlayAnimation.visibility = View.VISIBLE
     }
 
     override fun displayAudioProgress(progress: Int) {
         var clamped = progress
-        if (clamped > 100) clamped = 100
-        if (clamped < 0) clamped = 0
+        if (clamped > 100) {
+            clamped = 100
+        }
+        if (clamped < 0) {
+            clamped = 0
+        }
         binding.audioWaveIndicator.progress = clamped.toFloat()
     }
 
-    override fun displayHiddenWords(indices: List<WordIndex>) = setHiddenWords(indices)
+    override fun displayHiddenWords(words: List<WordIndex>) {
+        setHiddenWords(words)
+    }
 
     override fun displayCloseMenu(visible: Boolean) {
         if (visible) {
-            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) showCloseDialog()
-        } else {
-            closeAlertDialog?.let {
-                binding.counter.isVisible = false
-                it.dismiss()
-                closeAlertDialog = null
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                showCloseDialog()
             }
+        } else if (closeAlertDialog != null) {
+            binding.counter.visibility = View.GONE
+            closeAlertDialog!!.dismiss()
+            closeAlertDialog = null
         }
     }
 
-    override fun displaySettingMenu(visible: Boolean, translations: Boolean, phrases: Boolean, showTranslations: Boolean) {
-        if (visible) {
+    override fun displaySettingMenu(
+        subtitlesVisible: Boolean,
+        audioVisible: Boolean,
+        modesVisible: Boolean,
+        shuffleVisible: Boolean,
+    ) {
+        if (subtitlesVisible) {
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                showSettingDialog(translations, phrases, showTranslations)
+                showSettingDialog(audioVisible, modesVisible, shuffleVisible)
             }
         } else {
-            settingAlertDialog?.dismiss()
-            settingAlertDialog = null
+            val dialog = settingAlertDialog
+            if (dialog != null) {
+                dialog.dismiss()
+                settingAlertDialog = null
+            }
         }
     }
 
@@ -901,11 +1014,11 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
 
     override fun displayModesSetting(visible: Boolean) {
         if (visible) {
-            binding.modeChooserButton.visible()
-            binding.modeLabel.visible()
+            binding.modeChooserButton.visibility = View.VISIBLE
+            binding.modeLabel.visibility = View.VISIBLE
         } else {
-            binding.modeChooserButton.gone()
-            binding.modeLabel.gone()
+            binding.modeChooserButton.visibility = View.GONE
+            binding.modeLabel.visibility = View.GONE
         }
     }
 
@@ -920,8 +1033,8 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
             tracks,
             binding.playAudioButton,
             object : AudioServiceInput.Callback {
-                override fun onProgress(trackId: Int, progress: Int) {
-                    interactor?.setProgressAudio(trackId, progress)
+                override fun onProgress(currentPosition: Int, duration: Int) {
+                    interactor?.setProgressAudio(currentPosition, duration)
                 }
 
                 override fun onCompleted() {
@@ -934,7 +1047,9 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
 
     override fun displayShuffleMode(enabled: Boolean) {
         binding.modeChooser.setShuffle(enabled)
-        if (enabled) binding.modeChooserButton.setImageResource(R.drawable.ic_shuffle_dialog)
+        if (enabled) {
+            binding.modeChooserButton.setImageResource(R.drawable.ic_shuffle_dialog)
+        }
     }
 
     override fun onPause() {
@@ -956,25 +1071,39 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
 
     override fun onDestroy() {
         super.onDestroy()
-        textToSpeech?.stop()
-        textToSpeech?.shutdown()
-        textToSpeech = null
-        closeAlertDialog?.dismiss()
-        closeAlertDialog = null
-        settingAlertDialog?.dismiss()
-        settingAlertDialog = null
+        val tts = textToSpeech
+        if (tts != null) {
+            tts.stop()
+            tts.shutdown()
+            textToSpeech = null
+        }
+        val closeDialog = closeAlertDialog
+        if (closeDialog != null) {
+            closeDialog.dismiss()
+            closeAlertDialog = null
+        }
+        val settingDialog = settingAlertDialog
+        if (settingDialog != null) {
+            settingDialog.dismiss()
+            settingAlertDialog = null
+        }
     }
 
     @Deprecated("Deprecated in Java")
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode != 1) return
-        for (i in permissions.indices) {
-            if (grantResults[i] == 0) {
-                interactor?.trackMicrophonePermissionsResult(PermissionsResult.GRANTED)
-            } else {
-                interactor?.trackMicrophonePermissionsResult(PermissionsResult.DENIED)
-                showPermissionsAlertDialog()
+        if (requestCode == 1) {
+            for (i in permissions.indices) {
+                if (grantResults[i] == 0) {
+                    interactor?.trackMicrophonePermissionsResult(PermissionsResult.GRANTED)
+                } else {
+                    interactor?.trackMicrophonePermissionsResult(PermissionsResult.DENIED)
+                    showPermissionsAlertDialog()
+                }
             }
         }
     }
@@ -987,5 +1116,8 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
         const val NON_PAUSE_MODE_EXTRA = "NON_PAUSE_MODE_EXTRA"
         const val UNIT_ID_EXTRA = "UNIT_ID_EXTRA"
         const val USE_READ_AND_SPEAK_MODE_EXTRA = "USE_READ_AND_SPEAK_MODE_EXTRA"
+        private const val TRY_AGAIN_EXTRA = "TRY_AGAIN_EXTRA"
+        private const val WORDS_USER_PACK_ID_EXTRA = "WORDS_USER_PACK_ID_EXTRA"
+        private const val WORDS_COLLECTION_KIND_EXTRA = "WORDS_COLLECTION_KIND_EXTRA"
     }
 }

@@ -179,6 +179,7 @@ class TipsInteractor(
 
     override fun requestAddToFavorites(wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int) {
         val segment = segmentData ?: return
+        val pronunciation = segment.pronunciation ?: return
         val favoritesSource = when (source) {
             Source.JOURNEY if tipsSource == TipsSource.EPISODE_TIPS ->
                 FavoritesWordsAddedSource.JOURNEY_TIP
@@ -198,7 +199,7 @@ class TipsInteractor(
             else -> FavoritesWordsAddedSource.WATCH_TIP
         }
         presenter.presentFavoritesScreen(
-            segment.pronunciation.id,
+            pronunciation.id,
             segment.subtitlesSource,
             segment.subtitlesTarget,
             favoritesSource,

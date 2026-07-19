@@ -16,31 +16,41 @@ class UIService(
     private var currentPracticeMode = PracticeMode.READ_SPEAK
     private var currentPracticeState = PracticeState.PLAYING
     private var nonePauseMode = false
+    private val shuffleWidth = 0
+    private val ANIMATION_DURATION = 300
 
     init {
         applyModifiers()
     }
 
     override fun setState(practiceState: PracticeState) {
-        if (currentPracticeState == practiceState) return
+        if (currentPracticeState == practiceState) {
+            return
+        }
         currentPracticeState = practiceState
         applyModifiers()
     }
 
     override fun setMode(practiceMode: PracticeMode) {
-        if (currentPracticeMode == practiceMode) return
+        if (currentPracticeMode == practiceMode) {
+            return
+        }
         currentPracticeMode = practiceMode
         applyModifiers()
     }
 
     override fun setNonePauseMode(nonePauseMode: Boolean) {
-        if (this.nonePauseMode == nonePauseMode) return
+        if (this.nonePauseMode == nonePauseMode) {
+            return
+        }
         this.nonePauseMode = nonePauseMode
         applyModifiers()
     }
 
     override fun setSubtitlesState(titleState: TitleState, translationState: TitleState) {
-        if (this.titleState == titleState && this.translationState == translationState) return
+        if (this.titleState == titleState && this.translationState == translationState) {
+            return
+        }
         this.titleState = titleState
         this.translationState = translationState
         applyModifiers()
@@ -55,24 +65,24 @@ class UIService(
         updateRecognitionProgressView()
         setRewindForwardState()
         updateModeLabel()
-        updatePlayButton()
+        updatePLayButton()
     }
 
-    private fun updatePlayButton() {
-        binding.playButton.visibility = if (currentPracticeState == PracticeState.PAUSED) {
-            View.VISIBLE
+    private fun updatePLayButton() {
+        if (currentPracticeState == PracticeState.PAUSED) {
+            binding.playButton.visibility = View.VISIBLE
         } else {
-            View.GONE
+            binding.playButton.visibility = View.GONE
         }
     }
 
     private fun updateModeLabel() {
-        if (nonePauseMode) {
-            binding.modeLabel.visibility = View.GONE
-        } else {
+        if (!nonePauseMode) {
             binding.modeLabel.text = binding.modeLabel.context.resources
                 .getString(currentPracticeMode.getStringResource())
                 .replace("\n", "")
+        } else {
+            binding.modeLabel.visibility = View.GONE
         }
     }
 
@@ -87,19 +97,17 @@ class UIService(
     }
 
     private fun updateAudioWaveContainer() {
-        binding.audioWaveContainer.visibility = if (
-            currentPracticeState == PracticeState.WAITING_FOR_RECOGNITION &&
+        if (currentPracticeState == PracticeState.WAITING_FOR_RECOGNITION &&
             currentPracticeMode == PracticeMode.LISTEN_SPEAK
         ) {
-            View.VISIBLE
+            binding.audioWaveContainer.visibility = View.VISIBLE
         } else {
-            View.GONE
+            binding.audioWaveContainer.visibility = View.GONE
         }
     }
 
     private fun updateAudioPlayInTitle() {
-        if (
-            currentPracticeState == PracticeState.WAITING_FOR_RECOGNITION &&
+        if (currentPracticeState == PracticeState.WAITING_FOR_RECOGNITION &&
             !nonePauseMode &&
             currentPracticeMode != PracticeMode.LISTEN_SPEAK
         ) {
@@ -114,8 +122,7 @@ class UIService(
     }
 
     private fun updateTitles() {
-        if (
-            titleState == TitleState.HIDDEN ||
+        if (titleState == TitleState.HIDDEN ||
             (currentPracticeMode == PracticeMode.LISTEN_SPEAK &&
                 currentPracticeState == PracticeState.WAITING_FOR_RECOGNITION)
         ) {
@@ -130,10 +137,10 @@ class UIService(
                 binding.subtitleView.setTextColor(Color.parseColor("#808080"))
             }
         }
-        binding.subtitleTranslation.visibility = if (translationState == TitleState.HIDDEN) {
-            View.GONE
+        if (translationState == TitleState.HIDDEN) {
+            binding.subtitleTranslation.visibility = View.GONE
         } else {
-            View.VISIBLE
+            binding.subtitleTranslation.visibility = View.VISIBLE
         }
     }
 
@@ -163,7 +170,12 @@ class UIService(
     }
 
     private fun setRewindForwardState() {
-        binding.rewindForward.isEnabled = currentPracticeState != PracticeState.RECOGNITION &&
-            currentPracticeState != PracticeState.WAITING_FOR_RECOGNITION
+        if (currentPracticeState == PracticeState.RECOGNITION ||
+            currentPracticeState == PracticeState.WAITING_FOR_RECOGNITION
+        ) {
+            binding.rewindForward.isEnabled = false
+        } else {
+            binding.rewindForward.isEnabled = true
+        }
     }
 }

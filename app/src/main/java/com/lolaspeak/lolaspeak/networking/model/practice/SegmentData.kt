@@ -30,7 +30,7 @@ data class SegmentData(
     val listenAndSpeak: List<String>?,
     @SerializedName("subtitles_target")
     val subtitlesTarget: String,
-    val pronunciation: SegmentPronunciationData,
+    val pronunciation: SegmentPronunciationData?,
     @SerializedName("aligned_text")
     var alignedText: List<AlignedTextItem>? = emptyList()
 ) : Parcelable {

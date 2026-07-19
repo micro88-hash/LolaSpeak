@@ -310,7 +310,7 @@ class OnboardingInteractor(
     }
 
     private fun setEmptySegment() {
-        subtitlesService.setSubtitles(SubtitlesService.Subtitles("", "", false, "", ArrayList()))
+        subtitlesService.setSubtitles(SubtitlesService.Subtitles.empty())
         currentPracticeState = PracticeState.PLAYING
         presenter.presentCurrentState(currentPracticeState)
         recognizer.stop()
