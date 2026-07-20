@@ -10,40 +10,48 @@ import com.lolaspeak.lolaspeak.networking.model.practice.SegmentData
 import com.lolaspeak.lolaspeak.networking.model.practice.WordIndex
 
 interface TipsPresenterInput {
-
-    fun bindNextVideoModalData(nextVideo: TipsNextVideo): Unit
-    fun closeModule(): Unit
-    fun congratulate(): Unit
-    fun hideNextVideoModal(): Unit
-    fun hideSubtitles(): Unit
-    fun pause(): Unit
-    fun play(): Unit
-    fun presentFavoritesButton(visible: Boolean): Unit
-    fun presentFavoritesButtonState(enabled: Boolean): Unit
-    fun presentFavoritesScreen(phraseId: Int, phraseText: String, phraseTranslation: String, wordsAddedSource: FavoritesWordsAddedSource, tipId: Int, episodeId: Int, wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int): Unit
-    fun presentIssueReportModal(tipId: Int, contentType: IssueReportSource): Unit
-    fun presentLoaderState(showLoader: Boolean): Unit
-    fun presentPermissionsRequest(): Unit
-    fun presentProgress(idx: Int, progress: Int): Unit
-    fun presentRateState(playbackSpeed: TipsPlaybackSpeed): Unit
-    fun presentRecognitionAnimation(isHear: Boolean): Unit
-    fun presentRecognitionPhrases(indices: List<WordIndex>): Unit
-    fun presentRecognitionProgress(progress: Float): Unit
-    fun presentSettingsButton(visible: Boolean): Unit
-    fun presentSettingsMenu(subtitles: Boolean, translations: Boolean, translationIsNeeded: Boolean): Unit
-    fun presentSlowDownTooltip(): Unit
-    fun presentState(state: PracticeState): Unit
-    fun presentSubtitles(segment: SegmentData, subtitlesEnabled: Boolean, translationsEnabled: Boolean): Unit
-    fun presentTextToSpeech(word: String): Unit
-    fun presentTextToSpeechEnabled(value: Boolean): Unit
-    fun presentTipsCount(count: Int): Unit
-    fun presentTitle(title: String): Unit
-    fun presentVideo(src: String): Unit
-    fun presentWordsCollectionSelector(): Unit
-    fun seekVideoTo(millis: Int): Unit
-    fun setFinishedTipsCountResult(count: Int): Unit
-    fun setSeekByTouchingScreenSides(enabled: Boolean): Unit
-    fun showNextVideoModal(): Unit
-    fun startNextVideoTimer(): Unit
-    fun stopNextVideoTimer(): Unit
+    fun presentTipsCount(count: Int)
+    fun presentVideo(src: String)
+    fun presentProgress(idx: Int, progress: Int)
+    fun presentTitle(title: String)
+    fun play()
+    fun pause()
+    fun closeModule()
+    fun presentState(state: PracticeState)
+    fun hideSubtitles()
+    fun presentSubtitles(segment: SegmentData?, subtitlesEnabled: Boolean, translationsEnabled: Boolean)
+    fun presentRecognitionProgress(progress: Float)
+    fun presentRecognitionAnimation(isHear: Boolean)
+    fun presentRecognitionPhrases(indices: List<WordIndex>)
+    fun seekVideoTo(millis: Int)
+    fun presentRateState(playbackSpeed: TipsPlaybackSpeed)
+    fun presentSettingsMenu(subtitles: Boolean, translations: Boolean, translationIsNeeded: Boolean)
+    fun congratulate()
+    fun presentLoaderState(showLoader: Boolean)
+    fun setSeekByTouchingScreenSides(enabled: Boolean)
+    fun presentTextToSpeech(word: String)
+    fun presentTextToSpeechEnabled(value: Boolean)
+    fun presentIssueReportModal(tipId: Int, contentType: IssueReportSource)
+    fun presentPermissionsRequest()
+    fun presentSettingsButton(visible: Boolean)
+    fun presentFavoritesButton(visible: Boolean)
+    fun setFinishedTipsCountResult(count: Int)
+    fun showNextVideoModal()
+    fun hideNextVideoModal()
+    fun bindNextVideoModalData(nextVideo: TipsNextVideo)
+    fun startNextVideoTimer()
+    fun stopNextVideoTimer()
+    fun presentFavoritesButtonState(enabled: Boolean)
+    fun presentFavoritesScreen(
+        phraseId: Int,
+        phraseText: String,
+        phraseTranslation: String,
+        wordsAddedSource: FavoritesWordsAddedSource,
+        tipId: Int,
+        episodeId: Int,
+        wordsCollectionKind: WordsCollectionKind,
+        wordsUserPackId: Int,
+    )
+    fun presentSlowDownTooltip()
+    fun presentWordsCollectionSelector()
 }

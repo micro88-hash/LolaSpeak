@@ -56,8 +56,8 @@ class TipsRouter(
         val intent = Intent(tipsActivity, FavoritesAddActivity::class.java).apply {
             putExtra("PHRASE_ID_EXTRA", phraseId)
             putExtra("PHRASE_TEXT_EXTRA", phraseText)
-            putExtra(FavoritesAddActivity.PHRASE_TRANSLATION_EXTRA, phraseTranslation)
-            putExtra(FavoritesAddActivity.WORDS_ADDED_SOURCE_EXTRA, wordsAddedSource)
+            putExtra("PHRASE_TRANSLATION_EXTRA", phraseTranslation)
+            putExtra("WORDS_ADDED_SOURCE_EXTRA", wordsAddedSource)
             putExtra("TIP_ID_EXTRA", tipId)
             putExtra("EPISODE_ID_EXTRA", episodeId)
             putExtra("WORDS_COLLECTION_KIND_EXTRA", wordsCollectionKind)

@@ -3,7 +3,6 @@ package com.lolaspeak.lolaspeak.modules.tips.activity
 import android.Manifest
 import android.animation.Animator
 import android.animation.ObjectAnimator
-import android.animation.ValueAnimator
 import android.content.Intent
 import android.media.MediaPlayer
 import android.net.Uri
@@ -21,7 +20,7 @@ import android.view.WindowManager
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
-import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.animation.addListener
 import androidx.core.view.WindowCompat
 import androidx.core.view.isVisible
 import androidx.media3.common.C
@@ -47,29 +46,27 @@ import com.lolaspeak.lolaspeak.modules.tips.TipsConfigurator
 import com.lolaspeak.lolaspeak.modules.tips.interactor.TipsInteractorInput
 import com.lolaspeak.lolaspeak.modules.tips.model.TipsPlaybackSpeed
 import com.lolaspeak.lolaspeak.modules.tips.router.TipsRouterInput
-import com.lolaspeak.lolaspeak.modules.wordscollectionlist.activity.WordsCollectionListActivity
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
+import com.lolaspeak.lolaspeak.modules.wordscollectionlist.activity.WordsCollectionListActivity
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 import com.lolaspeak.lolaspeak.networking.model.episodetips.TipsNextVideo
 import com.lolaspeak.lolaspeak.utils.ExoPlayerFactory
 import com.permissionx.guolindev.PermissionX
-import com.permissionx.guolindev.callback.ExplainReasonCallback
-import com.permissionx.guolindev.callback.ForwardToSettingsCallback
-import com.permissionx.guolindev.callback.RequestCallback
 import com.skydoves.balloon.BalloonAlign
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
+import androidx.core.net.toUri
 
 class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.DismissListener {
 
+    private var lastTouchMillis = 0L
     private lateinit var interactor: TipsInteractorInput
     private lateinit var router: TipsRouterInput
     private lateinit var binding: ActivityTipsBinding
-
     private var settingAlertDialog: AlertDialog? = null
     private var player: ExoPlayer? = null
-    private val progressUpdateHandler = Handler(Looper.getMainLooper())
+    private var progressUpdateHandler = Handler(Looper.getMainLooper())
     private var congratulateSound: MediaPlayer? = null
     private var nextVideButtonAnimator: ObjectAnimator? = null
     private var speakAnimate = false
@@ -78,15 +75,13 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
     private var textToSpeech: TextToSpeech? = null
     private var favoritesOpen = false
     private var favoritesJustClosed = false
-    private var lastTouchMillis = 0L
 
     private val wordsCollectionSelectorLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val data = result.data
-            if (result.resultCode == RESULT_OK && data != null) {
+            if (result.resultCode == RESULT_OK && result.data != null) {
+                val data = result.data!!
                 val packId = data.getIntExtra(WordsCollectionListActivity.WORDS_USER_PACK_ID_EXTRA, 0)
-                val kind = data.getSerializableExtra(WordsCollectionListActivity.WORDS_COLLECTION_KIND_EXTRA)
-                val collectionKind = kind as? WordsCollectionKind
+                val collectionKind = data.getSerializableExtra(WordsCollectionListActivity.WORDS_COLLECTION_KIND_EXTRA) as? WordsCollectionKind
                 if (collectionKind != null) {
                     interactor.requestAddToFavorites(collectionKind, packId)
                 }
@@ -123,126 +118,141 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
             }
         }
 
-        binding.apply {
-            favoritesButton.setOnClickListener { interactor.requestWordsCollectionSelector() }
-            subtitle.setWordClickListener { word, _ -> interactor.onWordClicked(word) }
-            speedButton.setOnClickListener { interactor.requestUpdateSpeed() }
-            closeButton.setOnClickListener { interactor.closeButtonClicked() }
-            settingButton.setOnClickListener { interactor.requestSettingsMenu() }
-            mic.setOnClickListener { interactor.requestRecognition() }
-            rewindBack.setOnClickListener { interactor.requestRewindBackward() }
-            rewindForward.setOnClickListener { interactor.requestRewindForward() }
+        binding.favoritesButton.setOnClickListener {
+            interactor.requestWordsCollectionSelector()
+        }
+        binding.subtitle.setWordClickListener { word, _ ->
+            interactor.onWordClicked(word)
+        }
 
-            Glide.with(this@TipsActivity).asGif().load(R.drawable.fire_animation).into(fire)
+        Glide.with(this).asGif().load(R.drawable.fire_animation).into(binding.fire)
 
-            videoSurfaceView.setOnTouchListener { view, event ->
-                if (loader.isVisible) return@setOnTouchListener true
-                when (event.action) {
-                    MotionEvent.ACTION_DOWN -> {
-                        lastTouchMillis = Date().time
-                        interactor.requestPause()
+        binding.speedButton.setOnClickListener { interactor.requestUpdateSpeed() }
+        binding.closeButton.setOnClickListener { interactor.closeButtonClicked() }
+        binding.settingButton.setOnClickListener { interactor.requestSettingsMenu() }
+        binding.mic.setOnClickListener { interactor.requestRecognition() }
+        binding.rewindBack.setOnClickListener { interactor.requestRewindBackward() }
+        binding.rewindForward.setOnClickListener { interactor.requestRewindForward() }
+
+        binding.videoSurfaceView.setOnTouchListener { view, event ->
+            if (binding.loader.isVisible) {
+                return@setOnTouchListener true
+            }
+            if (event.action == MotionEvent.ACTION_UP) {
+                interactor.requestPlay()
+                if (seekByTouchingScreenSides &&
+                    Date().time - lastTouchMillis < TOUCH_DELAY
+                ) {
+                    val widthDelta = (view.width / 2).toFloat() - event.x
+                    if (widthDelta * resources.layoutDirectionSign > 0f) {
+                        interactor.requestPrevVideo()
+                    } else {
+                        interactor.requestNextVideo()
                     }
-                    MotionEvent.ACTION_UP -> {
-                        interactor.requestPlay()
-                        if (seekByTouchingScreenSides &&
-                            Date().time - lastTouchMillis < TOUCH_DELAY
-                        ) {
-                            val widthDelta = (view.width / 2f) - event.x
-                            if (widthDelta * resources.layoutDirectionSign > 0f) {
-                                interactor.requestPrevVideo()
-                            } else {
-                                interactor.requestNextVideo()
-                            }
+                }
+            }
+            if (event.action == MotionEvent.ACTION_DOWN) {
+                lastTouchMillis = Date().time
+                interactor.requestPause()
+            }
+            true
+        }
+
+        player = ExoPlayerFactory.INSTANCE.create(this).also { exoPlayer ->
+            exoPlayer.setVideoSurfaceView(binding.videoSurfaceView)
+            exoPlayer.addListener(object : Player.Listener {
+                override fun onIsPlayingChanged(isPlaying: Boolean) {
+                    if (isPlaying) {
+                        getCurrentPlayerPosition()
+                    } else {
+                        progressUpdateHandler.removeCallbacksAndMessages(null)
+                    }
+                }
+
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    when (playbackState) {
+                        Player.STATE_ENDED -> interactor.requestNextVideo()
+                        Player.STATE_READY -> {
+                            binding.videoSurfaceView.alpha = 1f
+                            binding.loader.visibility = View.GONE
+                            binding.loader.background = null
+                            interactor.requestPlay()
                         }
                     }
                 }
-                true
-            }
 
-            player = ExoPlayerFactory.INSTANCE.create(this@TipsActivity).also { exoPlayer ->
-                exoPlayer.setVideoSurfaceView(videoSurfaceView)
-                exoPlayer.addListener(object : Player.Listener {
-                    override fun onIsPlayingChanged(isPlaying: Boolean) {
-                        if (isPlaying) {
-                            getCurrentPlayerPosition()
+                override fun onVideoSizeChanged(videoSize: VideoSize) {
+                    super.onVideoSizeChanged(videoSize)
+                    var width = (videoSize.width * videoSize.pixelWidthHeightRatio) / videoSize.height
+                    val viewRatio = binding.videoSurfaceView.width.toFloat() / binding.videoSurfaceView.height
+                    width /= viewRatio
+                    try {
+                        if (width >= 1f) {
+                            binding.videoSurfaceView.scaleX = width
                         } else {
-                            progressUpdateHandler.removeCallbacksAndMessages(null)
+                            binding.videoSurfaceView.scaleY = 1f / width
                         }
+                    } catch (_: Exception) {
                     }
-
-                    override fun onPlaybackStateChanged(playbackState: Int) {
-                        when (playbackState) {
-                            Player.STATE_READY -> {
-                                videoSurfaceView.alpha = 1f
-                                loader.visibility = View.GONE
-                                loader.background = null
-                                interactor.requestPlay()
-                            }
-                            Player.STATE_ENDED -> interactor.requestNextVideo()
-                        }
-                    }
-
-                    override fun onVideoSizeChanged(videoSize: VideoSize) {
-                        super.onVideoSizeChanged(videoSize)
-                        val viewRatio = videoSurfaceView.width.toFloat() / videoSurfaceView.height
-                        val width = (videoSize.width * videoSize.pixelWidthHeightRatio) /
-                            videoSize.height / viewRatio
-                        try {
-                            if (width >= 1f) {
-                                videoSurfaceView.scaleX = width
-                            } else {
-                                videoSurfaceView.scaleY = 1f / width
-                            }
-                        } catch (_: Exception) {
-                        }
-                    }
-                })
-            }
-
-            micAnimation.setAnimation("DancingDots.json")
-            micAnimation.repeatMode = LottieDrawable.RESTART
-            micAnimation.repeatCount = LottieDrawable.INFINITE
-            micAnimation.addAnimatorListener(object : Animator.AnimatorListener {
-                override fun onAnimationStart(animation: Animator) = Unit
-                override fun onAnimationEnd(animation: Animator) = Unit
-                override fun onAnimationCancel(animation: Animator) = Unit
-                override fun onAnimationRepeat(animation: Animator) {
-                    micAnimation.setAnimation(
-                        if (speakAnimate) "Amplitude.json" else "DancingDots.json",
-                    )
-                    micAnimation.playAnimation()
                 }
             })
-            micAnimation.playAnimation()
+        }
 
-            nextVideoContainer.playAgainButton.setOnClickListener { interactor.playAgain() }
-            nextVideoContainer.nextVideoPlayButton.setOnClickListener {
-                interactor.requestNextRecommendedVideo()
+        binding.micAnimation.setAnimation("DancingDots.json")
+        binding.micAnimation.repeatMode = LottieDrawable.RESTART
+        binding.micAnimation.repeatCount = LottieDrawable.INFINITE
+        binding.micAnimation.addAnimatorListener(object : Animator.AnimatorListener {
+            override fun onAnimationStart(animator: Animator) = Unit
+            override fun onAnimationEnd(animator: Animator) = Unit
+            override fun onAnimationCancel(animator: Animator) = Unit
+            override fun onAnimationRepeat(animator: Animator) {
+                if (speakAnimate) {
+                    binding.micAnimation.setAnimation("Amplitude.json")
+                } else {
+                    binding.micAnimation.setAnimation("DancingDots.json")
+                }
+                binding.micAnimation.playAnimation()
             }
+        })
+        binding.micAnimation.playAnimation()
+
+        binding.nextVideoContainer.playAgainButton.setOnClickListener {
+            interactor.playAgain()
+        }
+        binding.nextVideoContainer.nextVideoPlayButton.setOnClickListener {
+            interactor.requestNextRecommendedVideo()
         }
     }
 
     private fun getCurrentPlayerPosition() {
-        val exoPlayer = player ?: return
-        if (!exoPlayer.isPlaying || exoPlayer.duration <= 0) return
-        interactor.setProgress(
-            exoPlayer.currentPosition.toInt(),
-            exoPlayer.duration.toInt(),
-        )
-        progressUpdateHandler.postDelayed(
-            { getCurrentPlayerPosition() },
-            POLL_INTERVAL_MS,
-        )
+        val exoPlayer = player
+        if (exoPlayer != null && exoPlayer.isPlaying && exoPlayer.duration > 0) {
+            interactor.setProgress(
+                exoPlayer.currentPosition.toInt(),
+                exoPlayer.duration.toInt(),
+            )
+            progressUpdateHandler.postDelayed(
+                { getCurrentPlayerPosition() },
+                POLL_INTERVAL_MS,
+            )
+        }
     }
 
     override fun displayTipsCount(count: Int) {
-        binding.progressBar.isVisible = true
+        binding.progressBar.visibility = View.VISIBLE
         binding.progressBar.configure(count)
+    }
+
+    override fun displayVideo(src: String) {
+        val mediaItem = MediaItem.fromUri(src.toUri())
+        player?.playWhenReady = false
+        player?.setMediaItem(mediaItem)
+        player?.prepare()
     }
 
     override fun displayProgress(idx: Int, progress: Int) {
         binding.progressBar.setProgress(idx, progress)
-        binding.progressBottom.setProgress(progress)
+        binding.progressBottom.progress = progress
     }
 
     override fun displayTitle(title: String) {
@@ -255,16 +265,12 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
 
     override fun play() {
         val exoPlayer = player ?: return
-        if (!exoPlayer.isPlaying) {
-            exoPlayer.play()
-        }
+        if (!exoPlayer.isPlaying) exoPlayer.play()
     }
 
     override fun pause() {
         val exoPlayer = player ?: return
-        if (exoPlayer.isPlaying) {
-            exoPlayer.pause()
-        }
+        if (exoPlayer.isPlaying) exoPlayer.pause()
     }
 
     override fun closeModule() {
@@ -342,7 +348,12 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
         translations: Boolean,
         translationIsNeeded: Boolean,
     ) {
-        val dialogBinding = MenuEpisodeSettingBinding.inflate(LayoutInflater.from(this))
+        val builder = AlertDialog.Builder(this, R.style.SettingAlertDialog)
+        val dialogBinding = MenuEpisodeSettingBinding.inflate(
+            LayoutInflater.from(this),
+            null,
+            false,
+        )
         dialogBinding.root.minimumWidth = getFullScreenSize().width
         dialogBinding.root.setPadding(
             dialogBinding.root.paddingLeft,
@@ -359,16 +370,15 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
             interactor.requestChangeTranslationsState(checked)
         }
         if (!translationIsNeeded) {
-            dialogBinding.translationContainer.isVisible = false
-            dialogBinding.dividerTop.isVisible = false
+            dialogBinding.translationContainer.visibility = View.GONE
+            dialogBinding.dividerTop.visibility = View.GONE
         }
         dialogBinding.issueContainer.setOnClickListener { interactor.reportIssue() }
-
-        val dialog = AlertDialog.Builder(this, R.style.SettingAlertDialog)
-            .setView(dialogBinding.root)
-            .create()
+        builder.setView(dialogBinding.root)
+        val dialog = builder.create()
         settingAlertDialog = dialog
-        dialog.window?.let { window ->
+        val window = dialog.window
+        if (window != null) {
             WindowCompat.enableEdgeToEdge(window)
             val controller = WindowCompat.getInsetsController(window, window.decorView)
             controller.isAppearanceLightStatusBars = false
@@ -377,9 +387,7 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
         }
         try {
             dialog.show()
-            dialog.window?.attributes = dialog.window?.attributes?.apply {
-                gravity = Gravity.BOTTOM
-            }
+            dialog.window?.setGravity(Gravity.BOTTOM)
             dialog.window?.setLayout(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -393,14 +401,14 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
     }
 
     override fun congratulate() {
-        binding.fire.isVisible = true
+        binding.fire.visibility = View.VISIBLE
         binding.fire.performHapticFeedback()
         if (congratulateSound == null) {
             congratulateSound = MediaPlayer.create(this, R.raw.fire_sound)
         }
         congratulateSound?.start()
         congratulateSound?.setOnCompletionListener {
-            binding.fire.isVisible = false
+            binding.fire.visibility = View.GONE
         }
     }
 
@@ -429,24 +437,26 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
     }
 
     override fun displaySettingsButton(visible: Boolean) {
-        binding.settingButton.isVisible = visible
+        binding.settingButton.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
     override fun displayFavoritesButton(visible: Boolean) {
-        binding.favoritesButton.isVisible = visible
+        binding.favoritesButton.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
     override fun setFinishedTipsCountResult(count: Int) {
-        setResult(RESULT_OK, Intent().putExtra(FINISHED_TIPS_COUNT_EXTRA, count))
+        val intent = Intent()
+        intent.putExtra(FINISHED_TIPS_COUNT_EXTRA, count)
+        setResult(RESULT_OK, intent)
     }
 
     override fun showNextVideoModal() {
         binding.videoSurfaceView.alpha = 0f
-        binding.nextVideoContainer.root.isVisible = true
+        binding.nextVideoContainer.root.visibility = View.VISIBLE
     }
 
     override fun hideNextVideoModal() {
-        binding.nextVideoContainer.root.isVisible = false
+        binding.nextVideoContainer.root.visibility = View.GONE
     }
 
     override fun bindNextVideoModalData(nextVideo: TipsNextVideo) {
@@ -464,18 +474,14 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
             "progress",
             0,
             1000,
-        ).apply {
-            duration = C.DEFAULT_MAX_SEEK_TO_PREVIOUS_POSITION_MS
-            addListener(object : Animator.AnimatorListener {
-                override fun onAnimationStart(animation: Animator) = Unit
-                override fun onAnimationEnd(animation: Animator) {
-                    interactor.requestNextRecommendedVideo()
-                }
-                override fun onAnimationCancel(animation: Animator) = Unit
-                override fun onAnimationRepeat(animation: Animator) = Unit
-            })
-            start()
-        }
+        )
+        nextVideButtonAnimator?.duration = C.DEFAULT_MAX_SEEK_TO_PREVIOUS_POSITION_MS
+        nextVideButtonAnimator?.addListener(
+            onEnd = {
+                interactor.requestNextRecommendedVideo()
+            },
+        )
+        nextVideButtonAnimator?.start()
     }
 
     override fun stopNextVideoTimer() {
@@ -529,28 +535,28 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
     }
 
     private fun checkPermission(permission: String, result: (Boolean) -> Unit) {
+        val builder = PermissionX.init(this)
+            .permissions(permission)
+            .onExplainRequestReason { scope, deniedList ->
+                scope.showRequestReasonDialog(
+                    deniedList,
+                    getString(R.string.screen_chats_enable_permissions),
+                    getString(R.string.common_ok),
+                    getString(R.string.common_cancel),
+                )
+            }
+            .onForwardToSettings { scope, deniedList ->
+                scope.showForwardToSettingsDialog(
+                    deniedList,
+                    getString(R.string.screen_chats_enable_permissions_in_settings),
+                    getString(R.string.common_settings),
+                    getString(R.string.common_cancel),
+                )
+            }
         try {
-            PermissionX.init(this)
-                .permissions(permission)
-                .onExplainRequestReason(ExplainReasonCallback { scope, deniedList ->
-                    scope.showRequestReasonDialog(
-                        deniedList,
-                        getString(R.string.screen_chats_enable_permissions),
-                        getString(R.string.common_ok),
-                        getString(R.string.common_cancel),
-                    )
-                })
-                .onForwardToSettings(ForwardToSettingsCallback { scope, deniedList ->
-                    scope.showForwardToSettingsDialog(
-                        deniedList,
-                        getString(R.string.screen_chats_enable_permissions_in_settings),
-                        getString(R.string.common_settings),
-                        getString(R.string.common_cancel),
-                    )
-                })
-                .request(RequestCallback { granted, _, _ ->
-                    result(granted)
-                })
+            builder.request { granted, _, _ ->
+                result(granted)
+            }
         } catch (_: Exception) {
             result(false)
         }
@@ -558,15 +564,6 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
 
     override fun displayLoaderState(showLoader: Boolean) {
         binding.loader.isVisible = showLoader
-    }
-
-    override fun displayVideo(src: String) {
-        val mediaItem = MediaItem.fromUri(Uri.parse(src))
-        player?.apply {
-            playWhenReady = false
-            setMediaItem(mediaItem)
-            prepare()
-        }
     }
 
     override fun onPause() {
@@ -577,11 +574,12 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
 
     override fun onResume() {
         super.onResume()
-        if (favoritesOpen) return
-        interactor.requestStartNextVideoTimer()
-        if (favoritesJustClosed) {
-            favoritesJustClosed = false
-            interactor.favoritesClosed()
+        if (!favoritesOpen) {
+            interactor.requestStartNextVideoTimer()
+            if (favoritesJustClosed) {
+                favoritesJustClosed = false
+                interactor.favoritesClosed()
+            }
         }
     }
 
@@ -614,6 +612,6 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
         const val UNIT_ID_EXTRA = "UNIT_ID_EXTRA"
 
         private const val POLL_INTERVAL_MS = 40L
-        private const val TOUCH_DELAY = 500L
+        private const val TOUCH_DELAY = 500
     }
 }

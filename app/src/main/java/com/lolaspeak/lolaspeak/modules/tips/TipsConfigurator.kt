@@ -16,6 +16,7 @@ import com.lolaspeak.lolaspeak.services.recognizer.Recognizer
 import java.lang.ref.WeakReference
 
 object TipsConfigurator {
+
     fun configure(activity: TipsActivity) {
         val tipsRouter = TipsRouter(WeakReference(activity))
         val tipsPresenter = TipsPresenter(WeakReference(activity))
@@ -61,18 +62,18 @@ object TipsConfigurator {
     }
 
     private fun getTipsSource(activity: TipsActivity): TipsSource {
-        return activity.intent.getSerializableExtra(TipsActivity.TIPS_SOURCE_EXTRA) as TipsSource
+        return activity.intent.getSerializableExtra("TIPS_SOURCE_EXTRA") as TipsSource
     }
 
     private fun getTipsData(activity: TipsActivity): TipsData? {
-        return activity.intent.getParcelableExtra(TipsActivity.TIPS_DATA_EXTRA)
+        return activity.intent.getParcelableExtra("TIPS_DATA_EXTRA")
     }
 
     private fun getShowSettings(activity: TipsActivity): Boolean {
-        return activity.intent.getBooleanExtra(TipsActivity.SHOW_SETTINGS_EXTRA, true)
+        return activity.intent.getBooleanExtra("SHOW_SETTINGS_EXTRA", true)
     }
 
     private fun getShowFavorites(activity: TipsActivity): Boolean {
-        return activity.intent.getBooleanExtra(TipsActivity.SHOW_FAVORITES_EXTRA, true)
+        return activity.intent.getBooleanExtra("SHOW_FAVORITES_EXTRA", true)
     }
 }

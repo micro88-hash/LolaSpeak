@@ -4,7 +4,6 @@ import com.danikula.videocache.HttpProxyCacheServer
 import com.lolaspeak.lolaspeak.extensions.getRecognizedWordsIndices
 import com.lolaspeak.lolaspeak.modules.favoritesadd.model.FavoritesWordsAddedSource
 import com.lolaspeak.lolaspeak.modules.feedback.model.IssueReportSource
-import com.lolaspeak.lolaspeak.modules.languages.helpers.UserLanguageHelper
 import com.lolaspeak.lolaspeak.modules.practice.model.PracticeState
 import com.lolaspeak.lolaspeak.modules.tips.model.TipsPlaybackSpeed
 import com.lolaspeak.lolaspeak.modules.tips.model.TipsSource
@@ -59,10 +58,10 @@ class TipsInteractor(
     private var progress = 0
     private var subtitlesEnabled = localStorage.subtitlesEnabled()
     private var translationsEnabled = localStorage.translationsEnabled() &&
-        localStorage.currentLanguage != UserLanguageHelper.ENG_LANG_CODE
+        localStorage.currentLanguage != "en"
     private var lastCongratulatedIndex: Int? = null
-    private val recognizedPhrases = mutableMapOf<Int, String>()
-    private val finishedTips = mutableSetOf<Int>()
+    private val recognizedPhrases = HashMap<Int, String>()
+    private val finishedTips = linkedSetOf<Int>()
     private var nextVideoModalVisible = false
     private var playbackSpeed = TipsPlaybackSpeed.NORMAL
     private val practiceSessionId = UUID.randomUUID().toString()
@@ -82,48 +81,47 @@ class TipsInteractor(
         presenter.presentSettingsButton(showSettings)
         presenter.presentFavoritesButton(showFavorites)
         launch(Dispatchers.IO) {
-            tipsData = intentTipsData ?: fetchTipsData()
-            trackOpenAnalytics()
+            tipsData = intentTipsData ?: when (tipsSource) {
+                TipsSource.EPISODE_TIPS -> {
+                    if (unitId != null) {
+                        tipsNetworking.getEpisodeTipsFromJourney(episodeId, unitId)
+                    } else {
+                        tipsNetworking.getEpisodeTips(episodeId)
+                    }
+                }
+                TipsSource.TIP -> tipsNetworking.getTip(tipId)
+                TipsSource.JOURNEY_VIDEO,
+                TipsSource.INBOX_VIDEO,
+                TipsSource.WATCH_VIDEO -> tipsNetworking.getWatchVideo(tipId)
+            }
             withContext(Dispatchers.Main) {
                 startPlayingTips()
             }
-        }
-    }
-
-    private suspend fun fetchTipsData(): TipsData? {
-        return when (tipsSource) {
-            TipsSource.EPISODE_TIPS -> {
-                if (unitId != null) {
-                    tipsNetworking.getEpisodeTipsFromJourney(episodeId, unitId)
-                } else {
-                    tipsNetworking.getEpisodeTips(episodeId)
+            if (!isStruggles && tipsData != null) {
+                val fromJourney = source == Source.JOURNEY
+                when (tipsSource) {
+                    TipsSource.EPISODE_TIPS -> {
+                        val tipIds = tipsData!!.tips.map { it.id }
+                        internalAnalyticsV2.tipsOpen(tipIds, episodeId, practiceSessionId, fromJourney)
+                    }
+                    TipsSource.JOURNEY_VIDEO, TipsSource.WATCH_VIDEO -> {
+                        internalAnalyticsV2.watchVideoStart(tipId, practiceSessionId, fromJourney)
+                    }
+                    else -> Unit
                 }
-            }
-            TipsSource.TIP -> tipsNetworking.getTip(tipId)
-            TipsSource.JOURNEY_VIDEO, TipsSource.INBOX_VIDEO, TipsSource.WATCH_VIDEO -> {
-                tipsNetworking.getWatchVideo(tipId)
-            }
-        }
-    }
-
-    private suspend fun trackOpenAnalytics() {
-        when (tipsSource) {
-            TipsSource.EPISODE_TIPS, TipsSource.TIP -> {
-                val tipIds = tipsData?.tips?.map { Integer.valueOf(it.id) } ?: emptyList()
-                internalAnalyticsV2.tipsOpen(tipIds, unitId?.let { Integer.valueOf(it) }, practiceSessionId, isStruggles)
-            }
-            TipsSource.JOURNEY_VIDEO, TipsSource.INBOX_VIDEO, TipsSource.WATCH_VIDEO -> {
-                internalAnalyticsV2.watchVideoStart(tipId, practiceSessionId, isStruggles)
             }
         }
     }
 
     private fun startPlayingTips() {
-        val data = tipsData ?: run {
+        val data = tipsData
+        if (data == null) {
             closeModule()
             return
         }
-        data.nextVideo?.let { presenter.bindNextVideoModalData(it) }
+        if (data.nextVideo != null) {
+            presenter.bindNextVideoModalData(data.nextVideo)
+        }
         currentTipIndex = 0
         state = PracticeState.PAUSED
         val needsPermissions = data.tips.any { tip ->
@@ -158,7 +156,8 @@ class TipsInteractor(
         requestStopNextVideoTimer()
         presenter.hideNextVideoModal()
         presenter.presentLoaderState(true)
-        val nextVideoId = tipsData?.nextVideo?.id ?: return
+        val nextVideo = tipsData?.nextVideo ?: return
+        val nextVideoId = nextVideo.id
         launch(Dispatchers.IO) {
             tipsData = tipsNetworking.getWatchVideo(nextVideoId)
             withContext(Dispatchers.Main) {
@@ -219,9 +218,9 @@ class TipsInteractor(
     }
 
     private fun findSegmentIndex(milliseconds: Int): Int {
-        val timeline = tipData?.timeline ?: return 0
-        timeline.forEachIndexed { index, segment ->
-            if (milliseconds in segment.startTime..segment.endTime) {
+       val tipData = tipData ?: return 0
+        tipData.timeline.forEachIndexed { index, segment ->
+            if (segment.startTime <= milliseconds && segment.endTime >= milliseconds) {
                 return index
             }
         }
@@ -229,41 +228,38 @@ class TipsInteractor(
     }
 
     private fun playIndex(idx: Int) {
-        val data = tipsData ?: return
-        if (tipData == null || idx < 0 || idx > data.tips.lastIndex) return
+        val tipsData = tipsData ?: return
+        val tipData = tipData ?: return
+        if (idx < 0 || idx > tipsData.tips.size - 1) return
+
         currentSegmentIndex = -1
         lastCongratulatedIndex = null
         currentTipIndex = idx
         recognizedPhrases.clear()
         presenter.presentLoaderState(true)
-        val videoUrl = proxy.getProxyUrl(tipData?.video.orEmpty())
-        presenter.presentVideo(videoUrl)
-        presenter.presentTitle(tipData?.name.orEmpty())
+        val video = tipData.video ?: ""
+        presenter.presentVideo(proxy.getProxyUrl(video))
+        presenter.presentTitle(tipData.name)
         recognizer.stop()
         launch(Dispatchers.IO) {
-            savePlaybackProgress(completed = false)
-        }
-    }
-
-    private suspend fun savePlaybackProgress(completed: Boolean) {
-        val currentTip = tipData ?: return
-        if (tipsSource == TipsSource.TIP || tipsSource == TipsSource.EPISODE_TIPS) {
-            tipsNetworking.saveTipProgress(
-                TipsProgressRequestData(
-                    completed = completed,
-                    journeyUnitId = unitId ?: 0,
-                    tipId = currentTip.id,
-                ),
-            )
-        } else {
-            tipsNetworking.saveWatchProgress(
-                WatchVideoProgressRequestData(
-                    completed = completed,
-                    journeyUnitId = unitId ?: 0,
-                    source = tipsSource.name,
-                    videoId = currentTip.id,
-                ),
-            )
+            if (tipsSource == TipsSource.TIP || tipsSource == TipsSource.EPISODE_TIPS) {
+                tipsNetworking.saveTipProgress(
+                    TipsProgressRequestData(
+                        tipId = tipData.id,
+                        completed = false,
+                        journeyUnitId = unitId,
+                    ),
+                )
+            } else {
+                tipsNetworking.saveWatchProgress(
+                    WatchVideoProgressRequestData(
+                        videoId = tipData.id,
+                        completed = false,
+                        source = tipsSource.name,
+                        journeyUnitId = unitId,
+                    ),
+                )
+            }
         }
     }
 
@@ -278,7 +274,11 @@ class TipsInteractor(
         state = newState
         presenter.presentState(newState)
         if (isPaused != wasPaused) {
-            if (isPaused) presenter.pause() else presenter.play()
+            if (isPaused) {
+                presenter.pause()
+            } else {
+                presenter.play()
+            }
         }
         if (newState == PracticeState.WAITING_FOR_RECOGNITION) {
             presenter.presentTextToSpeechEnabled(true)
@@ -286,9 +286,13 @@ class TipsInteractor(
             presenter.presentTextToSpeechEnabled(false)
         }
         if (newState == PracticeState.RECOGNITION) {
-            val segment = segmentData
-            val key = "${segment?.id}-$currentSegmentIndex"
-            recognizer.start(key, currentSegmentIndex, false, segment?.subtitlesSource.orEmpty())
+            val key = "${segmentData?.id}-$currentSegmentIndex"
+            recognizer.start(
+                key,
+                currentSegmentIndex,
+                false,
+                segmentData?.subtitlesSource ?: "",
+            )
             presenter.presentFavoritesButtonState(false)
         } else {
             recognizer.stop()
@@ -296,16 +300,17 @@ class TipsInteractor(
     }
 
     private fun setEmptySegment() {
-        val segment = segmentData ?: return
         setState(PracticeState.PLAYING)
-        presenter.presentSubtitles(segment, false, false)
+        presenter.presentSubtitles(segmentData, false, false)
         recognizer.stop()
     }
 
     private fun calculateRecognitionProgress(time: Int) {
         val segment = segmentData ?: return
         if (!segment.recognition) return
-        val progressPercent = ((time - segment.startTime) * 100.0f) / (segment.endTime - segment.startTime)
+        val duration = segment.endTime - segment.startTime
+        val elapsed = time - segment.startTime
+        val progressPercent = (elapsed * 100.0f) / duration
         presenter.presentRecognitionProgress(progressPercent)
     }
 
@@ -320,7 +325,9 @@ class TipsInteractor(
     }
 
     override fun requestPause() {
-        if (state == PracticeState.WAITING_FOR_RECOGNITION || state == PracticeState.RECOGNITION) return
+        if (state == PracticeState.WAITING_FOR_RECOGNITION || state == PracticeState.RECOGNITION) {
+            return
+        }
         setState(PracticeState.PAUSED)
     }
 
@@ -333,14 +340,15 @@ class TipsInteractor(
         presenter.hideSubtitles()
         currentSegmentIndex = -1
         setState(PracticeState.PAUSED)
-        val lastRecognitionStart = currentTip.timeline.lastOrNull { it.recognition }?.startTime ?: 0
+        val lastRecognition = currentTip.timeline.lastOrNull { it.recognition }
+        val lastRecognitionStart = lastRecognition?.startTime ?: 0
         if (progress < lastRecognitionStart) {
-            currentTip.timeline.lastOrNull { it.recognition }?.let {
-                seekVideoTo(it.startTime)
+            if (lastRecognition != null) {
+                seekVideoTo(lastRecognition.startTime)
                 return
             }
         }
-        val shouldClose = tipsData?.let { currentTipIndex >= it.tips.lastIndex } ?: true
+        val shouldClose = tipsData == null || currentTipIndex >= tipsData!!.tips.size - 1
         saveTipWasFinished(shouldClose)
         if (!shouldClose) {
             playIndex(currentTipIndex + 1)
@@ -351,11 +359,11 @@ class TipsInteractor(
         val currentTip = tipData ?: return
         presenter.hideSubtitles()
         setState(PracticeState.PAUSED)
-        if (currentSegmentIndex < currentTip.timeline.lastIndex) {
+        if (currentSegmentIndex < currentTip.timeline.size - 1) {
             seekVideoTo(currentTip.timeline[currentSegmentIndex + 1].startTime)
             return
         }
-        val shouldClose = tipsData?.let { currentTipIndex >= it.tips.lastIndex } ?: true
+        val shouldClose = tipsData == null || currentTipIndex >= tipsData!!.tips.size - 1
         saveTipWasFinished(shouldClose)
         if (!shouldClose) {
             playIndex(currentTipIndex + 1)
@@ -364,16 +372,15 @@ class TipsInteractor(
 
     override fun requestPrevVideo() {
         presenter.hideSubtitles()
-        val currentTip = tipData
-        val firstRecognitionStart = currentTip?.timeline?.lastOrNull { it.recognition }?.startTime
+        val firstRecognitionStart = tipData?.timeline?.lastOrNull { it.recognition }?.startTime
         val recognitionStart = firstRecognitionStart ?: 0
         if (progress > recognitionStart && state != PracticeState.WAITING_FOR_RECOGNITION) {
             currentSegmentIndex = -1
             setState(PracticeState.PAUSED)
             if (firstRecognitionStart != null) {
                 seekVideoTo(firstRecognitionStart)
+                return
             }
-            return
         }
         if (currentTipIndex == 0 || state == PracticeState.WAITING_FOR_RECOGNITION) {
             currentSegmentIndex = -1
@@ -394,10 +401,12 @@ class TipsInteractor(
     override fun requestRewindBackward() {
         presenter.hideSubtitles()
         setState(PracticeState.PAUSED)
-        val previousSegment = tipData?.timeline?.getOrNull(currentSegmentIndex - 1)
-        if (currentSegmentIndex > 0 && previousSegment != null) {
-            seekVideoTo(previousSegment.startTime)
-            return
+        if (currentSegmentIndex > 0) {
+            val previousSegment = tipData?.timeline?.getOrNull(currentSegmentIndex - 1)
+            if (previousSegment != null) {
+                seekVideoTo(previousSegment.startTime)
+                return
+            }
         }
         if (currentTipIndex == 0 || state == PracticeState.WAITING_FOR_RECOGNITION) {
             currentSegmentIndex = -1
@@ -417,9 +426,16 @@ class TipsInteractor(
         this.progress = progress
         presenter.presentProgress(currentTipIndex, (progress * 100000.0f / duration).toInt())
         calculateRecognitionProgress(progress)
-        val segmentIndex = tipData?.timeline?.indexOfFirst { segment ->
-            progress in segment.startTime..segment.endTime
-        } ?: -1
+        val timeline = tipData?.timeline
+        var segmentIndex = -1
+        if (timeline != null) {
+            for ((i, segment) in timeline.withIndex()) {
+                if (progress >= segment.startTime && progress <= segment.endTime) {
+                    segmentIndex = i
+                    break
+                }
+            }
+        }
         if (currentSegmentIndex == segmentIndex) return
         currentSegmentIndex = segmentIndex
         if (segmentIndex == -1) {
@@ -428,12 +444,14 @@ class TipsInteractor(
         }
         val segment = segmentData ?: return
         presenter.presentSubtitles(segment, subtitlesEnabled, translationsEnabled)
-        val showSlowDownTooltip = source != Source.STRUGGLE_TIPS &&
+        var showSlowDownTooltip = false
+        if (source != Source.STRUGGLE_TIPS &&
             currentSegmentIndex == 3 &&
             playbackSpeed != TipsPlaybackSpeed.SLOW &&
             !localStorage.getTipsSlowDownTooltipShown(user.id)
-        if (showSlowDownTooltip) {
+        ) {
             localStorage.setTipsSlowDownTooltipShown(user.id, true)
+            showSlowDownTooltip = true
         }
         when {
             segment.recognition -> setState(PracticeState.WAITING_FOR_RECOGNITION)
@@ -456,7 +474,7 @@ class TipsInteractor(
         presenter.presentSettingsMenu(
             localStorage.subtitlesEnabled(),
             localStorage.translationsEnabled(),
-            localStorage.currentLanguage != UserLanguageHelper.ENG_LANG_CODE,
+            localStorage.currentLanguage != "en",
         )
     }
 
@@ -471,23 +489,21 @@ class TipsInteractor(
     }
 
     private fun saveTipWasFinished(shouldCloseModule: Boolean) {
-        val currentTip = tipData ?: return
-        finishedTips.add(currentTip.id)
+        val tip = tipData ?: return
+        finishedTips.add(tip.id)
         trackUserSegmentFinishedEvent()
         if (shouldCloseModule) {
             presenter.presentLoaderState(false)
         }
         launch(Dispatchers.IO) {
-            savePlaybackProgress(completed = true)
-            when (tipsSource) {
-                TipsSource.EPISODE_TIPS, TipsSource.TIP -> {
-                    internalAnalytics.eventTipFinished()
-                    internalAnalyticsV2.tipsFinish(practiceSessionId)
-                }
-                else -> {
-                    internalAnalytics.eventWatchVideoFinished()
-                    internalAnalyticsV2.watchVideoFinish(practiceSessionId)
-                }
+            if (tipsSource == TipsSource.TIP || tipsSource == TipsSource.EPISODE_TIPS) {
+                tipsNetworking.saveTipProgress(TipsProgressRequestData(tip.id, true, unitId))
+                internalAnalytics.eventTipFinished()
+            } else {
+                tipsNetworking.saveWatchProgress(
+                    WatchVideoProgressRequestData(tip.id, true, tipsSource.name, unitId)
+                )
+                internalAnalytics.eventWatchVideoFinished()
             }
             if (shouldCloseModule) {
                 withContext(Dispatchers.Main) {
@@ -499,6 +515,17 @@ class TipsInteractor(
                         closeModule()
                     }
                 }
+                if (!isStruggles) {
+                    when (tipsSource) {
+                        TipsSource.EPISODE_TIPS -> {
+                            internalAnalyticsV2.tipsFinish(practiceSessionId)
+                        }
+                        TipsSource.JOURNEY_VIDEO, TipsSource.WATCH_VIDEO -> {
+                            internalAnalyticsV2.watchVideoFinish(practiceSessionId)
+                        }
+                        else -> Unit
+                    }
+                }
             }
         }
         ScheduledNotificationContentHelper.updateLastActivity(localStorage)
@@ -507,26 +534,25 @@ class TipsInteractor(
     override fun closeButtonClicked() {
         closeModule()
         launch(Dispatchers.IO) {
-            if (isStruggles || tipsData == null) return@launch
-            when (tipsSource) {
-                TipsSource.EPISODE_TIPS -> {
-                    val completionRate = if (tipsData!!.tips.isEmpty()) {
-                        0f
-                    } else {
-                        finishedTips.size.toFloat() / tipsData!!.tips.size
+            if (!isStruggles && tipsData != null) {
+                when (tipsSource) {
+                    TipsSource.EPISODE_TIPS -> {
+                        var completionRate = 0f
+                        if (tipsData!!.tips.isNotEmpty()) {
+                            completionRate = finishedTips.size.toFloat() / tipsData!!.tips.size
+                        }
+                        internalAnalyticsV2.tipsClose(practiceSessionId, completionRate)
                     }
-                    internalAnalyticsV2.tipsClose(practiceSessionId, completionRate)
-                }
-                TipsSource.JOURNEY_VIDEO, TipsSource.WATCH_VIDEO -> {
-                    val firstTip = tipsData!!.tips.firstOrNull()
-                    val completionRate = if (firstTip != null) {
-                        (progress / 1000f) / firstTip.duration
-                    } else {
-                        0f
+                    TipsSource.JOURNEY_VIDEO, TipsSource.WATCH_VIDEO -> {
+                        val watchVideo = tipsData!!.tips.firstOrNull()
+                        var completionRate = 0f
+                        if (watchVideo != null) {
+                            completionRate = (progress / 1000f) / watchVideo.duration
+                        }
+                        internalAnalyticsV2.watchVideoClose(practiceSessionId, completionRate)
                     }
-                    internalAnalyticsV2.watchVideoClose(practiceSessionId, completionRate)
+                    else -> Unit
                 }
-                else -> Unit
             }
         }
     }
@@ -541,54 +567,55 @@ class TipsInteractor(
     }
 
     override fun reportIssue() {
-        val issueSource = if (tipsSource in listOf(
+        val tipIdOrZero = tipData?.id ?: 0
+        val issueSource = if (
+            listOf(
                 TipsSource.JOURNEY_VIDEO,
                 TipsSource.WATCH_VIDEO,
                 TipsSource.INBOX_VIDEO,
-            )
+            ).contains(tipsSource)
         ) {
             IssueReportSource.WATCH_VIDEOS
         } else {
             IssueReportSource.TIPS
         }
-        presenter.presentIssueReportModal(tipData?.id ?: 0, issueSource)
+        presenter.presentIssueReportModal(tipIdOrZero, issueSource)
     }
 
     private fun trackUserSegmentFinishedEvent() {
         val currentTip = tipData ?: return
-        recognizedPhrases
-            .filter { (index, hypothesis) ->
-                hypothesis.isNotEmpty() &&
-                    index >= 0 &&
-                    index < currentTip.timeline.size
-            }
-            .forEach { (index, hypothesis) ->
-                val segment = currentTip.timeline[index]
-                mixpanelAnalytics.TIPS_SEGMENT_FINISHED(
-                    currentTip.name,
-                    tipsData?.episodeName.orEmpty(),
-                    index,
-                    0,
-                    segment.subtitlesSource,
-                    hypothesis,
-                )
-            }
+        val filtered = recognizedPhrases.filter { (index, hypothesis) ->
+            hypothesis.isNotEmpty() &&
+                index >= 0 &&
+                index < currentTip.timeline.size
+        }
+        for ((index, hypothesis) in filtered) {
+            val segment = currentTip.timeline[index]
+            mixpanelAnalytics.TIPS_SEGMENT_FINISHED(
+                currentTip.name,
+                tipsData?.episodeName ?: "",
+                index,
+                0,
+                segment.subtitlesSource,
+                hypothesis,
+            )
+        }
     }
 
     override fun onRecognized(index: Int, hypothesis: String) {
-        if (segmentData?.recognition != true) return
+        val recognition = segmentData?.recognition == true
+        if (!recognition) return
+        
         recognizedPhrases[index] = hypothesis
-        val segment = segmentData ?: return
+        val segment = segmentData!!
         val recognizedIndices = segment.subtitlesSource.getRecognizedWordsIndices(hypothesis)
         presenter.presentRecognitionPhrases(recognizedIndices)
-        val sourceWordCount = segment.subtitlesSource.trim()
-            .split(' ')
-            .filter { it.isNotEmpty() }
-            .size
+        val sourceWordCount = segment.subtitlesSource.trim().split(" ").size
         if (recognizedIndices.size == sourceWordCount) {
-            if (lastCongratulatedIndex == index) return
-            lastCongratulatedIndex = index
-            presenter.congratulate()
+            if (lastCongratulatedIndex == null || lastCongratulatedIndex != index) {
+                lastCongratulatedIndex = index
+                presenter.congratulate()
+            }
         }
     }
 
@@ -605,4 +632,8 @@ class TipsInteractor(
     override fun onRecognitionStart() = Unit
 
     override fun onUserSpeechAmplitude(amplitude: Int) = Unit
+
+    companion object {
+        const val TAG = "TipsInteractor"
+    }
 }

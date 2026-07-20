@@ -7,9 +7,18 @@ import com.lolaspeak.lolaspeak.modules.feedback.model.IssueReportSource
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 
 interface TipsRouterInput {
-
-    fun closeModule(): Unit
-    fun openFavoritesScreen(launcher: ActivityResultLauncher<Intent>, phraseId: Int, phraseText: String, phraseTranslation: String, wordsAddedSource: FavoritesWordsAddedSource, tipId: Int, episodeId: Int, wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int): Unit
-    fun openIssueReportModal(tipId: Int, contentType: IssueReportSource): Unit
-    fun openWordsCollectionSelector(launcher: ActivityResultLauncher<Intent>): Unit
+    fun closeModule()
+    fun openIssueReportModal(tipId: Int, contentType: IssueReportSource)
+    fun openFavoritesScreen(
+        launcher: ActivityResultLauncher<Intent>,
+        phraseId: Int,
+        phraseText: String,
+        phraseTranslation: String,
+        wordsAddedSource: FavoritesWordsAddedSource,
+        tipId: Int,
+        episodeId: Int,
+        wordsCollectionKind: WordsCollectionKind,
+        wordsUserPackId: Int,
+    )
+    fun openWordsCollectionSelector(launcher: ActivityResultLauncher<Intent>)
 }
