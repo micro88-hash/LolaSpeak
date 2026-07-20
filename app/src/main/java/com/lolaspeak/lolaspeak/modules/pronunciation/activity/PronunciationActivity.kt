@@ -2,10 +2,11 @@ package com.lolaspeak.lolaspeak.modules.pronunciation.activity
 
 import android.Manifest
 import android.animation.Animator
+import android.animation.LayoutTransition
 import android.content.Intent
+import android.content.res.Resources
 import android.graphics.drawable.Drawable
 import android.media.MediaPlayer
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -13,12 +14,13 @@ import android.speech.tts.TextToSpeech
 import android.view.View
 import android.view.animation.Animation
 import android.view.animation.AnimationUtils
-import android.animation.LayoutTransition
-import android.widget.FrameLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.net.toUri
 import androidx.core.view.doOnLayout
+import androidx.core.view.get
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -30,7 +32,6 @@ import com.airbnb.lottie.LottieDrawable
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.components.ModalTextTooltip
-import com.lolaspeak.lolaspeak.components.SegmentedProgressBar
 import com.lolaspeak.lolaspeak.databinding.ActivityPronunciationBinding
 import com.lolaspeak.lolaspeak.extensions.groupEnabled
 import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
@@ -43,8 +44,8 @@ import com.lolaspeak.lolaspeak.modules.pronunciation.adapters.PronunciationPhras
 import com.lolaspeak.lolaspeak.modules.pronunciation.interactor.PronunciationInteractorInput
 import com.lolaspeak.lolaspeak.modules.pronunciation.model.PronunciationPhraseItem
 import com.lolaspeak.lolaspeak.modules.pronunciation.router.PronunciationRouterInput
-import com.lolaspeak.lolaspeak.modules.wordscollectionlist.activity.WordsCollectionListActivity
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
+import com.lolaspeak.lolaspeak.modules.wordscollectionlist.activity.WordsCollectionListActivity
 import com.lolaspeak.lolaspeak.networking.model.practice.WordIndex
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.TranscriptionElement
 import com.lolaspeak.lolaspeak.services.pronunciation.model.ProcessedPronunciationResult
@@ -61,20 +62,15 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
 
     private lateinit var interactor: PronunciationInteractorInput
     private lateinit var router: PronunciationRouterInput
-    private lateinit var binding: ActivityPronunciationBinding
     private lateinit var scale: Animation
-
-    private var adapter = PronunciationPhrasesAdapter(emptyList(), true)
-    private var player: ExoPlayer? = null
+    private lateinit var binding: ActivityPronunciationBinding
     private var textToSpeech: TextToSpeech? = null
-    private var yellowButtonBackground: Drawable? = null
-    private var gradientButtonBackground: Drawable? = null
-    private var congratulationAudioPlayer: MediaPlayer? = null
-
+    private var player: ExoPlayer? = null
     private var speechAnimationActive = false
     private var micAnimationAmplitude = false
-
-    private val congratulationHandler = Handler(Looper.getMainLooper())
+    private var adapter = PronunciationPhrasesAdapter(emptyList(), true)
+    private var yellowButtonBackground: Drawable? = null
+    private var gradientButtonBackground: Drawable? = null
 
     private val requestPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -87,13 +83,19 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
 
     private val wordsCollectionSelectorLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val data = result.data
-            if (result.resultCode != RESULT_OK || data == null) return@registerForActivityResult
-            val packId = data.getIntExtra(WordsCollectionListActivity.WORDS_USER_PACK_ID_EXTRA, 0)
-            val kind = data.getSerializableExtra(WordsCollectionListActivity.WORDS_COLLECTION_KIND_EXTRA)
-            val collectionKind = kind as? WordsCollectionKind ?: return@registerForActivityResult
-            interactor.requestFavoritesAdd(collectionKind, packId)
+            if (result.resultCode == RESULT_OK) {
+                val data = result.data ?: return@registerForActivityResult
+                val packId = data.getIntExtra(WordsCollectionListActivity.WORDS_USER_PACK_ID_EXTRA, 0)
+                val collectionKind =
+                    data.getSerializableExtra(WordsCollectionListActivity.WORDS_COLLECTION_KIND_EXTRA) as? WordsCollectionKind
+                if (collectionKind != null) {
+                    interactor.requestFavoritesAdd(collectionKind, packId)
+                }
+            }
         }
+
+    private var congratulationAudioPlayer: MediaPlayer? = null
+    private val congratulationHandler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -117,109 +119,117 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
         yellowButtonBackground = BackgroundFactory.primaryButton(this, 36f, 2f)
         gradientButtonBackground = BackgroundFactory.gradientButton(this, 36f, 1f)
 
-        player = ExoPlayer.Builder(this).build().also { exoPlayer ->
-            exoPlayer.repeatMode = Player.REPEAT_MODE_ONE
-            exoPlayer.volume = 0f
-        }
+        player = ExoPlayer.Builder(this).build()
+        player?.repeatMode = Player.REPEAT_MODE_ONE
+        player?.volume = 0f
 
         textToSpeech = TextToSpeech(this) { status ->
-            if (status == TextToSpeech.SUCCESS) {
+            if (status != TextToSpeech.ERROR) {
                 textToSpeech?.language = Locale.US
             }
         }
 
         scale = AnimationUtils.loadAnimation(this, R.anim.pulse_animation)
 
-        val segmentedProgressNormal = BackgroundFactory.segmentedProgressNormal(this)
-        val segmentedProgressCurrent = BackgroundFactory.segmentedProgressCurrent(this)
-        binding.segmentedProgressBar.setNormalBackground(segmentedProgressNormal)
-        binding.segmentedProgressBar.setCurrentBackground(segmentedProgressCurrent)
-        binding.segmentedProgressBar.setPassedBackground(segmentedProgressCurrent)
+        with(binding) {
+            val segmentedProgressNormal = BackgroundFactory.segmentedProgressNormal(this@PronunciationActivity)
+            val segmentedProgressCurrent = BackgroundFactory.segmentedProgressCurrent(this@PronunciationActivity)
+            segmentedProgressBar.setNormalBackground(segmentedProgressNormal)
+            segmentedProgressBar.setCurrentBackground(segmentedProgressCurrent)
+            segmentedProgressBar.setPassedBackground(segmentedProgressCurrent)
 
-        binding.closeButton.setOnClickListener { interactor.requestClose() }
-        binding.issueButton.setOnClickListener { interactor.reportIssue() }
+            closeButton.setOnClickListener { interactor.requestClose() }
+            issueButton.setOnClickListener { interactor.reportIssue() }
 
-        binding.phrasePager.offscreenPageLimit = 1
-        binding.phrasePager.isUserInputEnabled = false
-        binding.phrasePager.setPageTransformer(
-            MarginPageTransformer((16 * resources.displayMetrics.density).toInt()),
-        )
-        binding.phrasePager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                interactor.setCurrentPhraseIndex(position)
-            }
-        })
-
-        binding.bottomButtonsContainer.layoutTransition.enableTransitionType(LayoutTransition.CHANGING)
-
-        binding.nextButton.background = BackgroundFactory.primaryButton(this)
-        binding.nextButton.setOnClickListener { interactor.requestNextPhrase() }
-
-        binding.prevButton.background = BackgroundFactory.secondaryButton(this)
-        binding.prevButton.setOnClickListener { interactor.requestPrevPhrase() }
-
-        binding.recordButton.background = yellowButtonBackground
-        binding.recordButton.setOnClickListener { interactor.toggleRecording() }
-        binding.recordButton.setOnTouchListener(object : LongTapAndReleaseListener() {
-            override fun onActionStart() {
-                interactor.startRecording()
-            }
-
-            override fun onActionEnd() {
-                interactor.stopCurrentRecording()
-            }
-        })
-
-        binding.replayButtonPlay.setOnClickListener { view ->
-            view.performHapticFeedback()
-            interactor.playRecordedAudio()
-        }
-        binding.replayButtonStop.setOnClickListener { view ->
-            view.performHapticFeedback()
-            interactor.stopRecordedAudio()
-        }
-
-        binding.micAnimation.setAnimation("DancingDots_Black.json")
-        binding.micAnimation.repeatMode = LottieDrawable.RESTART
-        binding.micAnimation.repeatCount = LottieDrawable.INFINITE
-        binding.micAnimation.addAnimatorListener(object : Animator.AnimatorListener {
-            override fun onAnimationStart(animator: Animator) = Unit
-            override fun onAnimationEnd(animator: Animator) = Unit
-            override fun onAnimationCancel(animator: Animator) = Unit
-
-            override fun onAnimationRepeat(animator: Animator) {
-                if (speechAnimationActive) {
-                    binding.micAnimation.setAnimation("Amplitude_Black.json")
-                } else {
-                    binding.micAnimation.setAnimation("DancingDots_Black.json")
+            phrasePager.offscreenPageLimit = 1
+            phrasePager.isUserInputEnabled = false
+            phrasePager.setPageTransformer(
+                MarginPageTransformer(
+                    (16 * Resources.getSystem().displayMetrics.density).toInt(),
+                ),
+            )
+            phrasePager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) {
+                    interactor.setCurrentPhraseIndex(position)
                 }
-                micAnimationAmplitude = speechAnimationActive
-                binding.micAnimation.playAnimation()
+            })
+
+            bottomButtonsContainer.layoutTransition.enableTransitionType(LayoutTransition.CHANGING)
+
+            nextButton.background = BackgroundFactory.primaryButton(this@PronunciationActivity)
+            nextButton.setOnClickListener { interactor.requestNextPhrase() }
+
+            prevButton.background = BackgroundFactory.secondaryButton(this@PronunciationActivity)
+            prevButton.setOnClickListener { interactor.requestPrevPhrase() }
+
+            recordButton.background = yellowButtonBackground
+            recordButton.setOnClickListener { interactor.toggleRecording() }
+            recordButton.setOnTouchListener(object : LongTapAndReleaseListener() {
+                override fun onActionStart() {
+                    interactor.startRecording()
+                }
+
+                override fun onActionEnd() {
+                    interactor.stopCurrentRecording()
+                }
+            })
+
+            replayButtonPlay.setOnClickListener { view ->
+                view.performHapticFeedback()
+                interactor.playRecordedAudio()
             }
-        })
-        binding.micAnimation.playAnimation()
+            replayButtonStop.setOnClickListener { view ->
+                view.performHapticFeedback()
+                interactor.stopRecordedAudio()
+            }
 
-        binding.congratulationAnimation.setAnimation("Pronunciation_Congratulations.json")
-        binding.congratulationAnimation.doOnLayout { view ->
-            val layoutParams = view.layoutParams as ConstraintLayout.LayoutParams
-            layoutParams.topMargin = (view.measuredHeight * -0.58 + UIHelper.dip2px(this, 118f)).roundToInt()
-            view.layoutParams = layoutParams
-        }
+            micAnimation.setAnimation("DancingDots_Black.json")
+            micAnimation.repeatMode = LottieDrawable.RESTART
+            micAnimation.repeatCount = LottieDrawable.INFINITE
+            micAnimation.addAnimatorListener(object : Animator.AnimatorListener {
+                override fun onAnimationStart(animator: Animator) {
+                }
 
-        binding.regularDifficultyView.setOnClickListener { view ->
-            view.performHapticFeedback()
-            interactor.requestDifficulty(true)
-        }
-        binding.advancedDifficultyView.setOnClickListener { view ->
-            view.performHapticFeedback()
-            interactor.requestDifficulty(false)
-        }
-        binding.wizardClose.setOnClickListener { interactor.requestDifficultyWizardClose() }
-        binding.wizardButton.setOnClickListener { interactor.requestNormalDifficultyWizard() }
-        binding.wizardButton.background = BackgroundFactory.listItemNormal(this, 16f, 1f)
-        binding.detailsButton.setOnClickListener {
-            binding.detailsButton.clearAnimation()
-            interactor.requestPronunciationDetails()
+                override fun onAnimationEnd(animator: Animator) {
+                }
+
+                override fun onAnimationCancel(animator: Animator) {
+                }
+
+                override fun onAnimationRepeat(animator: Animator) {
+                    if (speechAnimationActive) {
+                        micAnimation.setAnimation("Amplitude_Black.json")
+                    } else {
+                        micAnimation.setAnimation("DancingDots_Black.json")
+                    }
+                    micAnimationAmplitude = speechAnimationActive
+                    micAnimation.playAnimation()
+                }
+            })
+            micAnimation.playAnimation()
+
+            congratulationAnimation.setAnimation("Pronunciation_Congratulations.json")
+            congratulationAnimation.doOnLayout { view ->
+                view.updateLayoutParams<ConstraintLayout.LayoutParams> {
+                    topMargin = (view.measuredHeight * -0.58 + UIHelper.dip2px(this@PronunciationActivity, 118f)).roundToInt()
+                }
+            }
+
+            regularDifficultyView.setOnClickListener { view ->
+                view.performHapticFeedback()
+                interactor.requestDifficulty(true)
+            }
+            advancedDifficultyView.setOnClickListener { view ->
+                view.performHapticFeedback()
+                interactor.requestDifficulty(false)
+            }
+            wizardClose.setOnClickListener { interactor.requestDifficultyWizardClose() }
+            wizardButton.setOnClickListener { interactor.requestNormalDifficultyWizard() }
+            wizardButton.background = BackgroundFactory.listItemNormal(this@PronunciationActivity, 16f, 1f)
+            detailsButton.setOnClickListener {
+                detailsButton.clearAnimation()
+                interactor.requestPronunciationDetails()
+            }
         }
     }
 
@@ -257,7 +267,7 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
     override fun stopCongratulation() {
         congratulationHandler.removeCallbacksAndMessages(null)
         congratulationHandler.post {
-            binding.congratulationAnimation.isVisible = false
+            binding.congratulationAnimation.visibility = View.INVISIBLE
             binding.congratulationAnimation.cancelAnimation()
         }
         try {
@@ -268,7 +278,7 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
     }
 
     private fun getViewHolder(position: Int): PronunciationPhrasesAdapter.ViewHolder? {
-        val recyclerView = binding.phrasePager.getChildAt(0) as? RecyclerView ?: return null
+        val recyclerView = binding.phrasePager[0] as RecyclerView
         return recyclerView.findViewHolderForAdapterPosition(position) as? PronunciationPhrasesAdapter.ViewHolder
     }
 
@@ -308,17 +318,23 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
     }
 
     override fun playVideo(coverVideo: String) {
-        val videoTexture = getViewHolder(binding.phrasePager.currentItem)?.videoTexture ?: return
-        videoTexture.isVisible = true
-        player?.setVideoTextureView(videoTexture)
-        player?.setMediaItem(MediaItem.fromUri(Uri.parse(coverVideo)))
-        player?.prepare()
-        player?.play()
+        val videoTexture = getViewHolder(binding.phrasePager.currentItem)?.videoTexture
+        if (videoTexture != null) {
+            videoTexture.visibility = View.VISIBLE
+            player?.setVideoTextureView(videoTexture)
+            player?.setMediaItem(MediaItem.fromUri(coverVideo.toUri()))
+            player?.prepare()
+            player?.play()
+        }
     }
 
     override fun playLocalVideo(index: Int) {
-        val rawRes = if (index % 2 == 0) R.raw.video_mouth_even else R.raw.video_mouth_odd
-        val uri = Uri.Builder()
+        val rawRes = if (index % 2 == 0) {
+            R.raw.video_mouth_even
+        } else {
+            R.raw.video_mouth_odd
+        }
+        val uri = android.net.Uri.Builder()
             .scheme("android.resource")
             .path(rawRes.toString())
             .build()
@@ -370,28 +386,33 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
     override fun displaySecondPhraseTooltips(translationsEnabled: Boolean) {
         lifecycleScope.launch {
             delay(300)
-            val viewHolder = getViewHolder(binding.phrasePager.currentItem) ?: return@launch
-            ModalTextTooltip(
-                this@PronunciationActivity,
-                this@PronunciationActivity,
-                viewHolder.favoritesButton,
-                BalloonAlign.END,
-                200,
-                ModalTextTooltip.HighlightShape.OVAL,
-                ModalTextTooltip.AnchorActionType.CLICK,
-                R.string.screen_pronunciation_tooltips_favorites_tooltip,
-            ).await()
-            if (translationsEnabled) {
+            val favoritesButton = getViewHolder(binding.phrasePager.currentItem)?.favoritesButton
+            if (favoritesButton != null) {
                 ModalTextTooltip(
                     this@PronunciationActivity,
                     this@PronunciationActivity,
-                    viewHolder.translateButton,
-                    BalloonAlign.START,
+                    favoritesButton,
+                    BalloonAlign.END,
                     200,
                     ModalTextTooltip.HighlightShape.OVAL,
-                    ModalTextTooltip.AnchorActionType.TOUCH,
-                    R.string.screen_pronunciation_tooltips_translation_tooltip,
+                    ModalTextTooltip.AnchorActionType.CLICK,
+                    R.string.screen_pronunciation_tooltips_favorites_tooltip,
                 ).await()
+            }
+            if (translationsEnabled) {
+                val translateButton = getViewHolder(binding.phrasePager.currentItem)?.translateButton
+                if (translateButton != null) {
+                    ModalTextTooltip(
+                        this@PronunciationActivity,
+                        this@PronunciationActivity,
+                        translateButton,
+                        BalloonAlign.START,
+                        200,
+                        ModalTextTooltip.HighlightShape.OVAL,
+                        ModalTextTooltip.AnchorActionType.TOUCH,
+                        R.string.screen_pronunciation_tooltips_translation_tooltip,
+                    ).await()
+                }
             }
         }
     }
@@ -431,15 +452,14 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
     }
 
     override fun displayPhases(phrases: List<PronunciationPhraseItem>, translationsEnabled: Boolean) {
-        adapter = PronunciationPhrasesAdapter(phrases, translationsEnabled).also { phrasesAdapter ->
-            phrasesAdapter.setOnFavoritesClicked { interactor.requestWordsCollectionSelector() }
-            phrasesAdapter.setOnNativeSpeakerNormal { interactor.onNativeSpeakerNormal() }
-            phrasesAdapter.setOnNativeSpeakerSlow { interactor.onNativeSpeakerSlow() }
-            phrasesAdapter.setOnTranslationViewed { interactor.onTranslationViewed() }
-            phrasesAdapter.setOnWordClicked { word -> interactor.onWordClicked(word) }
-        }
+        adapter = PronunciationPhrasesAdapter(phrases, translationsEnabled)
+        adapter.setOnFavoritesClicked { interactor.requestWordsCollectionSelector() }
+        adapter.setOnNativeSpeakerNormal { interactor.onNativeSpeakerNormal() }
+        adapter.setOnNativeSpeakerSlow { interactor.onNativeSpeakerSlow() }
+        adapter.setOnTranslationViewed { interactor.onTranslationViewed() }
+        adapter.setOnWordClicked { word -> interactor.onWordClicked(word) }
         binding.phrasePager.adapter = adapter
-        binding.segmentedProgressBar.initialize(phrases.size, 0)
+        binding.segmentedProgressBar.initialize(phrases.size)
     }
 
     override fun stopNativeSpeakerPlayer() {
@@ -455,10 +475,10 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
     override fun displayInitialState() {
         binding.recordButton.performHapticFeedback()
         binding.scalingAmplitudeCirclesView.stopAnimation()
-        binding.micAnimation.isVisible = false
+        binding.micAnimation.visibility = View.INVISIBLE
         binding.recordButton.setImageResource(R.drawable.ic_mic)
         binding.recordButton.background = yellowButtonBackground
-        binding.recordButtonProgress.isVisible = false
+        binding.recordButtonProgress.visibility = View.INVISIBLE
         setPronunciationCardSoundsEnabled(true)
         binding.nextButton.groupEnabled = false
         binding.prevButton.isEnabled = true
@@ -467,10 +487,10 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
     override fun displayStoppedState() {
         binding.recordButton.performHapticFeedback()
         binding.scalingAmplitudeCirclesView.stopAnimation()
-        binding.micAnimation.isVisible = false
+        binding.micAnimation.visibility = View.INVISIBLE
         binding.recordButton.setImageResource(R.drawable.ic_arrow_undo_black)
         binding.recordButton.background = gradientButtonBackground
-        binding.recordButtonProgress.isVisible = false
+        binding.recordButtonProgress.visibility = View.INVISIBLE
         setPronunciationCardSoundsEnabled(true)
         binding.nextButton.groupEnabled = true
         binding.prevButton.isEnabled = true
@@ -520,49 +540,26 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
     override fun displayBottomButtons(isFirst: Boolean) {
         val margin = UIHelper.dip2px(this, 10f)
         if (isFirst) {
-            updateButtonConstraints(
-                binding.nextButton,
-                startToStart = binding.bottomButtonsContainer.id,
-                marginStart = 0,
-            )
+            binding.nextButton.updateLayoutParams<ConstraintLayout.LayoutParams> {
+                startToStart = binding.bottomButtonsContainer.id
+                marginStart = 0
+            }
             binding.prevButton.alpha = 0f
-            updateButtonConstraints(
-                binding.prevButton,
-                endToEnd = binding.bottomButtonsContainer.id,
-                marginEnd = 0,
-            )
+            binding.prevButton.updateLayoutParams<ConstraintLayout.LayoutParams> {
+                endToEnd = binding.bottomButtonsContainer.id
+                marginEnd = 0
+            }
         } else {
-            updateButtonConstraints(
-                binding.nextButton,
-                startToStart = binding.bottomButtonsGuideLine.id,
-                marginStart = margin,
-            )
+            binding.nextButton.updateLayoutParams<ConstraintLayout.LayoutParams> {
+                startToStart = binding.bottomButtonsGuideLine.id
+                marginStart = margin
+            }
             binding.prevButton.alpha = 1f
-            updateButtonConstraints(
-                binding.prevButton,
-                endToEnd = binding.bottomButtonsGuideLine.id,
-                marginEnd = margin,
-            )
+            binding.prevButton.updateLayoutParams<ConstraintLayout.LayoutParams> {
+                endToEnd = binding.bottomButtonsGuideLine.id
+                marginEnd = margin
+            }
         }
-    }
-
-    private fun updateButtonConstraints(
-        button: FrameLayout,
-        startToStart: Int? = null,
-        endToEnd: Int? = null,
-        marginStart: Int = 0,
-        marginEnd: Int = 0,
-    ) {
-        val layoutParams = button.layoutParams as ConstraintLayout.LayoutParams
-        if (startToStart != null) {
-            layoutParams.startToStart = startToStart
-            layoutParams.marginStart = marginStart
-        }
-        if (endToEnd != null) {
-            layoutParams.endToEnd = endToEnd
-            layoutParams.marginEnd = marginEnd
-        }
-        button.layoutParams = layoutParams
     }
 
     override fun textToSpeech(word: String) {
@@ -572,13 +569,12 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
     override fun displayCongratulation(progressDelta: Int) {
         val delayMs = (progressDelta * PROGRESS_ANIMATION_DURATION) / 100L
         congratulationHandler.postDelayed({
-            congratulationAudioPlayer = MediaPlayer.create(this, R.raw.pronunciation_success)?.also { player ->
-                player.setVolume(0.1f, 0.1f)
-                player.start()
-            }
+            congratulationAudioPlayer = MediaPlayer.create(this, R.raw.pronunciation_success)
+            congratulationAudioPlayer!!.setVolume(0.1f, 0.1f)
+            congratulationAudioPlayer!!.start()
         }, delayMs)
         congratulationHandler.postDelayed({
-            binding.congratulationAnimation.isVisible = true
+            binding.congratulationAnimation.visibility = View.VISIBLE
             binding.congratulationAnimation.playAnimation()
         }, delayMs + 200)
     }
@@ -590,24 +586,28 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
     override fun displayDifficulty(isBeginnerModel: Boolean) {
         if (isBeginnerModel) {
             binding.regularDifficultyView.setTextColor(getColor(R.color.interface_int02))
-            binding.regularDifficultyView.background = BackgroundFactory.listItemSelected(this, 16f, 1f)
+            binding.regularDifficultyView.background =
+                BackgroundFactory.listItemSelected(this, 16f, 1f)
             binding.advancedDifficultyView.setTextColor(getColor(R.color.interface_int03))
-            binding.advancedDifficultyView.background = BackgroundFactory.listItemNormal(this, 16f, 1f)
+            binding.advancedDifficultyView.background =
+                BackgroundFactory.listItemNormal(this, 16f, 1f)
         } else {
             binding.regularDifficultyView.setTextColor(getColor(R.color.interface_int03))
-            binding.regularDifficultyView.background = BackgroundFactory.listItemNormal(this, 16f, 1f)
+            binding.regularDifficultyView.background =
+                BackgroundFactory.listItemNormal(this, 16f, 1f)
             binding.advancedDifficultyView.setTextColor(getColor(R.color.interface_int02))
-            binding.advancedDifficultyView.background = BackgroundFactory.listItemSelected(this, 16f, 1f)
+            binding.advancedDifficultyView.background =
+                BackgroundFactory.listItemSelected(this, 16f, 1f)
         }
     }
 
     override fun displayRecordingState() {
         binding.recordButton.performHapticFeedback()
         binding.scalingAmplitudeCirclesView.startAnimation()
-        binding.micAnimation.isVisible = true
+        binding.micAnimation.visibility = View.VISIBLE
         binding.recordButton.setImageResource(R.color.transparent)
         binding.recordButton.background = gradientButtonBackground
-        binding.recordButtonProgress.isVisible = false
+        binding.recordButtonProgress.visibility = View.INVISIBLE
         setPronunciationCardSoundsEnabled(false)
         hideResults()
         binding.nextButton.groupEnabled = false
@@ -623,10 +623,10 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
     override fun displayRecognitionState() {
         binding.recordButton.performHapticFeedback()
         binding.scalingAmplitudeCirclesView.stopAnimation()
-        binding.micAnimation.isVisible = false
+        binding.micAnimation.visibility = View.INVISIBLE
         binding.recordButton.setImageResource(R.color.transparent)
         binding.recordButton.background = gradientButtonBackground
-        binding.recordButtonProgress.isVisible = true
+        binding.recordButtonProgress.visibility = View.VISIBLE
         clearRecognitionPhraseFormatting()
         binding.nextButton.groupEnabled = false
         binding.prevButton.isEnabled = false
@@ -645,10 +645,11 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
 
     override fun displayUserIsSpeaking(value: Boolean) {
         speechAnimationActive = value
-        if (!value || micAnimationAmplitude) return
-        micAnimationAmplitude = true
-        binding.micAnimation.setAnimation("Amplitude_Black.json")
-        binding.micAnimation.playAnimation()
+        if (value && !micAnimationAmplitude) {
+            micAnimationAmplitude = true
+            binding.micAnimation.setAnimation("Amplitude_Black.json")
+            binding.micAnimation.playAnimation()
+        }
     }
 
     override fun displayUserSpeechAmplitude(value: Int) {
@@ -656,37 +657,37 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
     }
 
     override fun displayReplayButtonPlay() {
-        binding.replayButtonPlay.isVisible = true
+        binding.replayButtonPlay.visibility = View.VISIBLE
     }
 
     override fun hideReplayButtonPlay() {
-        binding.replayButtonPlay.isVisible = false
+        binding.replayButtonPlay.visibility = View.GONE
     }
 
     override fun displayReplayButtonStop() {
-        binding.replayButtonStop.isVisible = true
+        binding.replayButtonStop.visibility = View.VISIBLE
     }
 
     override fun hideReplayButtonStop() {
-        binding.replayButtonStop.isVisible = false
+        binding.replayButtonStop.visibility = View.GONE
     }
 
     override fun showLoader() {
-        binding.loader.isVisible = true
+        binding.loader.visibility = View.VISIBLE
     }
 
     override fun hideLoader() {
-        binding.loader.isVisible = false
+        binding.loader.visibility = View.GONE
     }
 
     companion object {
-        const val ACTIVITY_SOURCE_EXTRA = "ACTIVITY_SOURCE_EXTRA"
-        const val COMPLETED_PHRASES_COUNT_EXTRA = "COMPLETED_PHRASES_COUNT_EXTRA"
-        const val EPISODE_ID_EXTRA = "EPISODE_ID_EXTRA"
-        const val IS_AI_CONTENT_EXTRA = "IS_AI_CONTENT_EXTRA"
         const val PACK_ID_EXTRA = "PACK_ID_EXTRA"
-        const val PRONUNCIATION_SCORE_EXTRA = "PRONUNCIATION_SCORE_EXTRA"
+        const val EPISODE_ID_EXTRA = "EPISODE_ID_EXTRA"
+        const val ACTIVITY_SOURCE_EXTRA = "ACTIVITY_SOURCE_EXTRA"
         const val UNIT_ID_EXTRA = "UNIT_ID_EXTRA"
+        const val IS_AI_CONTENT_EXTRA = "IS_AI_CONTENT_EXTRA"
+        const val PRONUNCIATION_SCORE_EXTRA = "PRONUNCIATION_SCORE_EXTRA"
+        const val COMPLETED_PHRASES_COUNT_EXTRA = "COMPLETED_PHRASES_COUNT_EXTRA"
 
         private const val PROGRESS_ANIMATION_DURATION = 1500
     }

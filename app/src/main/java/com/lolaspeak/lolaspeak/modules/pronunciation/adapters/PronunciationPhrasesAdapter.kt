@@ -184,7 +184,7 @@ class PronunciationPhrasesAdapter(
                 )
                 return
             }
-            DownloadImageTask(binding.imageView).execute(phrase.coverImage, null)
+            DownloadImageTask(binding.imageView).execute(phrase.coverImage)
         }
 
         fun stopAudioPlayer() {
