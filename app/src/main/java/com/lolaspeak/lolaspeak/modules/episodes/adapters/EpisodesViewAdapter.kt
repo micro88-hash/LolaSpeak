@@ -68,7 +68,6 @@ class EpisodesViewAdapter(
         }
 
         fun bind() {
-            val bindingAdapterPosition = bindingAdapterPosition
             val episodeIndex = bindingAdapterPosition - 1
             reset()
             initialize(
@@ -79,7 +78,7 @@ class EpisodesViewAdapter(
 
             val available = mData.episodes[episodeIndex].available
             val nextItemIsAvailable = if (episodeIndex < mData.episodes.size - 1) {
-                mData.episodes[bindingAdapterPosition].available
+                mData.episodes[episodeIndex + 1].available
             } else {
                 false
             }
@@ -87,7 +86,7 @@ class EpisodesViewAdapter(
             val isLastInList = episodeIndex == mData.episodes.size - 1
 
             configureNumericLine(
-                bindingAdapterPosition,
+                episodeIndex + 1,
                 isFirstInList,
                 isLastInList,
                 available,
@@ -109,7 +108,8 @@ class EpisodesViewAdapter(
         }
 
         private fun initialize(episode: EpisodePreview, position: Int, isNext: Boolean) {
-            if (episode.available) {
+            val available = episode.available
+            if (available) {
                 binding.episodeRowBackground.isEnabled = true
                 binding.episodeRowBackground.background = normalBackground
                 when (val progress = episode.progress) {

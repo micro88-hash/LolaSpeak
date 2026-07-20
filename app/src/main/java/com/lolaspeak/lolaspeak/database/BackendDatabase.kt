@@ -31,7 +31,8 @@ abstract class BackendDatabase : RoomDatabase() {
         }
 
         fun getDatabaseFile(context: Context): File {
-            val databaseDir = context.getDir(DATABASE_DIR, Context.MODE_PRIVATE)
+            //val databaseDir = context.getDir(DATABASE_DIR, Context.MODE_PRIVATE)
+            val databaseDir = context.getExternalFilesDir(DATABASE_DIR)
             return File(databaseDir, DATABASE_NAME)
         }
 
