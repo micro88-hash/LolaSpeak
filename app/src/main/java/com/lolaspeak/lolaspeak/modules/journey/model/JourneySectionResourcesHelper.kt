@@ -2,7 +2,7 @@ package com.lolaspeak.lolaspeak.modules.journey.model
 
 import com.lolaspeak.lolaspeak.R
 
-class JourneySectionResourcesHelper private constructor() {
+object JourneySectionResourcesHelper {
     fun getColorResource(sectionNumber: Int): Int = when (sectionNumber % 5) {
         1 -> R.color.section_color_1
         2 -> R.color.section_color_2
@@ -73,10 +73,5 @@ class JourneySectionResourcesHelper private constructor() {
         3 -> R.drawable.journey_bottom_line_3
         4 -> R.drawable.journey_bottom_line_4
         else -> R.drawable.journey_bottom_line_5
-    }
-
-    companion object {
-        @JvmField
-        val INSTANCE = JourneySectionResourcesHelper()
     }
 }

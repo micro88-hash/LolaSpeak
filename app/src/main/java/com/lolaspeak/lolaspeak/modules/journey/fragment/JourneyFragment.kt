@@ -605,14 +605,14 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
                 b.sectionNameTextOld.text = sectionName
                 context?.let {
                     b.sectionNameTextOld.setTextColor(
-                        it.getColor(JourneySectionResourcesHelper.INSTANCE.getColorResource(sectionNumber)),
+                        it.getColor(JourneySectionResourcesHelper.getColorResource(sectionNumber)),
                     )
                 }
                 b.sectionNameTextOld.animate().alpha(1f).setDuration(200L).withLayer().start()
             }
             .start()
         b.sectionGlowViewBack.setImageResource(
-            JourneySectionResourcesHelper.INSTANCE.getSectionGlowResource(sectionNumber),
+            JourneySectionResourcesHelper.getSectionGlowResource(sectionNumber),
         )
         b.sectionGlowViewBack.animate()
             .alpha(1f)
@@ -620,7 +620,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
             .withLayer()
             .withEndAction {
                 b.sectionGlowViewFront.setImageResource(
-                    JourneySectionResourcesHelper.INSTANCE.getSectionGlowResource(sectionNumber),
+                    JourneySectionResourcesHelper.getSectionGlowResource(sectionNumber),
                 )
                 b.sectionGlowViewBack.alpha = 0f
             }

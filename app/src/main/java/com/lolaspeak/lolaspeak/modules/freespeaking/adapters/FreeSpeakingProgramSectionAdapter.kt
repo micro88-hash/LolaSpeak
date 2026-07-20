@@ -68,7 +68,7 @@ class FreeSpeakingProgramSectionAdapter(
                 binding.root.isEnabled = true
                 val borderDrawable = AppCompatResources.getDrawable(
                     context,
-                    JourneySectionResourcesHelper.INSTANCE.getSectionBackgroundResource(
+                    JourneySectionResourcesHelper.getSectionBackgroundResource(
                         sectionIndex,
                     ),
                 )
@@ -77,7 +77,7 @@ class FreeSpeakingProgramSectionAdapter(
                 if (item.expanded) {
                     binding.root.background = null
                     binding.sectionGlowView.setImageResource(
-                        JourneySectionResourcesHelper.INSTANCE.getSectionGlowResource(sectionIndex),
+                        JourneySectionResourcesHelper.getSectionGlowResource(sectionIndex),
                     )
                 } else {
                     binding.root.background = itemBackground
@@ -88,7 +88,7 @@ class FreeSpeakingProgramSectionAdapter(
                     binding.sectionCompletedView.backgroundTintList =
                         ContextCompat.getColorStateList(
                             context,
-                            JourneySectionResourcesHelper.INSTANCE.getColorResource(sectionIndex),
+                            JourneySectionResourcesHelper.getColorResource(sectionIndex),
                         )
                 } else {
                     binding.sectionCompletedView.visibility = View.GONE

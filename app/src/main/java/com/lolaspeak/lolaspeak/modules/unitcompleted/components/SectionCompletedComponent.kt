@@ -24,7 +24,7 @@ class SectionCompletedComponent @JvmOverloads constructor(
         DownloadImageTask(binding.sectionImageView).execute(sectionData.sectionImage, null)
         binding.sectionNameView.text = sectionData.sectionName
         binding.sectionNameView.setTextColor(
-            context.getColor(JourneySectionResourcesHelper.INSTANCE.getColorResource(sectionData.sectionNumber)),
+            context.getColor(JourneySectionResourcesHelper.getColorResource(sectionData.sectionNumber)),
         )
         binding.lessonsCountView.text = resources.getQuantityString(
             R.plurals.common_plural_lessons,
@@ -32,14 +32,14 @@ class SectionCompletedComponent @JvmOverloads constructor(
             sectionData.sectionLessons,
         )
         binding.sectionDataContainer.setBackgroundResource(
-            JourneySectionResourcesHelper.INSTANCE.getSectionBackgroundResource(sectionData.sectionNumber),
+            JourneySectionResourcesHelper.getSectionBackgroundResource(sectionData.sectionNumber),
         )
         binding.sectionGlowView.setImageResource(
-            JourneySectionResourcesHelper.INSTANCE.getSectionCompletedGlowResource(sectionData.sectionNumber),
+            JourneySectionResourcesHelper.getSectionCompletedGlowResource(sectionData.sectionNumber),
         )
         binding.sectionCompletedView.backgroundTintList = ContextCompat.getColorStateList(
             context,
-            JourneySectionResourcesHelper.INSTANCE.getColorResource(sectionData.sectionNumber),
+            JourneySectionResourcesHelper.getColorResource(sectionData.sectionNumber),
         )
     }
 }

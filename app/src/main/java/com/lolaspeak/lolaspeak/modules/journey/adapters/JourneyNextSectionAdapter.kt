@@ -53,10 +53,10 @@ class JourneyNextSectionAdapter(
             val context = itemView.context ?: return
             if (item.available) {
                 binding.sectionDataContainer.setBackgroundResource(
-                    JourneySectionResourcesHelper.INSTANCE.getSectionBackgroundResource(item.position),
+                    JourneySectionResourcesHelper.getSectionBackgroundResource(item.position),
                 )
                 binding.sectionGlowView.setImageResource(
-                    JourneySectionResourcesHelper.INSTANCE.getSectionGlowResource(item.position),
+                    JourneySectionResourcesHelper.getSectionGlowResource(item.position),
                 )
                 binding.sectionImageView.grayScale(false)
                 binding.sectionNameView.setTextColor(context.getColor(R.color.text_label01))

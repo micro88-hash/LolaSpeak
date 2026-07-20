@@ -61,13 +61,13 @@ class JourneySectionsListItemAdapter(
                 }
                 else -> {
                     binding.sectionListLineView.setImageResource(
-                        JourneySectionResourcesHelper.INSTANCE.getTopLineResource(item.position),
+                        JourneySectionResourcesHelper.getTopLineResource(item.position),
                     )
                     binding.sectionDataContainer.setBackgroundResource(
-                        JourneySectionResourcesHelper.INSTANCE.getSectionBackgroundResource(item.position),
+                        JourneySectionResourcesHelper.getSectionBackgroundResource(item.position),
                     )
                     binding.sectionGlowView.setImageResource(
-                        JourneySectionResourcesHelper.INSTANCE.getSectionGlowResource(item.position),
+                        JourneySectionResourcesHelper.getSectionGlowResource(item.position),
                     )
                     binding.sectionImageView.grayScale(false)
                     binding.sectionNameView.setTextColor(context.getColor(R.color.text_label01))
@@ -80,7 +80,7 @@ class JourneySectionsListItemAdapter(
                 binding.sectionCompletedView.backgroundTintList =
                     ContextCompat.getColorStateList(
                         context,
-                        JourneySectionResourcesHelper.INSTANCE.getColorResource(item.position),
+                        JourneySectionResourcesHelper.getColorResource(item.position),
                     )
             } else {
                 binding.sectionCompletedView.visibility = View.GONE
