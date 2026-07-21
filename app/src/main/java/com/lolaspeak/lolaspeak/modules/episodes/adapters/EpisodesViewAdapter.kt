@@ -76,9 +76,9 @@ class EpisodesViewAdapter(
                 episodeIndex == mData.nextEpisodePosition,
             )
 
-            val available = mData.episodes[episodeIndex].available
+            val available = true  //mData.episodes[episodeIndex].available
             val nextItemIsAvailable = if (episodeIndex < mData.episodes.size - 1) {
-                mData.episodes[episodeIndex + 1].available
+                true //mData.episodes[episodeIndex + 1].available
             } else {
                 false
             }
@@ -108,7 +108,8 @@ class EpisodesViewAdapter(
         }
 
         private fun initialize(episode: EpisodePreview, position: Int, isNext: Boolean) {
-            val available = episode.available
+            //val available = episode.available
+            val available = true
             if (available) {
                 binding.episodeRowBackground.isEnabled = true
                 binding.episodeRowBackground.background = normalBackground
