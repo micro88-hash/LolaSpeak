@@ -158,7 +158,7 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
             true
         }
 
-        player = ExoPlayerFactory.INSTANCE.create(this).also { exoPlayer ->
+        player = ExoPlayerFactory.create(this).also { exoPlayer ->
             exoPlayer.setVideoSurfaceView(binding.videoSurfaceView)
             exoPlayer.addListener(object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {

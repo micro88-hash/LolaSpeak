@@ -15,6 +15,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.databinding.VideoButtonViewBinding
 import com.lolaspeak.lolaspeak.utils.ExoPlayerFactory
+import androidx.core.net.toUri
 
 class VideoButtonView @JvmOverloads constructor(
     context: Context,
@@ -28,7 +29,7 @@ class VideoButtonView @JvmOverloads constructor(
     private var isReleased = false
 
     init {
-        exoPlayer = ExoPlayerFactory.INSTANCE.create(context).apply {
+        exoPlayer = ExoPlayerFactory.create(context).apply {
             volume = 0f
             repeatMode = ExoPlayer.REPEAT_MODE_ONE
             playWhenReady = true
@@ -47,11 +48,8 @@ class VideoButtonView @JvmOverloads constructor(
             val videoRawResId = typedArray.getResourceId(R.styleable.VideoButtonView_videoRawResId, 0)
             if (videoRawResId != 0) {
                 try {
-                    exoPlayer.setMediaItem(
-                        MediaItem.fromUri(
-                            Uri.parse("android.resource://${context.packageName}/$videoRawResId"),
-                        ),
-                    )
+                    val mediaItem = MediaItem.fromUri("android.resource://${context.packageName}/$videoRawResId".toUri())
+                    exoPlayer.setMediaItem(mediaItem)
                     exoPlayer.prepare()
                 } catch (e: Exception) {
                     Log.e(TAG, "Error setting up video for resource $videoRawResId", e)

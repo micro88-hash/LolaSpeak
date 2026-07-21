@@ -97,6 +97,7 @@ class TipsInteractor(
             withContext(Dispatchers.Main) {
                 startPlayingTips()
             }
+            // Analytics continue on IO (outer dispatcher after Main resume)
             if (!isStruggles && tipsData != null) {
                 val fromJourney = source == Source.JOURNEY
                 when (tipsSource) {
@@ -179,22 +180,13 @@ class TipsInteractor(
     override fun requestAddToFavorites(wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int) {
         val segment = segmentData ?: return
         val pronunciation = segment.pronunciation ?: return
-        val favoritesSource = when (source) {
-            Source.JOURNEY if tipsSource == TipsSource.EPISODE_TIPS ->
-                FavoritesWordsAddedSource.JOURNEY_TIP
 
-            Source.JOURNEY if tipsSource == TipsSource.JOURNEY_VIDEO ->
-                FavoritesWordsAddedSource.JOURNEY_VIDEO
-
-            Source.INBOX if tipsSource == TipsSource.INBOX_VIDEO ->
-                FavoritesWordsAddedSource.INBOX_TIP
-
-            Source.PRONUNCIATION_DETAILS if tipsSource == TipsSource.WATCH_VIDEO ->
-                FavoritesWordsAddedSource.PRONUNCIATION_DETAILS_TIP
-
-            Source.EPISODE_INFO if tipsSource == TipsSource.EPISODE_TIPS ->
-                FavoritesWordsAddedSource.SPEAK_EPISODE_TIP
-
+        val favoritesSource = when (source to tipsSource) {
+            Source.JOURNEY to TipsSource.EPISODE_TIPS -> FavoritesWordsAddedSource.JOURNEY_TIP
+            Source.JOURNEY to TipsSource.JOURNEY_VIDEO -> FavoritesWordsAddedSource.JOURNEY_VIDEO
+            Source.INBOX to TipsSource.INBOX_VIDEO -> FavoritesWordsAddedSource.INBOX_TIP
+            Source.PRONUNCIATION_DETAILS to TipsSource.WATCH_VIDEO -> FavoritesWordsAddedSource.PRONUNCIATION_DETAILS_TIP
+            Source.EPISODE_INFO to TipsSource.EPISODE_TIPS -> FavoritesWordsAddedSource.SPEAK_EPISODE_TIP
             else -> FavoritesWordsAddedSource.WATCH_TIP
         }
         presenter.presentFavoritesScreen(
@@ -515,6 +507,7 @@ class TipsInteractor(
                         closeModule()
                     }
                 }
+                // V2 finish analytics continue on IO (outer dispatcher after Main resume)
                 if (!isStruggles) {
                     when (tipsSource) {
                         TipsSource.EPISODE_TIPS -> {

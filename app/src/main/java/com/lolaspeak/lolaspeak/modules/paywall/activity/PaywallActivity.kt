@@ -299,7 +299,7 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
                 .path(videoResource.toString())
                 .build(),
         )
-        val player = ExoPlayerFactory.INSTANCE.create(this).apply {
+        val player = ExoPlayerFactory.create(this).apply {
             setVideoSurfaceView(surfaceView)
             repeatMode = Player.REPEAT_MODE_ONE
             playWhenReady = false
