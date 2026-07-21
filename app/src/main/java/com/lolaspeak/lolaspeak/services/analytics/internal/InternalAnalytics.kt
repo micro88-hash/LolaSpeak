@@ -11,7 +11,6 @@ import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
 import com.lolaspeak.lolaspeak.networking.TokenAuthenticator
 import com.lolaspeak.lolaspeak.networking.TokenInterceptor
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
-import com.revenuecat.purchases.Purchases
 import java.lang.ref.WeakReference
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
@@ -263,15 +262,15 @@ class InternalAnalytics(
     override suspend fun experimentAndroidPaywallMar16(isNew: Boolean) {
         if (isDebugMode) return
 
-        try {
-            val caseKey = if (isNew) "new_flow" else "old_flow"
-            val eventName = "android_paywall_mar_16"
-            val attributeKey = "ab_test_android_19"
-            Purchases.sharedInstance.setAttributes(mapOf(attributeKey to caseKey))
-            service.pushExperiment(ExperimentRequest(eventName, caseKey))
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
+//        try {
+//            val caseKey = if (isNew) "new_flow" else "old_flow"
+//            val eventName = "android_paywall_mar_16"
+//            val attributeKey = "ab_test_android_19"
+//            Purchases.sharedInstance.setAttributes(mapOf(attributeKey to caseKey))
+//            service.pushExperiment(ExperimentRequest(eventName, caseKey))
+//        } catch (e: Exception) {
+//            e.printStackTrace()
+//        }
     }
 
     override suspend fun eventOnboardingFlowFinished(

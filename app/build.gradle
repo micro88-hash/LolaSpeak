@@ -15,7 +15,7 @@ android {
 
     defaultConfig {
         applicationId "com.lolaspeak.lolaspeak"
-        minSdk 29
+        minSdk 28
         targetSdk 36
         versionCode 607
         versionName "12.12.1"

@@ -36,7 +36,8 @@ class VideoButtonView @JvmOverloads constructor(
         }
         clipToOutline = true
         exoPlayer.setVideoTextureView(binding.textureView)
-        context.obtainStyledAttributes(attrs, R.styleable.VideoButtonView).use { typedArray ->
+        val typedArray = context.obtainStyledAttributes(attrs, R.styleable.VideoButtonView)
+        try {
             val fallbackImageResId = typedArray.getResourceId(R.styleable.VideoButtonView_fallbackImageResId, 0)
             if (fallbackImageResId != 0) {
                 try {
@@ -58,6 +59,8 @@ class VideoButtonView @JvmOverloads constructor(
             typedArray.getString(R.styleable.VideoButtonView_buttonText)?.takeIf { it.isNotBlank() }?.let {
                 binding.textView.text = it
             }
+        } finally {
+            typedArray.recycle()
         }
     }
 
