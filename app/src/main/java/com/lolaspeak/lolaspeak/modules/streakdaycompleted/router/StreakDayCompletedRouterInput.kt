@@ -4,7 +4,9 @@ import com.lolaspeak.lolaspeak.networking.model.streak.StreaksReachedGoal
 
 interface StreakDayCompletedRouterInput {
 
-    fun close(): Unit
-    fun openShareStreak(currentStreaksCount: Int): Unit
-    fun openStreakAward(reachedGoal: StreaksReachedGoal): Unit
+    fun close()
+
+    fun openShareStreak(currentStreaksCount: Int)
+
+    fun openStreakAward(reachedGoal: StreaksReachedGoal)
 }

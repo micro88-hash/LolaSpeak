@@ -25,7 +25,10 @@ class StreakDayCompletedActivity : LocalizedActivity(), StreakDayCompletedActivi
         interactor.initialize()
     }
 
-    fun configure(interactor: StreakDayCompletedInteractorInput, router: StreakDayCompletedRouterInput) {
+    fun configure(
+        interactor: StreakDayCompletedInteractorInput,
+        router: StreakDayCompletedRouterInput
+    ) {
         this.interactor = interactor
         this.router = router
     }
@@ -56,14 +59,14 @@ class StreakDayCompletedActivity : LocalizedActivity(), StreakDayCompletedActivi
         currentStreaksCount: Int,
         lastWeek: List<StreakData>,
         challengeStreaksDays: List<Int>,
-        challengeStreaksProgress: Int,
+        challengeStreaksProgress: Int
     ) {
         binding.usersStreakComponent.setData(
             currentStreaksCount,
             0,
             lastWeek,
             challengeStreaksDays,
-            challengeStreaksProgress,
+            challengeStreaksProgress
         )
         if (currentStreaksCount == 1) {
             binding.usersStreakComponent.showChallengeStartedText()
