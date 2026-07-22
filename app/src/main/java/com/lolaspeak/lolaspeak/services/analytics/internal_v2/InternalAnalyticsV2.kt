@@ -415,13 +415,13 @@ class InternalAnalyticsV2(
         sendEvent(EventKind.WORDS_CREATE_COLLECTION, WordsCreateCollectionProperties(collectionId))
     }
 
-    override suspend fun wordsAddToCollection(wordId: Int, collectionId: Int) {
+    override suspend fun wordsAddToCollection(wordId: Int, collectionId: Int?) {
         sendEvent(
             EventKind.WORDS_ADD_TO_COLLECTION,
             WordsAddToCollectionProperties(
-                collectionId = collectionId,
                 wordId = wordId,
-            ),
+                collectionId = collectionId
+            )
         )
     }
 

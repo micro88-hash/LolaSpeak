@@ -6,5 +6,5 @@ data class WordsAddToCollectionProperties(
     @SerializedName("word_id")
     val wordId: Int,
     @SerializedName("collection_id")
-    val collectionId: Int
+    val collectionId: Int?
 )

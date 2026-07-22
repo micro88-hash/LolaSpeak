@@ -44,7 +44,7 @@ interface InternalAnalyticsV2Input {
     suspend fun watchVideoFinish(str: String): Any
     suspend fun watchVideoStart(i: Int, str: String, z: Boolean): Any
     suspend fun wordAlgoTest(newOldTestVariant: NewOldTestVariant, f: Float): Any
-    suspend fun wordsAddToCollection(i: Int, num: Int): Any
+    suspend fun wordsAddToCollection(i: Int, num: Int?): Any
     suspend fun wordsAddToPractice(list: List<Int>): Any
     suspend fun wordsClose(str: String, f: Float): Any
     suspend fun wordsCreateCollection(i: Int): Any

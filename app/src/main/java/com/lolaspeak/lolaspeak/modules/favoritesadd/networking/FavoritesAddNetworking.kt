@@ -7,16 +7,8 @@ import com.lolaspeak.lolaspeak.networking.model.favorites.SentenceToWordsRequest
 import com.lolaspeak.lolaspeak.networking.model.favorites.SentenceToWordsResponse
 
 class FavoritesAddNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: NetworkApiService
 ) : FavoritesAddNetworkingInput {
-
-    override suspend fun addWordToCollection(packId: Int, wordId: Int): OkResponse? {
-        return try {
-            apiService.addWordToCollection(packId, AddWordToCollectionRequest(wordId))
-        } catch (e: Exception) {
-            null
-        }
-    }
 
     override suspend fun addWordToFavorites(id: Int): OkResponse? {
         return try {
@@ -26,32 +18,44 @@ class FavoritesAddNetworking(
         }
     }
 
-    override suspend fun deleteWordFromCollection(packId: Int, wordId: Int): OkResponse? {
-        return (try {
-            apiService.deleteWordFromCollection(packId, wordId)
+    override suspend fun addWordToCollection(packId: Int, wordId: Int): OkResponse? {
+        return try {
+            apiService.addWordToCollection(packId, AddWordToCollectionRequest(wordId))
         } catch (e: Exception) {
             null
-        })
+        }
     }
 
     override suspend fun deleteWordFromFavorites(wordId: Int): OkResponse? {
-        return (try {
+        return try {
             apiService.deleteWordFromFavorites(wordId)
         } catch (e: Exception) {
             null
-        })
+        }
     }
 
-    override suspend fun sentenceToWords(sentence: String, phraseId: Int?, engLevel: String?): SentenceToWordsResponse? {
+    override suspend fun deleteWordFromCollection(packId: Int, wordId: Int): OkResponse? {
         return try {
-             apiService.sentenceToWords(
+            apiService.deleteWordFromCollection(packId, wordId)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    override suspend fun sentenceToWords(
+        sentence: String,
+        phraseId: Int?,
+        englishLevel: String?
+    ): SentenceToWordsResponse? {
+        return try {
+            apiService.sentenceToWords(
                 SentenceToWordsRequest(
-                    sentence = sentence,
-                    phraseId = phraseId,
-                    englishLevel = engLevel,
-                ),
+                    sentence,
+                    phraseId,
+                    englishLevel
+                )
             )
-        } catch (_: Exception) {
+        } catch (e: Exception) {
             null
         }
     }

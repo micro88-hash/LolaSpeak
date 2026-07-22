@@ -5,8 +5,8 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.text.SpannableString
+import android.text.Spanned
 import android.text.style.ForegroundColorSpan
-import android.view.MotionEvent
 import android.view.View
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -19,8 +19,8 @@ import androidx.viewpager2.widget.ViewPager2
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.databinding.ActivityFavoritesAddBinding
-import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.extensions.groupEnabled
+import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
 import com.lolaspeak.lolaspeak.listeners.TouchClickListener
 import com.lolaspeak.lolaspeak.modules.favoritesadd.FavoritesAddConfigurator
@@ -61,67 +61,88 @@ class FavoritesAddActivity : LocalizedActivity(), FavoritesAddActivityInput {
             if (status != TextToSpeech.ERROR) {
                 textToSpeech?.language = Locale.US
             }
-        }?.apply {
-            setOnUtteranceProgressListener(
-                object : UtteranceProgressListener() {
-                    override fun onStart(utteranceId: String?) = Unit
-                    override fun onDone(utteranceId: String?) = textToSpeechFinished()
-                    override fun onError(utteranceId: String?) = textToSpeechFinished()
-                },
+        }
+        textToSpeech!!.setOnUtteranceProgressListener(
+            object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) {
+                }
+
+                override fun onDone(utteranceId: String?) {
+                    textToSpeechFinished()
+                }
+
+                override fun onError(utteranceId: String?) {
+                    textToSpeechFinished()
+                }
+            }
+        )
+        with(binding) {
+            closeButton.setOnClickListener { interactor.close() }
+            addButton.background = BackgroundFactory.primaryButton(this@FavoritesAddActivity)
+            addButton.setOnClickListener {
+                addButton.groupEnabled = false
+                interactor.requestAdd()
+            }
+            removeButton.setOnClickListener {
+                removeButton.isEnabled = false
+                interactor.requestRemove()
+            }
+            phraseTextView.setWordClickListener { _, index ->
+                interactor.setCurrentWordByTextClick(index)
+            }
+            (wordsPager.getChildAt(0) as RecyclerView).overScrollMode = View.OVER_SCROLL_NEVER
+            val transformer = CompositePageTransformer()
+            transformer.addTransformer(
+                MarginPageTransformer((16 * Resources.getSystem().displayMetrics.density).toInt())
             )
-        }
-        binding.closeButton.setOnClickListener { interactor.close() }
-        binding.addButton.background = BackgroundFactory.primaryButton(this)
-        binding.addButton.setOnClickListener {
-            binding.addButton.groupEnabled = false
-            interactor.requestAdd()
-        }
-        binding.removeButton.setOnClickListener {
-            binding.removeButton.isEnabled = false
-            interactor.requestRemove()
-        }
-        binding.phraseTextView.setWordClickListener { _, index ->
-            interactor.setCurrentWordByTextClick(index)
-        }
-        (binding.wordsPager.getChildAt(0) as RecyclerView).overScrollMode = View.OVER_SCROLL_NEVER
-        val transformer = CompositePageTransformer().apply {
-            addTransformer(MarginPageTransformer((16 * Resources.getSystem().displayMetrics.density).toInt()))
-            addTransformer { page, position ->
+            transformer.addTransformer { page, position ->
                 page.alpha = 1f - min(1f, abs(position)) * 0.7f
             }
-        }
-        binding.wordsPager.setPageTransformer(transformer)
-        binding.wordsPager.registerOnPageChangeCallback(
-            object : ViewPager2.OnPageChangeCallback() {
-                override fun onPageSelected(position: Int) {
-                    super.onPageSelected(position)
-                    interactor.setCurrentWordIndex(position)
-                    binding.wordsPager.performHapticFeedback()
-                    binding.prevWordButton.isVisible = position != 0
-                    val lastIndex = (binding.wordsPager.adapter?.itemCount ?: 0) - 1
-                    binding.nextWordButton.isVisible = position != lastIndex
+            wordsPager.setPageTransformer(transformer)
+            wordsPager.registerOnPageChangeCallback(
+                object : ViewPager2.OnPageChangeCallback() {
+                    override fun onPageSelected(position: Int) {
+                        super.onPageSelected(position)
+                        interactor.setCurrentWordIndex(position)
+                        wordsPager.performHapticFeedback()
+                        if (position == 0) {
+                            prevWordButton.visibility = View.INVISIBLE
+                        } else {
+                            prevWordButton.visibility = View.VISIBLE
+                        }
+                        val lastIndex = (wordsPager.adapter?.itemCount ?: 0) - 1
+                        if (position == lastIndex) {
+                            nextWordButton.visibility = View.INVISIBLE
+                        } else {
+                            nextWordButton.visibility = View.VISIBLE
+                        }
+                    }
                 }
-            },
-        )
-        binding.prevWordButton.setOnTouchListener(
-            TouchClickListener(
-                this,
-                { binding.wordsPager.dispatchTouchEvent(it) },
-                { binding.wordsPager.currentItem = binding.wordsPager.currentItem - 1 },
-            ),
-        )
-        binding.nextWordButton.setOnTouchListener(
-            TouchClickListener(
-                this,
-                { binding.wordsPager.dispatchTouchEvent(it) },
-                { binding.wordsPager.currentItem = binding.wordsPager.currentItem + 1 },
-            ),
-        )
+            )
+            prevWordButton.setOnTouchListener(
+                TouchClickListener(
+                    this@FavoritesAddActivity,
+                    { wordsPager.dispatchTouchEvent(it) },
+                    { wordsPager.currentItem = wordsPager.currentItem - 1 }
+                )
+            )
+            nextWordButton.setOnTouchListener(
+                TouchClickListener(
+                    this@FavoritesAddActivity,
+                    { wordsPager.dispatchTouchEvent(it) },
+                    { wordsPager.currentItem = wordsPager.currentItem + 1 }
+                )
+            )
+        }
     }
 
-    private fun textToSpeechFinished() = interactor.requestSpeechFinished()
+    private fun textToSpeechFinished() {
+        interactor.requestSpeechFinished()
+    }
 
-    override fun close() = router.close()
+    override fun close() {
+        router.close()
+    }
 
     override fun displayLoaderState(visible: Boolean) {
         binding.loader.isVisible = visible
@@ -136,14 +157,16 @@ class FavoritesAddActivity : LocalizedActivity(), FavoritesAddActivityInput {
     }
 
     override fun displayAddRemoveButtons(isAdded: Boolean) {
-        if (isAdded) {
-            binding.addButton.isVisible = false
-            binding.removeButton.isVisible = true
-            binding.removeButton.isEnabled = true
-        } else {
-            binding.removeButton.isVisible = false
-            binding.addButton.isVisible = true
-            binding.addButton.groupEnabled = true
+        with(binding) {
+            if (isAdded) {
+                addButton.visibility = View.GONE
+                removeButton.visibility = View.VISIBLE
+                removeButton.isEnabled = true
+            } else {
+                removeButton.visibility = View.GONE
+                addButton.visibility = View.VISIBLE
+                addButton.groupEnabled = true
+            }
         }
     }
 
@@ -155,14 +178,14 @@ class FavoritesAddActivity : LocalizedActivity(), FavoritesAddActivityInput {
             words,
             showTranslation,
             { interactor.requestPlay() },
-            { interactor.requestStop() },
+            { interactor.requestStop() }
         )
         binding.wordsPager.adapter = wordsAdapter
     }
 
     override fun displayPhraseText(phraseText: String, selectableWordItems: List<SelectableWordItem>) {
         val spannable = SpannableString(phraseText)
-        selectableWordItems.forEach { item ->
+        for (item in selectableWordItems) {
             val colorRes = when (item.state) {
                 SelectableWordItem.State.DISABLED -> R.color.interface_int04
                 SelectableWordItem.State.NORMAL -> R.color.text_label03
@@ -174,7 +197,7 @@ class FavoritesAddActivity : LocalizedActivity(), FavoritesAddActivityInput {
                         ForegroundColorSpan(ContextCompat.getColor(this, colorRes)),
                         item.startIndex,
                         item.endIndex,
-                        SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                     )
                 } catch (_: Exception) {
                 }
@@ -188,8 +211,9 @@ class FavoritesAddActivity : LocalizedActivity(), FavoritesAddActivityInput {
     }
 
     override fun displayPlayButtons() {
-        wordsAdapter?.let { adapter ->
-            repeat(adapter.itemCount) { index ->
+        val adapter = wordsAdapter
+        if (adapter != null) {
+            for (index in 0 until adapter.itemCount) {
                 getWordViewHolder(index)?.showPlayButton()
             }
         }
@@ -216,17 +240,17 @@ class FavoritesAddActivity : LocalizedActivity(), FavoritesAddActivityInput {
     }
 
     companion object {
-        const val COURSE_NAME_EXTRA = "COURSE_NAME_EXTRA"
-        const val ENGLISH_LEVEL_EXTRA = "ENGLISH_LEVEL_EXTRA"
-        const val EPISODE_ID_EXTRA = "EPISODE_ID_EXTRA"
-        const val PHRASE_ID_EXTRA = "PHRASE_ID_EXTRA"
         const val PHRASE_TEXT_EXTRA = "PHRASE_TEXT_EXTRA"
         const val PHRASE_TRANSLATION_EXTRA = "PHRASE_TRANSLATION_EXTRA"
-        const val PRONUNCIATION_PACK_ID_EXTRA = "PRONUNCIATION_PACK_ID_EXTRA"
-        const val SPEAKER_NAME_EXTRA = "SPEAKER_NAME_EXTRA"
-        const val TIP_ID_EXTRA = "TIP_ID_EXTRA"
-        const val TOPIC_ID_EXTRA = "TOPIC_ID_EXTRA"
+        const val PHRASE_ID_EXTRA = "PHRASE_ID_EXTRA"
+        const val ENGLISH_LEVEL_EXTRA = "ENGLISH_LEVEL_EXTRA"
         const val WORDS_ADDED_SOURCE_EXTRA = "WORDS_ADDED_SOURCE_EXTRA"
+        const val TOPIC_ID_EXTRA = "TOPIC_ID_EXTRA"
+        const val SPEAKER_NAME_EXTRA = "SPEAKER_NAME_EXTRA"
+        const val PRONUNCIATION_PACK_ID_EXTRA = "PRONUNCIATION_PACK_ID_EXTRA"
+        const val EPISODE_ID_EXTRA = "EPISODE_ID_EXTRA"
+        const val COURSE_NAME_EXTRA = "COURSE_NAME_EXTRA"
+        const val TIP_ID_EXTRA = "TIP_ID_EXTRA"
         const val WORDS_COLLECTION_KIND_EXTRA = "WORDS_COLLECTION_KIND_EXTRA"
         const val WORDS_USER_PACK_ID_EXTRA = "WORDS_USER_PACK_ID_EXTRA"
     }
