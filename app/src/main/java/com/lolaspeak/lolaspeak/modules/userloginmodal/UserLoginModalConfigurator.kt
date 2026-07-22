@@ -12,13 +12,13 @@ object UserLoginModalConfigurator {
     fun configure(fragment: UserLoginModalFragment) {
         val activity = fragment.activity ?: return
         val application = activity.application as Application
-        fragment.configure(
-            UserLoginModalInteractor(
-                UserLoginModalPresenter(WeakReference(fragment)),
-                application.localStorage,
-                RemoteConfigService(),
-            ),
-            UserLoginModalRouter(WeakReference(fragment)),
+        val router = UserLoginModalRouter(WeakReference(fragment))
+        val presenter = UserLoginModalPresenter(WeakReference(fragment))
+        val interactor = UserLoginModalInteractor(
+            presenter,
+            application.localStorage,
+            RemoteConfigService()
         )
+        fragment.configure(interactor, router)
     }
 }

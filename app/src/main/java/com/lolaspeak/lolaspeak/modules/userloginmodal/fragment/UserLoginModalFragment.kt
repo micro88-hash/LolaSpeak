@@ -7,14 +7,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
 import android.view.inputmethod.EditorInfo
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.KeyboardAwareBottomSheetDialogFragment
@@ -38,26 +37,25 @@ class UserLoginModalFragment : KeyboardAwareBottomSheetDialogFragment(), UserLog
     private var appearHandled = false
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return super.onCreateDialog(savedInstanceState).apply {
-            context?.setTheme(R.style.UserLoginBottomSheetDialogTheme)
-            setOnShowListener {
-                val bottomSheet = findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+        val dialog = super.onCreateDialog(savedInstanceState)
+        dialog.context.setTheme(R.style.UserLoginBottomSheetDialogTheme)
+        dialog.setOnShowListener {
+            val bottomSheet =
+                dialog.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)
                     ?: return@setOnShowListener
-                val behavior = BottomSheetBehavior.from(bottomSheet)
-                if (behavior.state == BottomSheetBehavior.STATE_EXPANDED ||
-                    behavior.state == BottomSheetBehavior.STATE_HALF_EXPANDED ||
-                    behavior.state == BottomSheetBehavior.STATE_COLLAPSED
-                ) {
-                    if (!appearHandled) {
-                        appearHandled = true
-                        onAppearAnimationFinished()
-                    }
-                } else {
-                    behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
-                        override fun onSlide(bottomSheet: View, slideOffset: Float) = Unit
-
-                        override fun onStateChanged(bottomSheet: View, newState: Int) {
-                            if (appearHandled) return
+            val behavior = BottomSheetBehavior.from(bottomSheet)
+            if (behavior.state == BottomSheetBehavior.STATE_EXPANDED ||
+                behavior.state == BottomSheetBehavior.STATE_HALF_EXPANDED ||
+                behavior.state == BottomSheetBehavior.STATE_COLLAPSED
+            ) {
+                if (!appearHandled) {
+                    appearHandled = true
+                    onAppearAnimationFinished()
+                }
+            } else {
+                behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
+                    override fun onStateChanged(bottomSheet: View, newState: Int) {
+                        if (!appearHandled) {
                             if (newState == BottomSheetBehavior.STATE_EXPANDED ||
                                 newState == BottomSheetBehavior.STATE_HALF_EXPANDED ||
                                 newState == BottomSheetBehavior.STATE_COLLAPSED
@@ -66,16 +64,20 @@ class UserLoginModalFragment : KeyboardAwareBottomSheetDialogFragment(), UserLog
                                 onAppearAnimationFinished()
                             }
                         }
-                    })
-                }
+                    }
+
+                    override fun onSlide(bottomSheet: View, slideOffset: Float) {
+                    }
+                })
             }
         }
+        return dialog
     }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
         binding = FragmentUserLoginModalBinding.inflate(inflater, container, false)
         return binding!!.root
@@ -88,9 +90,10 @@ class UserLoginModalFragment : KeyboardAwareBottomSheetDialogFragment(), UserLog
         interactor.initialize()
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        binding = null
+    private fun onAppearAnimationFinished() {
+        binding?.textEdit?.postDelayed({
+            binding?.textEdit?.showKeyboard()
+        }, 300L)
     }
 
     fun configure(interactor: UserLoginModalInteractorInput, router: UserLoginModalRouterInput) {
@@ -98,15 +101,9 @@ class UserLoginModalFragment : KeyboardAwareBottomSheetDialogFragment(), UserLog
         this.router = router
     }
 
-    private fun onAppearAnimationFinished() {
-        binding?.textEdit?.postDelayed({
-            binding?.textEdit?.showKeyboard()
-        }, 300L)
-    }
-
     private fun configureView() {
         val binding = binding ?: return
-        binding.textEdit.background = BackgroundFactory.textInput(requireActivity(), 24f, 1f)
+        binding.textEdit.background = BackgroundFactory.textInput(requireActivity())
         binding.textEdit.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 submitEmail()
@@ -115,8 +112,7 @@ class UserLoginModalFragment : KeyboardAwareBottomSheetDialogFragment(), UserLog
                 false
             }
         }
-        binding.actionButton.background =
-            BackgroundFactory.primaryButton(requireActivity(), 24f, 1f)
+        binding.actionButton.background = BackgroundFactory.primaryButton(requireActivity())
         binding.actionButton.setOnClickListener {
             submitEmail()
         }
@@ -129,18 +125,17 @@ class UserLoginModalFragment : KeyboardAwareBottomSheetDialogFragment(), UserLog
     }
 
     override fun displayHeaderUI(isLolaSpeakApp: Boolean) {
-        binding?.let { b ->
-            if (isLolaSpeakApp) {
-                b.challengeIcon.visibility = View.GONE
-                b.challengeMessage.visibility = View.GONE
-                b.lolaspeakMessage.visibility = View.VISIBLE
-            } else {
-                b.challengeIcon.visibility = View.VISIBLE
-                b.challengeMessage.visibility = View.VISIBLE
-                b.lolaspeakMessage.visibility = View.GONE
-            }
-            b.actionButton.setText(getActionButtonText(isLolaSpeakApp))
+        val binding = binding ?: return
+        if (isLolaSpeakApp) {
+            binding.challengeIcon.visibility = View.GONE
+            binding.challengeMessage.visibility = View.GONE
+            binding.lolaspeakMessage.visibility = View.VISIBLE
+        } else {
+            binding.challengeIcon.visibility = View.VISIBLE
+            binding.challengeMessage.visibility = View.VISIBLE
+            binding.lolaspeakMessage.visibility = View.GONE
         }
+        binding.actionButton.setText(getActionButtonText(isLolaSpeakApp))
     }
 
     override fun close() {
@@ -148,25 +143,32 @@ class UserLoginModalFragment : KeyboardAwareBottomSheetDialogFragment(), UserLog
     }
 
     override fun displayButtonLoader(visible: Boolean, isLolaSpeakApp: Boolean) {
-        binding?.let { b ->
-            if (visible) {
-                b.actionButton.background =
-                    BackgroundFactory.primaryButtonLoading(requireActivity(), 24f, 1f)
-                b.progressButton.visibility = View.VISIBLE
-                b.actionButton.isEnabled = false
-                b.actionButton.text = ""
-            } else {
-                b.actionButton.background =
-                    BackgroundFactory.primaryButton(requireActivity(), 24f, 1f)
-                b.progressButton.visibility = View.GONE
-                b.actionButton.isEnabled = true
-                b.actionButton.setText(getActionButtonText(isLolaSpeakApp))
+        val binding = binding ?: return
+        if (visible) {
+            if (context != null) {
+                binding.actionButton.background =
+                    BackgroundFactory.primaryButtonLoading(requireActivity())
             }
+            binding.progressButton.visibility = View.VISIBLE
+            binding.actionButton.isEnabled = false
+            binding.actionButton.text = ""
+        } else {
+            if (context != null) {
+                binding.actionButton.background =
+                    BackgroundFactory.primaryButton(requireActivity())
+            }
+            binding.progressButton.visibility = View.GONE
+            binding.actionButton.isEnabled = true
+            binding.actionButton.setText(getActionButtonText(isLolaSpeakApp))
         }
     }
 
     private fun getActionButtonText(isLolaSpeakApp: Boolean): Int {
-        return if (isLolaSpeakApp) R.string.common_sign_in else R.string.common_continue
+        return if (isLolaSpeakApp) {
+            R.string.common_sign_in
+        } else {
+            R.string.common_continue
+        }
     }
 
     override fun displayHideKeyboard() {
@@ -175,31 +177,41 @@ class UserLoginModalFragment : KeyboardAwareBottomSheetDialogFragment(), UserLog
 
     override fun displaySuccessEmailSent(email: String) {
         val activity = activity ?: return
-        val dialogBinding = SuccessSentEmailDialogBinding.inflate(LayoutInflater.from(activity))
+        val builder = AlertDialog.Builder(activity, R.style.FullscreenDialogBlack)
+        val dialogBinding = SuccessSentEmailDialogBinding.inflate(
+            LayoutInflater.from(activity),
+            null,
+            false
+        )
         dialogBinding.root.minimumWidth = activity.getFullScreenSize().width
         dialogBinding.root.minimumHeight = activity.getFullScreenSize().height
+        val root = dialogBinding.root
         val insets = activity.getSystemInsets()
-        dialogBinding.root.setPadding(
-            dialogBinding.root.paddingLeft,
+        root.setPadding(
+            root.paddingLeft,
             insets.top,
-            dialogBinding.root.paddingRight,
-            insets.bottom,
+            root.paddingRight,
+            insets.bottom
         )
-        val alertDialog = AlertDialog.Builder(activity, R.style.FullscreenDialogBlack)
-            .setView(dialogBinding.root)
-            .create()
-        dialogBinding.openEmail.background =
-            BackgroundFactory.primaryButton(requireContext(), 24f, 1f)
+        builder.setView(dialogBinding.root)
+        val alertDialog = builder.create()
+        if (context != null) {
+            dialogBinding.openEmail.background =
+                BackgroundFactory.primaryButton(requireContext())
+        }
         dialogBinding.openEmail.setOnClickListener {
             try {
                 startActivity(
-                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_EMAIL),
+                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_EMAIL)
                 )
                 alertDialog.dismiss()
                 interactor.close()
             } catch (_: ActivityNotFoundException) {
-                Toast.makeText(activity, "There is no email client installed.", Toast.LENGTH_SHORT)
-                    .show()
+                Toast.makeText(
+                    activity,
+                    "There is no email client installed.",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
         alertDialog.window?.let { window ->
@@ -225,15 +237,25 @@ class UserLoginModalFragment : KeyboardAwareBottomSheetDialogFragment(), UserLog
     }
 
     private fun submitEmail() {
-        val email = binding?.textEdit?.text?.toString().orEmpty()
-        val packageName = activity?.packageName.orEmpty()
+        val email = if (binding?.textEdit != null) {
+            binding!!.textEdit.text.toString()
+        } else {
+            ""
+        }
+        val packageName = activity?.packageName ?: ""
         interactor.requestAuthorization(email, packageName)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        binding = null
     }
 
     companion object {
         const val TAG = "UserLoginModalFragment"
 
-        @JvmStatic
-        fun newInstance(): UserLoginModalFragment = UserLoginModalFragment()
+        fun newInstance(): UserLoginModalFragment {
+            return UserLoginModalFragment()
+        }
     }
 }
