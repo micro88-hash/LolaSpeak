@@ -10,6 +10,7 @@ import com.lolaspeak.lolaspeak.networking.NetworkApi
 import java.lang.ref.WeakReference
 
 object FamilyPlanAddConfigurator {
+
     fun configure(activity: FamilyPlanAddActivity) {
         val familyPlanAddRouter = FamilyPlanAddRouter(WeakReference(activity))
         val familyPlanAddPresenter = FamilyPlanAddPresenter(WeakReference(activity))
@@ -18,9 +19,9 @@ object FamilyPlanAddConfigurator {
             FamilyPlanAddInteractor(
                 familyPlanAddPresenter,
                 FamilyPlanAddNetworking(NetworkApi.INSTANCE.service),
-                application.mixpanelAnalytics,
+                application.mixpanelAnalytics
             ),
-            familyPlanAddRouter,
+            familyPlanAddRouter
         )
     }
 }

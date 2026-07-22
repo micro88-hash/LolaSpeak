@@ -1,10 +1,10 @@
 package com.lolaspeak.lolaspeak.modules.familyplanadd.presenter
 
-import java.lang.ref.WeakReference
 import com.lolaspeak.lolaspeak.modules.familyplanadd.activity.FamilyPlanAddActivityInput
+import java.lang.ref.WeakReference
 
 class FamilyPlanAddPresenter(
-    private val activity: WeakReference<FamilyPlanAddActivityInput>,
+    private val activity: WeakReference<FamilyPlanAddActivityInput>
 ) : FamilyPlanAddPresenterInput {
 
     override fun close() {
