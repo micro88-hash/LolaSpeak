@@ -10,13 +10,14 @@ import com.lolaspeak.lolaspeak.services.paywall.PaywallService
 import java.lang.ref.WeakReference
 
 object FreeSpeakingRewardConfigurator {
+
     fun configure(activity: FreeSpeakingRewardActivity) {
-        val freeSpeakingRewardRouter = FreeSpeakingRewardRouter(WeakReference(activity))
-        val freeSpeakingRewardPresenter = FreeSpeakingRewardPresenter(WeakReference(activity))
+        val router = FreeSpeakingRewardRouter(WeakReference(activity))
+        val presenter = FreeSpeakingRewardPresenter(WeakReference(activity))
         val application = activity.application as Application
         activity.configure(
             FreeSpeakingRewardInteractor(
-                freeSpeakingRewardPresenter,
+                presenter,
                 application.mixpanelAnalytics,
                 PaywallService(NetworkApi.INSTANCE.service),
                 getScore(activity),
@@ -25,30 +26,37 @@ object FreeSpeakingRewardConfigurator {
                 getLevel(activity),
                 getAvailable(activity),
                 getTotalTasks(activity),
-                getCompletedTasks(activity),
+                getCompletedTasks(activity)
             ),
-            freeSpeakingRewardRouter,
+            router
         )
     }
 
-    private fun getScore(activity: FreeSpeakingRewardActivity): Int =
-        activity.intent.getIntExtra(FreeSpeakingRewardActivity.SCORE_EXTRA, 0)
+    private fun getScore(activity: FreeSpeakingRewardActivity): Int {
+        return activity.intent.getIntExtra(FreeSpeakingRewardActivity.SCORE_EXTRA, 0)
+    }
 
-    private fun getWordsSpoken(activity: FreeSpeakingRewardActivity): Int =
-        activity.intent.getIntExtra(FreeSpeakingRewardActivity.WORDS_SPOKEN_EXTRA, 0)
+    private fun getWordsSpoken(activity: FreeSpeakingRewardActivity): Int {
+        return activity.intent.getIntExtra(FreeSpeakingRewardActivity.WORDS_SPOKEN_EXTRA, 0)
+    }
 
-    private fun getNativeness(activity: FreeSpeakingRewardActivity): Int =
-        activity.intent.getIntExtra(FreeSpeakingRewardActivity.NATIVENESS_EXTRA, 0)
+    private fun getNativeness(activity: FreeSpeakingRewardActivity): Int {
+        return activity.intent.getIntExtra(FreeSpeakingRewardActivity.NATIVENESS_EXTRA, 0)
+    }
 
-    private fun getLevel(activity: FreeSpeakingRewardActivity): String =
-        activity.intent.getStringExtra(FreeSpeakingRewardActivity.LEVEL_EXTRA) ?: "A1"
+    private fun getLevel(activity: FreeSpeakingRewardActivity): String {
+        return activity.intent.getStringExtra(FreeSpeakingRewardActivity.LEVEL_EXTRA) ?: "A1"
+    }
 
-    private fun getAvailable(activity: FreeSpeakingRewardActivity): Boolean =
-        activity.intent.getBooleanExtra(FreeSpeakingRewardActivity.AVAILABLE_EXTRA, false)
+    private fun getAvailable(activity: FreeSpeakingRewardActivity): Boolean {
+        return activity.intent.getBooleanExtra(FreeSpeakingRewardActivity.AVAILABLE_EXTRA, false)
+    }
 
-    private fun getTotalTasks(activity: FreeSpeakingRewardActivity): Int =
-        activity.intent.getIntExtra(FreeSpeakingRewardActivity.TOTAL_TASKS_EXTRA, 0)
+    private fun getTotalTasks(activity: FreeSpeakingRewardActivity): Int {
+        return activity.intent.getIntExtra(FreeSpeakingRewardActivity.TOTAL_TASKS_EXTRA, 0)
+    }
 
-    private fun getCompletedTasks(activity: FreeSpeakingRewardActivity): Int =
-        activity.intent.getIntExtra(FreeSpeakingRewardActivity.COMPLETED_TASKS_EXTRA, 0)
+    private fun getCompletedTasks(activity: FreeSpeakingRewardActivity): Int {
+        return activity.intent.getIntExtra(FreeSpeakingRewardActivity.COMPLETED_TASKS_EXTRA, 0)
+    }
 }

@@ -9,7 +9,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class FreeSpeakingRewardRouter(
-    private val activity: WeakReference<FreeSpeakingRewardActivity>,
+    private val activity: WeakReference<FreeSpeakingRewardActivity>
 ) : FreeSpeakingRewardRouterInput {
 
     override fun close() {
@@ -17,22 +17,21 @@ class FreeSpeakingRewardRouter(
     }
 
     override fun closeAndTryAgain() {
-        val intent = Intent().putExtra("TRY_AGAIN_EXTRA", true)
-        activity.get()?.let { freeSpeakingRewardActivity ->
-            freeSpeakingRewardActivity.setResult(Activity.RESULT_OK, intent)
-            freeSpeakingRewardActivity.finish()
-        }
+        val intent = Intent()
+        intent.putExtra(FreeSpeakingRewardActivity.TRY_AGAIN_EXTRA, true)
+        activity.get()?.setResult(Activity.RESULT_OK, intent)
+        activity.get()?.finish()
     }
 
     override fun openPaywall() {
         val intent = Intent(activity.get(), PaywallActivity::class.java)
-        intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.FREE_SPEAKING_REWARD_SCREEN)
+        intent.putExtra(PaywallActivity.ACTIVITY_SOURCE_EXTRA, Source.FREE_SPEAKING_REWARD_SCREEN)
         activity.get()?.startActivity(intent)
     }
 
     override fun openWinbackOffer() {
         val intent = Intent(activity.get(), WinbackOfferActivity::class.java)
-        intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.FREE_SPEAKING_REWARD_SCREEN)
+        intent.putExtra(WinbackOfferActivity.ACTIVITY_SOURCE_EXTRA, Source.FREE_SPEAKING_REWARD_SCREEN)
         intent.putExtra(WinbackOfferActivity.IS_FIRST_OFFER_EXTRA, false)
         activity.get()?.startActivity(intent)
     }
