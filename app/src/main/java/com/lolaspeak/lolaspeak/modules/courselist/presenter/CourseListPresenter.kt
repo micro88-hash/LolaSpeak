@@ -1,13 +1,13 @@
 package com.lolaspeak.lolaspeak.modules.courselist.presenter
 
-import java.lang.ref.WeakReference
 import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem
 import com.lolaspeak.lolaspeak.modules.courselist.activity.CourseListActivityInput
 import com.lolaspeak.lolaspeak.networking.model.speak.Course
 import com.lolaspeak.lolaspeak.networking.model.streak.StreakProgress
+import java.lang.ref.WeakReference
 
 class CourseListPresenter(
-    private val activity: WeakReference<CourseListActivityInput>,
+    private val activity: WeakReference<CourseListActivityInput>
 ) : CourseListPresenterInput {
 
     override fun close() {

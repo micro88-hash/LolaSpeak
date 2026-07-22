@@ -14,14 +14,14 @@ import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 import com.lolaspeak.lolaspeak.networking.model.speak.Course
 
 class CourseListItemAdapter(
-    private val onItemClicked: (Course) -> Unit,
+    private val onItemClicked: (Course) -> Unit
 ) : ListAdapter<Course, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = SpeakCourseListItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return ViewHolder(binding)
     }
@@ -31,39 +31,42 @@ class CourseListItemAdapter(
     }
 
     private inner class ViewHolder(
-        private val binding: SpeakCourseListItemBinding,
+        private val binding: SpeakCourseListItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
-            itemView.context?.let { context ->
+            if (itemView.context != null) {
                 binding.progressBackgroundView.background =
-                    BackgroundFactory.normalTextInput(context, 6f, 1f)
+                    BackgroundFactory.normalTextInput(itemView.context, 6f, 1f)
             }
         }
 
         fun bind(item: Course) {
-            binding.root.setOnClickListener { onItemClicked(item) }
+            binding.root.setOnClickListener {
+                onItemClicked(item)
+            }
             if (!item.titleImage.isNullOrEmpty()) {
-                DownloadImageTask(binding.titleImage).execute(item.titleImage, null)
+                DownloadImageTask(binding.titleImage).execute(item.titleImage)
             }
             if (!item.coverImage.isNullOrEmpty()) {
-                DownloadImageTask(binding.poster).execute(item.coverImage, null)
+                DownloadImageTask(binding.poster).execute(item.coverImage)
             }
             binding.completedIcon.visibility = if (item.completed) View.VISIBLE else View.GONE
             binding.oscarContainer.visibility = if (item.hasLoscar) View.VISIBLE else View.GONE
             val episodesLabel = binding.root.context.resources.getQuantityString(
                 R.plurals.screen_courses_row_episodes,
-                item.episodesCount,
+                item.episodesCount
             )
-            val progressText = if (binding.root.resources.isRtl) {
+            binding.progressLabel.text = if (binding.root.resources.isRtl) {
                 "${item.episodesCount}/${item.completedEpisodesCount} $episodesLabel"
             } else {
                 "${item.completedEpisodesCount}/${item.episodesCount} $episodesLabel"
             }
-            binding.progressLabel.text = progressText
             var progress = (item.completedEpisodesCount.toFloat() / item.episodesCount) * 100f
-            if (progress.isNaN()) progress = 0f
-            binding.progressBar.setProgress(progress, 0L, null)
+            if (progress.isNaN()) {
+                progress = 0f
+            }
+            binding.progressBar.setProgress(progress)
         }
     }
 

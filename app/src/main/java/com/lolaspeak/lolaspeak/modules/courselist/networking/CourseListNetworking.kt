@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.networking.NetworkApiService
 import com.lolaspeak.lolaspeak.networking.model.speak.CoursesResponse
 
 class CourseListNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: NetworkApiService
 ) : CourseListNetworkingInput {
 
     override suspend fun getCourses(): CoursesResponse? {
@@ -14,5 +14,4 @@ class CourseListNetworking(
             null
         }
     }
-
 }

@@ -18,7 +18,7 @@ class CourseListInteractor(
     private val presenter: CourseListPresenterInput,
     private val courseListNetworking: CourseListNetworkingInput,
     private val profileNetworking: ProfileNetworkingInput,
-    private val mixpanelAnalytics: MixpanelAnalyticsInput,
+    private val mixpanelAnalytics: MixpanelAnalyticsInput
 ) : CourseListInteractorInput, CoroutineScope by MainScope() {
 
     private var initializationJob: Job? = null
@@ -45,18 +45,21 @@ class CourseListInteractor(
 
     private fun checkNewAchievements() {
         launch(Dispatchers.IO) {
-            val achievementsProgressData =
-                profileNetworking.getAchievementsProgress() ?: return@launch
-            val earnedAwards = achievementsProgressData.completed.map { AchievementItem(it) }
-            withContext(Dispatchers.Main) {
-                achievementsProgressData.currentStreak?.let { presenter.presentStreakDayCompleted(it) }
-                for (achievementItem in earnedAwards) {
-                    presenter.presentAchievement(achievementItem)
-                    mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
-                        Source.COURSE_LIST,
-                        achievementItem.kind,
-                        achievementItem.level,
-                    )
+            val achievementsProgressData = profileNetworking.getAchievementsProgress()
+            if (achievementsProgressData != null) {
+                val earnedAwards = achievementsProgressData.completed.map { AchievementItem(it) }
+                withContext(Dispatchers.Main) {
+                    achievementsProgressData.currentStreak?.let {
+                        presenter.presentStreakDayCompleted(it)
+                    }
+                    for (achievementItem in earnedAwards) {
+                        presenter.presentAchievement(achievementItem)
+                        mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
+                            Source.COURSE_LIST,
+                            achievementItem.kind,
+                            achievementItem.level
+                        )
+                    }
                 }
             }
         }
@@ -69,5 +72,4 @@ class CourseListInteractor(
     override fun close() {
         presenter.close()
     }
-
 }
