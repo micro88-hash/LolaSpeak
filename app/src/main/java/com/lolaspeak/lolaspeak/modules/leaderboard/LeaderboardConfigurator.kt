@@ -20,9 +20,9 @@ object LeaderboardConfigurator {
                 leaderboardPresenter,
                 LeaderboardNetworking(NetworkApi.INSTANCE.service),
                 RemoteConfigService(),
-                application.mixpanelAnalytics,
+                application.mixpanelAnalytics
             ),
-            leaderboardRouter,
+            leaderboardRouter
         )
     }
 }

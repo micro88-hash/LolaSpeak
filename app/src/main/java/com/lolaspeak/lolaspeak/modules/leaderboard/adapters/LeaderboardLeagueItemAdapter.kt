@@ -16,7 +16,7 @@ class LeaderboardLeagueItemAdapter :
         val binding = LeaderboardLeagueItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return LeaderboardLeagueItemViewHolder(binding)
     }
@@ -26,7 +26,7 @@ class LeaderboardLeagueItemAdapter :
     }
 
     private inner class LeaderboardLeagueItemViewHolder(
-        private val binding: LeaderboardLeagueItemBinding,
+        private val binding: LeaderboardLeagueItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: LeaderboardLeagueItem) {
@@ -35,11 +35,17 @@ class LeaderboardLeagueItemAdapter :
     }
 
     private class ItemDiffCallBack : DiffUtil.ItemCallback<LeaderboardLeagueItem>() {
-        override fun areItemsTheSame(oldItem: LeaderboardLeagueItem, newItem: LeaderboardLeagueItem): Boolean {
+        override fun areItemsTheSame(
+            oldItem: LeaderboardLeagueItem,
+            newItem: LeaderboardLeagueItem
+        ): Boolean {
             return oldItem.name == newItem.name
         }
 
-        override fun areContentsTheSame(oldItem: LeaderboardLeagueItem, newItem: LeaderboardLeagueItem): Boolean {
+        override fun areContentsTheSame(
+            oldItem: LeaderboardLeagueItem,
+            newItem: LeaderboardLeagueItem
+        ): Boolean {
             return oldItem == newItem
         }
     }

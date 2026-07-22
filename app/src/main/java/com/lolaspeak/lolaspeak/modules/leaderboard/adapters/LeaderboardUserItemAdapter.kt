@@ -20,20 +20,21 @@ import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 class LeaderboardUserItemAdapter :
     ListAdapter<LeaderboardUserItem, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
 
-    override fun getItemViewType(position: Int): Int =
-        if (getItem(position).isZoneItem) ITEM_TYPE_ZONE else ITEM_TYPE_USER
-
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return if (viewType == ITEM_TYPE_ZONE) {
             LeaderboardLeagueZoneViewHolder(
-                LeaderboardZoneItemBinding.inflate(inflater, parent, false),
+                LeaderboardZoneItemBinding.inflate(inflater, parent, false)
             )
         } else {
             LeaderboardLeagueUserViewHolder(
-                LeaderboardUserItemBinding.inflate(inflater, parent, false),
+                LeaderboardUserItemBinding.inflate(inflater, parent, false)
             )
         }
+    }
+
+    override fun getItemViewType(position: Int): Int {
+        return if (currentList[position].isZoneItem) ITEM_TYPE_ZONE else ITEM_TYPE_USER
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
@@ -45,7 +46,7 @@ class LeaderboardUserItemAdapter :
     }
 
     private inner class LeaderboardLeagueZoneViewHolder(
-        private val binding: LeaderboardZoneItemBinding,
+        private val binding: LeaderboardZoneItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: LeaderboardUserItem) {
@@ -61,13 +62,14 @@ class LeaderboardUserItemAdapter :
                         R.drawable.ic_green_dot_8,
                         0,
                         0,
-                        0,
+                        0
                     )
                     binding.gradientBackgroundView.visibility = View.VISIBLE
-                    (binding.gradientBackgroundView.layoutParams as ViewGroup.MarginLayoutParams).apply {
-                        topMargin = 0
-                        bottomMargin = margin
-                    }
+                    val layoutParams =
+                        binding.gradientBackgroundView.layoutParams as ViewGroup.MarginLayoutParams
+                    layoutParams.topMargin = 0
+                    layoutParams.bottomMargin = margin
+                    binding.gradientBackgroundView.layoutParams = layoutParams
                 }
                 LeaderboardZone.DEMOTION -> {
                     binding.zoneNameView.visibility = View.VISIBLE
@@ -76,13 +78,14 @@ class LeaderboardUserItemAdapter :
                         R.drawable.ic_red_dot_8,
                         0,
                         0,
-                        0,
+                        0
                     )
                     binding.gradientBackgroundView.visibility = View.VISIBLE
-                    (binding.gradientBackgroundView.layoutParams as ViewGroup.MarginLayoutParams).apply {
-                        topMargin = margin
-                        bottomMargin = 0
-                    }
+                    val layoutParams =
+                        binding.gradientBackgroundView.layoutParams as ViewGroup.MarginLayoutParams
+                    layoutParams.topMargin = margin
+                    layoutParams.bottomMargin = 0
+                    binding.gradientBackgroundView.layoutParams = layoutParams
                 }
                 LeaderboardZone.MIDDLE -> {
                     binding.zoneNameView.visibility = View.GONE
@@ -93,7 +96,7 @@ class LeaderboardUserItemAdapter :
     }
 
     private inner class LeaderboardLeagueUserViewHolder(
-        private val binding: LeaderboardUserItemBinding,
+        private val binding: LeaderboardUserItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: LeaderboardUserItem) {
@@ -108,9 +111,10 @@ class LeaderboardUserItemAdapter :
 
             binding.placeTextView.text = item.position.toString()
             binding.xpTextView.text =
-                context.getString(R.string.screen_leaderboard_xp, item.xp)
+                context.resources.getString(R.string.screen_leaderboard_xp, item.xp)
 
-            if (item.position in 1..3) {
+            val position = item.position
+            if (position in 1..<4) {
                 binding.placeIcon.visibility = View.VISIBLE
                 when (item.position) {
                     1 -> {
@@ -127,24 +131,35 @@ class LeaderboardUserItemAdapter :
                     }
                 }
                 binding.placeTextView.setTextColor(
-                    ContextCompat.getColor(context, R.color.text_label01),
+                    ContextCompat.getColor(context, R.color.text_label01)
                 )
             } else {
                 binding.placeIcon.visibility = View.GONE
                 binding.itemBackgroundImage.setImageResource(R.drawable.bg_leaderboard_item)
-                val placeColor = when (item.zone) {
-                    LeaderboardZone.PROMOTION -> R.color.warnings_green
-                    LeaderboardZone.MIDDLE -> R.color.text_label01
-                    LeaderboardZone.DEMOTION -> R.color.warnings_red
+                when (item.zone) {
+                    LeaderboardZone.PROMOTION -> {
+                        binding.placeTextView.setTextColor(
+                            ContextCompat.getColor(context, R.color.warnings_green)
+                        )
+                    }
+                    LeaderboardZone.MIDDLE -> {
+                        binding.placeTextView.setTextColor(
+                            ContextCompat.getColor(context, R.color.text_label01)
+                        )
+                    }
+                    LeaderboardZone.DEMOTION -> {
+                        binding.placeTextView.setTextColor(
+                            ContextCompat.getColor(context, R.color.warnings_red)
+                        )
+                    }
                 }
-                binding.placeTextView.setTextColor(ContextCompat.getColor(context, placeColor))
             }
 
             if (item.me) {
                 binding.nameTextView.text =
-                    context.getString(R.string.screen_leaderboard_you, item.name)
+                    context.resources.getString(R.string.screen_leaderboard_you, item.name)
                 binding.nameTextView.setTextColor(
-                    ContextCompat.getColor(context, R.color.text_label07),
+                    ContextCompat.getColor(context, R.color.text_label07)
                 )
                 val meBackground = when (item.zone) {
                     LeaderboardZone.PROMOTION -> R.drawable.bg_leaderboard_me_promotion
@@ -155,7 +170,7 @@ class LeaderboardUserItemAdapter :
             } else {
                 binding.nameTextView.text = item.name
                 binding.nameTextView.setTextColor(
-                    ContextCompat.getColor(context, R.color.m_white_08),
+                    ContextCompat.getColor(context, R.color.m_white_08)
                 )
             }
         }
@@ -164,13 +179,17 @@ class LeaderboardUserItemAdapter :
     private class ItemDiffCallBack : DiffUtil.ItemCallback<LeaderboardUserItem>() {
         override fun areItemsTheSame(
             oldItem: LeaderboardUserItem,
-            newItem: LeaderboardUserItem,
-        ): Boolean = oldItem.id == newItem.id
+            newItem: LeaderboardUserItem
+        ): Boolean {
+            return oldItem.id == newItem.id
+        }
 
         override fun areContentsTheSame(
             oldItem: LeaderboardUserItem,
-            newItem: LeaderboardUserItem,
-        ): Boolean = oldItem == newItem
+            newItem: LeaderboardUserItem
+        ): Boolean {
+            return oldItem == newItem
+        }
     }
 
     companion object {
@@ -183,38 +202,46 @@ class LeaderboardUserItemAdapter :
         private val demotionEndColor = Color.argb(0, 255, 47, 47)
 
         private fun interpolateColor(startColor: Int, endColor: Int, fraction: Float): Int {
-            val startAlpha = Color.alpha(startColor)
             val startRed = Color.red(startColor)
             val startGreen = Color.green(startColor)
             val startBlue = Color.blue(startColor)
-            val endAlpha = Color.alpha(endColor)
+            val startAlpha = Color.alpha(startColor)
             val endRed = Color.red(endColor)
             val endGreen = Color.green(endColor)
             val endBlue = Color.blue(endColor)
+            val endAlpha = Color.alpha(endColor)
             return Color.argb(
                 (startAlpha + (endAlpha - startAlpha) * fraction).toInt(),
                 (startRed + (endRed - startRed) * fraction).toInt(),
                 (startGreen + (endGreen - startGreen) * fraction).toInt(),
-                (startBlue + (endBlue - startBlue) * fraction).toInt(),
+                (startBlue + (endBlue - startBlue) * fraction).toInt()
             )
         }
 
         private fun getGradientBackground(item: LeaderboardUserItem): GradientDrawable? {
-            val (startColor, endColor) = when (item.zone) {
-                LeaderboardZone.PROMOTION -> promotionStartColor to promotionEndColor
-                LeaderboardZone.DEMOTION -> demotionStartColor to demotionEndColor
+            val startColor: Int
+            val endColor: Int
+            when (item.zone) {
+                LeaderboardZone.PROMOTION -> {
+                    startColor = promotionStartColor
+                    endColor = promotionEndColor
+                }
+                LeaderboardZone.DEMOTION -> {
+                    startColor = demotionStartColor
+                    endColor = demotionEndColor
+                }
                 LeaderboardZone.MIDDLE -> return null
             }
-            return GradientDrawable(
+            val gradientDrawable = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
                 intArrayOf(
                     interpolateColor(startColor, endColor, item.topColorFraction),
-                    interpolateColor(startColor, endColor, item.bottomColorFraction),
-                ),
-            ).apply {
-                cornerRadius = 0f
-                setDither(true)
-            }
+                    interpolateColor(startColor, endColor, item.bottomColorFraction)
+                )
+            )
+            gradientDrawable.cornerRadius = 0f
+            gradientDrawable.setDither(true)
+            return gradientDrawable
         }
     }
 }

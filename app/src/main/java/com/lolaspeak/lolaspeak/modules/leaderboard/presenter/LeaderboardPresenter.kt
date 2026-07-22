@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.modules.leaderboard.model.LeaderboardUserItem
 import java.lang.ref.WeakReference
 
 class LeaderboardPresenter(
-    private val activity: WeakReference<LeaderboardActivityInput>,
+    private val activity: WeakReference<LeaderboardActivityInput>
 ) : LeaderboardPresenterInput {
 
     override fun close() {
@@ -20,7 +20,7 @@ class LeaderboardPresenter(
     override fun presentLeaderboard(
         endTimestamp: Long,
         leagues: List<LeaderboardLeagueItem>,
-        users: List<LeaderboardUserItem>,
+        users: List<LeaderboardUserItem>
     ) {
         activity.get()?.displayLeaderboard(endTimestamp, leagues, users)
     }
