@@ -5,10 +5,9 @@ import com.lolaspeak.lolaspeak.modules.englishlevel.model.EnglishLevelItem
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
 
 interface EnglishLevelPresenterInput {
-
-    fun close(): Unit
-    fun presentActivityResult(selectedEnglishLevel: EnglishLevel): Unit
-    fun presentDetailsScreen(englishLevelDetails: EnglishLevelDetails): Unit
-    fun presentEnglishLevelChangedBroadcast(selectedEnglishLevel: EnglishLevel): Unit
-    fun presentEnglishLevelItems(items: List<EnglishLevelItem>): Unit
+    fun close()
+    fun presentEnglishLevelItems(items: List<EnglishLevelItem>)
+    fun presentDetailsScreen(englishLevelDetails: EnglishLevelDetails)
+    fun presentActivityResult(selectedEnglishLevel: EnglishLevel)
+    fun presentEnglishLevelChangedBroadcast(selectedEnglishLevel: EnglishLevel)
 }

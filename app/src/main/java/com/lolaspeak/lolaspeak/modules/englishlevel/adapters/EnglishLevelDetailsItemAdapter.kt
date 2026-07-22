@@ -15,7 +15,7 @@ class EnglishLevelDetailsItemAdapter :
         val binding = EnglishLevelDetailsItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return ViewHolder(binding)
     }
@@ -25,27 +25,34 @@ class EnglishLevelDetailsItemAdapter :
     }
 
     inner class ViewHolder(
-        private val binding: EnglishLevelDetailsItemBinding,
+        private val binding: EnglishLevelDetailsItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: EnglishLevelDetailsItem) {
             binding.itemTextView.setText(item.textResId)
             binding.itemAnimation.setAnimation(item.animation.source)
+            val delay = (bindingAdapterPosition * 1500L) + 200L
             binding.root.postDelayed({
                 binding.root.animate().alpha(1f).setDuration(500).withLayer().start()
                 binding.itemAnimation.postDelayed({
                     binding.itemAnimation.playAnimation()
                 }, 300L)
-            }, (bindingAdapterPosition * 1500) + 200L)
+            }, delay)
         }
     }
 
     private class ItemDiffCallBack : DiffUtil.ItemCallback<EnglishLevelDetailsItem>() {
-        override fun areItemsTheSame(oldItem: EnglishLevelDetailsItem, newItem: EnglishLevelDetailsItem): Boolean {
+        override fun areItemsTheSame(
+            oldItem: EnglishLevelDetailsItem,
+            newItem: EnglishLevelDetailsItem
+        ): Boolean {
             return oldItem.textResId == newItem.textResId
         }
 
-        override fun areContentsTheSame(oldItem: EnglishLevelDetailsItem, newItem: EnglishLevelDetailsItem): Boolean {
+        override fun areContentsTheSame(
+            oldItem: EnglishLevelDetailsItem,
+            newItem: EnglishLevelDetailsItem
+        ): Boolean {
             return oldItem == newItem
         }
     }

@@ -1,13 +1,13 @@
 package com.lolaspeak.lolaspeak.modules.englishlevel.presenter
 
-import java.lang.ref.WeakReference
 import com.lolaspeak.lolaspeak.modules.englishlevel.activity.EnglishLevelActivityInput
 import com.lolaspeak.lolaspeak.modules.englishlevel.model.EnglishLevelDetails
 import com.lolaspeak.lolaspeak.modules.englishlevel.model.EnglishLevelItem
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
+import java.lang.ref.WeakReference
 
 class EnglishLevelPresenter(
-    private val activity: WeakReference<EnglishLevelActivityInput>,
+    private val activity: WeakReference<EnglishLevelActivityInput>
 ) : EnglishLevelPresenterInput {
 
     override fun close() {
