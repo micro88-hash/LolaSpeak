@@ -4,29 +4,37 @@ import com.lolaspeak.lolaspeak.networking.model.firstlaunch.GrammarTestItemOptio
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.LexicalTestItemOption
 
 data class LanguageTestOption(
-    val correctPosition: Int?,
     val id: String,
+    val type: LanguageTestOptionType,
+    val text: String,
     val image: String,
     val isCorrect: Boolean?,
+    val correctPosition: Int?,
     val selected: Boolean,
-    val text: String,
-    val type: LanguageTestOptionType
 ) {
-    constructor(item: GrammarTestItemOption, type: LanguageTestOptionType, selected: Boolean) : this(
+    constructor(
+        item: GrammarTestItemOption,
+        type: LanguageTestOptionType,
+        selected: Boolean,
+    ) : this(
         id = item.id,
         type = type,
         text = item.text,
-        image = item.emoji.orEmpty(),
+        image = item.emoji ?: "",
         isCorrect = false,
         correctPosition = null,
         selected = selected,
     )
 
-    constructor(item: LexicalTestItemOption, type: LanguageTestOptionType, selected: Boolean) : this(
+    constructor(
+        item: LexicalTestItemOption,
+        type: LanguageTestOptionType,
+        selected: Boolean,
+    ) : this(
         id = item.id.toString(),
         type = type,
-        text = item.word.orEmpty(),
-        image = item.image.orEmpty(),
+        text = item.word ?: "",
+        image = item.image ?: "",
         isCorrect = item.isCorrect,
         correctPosition = item.correctPosition,
         selected = selected,

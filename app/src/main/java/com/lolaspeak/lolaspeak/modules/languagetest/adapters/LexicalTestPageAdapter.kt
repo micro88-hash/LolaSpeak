@@ -19,11 +19,10 @@ import com.lolaspeak.lolaspeak.modules.languagetest.model.LanguageTestOption
 import com.lolaspeak.lolaspeak.modules.languagetest.model.LanguageTestOptionType
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.LexicalTestItem
-import com.lolaspeak.lolaspeak.networking.model.firstlaunch.LexicalTestItemOption
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.LexicalTestItemType
 
 class LexicalTestPageAdapter(
-    private val onResultReceived: (Int, Boolean) -> Unit,
+    val onResultReceived: (Int, Boolean) -> Unit,
 ) : ListAdapter<LexicalTestItem, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -120,17 +119,18 @@ class LexicalTestPageAdapter(
             selectedOption: LanguageTestOption?,
         ): List<LanguageTestOption>? {
             val options = item.options ?: return null
-            val optionType = when (item.type) {
-                LexicalTestItemType.LEX_WORD_BY_IMAGE -> LanguageTestOptionType.TALL_TEXT_BUTTON
-                LexicalTestItemType.LEX_COMBINE_WORDS_BY_IMAGES,
-                LexicalTestItemType.LEX_WORD_BY_IMAGE_TEXT,
-                -> LanguageTestOptionType.NARROW_TEXT_BUTTON
-                else -> return emptyList()
-            }
             return options.map { option ->
-                option.toLanguageTestOption(
-                    type = optionType,
-                    selected = option.id.toString() == selectedOption?.id,
+                val optionType = when (item.type) {
+                    LexicalTestItemType.LEX_WORD_BY_IMAGE -> LanguageTestOptionType.TALL_TEXT_BUTTON
+                    LexicalTestItemType.LEX_COMBINE_WORDS_BY_IMAGES,
+                    LexicalTestItemType.LEX_WORD_BY_IMAGE_TEXT,
+                    -> LanguageTestOptionType.NARROW_TEXT_BUTTON
+                    else -> return emptyList()
+                }
+                LanguageTestOption(
+                    option,
+                    optionType,
+                    option.id.toString() == selectedOption?.id,
                 )
             }
         }
@@ -205,9 +205,10 @@ class LexicalTestPageAdapter(
             return options.map { option ->
                 val selected = option.id.toString() == firstSelected?.id ||
                     option.id.toString() == secondSelected?.id
-                option.toLanguageTestOption(
-                    type = LanguageTestOptionType.IMAGE_BUTTON,
-                    selected = selected,
+                LanguageTestOption(
+                    option,
+                    LanguageTestOptionType.IMAGE_BUTTON,
+                    selected,
                 )
             }
         }
@@ -265,16 +266,3 @@ class LexicalTestPageAdapter(
         private const val ITEM_TYPE_NEGATIVE_POSITIVE = 2
     }
 }
-
-private fun LexicalTestItemOption.toLanguageTestOption(
-    type: LanguageTestOptionType,
-    selected: Boolean,
-): LanguageTestOption = LanguageTestOption(
-    correctPosition = correctPosition,
-    id = id.toString(),
-    image = image.orEmpty(),
-    isCorrect = isCorrect,
-    selected = selected,
-    text = word.orEmpty(),
-    type = type,
-)

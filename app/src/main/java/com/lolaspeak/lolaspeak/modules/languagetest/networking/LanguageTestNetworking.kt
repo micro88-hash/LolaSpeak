@@ -10,22 +10,6 @@ class LanguageTestNetworking(
     private val apiService: NetworkApiService,
 ) : LanguageTestNetworkingInput {
 
-    override suspend fun getGrammarTestData(): GrammarTestDataResponse? {
-        return (try {
-            apiService.getGrammarTestData()
-        } catch (e: Exception) {
-            null
-        })
-    }
-
-    override suspend fun getLexicalTestData(): LexicalTestDataResponse? {
-        return (try {
-            apiService.getLexicalTestData()
-        } catch (e: Exception) {
-            null
-        })
-    }
-
     override suspend fun getVocabularyTestData(): VocabularyTestDataResponse? {
         return (try {
             apiService.getVocabularyTestData()
@@ -41,4 +25,19 @@ class LanguageTestNetworking(
         }
     }
 
+    override suspend fun getGrammarTestData(): GrammarTestDataResponse? {
+        return (try {
+            apiService.getGrammarTestData()
+        } catch (e: Exception) {
+            null
+        })
+    }
+
+    override suspend fun getLexicalTestData(): LexicalTestDataResponse? {
+        return (try {
+            apiService.getLexicalTestData()
+        } catch (e: Exception) {
+            null
+        })
+    }
 }

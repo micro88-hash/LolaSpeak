@@ -5,28 +5,21 @@ import android.content.Intent
 import android.media.MediaPlayer
 import android.os.Bundle
 import android.text.SpannableString
+import android.text.Spanned
 import android.text.style.ForegroundColorSpan
-import android.view.View
-import android.view.ViewGroup
-import android.widget.Button
-import android.widget.FrameLayout
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
-import androidx.viewpager2.widget.ViewPager2
+import androidx.core.view.updateLayoutParams
+import com.airbnb.lottie.LottieDrawable
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.components.RewardProgress
-import com.lolaspeak.lolaspeak.components.TimerView
 import com.lolaspeak.lolaspeak.databinding.ActivityLanguageTestBinding
-import com.lolaspeak.lolaspeak.databinding.GrammarTestResultsBinding
-import com.lolaspeak.lolaspeak.databinding.VocabularyTestResultsBinding
 import com.lolaspeak.lolaspeak.extensions.isRtl
 import com.lolaspeak.lolaspeak.extensions.isSmallScreen
 import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
@@ -39,7 +32,6 @@ import com.lolaspeak.lolaspeak.modules.languagetest.adapters.VocabularyTestPageA
 import com.lolaspeak.lolaspeak.modules.languagetest.interactor.LanguageTestInteractorInput
 import com.lolaspeak.lolaspeak.modules.languagetest.model.NextDate
 import com.lolaspeak.lolaspeak.modules.languagetest.model.VocabularyTestPage
-import com.lolaspeak.lolaspeak.modules.languagetest.model.VocabularyTestWordsLevel
 import com.lolaspeak.lolaspeak.modules.languagetest.router.LanguageTestRouterInput
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.GrammarTestItem
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.LexicalTestItem
@@ -177,8 +169,8 @@ class LanguageTestActivity : LocalizedActivity(), LanguageTestActivityInput {
         binding.vocabularyTestResults.resultsAnimation.setAnimation("vocabulary_test_results.json")
         binding.grammarTestResults.resultsAnimation.setAnimation("vocabulary_test_results.json")
         binding.prepareAnimation.setAnimation("vocabulary_test_prepare.json")
-        binding.prepareAnimation.repeatMode = com.airbnb.lottie.LottieDrawable.RESTART
-        binding.prepareAnimation.repeatCount = com.airbnb.lottie.LottieDrawable.INFINITE
+        binding.prepareAnimation.repeatMode = LottieDrawable.RESTART
+        binding.prepareAnimation.repeatCount = LottieDrawable.INFINITE
 
         setInvitationTimeTextColor(binding.grammarTestInvitation.timeTextView)
         setInvitationTimeTextColor(binding.lexicalTestInvitation.timeTextView)
@@ -188,38 +180,39 @@ class LanguageTestActivity : LocalizedActivity(), LanguageTestActivityInput {
     }
 
     private fun setInvitationTimeTextColor(textView: TextView) {
-        val text = textView.text?.toString() ?: return
+        val text = textView.text?.toString() ?: ""
         val newlineIndex = text.indexOf('\n')
-        if (newlineIndex == -1 || newlineIndex >= text.length - 1) return
-        val spannable = SpannableString(text)
-        val colorStart = newlineIndex + 1
-        spannable.setSpan(
-            ForegroundColorSpan(ContextCompat.getColor(this, R.color.warnings_blue)),
-            colorStart,
-            text.length,
-            SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
-        )
-        textView.text = spannable
+        if (newlineIndex != -1 && newlineIndex < text.length - 1) {
+            val spannable = SpannableString(text)
+            val colorStart = newlineIndex + 1
+            if (colorStart < text.length) {
+                spannable.setSpan(
+                    ForegroundColorSpan(ContextCompat.getColor(this, R.color.warnings_blue)),
+                    colorStart,
+                    text.length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+                )
+                textView.text = spannable
+            }
+        }
     }
 
     private fun setInvitationLogoSize(imageView: ImageView) {
-        val sizeDp = if (isSmallScreen()) 200f else 280f
-        val sizePx = UIHelper.dip2px(this, sizeDp)
-        val params = imageView.layoutParams
-        params.height = sizePx
-        params.width = sizePx
-        imageView.layoutParams = params
+        val sizePx = if (isSmallScreen()) {
+            UIHelper.dip2px(this, 200f)
+        } else {
+            UIHelper.dip2px(this, 280f)
+        }
+        imageView.updateLayoutParams { height = sizePx; width = sizePx }
     }
 
     private fun setupBackPressedHandler() {
-        onBackPressedDispatcher.addCallback(
-            this,
-            object : OnBackPressedCallback(true) {
-                override fun handleOnBackPressed() {
-                    interactor.requestToClose()
-                }
-            },
-        )
+        val backPressedCallback = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                interactor.requestToClose()
+            }
+        }
+        onBackPressedDispatcher.addCallback(this, backPressedCallback)
     }
 
     override fun close() = router.close()
@@ -259,7 +252,7 @@ class LanguageTestActivity : LocalizedActivity(), LanguageTestActivityInput {
                 ValueAnimator.ofInt(0, vocabSizeToday).apply {
                     duration = 1000L
                     addUpdateListener { animator ->
-                        results.todayWordsCount.text = animator.animatedValue.toString()
+                        results.todayWordsCount.text = (animator.animatedValue as Int).toString()
                     }
                     start()
                 }
@@ -271,7 +264,7 @@ class LanguageTestActivity : LocalizedActivity(), LanguageTestActivityInput {
                 ValueAnimator.ofInt(0, vocabSizeNext).apply {
                     duration = 1000L
                     addUpdateListener { animator ->
-                        results.nextWordsCount.text = animator.animatedValue.toString()
+                        results.nextWordsCount.text = (animator.animatedValue as Int).toString()
                     }
                     start()
                 }
@@ -389,7 +382,7 @@ class LanguageTestActivity : LocalizedActivity(), LanguageTestActivityInput {
                     ForegroundColorSpan(ContextCompat.getColor(this, R.color.warnings_blue)),
                     startIndex,
                     startIndex + percentageText.length,
-                    SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
                 )
             }
             binding.lexicalTestResults.subtitleText.text = spannable
@@ -397,13 +390,12 @@ class LanguageTestActivity : LocalizedActivity(), LanguageTestActivityInput {
             binding.lexicalTestResults.subtitleText.isVisible = false
         }
 
-        binding.lexicalTestResults.progressBar.setListener(object : RewardProgress.OnRewardProgressListener {
-            override fun onProgressAnimationEnd(x: Double, y: Double) {
-                stopProgressAudio()
-                fillingProgressCompletedAudioPlayer = MediaPlayer.create(this@LanguageTestActivity, R.raw.success)
-                fillingProgressCompletedAudioPlayer?.start()
-            }
-        })
+        val progressAnimationListener = RewardProgress.OnRewardProgressListener { x, y ->
+            stopProgressAudio()
+            fillingProgressCompletedAudioPlayer = MediaPlayer.create(this@LanguageTestActivity, R.raw.success)
+            fillingProgressCompletedAudioPlayer?.start()
+        }
+        binding.lexicalTestResults.progressBar.setListener(progressAnimationListener)
         binding.lexicalTestResults.progressBar.duration = 2100
         binding.lexicalTestResults.progressBar.setProgress(quality)
         fillingProgressAudioPlayer?.start()
@@ -443,7 +435,7 @@ class LanguageTestActivity : LocalizedActivity(), LanguageTestActivityInput {
         val day = nextMonth.format(DateTimeFormatter.ofPattern("d", locale))
         var month = nextMonth.format(DateTimeFormatter.ofPattern("MMMM", locale))
         if (month.isNotEmpty()) {
-            month = month.replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
+            month = month[0].uppercase(locale) + month.substring(1)
         }
         return NextDate(day, month)
     }
