@@ -12,22 +12,22 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 object JourneySettingsConfigurator {
+
     fun configure(activity: JourneySettingsActivity) {
-        val journeySettingsRouter = JourneySettingsRouter(WeakReference(activity))
-        val journeySettingsPresenter = JourneySettingsPresenter(WeakReference(activity))
+        val router = JourneySettingsRouter(WeakReference(activity))
+        val presenter = JourneySettingsPresenter(WeakReference(activity))
         val application = activity.application as Application
-        activity.configure(
-            JourneySettingsInteractor(
-                journeySettingsPresenter,
-                JourneySettingsNetworking(NetworkApi.INSTANCE.service),
-                application.mixpanelAnalytics,
-                InternalAnalyticsV2(WeakReference(activity)),
-                getSource(activity),
-            ),
-            journeySettingsRouter,
+        val interactor = JourneySettingsInteractor(
+            presenter,
+            JourneySettingsNetworking(NetworkApi.INSTANCE.service),
+            application.mixpanelAnalytics,
+            InternalAnalyticsV2(WeakReference(activity)),
+            getSource(activity)
         )
+        activity.configure(interactor, router)
     }
 
-    private fun getSource(activity: JourneySettingsActivity): Source =
-        activity.intent.getSerializableExtra("ACTIVITY_SOURCE_EXTRA") as Source
+    private fun getSource(activity: JourneySettingsActivity): Source {
+        return activity.intent.getSerializableExtra(JourneySettingsActivity.ACTIVITY_SOURCE_EXTRA) as Source
+    }
 }

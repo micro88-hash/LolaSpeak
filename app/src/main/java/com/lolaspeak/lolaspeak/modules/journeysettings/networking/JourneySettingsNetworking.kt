@@ -6,23 +6,22 @@ import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneyItemTypesRespo
 import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneySaveItemTypesRequest
 
 class JourneySettingsNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: NetworkApiService
 ) : JourneySettingsNetworkingInput {
 
     override suspend fun getJourneyItemTypes(): JourneyItemTypesResponse? {
-        return (try {
+        return try {
             apiService.getJourneyItemTypes()
         } catch (e: Exception) {
             null
-        })
+        }
     }
 
-    override suspend fun saveJourneyItemTypes(journeySaveItemTypesRequest: JourneySaveItemTypesRequest): OkResponse? {
-        return (try {
-            apiService.saveJourneyItemTypes(journeySaveItemTypesRequest)
+    override suspend fun saveJourneyItemTypes(request: JourneySaveItemTypesRequest): OkResponse? {
+        return try {
+            apiService.saveJourneyItemTypes(request)
         } catch (e: Exception) {
             null
-        })
+        }
     }
-
 }

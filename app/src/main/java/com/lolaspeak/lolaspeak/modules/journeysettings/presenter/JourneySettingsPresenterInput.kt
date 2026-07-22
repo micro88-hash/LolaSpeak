@@ -5,9 +5,9 @@ import com.lolaspeak.lolaspeak.modules.journeysettings.model.JourneySettingsItem
 interface JourneySettingsPresenterInput {
 
     fun close(): Unit
-    fun presentActivityResult(): Unit
-    fun presentJourneySettingsItemList(items: List<JourneySettingsItem>): Unit
     fun presentLoaderState(visible: Boolean): Unit
-    fun presentMinAvailableItemTypesAlert(minAvailableItemTypes: Int): Unit
+    fun presentJourneySettingsItemList(items: List<JourneySettingsItem>): Unit
     fun presentMinTypeCountHint(minAvailableItemTypes: Int): Unit
+    fun presentMinAvailableItemTypesAlert(minAvailableItemTypes: Int): Unit
+    fun presentActivityResult(): Unit
 }
