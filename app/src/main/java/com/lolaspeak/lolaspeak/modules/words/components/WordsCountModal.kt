@@ -20,15 +20,15 @@ class WordsCountModal : EdgeToEdgeBottomSheetDialogFragment() {
     private val binding get() = _binding!!
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return super.onCreateDialog(savedInstanceState).apply {
-            context.setTheme(R.style.BottomSheetDialogTheme)
-        }
+        val dialog = super.onCreateDialog(savedInstanceState)
+        dialog.context.setTheme(R.style.BottomSheetDialogTheme)
+        return dialog
     }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
         _binding = WordsCountModalBinding.inflate(inflater, container, false)
         return binding.root
@@ -54,7 +54,7 @@ class WordsCountModal : EdgeToEdgeBottomSheetDialogFragment() {
     private fun selectWordsCount(wordsCountItem: WordsCountItem) {
         setFragmentResult(
             WORDS_COUNT_RESULT_KEY,
-            bundleOf(SELECTED_WORDS_COUNT_ITEM_PARAM to wordsCountItem),
+            bundleOf(SELECTED_WORDS_COUNT_ITEM_PARAM to wordsCountItem)
         )
         dismiss()
     }
@@ -70,13 +70,12 @@ class WordsCountModal : EdgeToEdgeBottomSheetDialogFragment() {
         const val SELECTED_WORDS_COUNT_ITEM_PARAM = "SELECTED_WORDS_COUNT_ITEM_PARAM"
         const val WORDS_COUNT_RESULT_KEY = "WORDS_COUNT_RESULT_KEY"
 
-        @JvmField
-        val INSTANCE = Companion
-
         fun newInstance(wordCountItems: List<WordsCountItem>): WordsCountModal {
-            return WordsCountModal().apply {
-                arguments = bundleOf(WORDS_COUNT_ITEMS_PARAM to ArrayList(wordCountItems))
-            }
+            val modal = WordsCountModal()
+            val bundle = Bundle()
+            bundle.putParcelableArrayList(WORDS_COUNT_ITEMS_PARAM, ArrayList(wordCountItems))
+            modal.arguments = bundle
+            return modal
         }
     }
 }

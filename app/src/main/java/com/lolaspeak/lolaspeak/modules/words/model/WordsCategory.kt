@@ -10,6 +10,6 @@ data class WordsCategory(
     constructor(model: NetworkWordsCategory, isSubscribed: Boolean) : this(
         id = model.id,
         title = model.title,
-        packs = model.packs.map { WordsPack(it, isSubscribed, WordsCollectionKind.PACKS) },
+        packs = model.packs.map { WordsPack(it, isSubscribed, WordsCollectionKind.PACKS) }
     )
 }

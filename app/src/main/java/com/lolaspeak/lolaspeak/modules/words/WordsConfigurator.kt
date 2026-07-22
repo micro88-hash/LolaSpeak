@@ -32,9 +32,9 @@ object WordsConfigurator {
                 PaywallService(NetworkApi.INSTANCE.service),
                 LeaderboardMyXpService(WeakReference(localizedActivity), leaderboardNetworking),
                 application.mixpanelAnalytics,
-                InternalAnalyticsV2(WeakReference(localizedActivity)),
+                InternalAnalyticsV2(WeakReference(localizedActivity))
             ),
-            wordsRouter,
+            wordsRouter
         )
     }
 }

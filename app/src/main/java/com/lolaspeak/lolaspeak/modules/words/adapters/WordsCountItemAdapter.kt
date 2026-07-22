@@ -12,14 +12,14 @@ import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCountItem
 
 class WordsCountItemAdapter(
-    private val onWordsCountSelected: (WordsCountItem) -> Unit,
+    private val onWordsCountSelected: (WordsCountItem) -> Unit
 ) : ListAdapter<WordsCountItem, RecyclerView.ViewHolder>(WordsCountItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = WordsCountItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return WordsCountItemViewHolder(binding)
     }
@@ -29,7 +29,7 @@ class WordsCountItemAdapter(
     }
 
     private inner class WordsCountItemViewHolder(
-        private val binding: WordsCountItemBinding,
+        private val binding: WordsCountItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: WordsCountItem) {
@@ -42,12 +42,12 @@ class WordsCountItemAdapter(
             binding.wordsCountTextView.text = itemView.resources.getQuantityString(
                 R.plurals.common_plural_words,
                 item.count,
-                item.count,
+                item.count
             )
-            val iconRes = when {
-                !item.available -> R.drawable.ic_lock_glassy_24
-                item.selected -> R.drawable.list_icon_selected_24
-                else -> 0
+            val iconRes = if (item.available) {
+                if (item.selected) R.drawable.list_icon_selected_24 else 0
+            } else {
+                R.drawable.ic_lock_glassy_24
             }
             binding.wordsCountStateIcon.setImageResource(iconRes)
         }

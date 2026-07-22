@@ -42,24 +42,24 @@ class WordsInteractor(
     private val paywallService: PaywallServiceInput,
     private val leaderboardMyXpService: LeaderboardMyXpServiceInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
-    private val internalAnalyticsV2: InternalAnalyticsV2Input,
+    private val internalAnalyticsV2: InternalAnalyticsV2Input
 ) : WordsInteractorInput, CoroutineScope by MainScope() {
 
     private var initializationJob: Job? = null
-    private var isInitialized: Boolean = false
+    private var isInitialized = false
     private val user: UserInput = User()
-    private var feedbackRequested: Boolean = false
+    private var feedbackRequested = false
     private var feedbackWords: List<Int>? = null
     private var wordsOffsets: List<WordsOffset> = emptyList()
-    private var unspeakableWordsCount: Int = 2
-    private var practiceAvailable: Boolean = false
-    private var secondsNextPractice: Long = 0L
-    private var totalCompleted: Int = 0
-    private var totalTodayCompleted: Int = 0
-    private var totalInProgress: Int = 0
-    private var totalTodayInProgress: Int = 0
-    private var isVocabularyTestCompleted: Boolean = false
-    private var canShowWidgetPicker: Boolean = false
+    private var unspeakableWordsCount = 2
+    private var practiceAvailable = false
+    private var secondsNextPractice = 0L
+    private var totalCompleted = 0
+    private var totalTodayCompleted = 0
+    private var totalInProgress = 0
+    private var totalTodayInProgress = 0
+    private var isVocabularyTestCompleted = false
+    private var canShowWidgetPicker = false
 
     override fun onResume() {
         mixpanelAnalytics.WORDS_VIEW()
@@ -120,7 +120,9 @@ class WordsInteractor(
             secondsNextPractice = wordsData.secondsNextPractice
             isVocabularyTestCompleted = wordsData.isVocabularyTestCompleted
 
-            val achievements = wordsData.achievements.mapIndexed { i, it ->  it.toAchievementItem(i+1) }
+            val achievements = wordsData.achievements.mapIndexed { i, it ->
+                it.toAchievementItem(i + 1)
+            }
             val categories = wordsData.categories.map { WordsCategory(it, isSubscribed) }
             val favoritesPack = WordsPack(wordsData.favoritesPack)
             val userPacks = listOf(favoritesPack) + wordsData.userPacks.map { WordsPack(it) }
@@ -194,7 +196,7 @@ class WordsInteractor(
                         mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
                             Source.WORDS,
                             achievementItem.kind,
-                            achievementItem.level,
+                            achievementItem.level
                         )
                     }
                 }
@@ -226,9 +228,9 @@ class WordsInteractor(
         val isSubscribed = paywallService.getCurrentPaywallInfo()?.isSubscribed == true
         val items = listOf(2, 4, 8, 12, 16).map { count ->
             WordsCountItem(
-                available = count == 2 || isSubscribed,
                 count = count,
                 selected = count == unspeakableWordsCount,
+                available = count == 2 || isSubscribed
             )
         }
         presenter.presentWordsCountModal(items)
@@ -239,7 +241,7 @@ class WordsInteractor(
         if (selectedWordsCount.available) {
             launch(Dispatchers.IO) {
                 val saved = wordsNetworking.saveDailyWordsCount(selectedWordsCount.count)
-                if (saved == true) {
+                if (saved) {
                     updateWordsProgress()
                     mixpanelAnalytics.WORDS_CHANGE_DAILY(getDifficultyForAnalytics(), unspeakableWordsCount)
                 }
@@ -250,13 +252,13 @@ class WordsInteractor(
     }
 
     private suspend fun updateWordsProgress() {
-        val response = wordsNetworking.getWordsUpdateData() ?: return
-        wordsOffsets = response.offsets
-        unspeakableWordsCount = response.unspeakableWordsCount
-        totalCompleted = response.totalCompleted
-        totalTodayCompleted = response.totalTodayCompleted
-        totalInProgress = response.totalInProgress
-        totalTodayInProgress = response.totalTodayInProgress
+        val wordsUpdateData = wordsNetworking.getWordsUpdateData() ?: return
+        wordsOffsets = wordsUpdateData.offsets
+        unspeakableWordsCount = wordsUpdateData.unspeakableWordsCount
+        totalCompleted = wordsUpdateData.totalCompleted
+        totalTodayCompleted = wordsUpdateData.totalTodayCompleted
+        totalInProgress = wordsUpdateData.totalInProgress
+        totalTodayInProgress = wordsUpdateData.totalTodayInProgress
         withContext(Dispatchers.Main) {
             presentMyWordsScreen()
         }
@@ -272,7 +274,7 @@ class WordsInteractor(
                 item.cover,
                 item.emoji,
                 getDifficultyForAnalytics(),
-                unspeakableWordsCount,
+                unspeakableWordsCount
             )
         } else {
             presenter.presentPaywall(Source.WORDS)
@@ -288,7 +290,7 @@ class WordsInteractor(
                 "",
                 "",
                 getDifficultyForAnalytics(),
-                unspeakableWordsCount,
+                unspeakableWordsCount
             )
             WordsCollectionKind.USER_PACKS -> presenter.presentWordsList(
                 WordsCollectionKind.USER_PACKS,
@@ -297,7 +299,7 @@ class WordsInteractor(
                 item.cover,
                 item.emoji,
                 getDifficultyForAnalytics(),
-                unspeakableWordsCount,
+                unspeakableWordsCount
             )
             else -> Unit
         }
@@ -312,7 +314,7 @@ class WordsInteractor(
             "",
             "",
             getDifficultyForAnalytics(),
-            unspeakableWordsCount,
+            unspeakableWordsCount
         )
     }
 
@@ -325,7 +327,7 @@ class WordsInteractor(
             "",
             "",
             getDifficultyForAnalytics(),
-            unspeakableWordsCount,
+            unspeakableWordsCount
         )
     }
 
@@ -354,7 +356,7 @@ class WordsInteractor(
             WordsCollectionKind.COMPLETED,
             emptyList(),
             getDifficultyForAnalytics(),
-            unspeakableWordsCount,
+            unspeakableWordsCount
         )
     }
 
@@ -366,7 +368,7 @@ class WordsInteractor(
                 WordsCollectionKind.DEFAULT,
                 selectedWords,
                 getDifficultyForAnalytics(),
-                unspeakableWordsCount,
+                unspeakableWordsCount
             )
         }
     }
@@ -375,7 +377,7 @@ class WordsInteractor(
         return wordsOffsets.firstOrNull { it.isCurrent }?.analyticsDifficulty.orEmpty()
     }
 
-    override fun requestFeedback(words: List<Int>) {
+    override fun requestFeedback(words: List<Int>?) {
         feedbackRequested = true
         feedbackWords = words
     }
@@ -388,7 +390,7 @@ class WordsInteractor(
                 pack = null,
                 platform = "ANDROID",
                 rate = result,
-                words = feedbackWords,
+                words = feedbackWords
             )
             wordsNetworking.sendUnspeakableItemFeedback(data)
         }
@@ -442,13 +444,13 @@ class WordsInteractor(
         return AchievementItem(
             kind = AchievementKind.UNSPEAKABLE,
             state = AchievementState.parse(state),
-            image = image.orEmpty(),
-            bigImage = bigImage.orEmpty(),
-            shareImage = shareImage.orEmpty(),
+            image = image ?: "",
+            bigImage = bigImage ?: "",
+            shareImage = shareImage ?: "",
             completedAmount = completedAmount,
             inProgressAmount = inProgressAmount,
             totalAmount = totalAmount,
-            level = level,
+            level = level
         )
     }
 }

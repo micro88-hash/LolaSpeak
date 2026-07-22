@@ -12,7 +12,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class WordsPresenter(
-    private val fragment: WeakReference<WordsFragmentInput>,
+    private val fragment: WeakReference<WordsFragmentInput>
 ) : WordsPresenterInput {
 
     override fun presentLoaderState(visible: Boolean) {
@@ -70,7 +70,7 @@ class WordsPresenter(
         packCover: String,
         packEmoji: String,
         difficulty: String,
-        wordsCount: Int,
+        wordsCount: Int
     ) {
         fragment.get()?.displayWordsList(
             wordsCollectionKind,
@@ -79,7 +79,7 @@ class WordsPresenter(
             packCover,
             packEmoji,
             difficulty,
-            wordsCount,
+            wordsCount
         )
     }
 
@@ -91,7 +91,7 @@ class WordsPresenter(
         wordsCollectionKind: WordsCollectionKind,
         selectedWords: List<Int>,
         difficulty: String,
-        wordsCount: Int,
+        wordsCount: Int
     ) {
         fragment.get()?.displayWordsPractice(wordsCollectionKind, selectedWords, difficulty, wordsCount)
     }
