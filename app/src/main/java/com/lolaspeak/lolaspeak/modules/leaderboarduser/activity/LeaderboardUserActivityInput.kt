@@ -1,13 +1,12 @@
 package com.lolaspeak.lolaspeak.modules.leaderboarduser.activity
 
 interface LeaderboardUserActivityInput {
-
-    fun close(): Unit
-    fun displayAvatar(avatarUrl: String): Unit
-    fun displayEditMode(): Unit
-    fun displayGenerateScreen(): Unit
-    fun displayInvitationScreen(): Unit
-    fun displayLeaderboardScreen(): Unit
-    fun displayOnboardingMode(): Unit
-    fun displayUsername(username: String): Unit
+    fun close()
+    fun displayOnboardingMode()
+    fun displayEditMode()
+    fun displayGenerateScreen()
+    fun displayInvitationScreen()
+    fun displayLeaderboardScreen()
+    fun displayAvatar(avatarUrl: String)
+    fun displayUsername(username: String)
 }

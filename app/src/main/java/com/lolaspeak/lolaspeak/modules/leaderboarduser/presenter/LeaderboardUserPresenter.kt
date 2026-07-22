@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.leaderboarduser.activity.LeaderboardUserA
 import java.lang.ref.WeakReference
 
 class LeaderboardUserPresenter(
-    private val activity: WeakReference<LeaderboardUserActivityInput>,
+    private val activity: WeakReference<LeaderboardUserActivityInput>
 ) : LeaderboardUserPresenterInput {
 
     override fun close() {
@@ -38,5 +38,4 @@ class LeaderboardUserPresenter(
     override fun presentUsername(username: String) {
         activity.get()?.displayUsername(username)
     }
-
 }
