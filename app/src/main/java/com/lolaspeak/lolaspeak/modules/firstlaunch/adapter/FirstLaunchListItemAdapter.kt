@@ -19,7 +19,7 @@ import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 class FirstLaunchListItemAdapter(
     private val itemsMatchParentWidth: Boolean,
     private val multiselect: Boolean,
-    private val onItemSelected: (FirstLaunchListItem) -> Unit,
+    private val onItemSelected: (FirstLaunchListItem) -> Unit
 ) : ListAdapter<FirstLaunchListItem, FirstLaunchListItemAdapter.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {

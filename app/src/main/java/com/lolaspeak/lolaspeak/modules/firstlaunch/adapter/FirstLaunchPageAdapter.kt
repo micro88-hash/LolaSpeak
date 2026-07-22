@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.firstlaunch.adapter
 
-import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -37,7 +36,7 @@ class FirstLaunchPageAdapter(
     val onNotificationTimeChanged: (Int, Int) -> Unit,
     val onNameChanged: (String) -> Unit,
     val onNameEntered: () -> Unit,
-    val onPersonalizationComplete: () -> Unit,
+    val onPersonalizationComplete: () -> Unit
 ) : RecyclerView.Adapter<FirstLaunchPageAdapter.FirstLaunchPageViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FirstLaunchPageViewHolder {
@@ -128,8 +127,7 @@ class FirstLaunchPageAdapter(
         }
 
         protected open fun applyWindowInsets() {
-            val context = itemView.context ?: return
-            val systemInsets: Insets = context.getSystemInsets()
+            val systemInsets: Insets = itemView.context.getSystemInsets()
             itemView.setPadding(
                 itemView.paddingLeft,
                 systemInsets.top,

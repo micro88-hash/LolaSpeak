@@ -7,7 +7,7 @@ import com.lolaspeak.lolaspeak.R
 enum class EnglishLevel(
     @DrawableRes val imageResource: Int,
     @StringRes val titleResource: Int,
-    @StringRes val subtitleResource: Int,
+    @StringRes val subtitleResource: Int
 ) {
     BEGINNER(R.drawable.beginner, R.string.english_level_beginner, R.string.english_level_beginner_subtitle),
     INTERMEDIATE(R.drawable.intermediate, R.string.english_level_intermediate, R.string.english_level_intermediate_subtitle),

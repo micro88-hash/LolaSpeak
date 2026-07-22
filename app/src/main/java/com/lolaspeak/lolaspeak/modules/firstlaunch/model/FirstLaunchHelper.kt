@@ -18,7 +18,7 @@ class FirstLaunchHelper(context: Context) {
             labelResource = level.titleResource,
             selected = false,
             iconUrl = "",
-            iconResource = level.imageResource,
+            iconResource = level.imageResource
         )
     }
 
@@ -30,12 +30,11 @@ class FirstLaunchHelper(context: Context) {
             labelResource = 0,
             selected = false,
             iconUrl = "",
-            iconResource = goal.iconResource,
+            iconResource = goal.iconResource
         )
     }
 
     var screensScenario: List<FirstLaunchPageType> = emptyList()
-        private set
 
     private val screensScenarioBase = listOf(
         FirstLaunchPageType.HOW_DID_YOU_FIND,
@@ -102,7 +101,7 @@ class FirstLaunchHelper(context: Context) {
                 labelResource = 0,
                 selected = selectedStruggles.contains(struggle.id),
                 iconUrl = struggle.image ?: "",
-                iconResource = 0,
+                iconResource = 0
             )
         }
     }
@@ -116,7 +115,7 @@ class FirstLaunchHelper(context: Context) {
                 labelResource = 0,
                 selected = selectedHows.contains(how.id),
                 iconUrl = how.image ?: "",
-                iconResource = 0,
+                iconResource = 0
             )
         }
     }
@@ -130,7 +129,7 @@ class FirstLaunchHelper(context: Context) {
                 labelResource = 0,
                 selected = selectedWhys.contains(why.id),
                 iconUrl = why.image ?: "",
-                iconResource = 0,
+                iconResource = 0
             )
         }
     }
@@ -144,14 +143,14 @@ class FirstLaunchHelper(context: Context) {
                 labelResource = 0,
                 selected = false,
                 iconUrl = review.image ?: "",
-                iconResource = 0,
+                iconResource = 0
             )
         }
     }
 
     fun getHowDidYouFindItems(
         items: List<HowDidYouFindAndAgeResponse.Item>,
-        selectedId: Int,
+        selectedId: Int
     ): List<FirstLaunchListItem> {
         return items.map { item ->
             FirstLaunchListItem(
@@ -161,14 +160,14 @@ class FirstLaunchHelper(context: Context) {
                 labelResource = 0,
                 selected = item.id == selectedId,
                 iconUrl = item.image ?: "",
-                iconResource = 0,
+                iconResource = 0
             )
         }
     }
 
     fun getAgeItems(
         items: List<HowDidYouFindAndAgeResponse.Item>,
-        selectedId: Int,
+        selectedId: Int
     ): List<FirstLaunchListItem> {
         return items.map { item ->
             FirstLaunchListItem(
@@ -179,7 +178,7 @@ class FirstLaunchHelper(context: Context) {
                 selected = item.id == selectedId,
                 iconUrl = "",
                 iconResource = 0,
-                centerText = true,
+                centerText = true
             )
         }
     }

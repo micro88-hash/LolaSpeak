@@ -4,9 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.lolaspeak.lolaspeak.R
 
-fun FirstLaunchPageType.getHeader(context: Context): String = context.getString(headerResource)
-
-enum class FirstLaunchPageType(@StringRes val headerResource: Int) {
+enum class FirstLaunchPageType(@StringRes private val headerResource: Int) {
     HOW_DID_YOU_FIND(R.string.onboarding_how_you_find_us_header),
     NAME(R.string.onboarding_fill_name_header),
     AGE(R.string.onboarding_age_header),
@@ -22,5 +20,7 @@ enum class FirstLaunchPageType(@StringRes val headerResource: Int) {
     PRACTICE_GOAL(R.string.practice_goal_title),
     NOTIFICATION_TIME(R.string.notifications_request_title),
     SUMMARY(R.string.onboarding_summary_header),
-    PERSONALIZATION(R.string.personalizing_program_created)
+    PERSONALIZATION(R.string.personalizing_program_created);
+
+    fun getHeader(context: Context): String = context.resources.getString(headerResource)
 }

@@ -5,5 +5,5 @@ data class FirstLaunchPageItem(
     var items: List<FirstLaunchListItem>,
     val itemsMatchParentWidth: Boolean,
     val multiselect: Boolean,
-    var textValue: String = "",
+    var textValue: String = ""
 )

@@ -9,26 +9,64 @@ import com.lolaspeak.lolaspeak.networking.model.tips.TipData
 
 interface FirstLaunchActivityInput {
 
-    fun displayBackButtonVisible(visible: Boolean)
-    fun displayContinueButtonAsStart(showStartText: Boolean)
-    fun displayContinueButtonEnabled(enabled: Boolean)
-    fun displayEnglishLevelChangedBroadcast(englishLevel: EnglishLevel)
-    fun displayEstimatedResults(practiceGoal: PracticeGoal, engagementRate: Float, ageTitle: String?, howId: Int?, userLevel: String)
-    fun displayGoodCompanyStep(position: Int)
-    fun displayGoodHandsStep(position: Int)
-    fun displayGoodHandsVideoPause(position: Int)
-    fun displayHowDidYouFindStep()
-    fun displayKeyboardStateChanged(position: Int, visible: Boolean)
-    fun displayLanguageTest(showExtendedTest: Boolean)
-    fun displayNameStep(position: Int)
     fun displayPager(pages: List<FirstLaunchPageItem>)
-    fun displayPersonalizingStep(position: Int, topics: List<Topic>)
+
     fun displayScreen(step: Int)
-    fun displaySkipButtonVisible(visible: Boolean)
-    fun displaySummaryStep(position: Int, username: String, englishLevel: EnglishLevel, practiceGoal: PracticeGoal, currentLanguage: String, currentLanguageName: String, struggleItems: List<FirstLaunchSummaryListItem>, whysItems: List<FirstLaunchSummaryListItem>, topicItems: List<FirstLaunchSummaryListItem>, howsItems: List<FirstLaunchSummaryListItem>)
-    fun displayTips(tips: List<TipData>)
-    fun displayWelcomeAboardHeader(position: Int, name: String)
-    fun displayWelcomeVideoPause(position: Int)
-    fun displayWelcomeVideoPlay(position: Int)
+
     fun requestNotification()
+
+    fun displayHowDidYouFindStep()
+
+    fun displayPersonalizingStep(position: Int, topics: List<Topic>)
+
+    fun displayNameStep(position: Int)
+
+    fun displayWelcomeAboardHeader(position: Int, name: String)
+
+    fun displayWelcomeVideoPlay(position: Int)
+
+    fun displayWelcomeVideoPause(position: Int)
+
+    fun displayGoodHandsStep(position: Int)
+
+    fun displayGoodHandsVideoPause(position: Int)
+
+    fun displayGoodCompanyStep(position: Int)
+
+    fun displaySummaryStep(
+        position: Int,
+        username: String,
+        englishLevel: EnglishLevel,
+        practiceGoal: PracticeGoal,
+        currentLanguage: String,
+        currentLanguageName: String,
+        struggleItems: List<FirstLaunchSummaryListItem>,
+        whysItems: List<FirstLaunchSummaryListItem>,
+        topicItems: List<FirstLaunchSummaryListItem>,
+        howsItems: List<FirstLaunchSummaryListItem>
+    )
+
+    fun displayContinueButtonAsStart(showStartText: Boolean)
+
+    fun displayContinueButtonEnabled(enabled: Boolean)
+
+    fun displaySkipButtonVisible(visible: Boolean)
+
+    fun displayBackButtonVisible(visible: Boolean)
+
+    fun displayTips(tips: List<TipData>)
+
+    fun displayLanguageTest(showExtendedTest: Boolean)
+
+    fun displayEstimatedResults(
+        practiceGoal: PracticeGoal,
+        engagementRate: Float,
+        ageTitle: String?,
+        howId: Int?,
+        userLevel: String
+    )
+
+    fun displayKeyboardStateChanged(position: Int, visible: Boolean)
+
+    fun displayEnglishLevelChangedBroadcast(englishLevel: EnglishLevel)
 }

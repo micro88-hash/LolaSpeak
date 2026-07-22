@@ -17,7 +17,7 @@ class FirstLaunchReviewsAdapter(
         val binding = FirstLaunchReviewItemBinding.inflate(
             LayoutInflater.from(container.context),
             container,
-            false,
+            false
         )
         binding.root.background =
             BackgroundFactory.cardViewNormal(container.context)

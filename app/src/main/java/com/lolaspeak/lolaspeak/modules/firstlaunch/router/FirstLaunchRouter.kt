@@ -14,14 +14,14 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class FirstLaunchRouter(
-    private val activity: WeakReference<FirstLaunchActivity>,
+    private val activity: WeakReference<FirstLaunchActivity>
 ) : FirstLaunchRouterInput {
 
     override fun openTips(launcher: ActivityResultLauncher<Intent>, tips: List<TipData>) {
         activity.get()?.let { firstLaunchActivity ->
             val intent = Intent(firstLaunchActivity, TipsActivity::class.java)
-            intent.putExtra(TipsActivity.TIPS_DATA_EXTRA, TipsData(tips = tips))
-            intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.STRUGGLE_TIPS)
+            intent.putExtra(TipsActivity.TIPS_DATA_EXTRA, TipsData(episodeName = null, tips = tips, nextVideo = null))
+            intent.putExtra(TipsActivity.ACTIVITY_SOURCE_EXTRA, Source.STRUGGLE_TIPS)
             intent.putExtra(TipsActivity.TIPS_SOURCE_EXTRA, TipsSource.WATCH_VIDEO)
             intent.putExtra(TipsActivity.SHOW_SETTINGS_EXTRA, false)
             intent.putExtra(TipsActivity.SHOW_FAVORITES_EXTRA, false)
@@ -38,13 +38,7 @@ class FirstLaunchRouter(
         }
     }
 
-    override fun openEstimatedResults(
-        practiceGoal: PracticeGoal,
-        engagementRate: Float,
-        ageTitle: String?,
-        howId: Int?,
-        userLevel: String,
-    ) {
+    override fun openEstimatedResults(practiceGoal: PracticeGoal, engagementRate: Float, ageTitle: String?, howId: Int?, userLevel: String) {
         val intent = Intent(activity.get(), EstimatedResultsActivity::class.java)
         intent.putExtra(EstimatedResultsActivity.PRACTICE_GOAL_EXTRA, practiceGoal)
         intent.putExtra(EstimatedResultsActivity.ENGAGEMENT_RATE_EXTRA, engagementRate)

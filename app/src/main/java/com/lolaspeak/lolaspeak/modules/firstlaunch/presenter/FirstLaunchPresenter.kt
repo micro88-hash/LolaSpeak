@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.firstlaunch.presenter
 
-import java.lang.ref.WeakReference
 import com.lolaspeak.lolaspeak.modules.firstlaunch.activity.FirstLaunchActivityInput
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.FirstLaunchPageItem
@@ -8,9 +7,10 @@ import com.lolaspeak.lolaspeak.modules.firstlaunch.model.FirstLaunchSummaryListI
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.PracticeGoal
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.Topic
 import com.lolaspeak.lolaspeak.networking.model.tips.TipData
+import java.lang.ref.WeakReference
 
 class FirstLaunchPresenter(
-    private val activity: WeakReference<FirstLaunchActivityInput>,
+    private val activity: WeakReference<FirstLaunchActivityInput>
 ) : FirstLaunchPresenterInput {
 
     override fun presentPager(pages: List<FirstLaunchPageItem>) {
@@ -89,13 +89,7 @@ class FirstLaunchPresenter(
         activity.get()?.displayLanguageTest(showExtendedTest)
     }
 
-    override fun presentEstimatedResults(
-        practiceGoal: PracticeGoal,
-        engagementRate: Float,
-        ageTitle: String?,
-        howId: Int?,
-        userLevel: String,
-    ) {
+    override fun presentEstimatedResults(practiceGoal: PracticeGoal, engagementRate: Float, ageTitle: String?, howId: Int?, userLevel: String) {
         activity.get()?.displayEstimatedResults(practiceGoal, engagementRate, ageTitle, howId, userLevel)
     }
 

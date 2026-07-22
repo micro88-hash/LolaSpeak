@@ -27,9 +27,9 @@ object FirstLaunchConfigurator {
                 FirstLaunchNetworking(NetworkApi.INSTANCE.service),
                 RemoteConfigService(),
                 PaywallService(NetworkApi.INSTANCE.service),
-                FirstLaunchHelper(activity),
+                FirstLaunchHelper(activity)
             ),
-            firstLaunchRouter,
+            firstLaunchRouter
         )
     }
 }
