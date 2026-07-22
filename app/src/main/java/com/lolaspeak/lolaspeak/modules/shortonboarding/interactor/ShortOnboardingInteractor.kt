@@ -19,7 +19,7 @@ class ShortOnboardingInteractor(
     private val remoteConfigService: RemoteConfigServiceInput,
     private val isSubscribed: Boolean,
     private val freeTrialAvailable: Boolean,
-    private val freeTrialDays: Int,
+    private val freeTrialDays: Int
 ) : ShortOnboardingInteractorInput, CoroutineScope by MainScope() {
 
     private var totalPageCount: Int = 0
@@ -31,11 +31,15 @@ class ShortOnboardingInteractor(
         launch(Dispatchers.IO) {
             internalAnalytics.experimentAndroidPaywallMar16(abTest19)
         }
-        pages = ShortOnboardingHelper.INSTANCE.getScreenScenario().mapNotNull { pageType ->
+        pages = ShortOnboardingHelper.getScreenScenario().mapNotNull { pageType ->
             if (pageType == ShortOnboardingPageType.FREE_TRIAL_ENABLED) {
-                if (freeTrialAvailable) ShortOnboardingPageItem(pageType, freeTrialDays) else null
+                if (freeTrialAvailable) {
+                    ShortOnboardingPageItem(pageType, freeTrialDays)
+                } else {
+                    null
+                }
             } else {
-                ShortOnboardingPageItem(pageType, 0)
+                ShortOnboardingPageItem(pageType)
             }
         }
         totalPageCount = pages.size
@@ -56,7 +60,9 @@ class ShortOnboardingInteractor(
         if (pages.getOrNull(currentPageIndex)?.type == ShortOnboardingPageType.WHAT_YOU_GET) {
             presenter.presentWhatYouGetPaging(currentPageIndex)
         }
-        if (freeTrialAvailable && pages.getOrNull(currentPageIndex)?.type == ShortOnboardingPageType.FREE_TRIAL_ENABLED) {
+        if (freeTrialAvailable &&
+            pages.getOrNull(currentPageIndex)?.type == ShortOnboardingPageType.FREE_TRIAL_ENABLED
+        ) {
             presenter.presentFreeTrialEnabled(currentPageIndex)
         }
     }

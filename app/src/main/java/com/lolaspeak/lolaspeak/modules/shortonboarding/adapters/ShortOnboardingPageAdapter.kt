@@ -6,7 +6,6 @@ import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
@@ -34,37 +33,40 @@ class ShortOnboardingPageAdapter :
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        return when (ShortOnboardingPageType.entries[viewType]) {
-            ShortOnboardingPageType.AI_POWERED -> {
+        return when (viewType) {
+            ShortOnboardingPageType.AI_POWERED.ordinal -> {
                 val binding = ShortOnboardingAiPoweredPageBinding.inflate(inflater, parent, false)
                 VideoItemViewHolder(binding.root, binding.edgeToEdgeContentContainer, binding.videoTexture)
             }
-            ShortOnboardingPageType.GET_FEEDBACK -> {
+            ShortOnboardingPageType.GET_FEEDBACK.ordinal -> {
                 val binding = ShortOnboardingGetFeedbackPageBinding.inflate(inflater, parent, false)
                 VideoItemViewHolder(binding.root, binding.edgeToEdgeContentContainer, binding.videoTexture)
             }
-            ShortOnboardingPageType.LEARN_NEW_WORDS -> {
+            ShortOnboardingPageType.LEARN_NEW_WORDS.ordinal -> {
                 val binding = ShortOnboardingLearnNewWordsPageBinding.inflate(inflater, parent, false)
                 VideoItemViewHolder(binding.root, binding.edgeToEdgeContentContainer, binding.videoTexture)
             }
-            ShortOnboardingPageType.IMPROVE_PRONUNCIATION -> {
+            ShortOnboardingPageType.IMPROVE_PRONUNCIATION.ordinal -> {
                 val binding = ShortOnboardingImprovePronunciationPageBinding.inflate(inflater, parent, false)
                 VideoItemViewHolder(binding.root, binding.edgeToEdgeContentContainer, binding.videoTexture)
             }
-            ShortOnboardingPageType.PROGRESS_GROW -> {
+            ShortOnboardingPageType.PROGRESS_GROW.ordinal -> {
                 val binding = ShortOnboardingProgressGrowPageBinding.inflate(inflater, parent, false)
                 VideoItemViewHolder(binding.root, binding.edgeToEdgeContentContainer, binding.videoTexture)
             }
-            ShortOnboardingPageType.EXERCISE_YOUR_BRAIN -> {
+            ShortOnboardingPageType.EXERCISE_YOUR_BRAIN.ordinal -> {
                 val binding = ShortOnboardingExerciseYourBrainPageBinding.inflate(inflater, parent, false)
                 VideoItemViewHolder(binding.root, binding.edgeToEdgeContentContainer, binding.videoTexture)
             }
-            ShortOnboardingPageType.WHAT_YOU_GET -> {
+            ShortOnboardingPageType.WHAT_YOU_GET.ordinal -> {
                 WhatYouGetViewHolder(ShortOnboardingWhatYouGetPageBinding.inflate(inflater, parent, false))
             }
-            ShortOnboardingPageType.FREE_TRIAL_ENABLED -> {
-                FreeTrialItemViewHolder(ShortOnboardingFreeTrialEnabledPageBinding.inflate(inflater, parent, false))
+            ShortOnboardingPageType.FREE_TRIAL_ENABLED.ordinal -> {
+                FreeTrialItemViewHolder(
+                    ShortOnboardingFreeTrialEnabledPageBinding.inflate(inflater, parent, false)
+                )
             }
+            else -> error("viewType $viewType does not satisfy ShortOnboardingPageType enum")
         }
     }
 
@@ -89,7 +91,7 @@ class ShortOnboardingPageAdapter :
     class VideoItemViewHolder(
         root: View,
         private val edgeToEdgeContentContainer: View,
-        private val textureView: TextureView,
+        private val textureView: TextureView
     ) : RecyclerView.ViewHolder(root) {
 
         private var player: ExoPlayer? = null
@@ -108,7 +110,9 @@ class ShortOnboardingPageAdapter :
             itemView.context?.let { context ->
                 val width = context.getFullScreenSize().width.toFloat()
                 val height = context.getFullScreenSize().height.toFloat()
-                if (width == 0f || height == 0f) return@let
+                if (width == 0f || height == 0f) {
+                    return@let
+                }
                 val aspect = width / height
                 val targetAspect = 0.46666667f
                 try {
@@ -125,13 +129,16 @@ class ShortOnboardingPageAdapter :
         }
 
         fun bind(item: ShortOnboardingPageItem) {
+            fun resIdToUri(resId: Int): Uri =
+                Uri.Builder().scheme("android.resource").path(resId.toString()).build()
+
             val context = itemView.context
             val systemInsets = context.getSystemInsets()
             edgeToEdgeContentContainer.setPadding(
                 edgeToEdgeContentContainer.paddingLeft,
                 systemInsets.top,
                 edgeToEdgeContentContainer.paddingRight,
-                systemInsets.bottom,
+                systemInsets.bottom
             )
             val bgVideoResId = item.type.bgVideoResId
             val loopVideoResId = item.type.loopVideoResId
@@ -149,8 +156,8 @@ class ShortOnboardingPageAdapter :
                         exoPlayer.setMediaItems(
                             listOf(
                                 MediaItem.fromUri(resIdToUri(bgVideoResId)),
-                                MediaItem.fromUri(resIdToUri(loopVideoResId)),
-                            ),
+                                MediaItem.fromUri(resIdToUri(loopVideoResId))
+                            )
                         )
                         exoPlayer.addListener(loopListener)
                     } else {
@@ -182,13 +189,10 @@ class ShortOnboardingPageAdapter :
             player = null
             currentVideoResId = -1
         }
-
-        private fun resIdToUri(resId: Int): Uri =
-            Uri.Builder().scheme("android.resource").path(resId.toString()).build()
     }
 
     class WhatYouGetViewHolder(
-        private val binding: ShortOnboardingWhatYouGetPageBinding,
+        private val binding: ShortOnboardingWhatYouGetPageBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind() {
@@ -198,7 +202,7 @@ class ShortOnboardingPageAdapter :
                 binding.edgeToEdgeContentContainer.paddingLeft,
                 systemInsets.top,
                 binding.edgeToEdgeContentContainer.paddingRight,
-                systemInsets.bottom,
+                systemInsets.bottom
             )
             binding.whatYouGetPager.offscreenPageLimit = 3
             binding.whatYouGetPager.adapter = WhatYouGetAdapter(listOf(0, 0, 0, 0))
@@ -211,7 +215,7 @@ class ShortOnboardingPageAdapter :
                     setImageResource(R.drawable.tab_selector)
                 }
                 binding.whatYouGetPageIndicator.addTab(
-                    binding.whatYouGetPageIndicator.newTab().setCustomView(imageView),
+                    binding.whatYouGetPageIndicator.newTab().setCustomView(imageView)
                 )
             }
             binding.whatYouGetPager.onIndicatorProgress = { position, positionOffset ->
@@ -222,11 +226,12 @@ class ShortOnboardingPageAdapter :
             binding.whatYouGetPageIndicator.touchables.forEach { it.isClickable = false }
         }
 
-        fun startPaging() = Unit
+        fun startPaging() {
+        }
     }
 
     class FreeTrialItemViewHolder(
-        private val binding: ShortOnboardingFreeTrialEnabledPageBinding,
+        private val binding: ShortOnboardingFreeTrialEnabledPageBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: ShortOnboardingPageItem) {
@@ -239,7 +244,7 @@ class ShortOnboardingPageAdapter :
             binding.switchContainer.postDelayed({
                 val translationX = UIHelper.dip2px(
                     context,
-                    if (context.resources.isRtl) -61f else 61f,
+                    if (context.resources.isRtl) -61f else 61f
                 ).toFloat()
                 binding.switchEnabled.animate().alpha(1f).setDuration(500L).withLayer().start()
                 binding.switchDisabled.animate().alpha(0f).setDuration(500L).withLayer().start()
@@ -258,12 +263,12 @@ class ShortOnboardingPageAdapter :
     private class ItemDiffCallBack : DiffUtil.ItemCallback<ShortOnboardingPageItem>() {
         override fun areItemsTheSame(
             oldItem: ShortOnboardingPageItem,
-            newItem: ShortOnboardingPageItem,
+            newItem: ShortOnboardingPageItem
         ): Boolean = oldItem.type == newItem.type
 
         override fun areContentsTheSame(
             oldItem: ShortOnboardingPageItem,
-            newItem: ShortOnboardingPageItem,
+            newItem: ShortOnboardingPageItem
         ): Boolean = oldItem == newItem
     }
 }

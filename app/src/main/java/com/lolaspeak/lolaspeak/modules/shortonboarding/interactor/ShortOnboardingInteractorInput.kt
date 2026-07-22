@@ -1,7 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.shortonboarding.interactor
 
-
-
 interface ShortOnboardingInteractorInput {
 
     fun initialize(): Unit

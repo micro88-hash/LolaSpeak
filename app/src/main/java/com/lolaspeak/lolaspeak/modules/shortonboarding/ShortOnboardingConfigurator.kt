@@ -22,9 +22,9 @@ object ShortOnboardingConfigurator {
                 RemoteConfigService(),
                 getIsSubscribed(activity),
                 getFreeTrialAvailable(activity),
-                getFreeTrialDays(activity),
+                getFreeTrialDays(activity)
             ),
-            shortOnboardingRouter,
+            shortOnboardingRouter
         )
     }
 

@@ -1,11 +1,10 @@
 package com.lolaspeak.lolaspeak.modules.shortonboarding.model
 
-import androidx.annotation.RawRes
 import com.lolaspeak.lolaspeak.R
 
 enum class ShortOnboardingPageType(
-    @RawRes val bgVideoResId: Int,
-    @RawRes val loopVideoResId: Int,
+    val bgVideoResId: Int,
+    val loopVideoResId: Int
 ) {
     AI_POWERED(R.raw.short_onboarding_ai_powered, R.raw.short_onboarding_ai_powered_loop),
     GET_FEEDBACK(R.raw.short_onboarding_speaking, R.raw.short_onboarding_speaking_loop),
