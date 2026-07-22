@@ -6,16 +6,8 @@ import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarHistoryRequest
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarTheoryResponse
 
 class GrammarTheoryNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: NetworkApiService
 ) : GrammarTheoryNetworkingInput {
-
-    override suspend fun getGrammarTheoryByAiContentId(id: Int): GrammarTheoryResponse? {
-        return (try {
-            apiService.getGrammarTheoryByAiContentId(id)
-        } catch (e: Exception) {
-            null
-        })
-    }
 
     override suspend fun getGrammarTheoryById(id: Int): GrammarTheoryResponse? {
         return (try {
@@ -25,7 +17,10 @@ class GrammarTheoryNetworking(
         })
     }
 
-    override suspend fun getGrammarTheoryByIdAndProgramId(id: Int, programId: Int): GrammarTheoryResponse? {
+    override suspend fun getGrammarTheoryByIdAndProgramId(
+        id: Int,
+        programId: Int
+    ): GrammarTheoryResponse? {
         return (try {
             apiService.getGrammarTheoryByIdAndProgramId(id, programId)
         } catch (e: Exception) {
@@ -33,9 +28,9 @@ class GrammarTheoryNetworking(
         })
     }
 
-    override suspend fun postGrammarHistory(grammarHistoryRequest: GrammarHistoryRequest): OkResponse? {
+    override suspend fun getGrammarTheoryByAiContentId(id: Int): GrammarTheoryResponse? {
         return (try {
-            apiService.postGrammarHistory(grammarHistoryRequest)
+            apiService.getGrammarTheoryByAiContentId(id)
         } catch (e: Exception) {
             null
         })
@@ -49,4 +44,11 @@ class GrammarTheoryNetworking(
         })
     }
 
+    override suspend fun postGrammarHistory(request: GrammarHistoryRequest): OkResponse? {
+        return (try {
+            apiService.postGrammarHistory(request)
+        } catch (e: Exception) {
+            null
+        })
+    }
 }
