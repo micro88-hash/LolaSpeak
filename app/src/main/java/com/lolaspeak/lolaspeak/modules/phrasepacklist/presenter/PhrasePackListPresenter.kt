@@ -9,7 +9,7 @@ import com.lolaspeak.lolaspeak.networking.model.streak.StreakProgress
 import java.lang.ref.WeakReference
 
 class PhrasePackListPresenter(
-    private val activity: WeakReference<PhrasePackListActivityInput>,
+    private val activity: WeakReference<PhrasePackListActivityInput>
 ) : PhrasePackListPresenterInput {
 
     override fun close() {
@@ -47,5 +47,4 @@ class PhrasePackListPresenter(
     override fun presentContentFilter(contentFilter: ContentFilter) {
         activity.get()?.displayContentFilter(contentFilter)
     }
-
 }

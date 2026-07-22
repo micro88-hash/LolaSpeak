@@ -29,7 +29,7 @@ class PhrasePackListInteractor(
     private val profileNetworking: ProfileNetworkingInput,
     private val paywallService: PaywallServiceInput,
     private val leaderboardMyXpService: LeaderboardMyXpServiceInput,
-    private val mixpanelAnalytics: MixpanelAnalyticsInput,
+    private val mixpanelAnalytics: MixpanelAnalyticsInput
 ) : PhrasePackListInteractorInput, CoroutineScope by MainScope() {
 
     private var categories: List<SpeakPhrasesPacksCategory> = emptyList()
@@ -69,17 +69,21 @@ class PhrasePackListInteractor(
 
     private fun checkNewAchievements() {
         launch(Dispatchers.IO) {
-            val data = profileNetworking.getAchievementsProgress() ?: return@launch
-            val earnedAwards = data.completed.map { AchievementItem(it) }
-            withContext(Dispatchers.Main) {
-                data.currentStreak?.let { presenter.presentStreakDayCompleted(it) }
-                for (achievement in earnedAwards) {
-                    presenter.presentAchievement(achievement)
-                    mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
-                        Source.PHRASE_PACK_LIST,
-                        achievement.kind,
-                        achievement.level,
-                    )
+            val achievementsProgressData = profileNetworking.getAchievementsProgress()
+            if (achievementsProgressData != null) {
+                val earnedAwards = achievementsProgressData.completed.map { AchievementItem(it) }
+                withContext(Dispatchers.Main) {
+                    achievementsProgressData.currentStreak?.let { streakProgress ->
+                        presenter.presentStreakDayCompleted(streakProgress)
+                    }
+                    for (achievement in earnedAwards) {
+                        presenter.presentAchievement(achievement)
+                        mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
+                            Source.PHRASE_PACK_LIST,
+                            achievement.kind,
+                            achievement.level
+                        )
+                    }
                 }
             }
         }
@@ -87,13 +91,23 @@ class PhrasePackListInteractor(
 
     private fun showPhrasePacks() {
         val filtered = phrasePacks.filter { pack ->
-            val levelMatches = levelFilter?.let { pack.level == it } ?: true
-            val categoryMatches = categoryFilter?.let { filter ->
-                pack.categories.any { category -> category == filter }
-            } ?: true
+            val level = levelFilter
+            val levelMatches = if (level != null) {
+                pack.level == level
+            } else {
+                true
+            }
+            val category = categoryFilter
+            val categoryMatches = if (category != null) {
+                pack.categories.contains(category)
+            } else {
+                true
+            }
             levelMatches && categoryMatches
         }
-        val items = filtered.mapIndexed { index, pack -> PhrasePackListItem(pack, index) }
+        val items = filtered.mapIndexed { index, pack ->
+            PhrasePackListItem(pack, index)
+        }
         presenter.presentPhrasePacks(items)
     }
 
@@ -106,12 +120,15 @@ class PhrasePackListInteractor(
     }
 
     private fun showPaywall() {
-        val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType ?: return
-        if (paywallType == PaywallType.NONE) return
-        if (paywallType == PaywallType.WINBACK_OFFER) {
-            presenter.presentWinbackOffer()
-        } else {
-            presenter.presentPaywall()
+        val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
+        if (paywallType != null) {
+            if (paywallType != PaywallType.NONE) {
+                if (paywallType == PaywallType.WINBACK_OFFER) {
+                    presenter.presentWinbackOffer()
+                } else {
+                    presenter.presentPaywall()
+                }
+            }
         }
     }
 
@@ -120,13 +137,12 @@ class PhrasePackListInteractor(
             ContentCategory(
                 categoryId = category.id.toString(),
                 id = category.id.toString(),
-                image = category.cover.orEmpty(),
-                position = 0,
-                title = category.title.orEmpty(),
+                image = category.cover ?: "",
+                title = category.title
             )
         }
         presenter.presentContentFilterPicker(
-            ContentFilterRequest(kind = contentFilterKind, categories = categoryItems),
+            ContentFilterRequest(contentFilterKind, categoryItems)
         )
         when (contentFilterKind) {
             ContentFilterKind.LEVEL -> mixpanelAnalytics.SPEAK_PRONUNCIATION_LEVEL_FILTER_VIEW()
@@ -142,7 +158,11 @@ class PhrasePackListInteractor(
                 mixpanelAnalytics.SPEAK_PRONUNCIATION_LEVEL_FILTER_APPLY(contentFilter.id)
             }
             ContentFilterKind.CATEGORY -> {
-                val categoryId = contentFilter.id.toIntOrNull() ?: -1
+                val categoryId = try {
+                    contentFilter.id.toInt()
+                } catch (e: Exception) {
+                    -1
+                }
                 categoryFilter = categoryId
                 mixpanelAnalytics.SPEAK_PRONUNCIATION_TOPIC_FILTER_APPLY(categoryId)
             }

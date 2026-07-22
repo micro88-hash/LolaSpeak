@@ -14,7 +14,6 @@ import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem
 import com.lolaspeak.lolaspeak.modules.contentfilter.activity.ContentFilterResultContract
 import com.lolaspeak.lolaspeak.modules.contentfilter.model.ContentFilter
-import com.lolaspeak.lolaspeak.modules.contentfilter.model.ContentFilterKind
 import com.lolaspeak.lolaspeak.modules.contentfilter.model.ContentFilterRequest
 import com.lolaspeak.lolaspeak.modules.phrasepacklist.PhrasePackListConfigurator
 import com.lolaspeak.lolaspeak.modules.phrasepacklist.adapters.PhrasePackListItemAdapter
@@ -59,27 +58,28 @@ class PhrasePackListActivity : LocalizedActivity(), PhrasePackListActivityInput 
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.phrasePackListRecyclerView) { v, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             v.setPadding(v.paddingLeft, systemBars.top, v.paddingRight, systemBars.bottom)
             insets
         }
         val gridLayoutManager = GridLayoutManager(this, 2, GridLayoutManager.VERTICAL, false)
         gridLayoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-            override fun getSpanSize(position: Int): Int = if (position == 0) 2 else 1
+            override fun getSpanSize(position: Int): Int {
+                return if (position == 0) 2 else 1
+            }
         }
         binding.phrasePackListRecyclerView.layoutManager = gridLayoutManager
         binding.phrasePackListRecyclerView.itemAnimator = null
         phrasePackListHeaderAdapter = SpeakListHeaderAdapter(
             { interactor.close() },
             { interactor.removeContentFilters() },
-            { kind -> interactor.requestContentFilterPicker(kind) },
-        ).also {
-            it.setData(SpeakPracticeType.PRONUNCIATION, true)
-        }
-        phrasePackListItemAdapter = PhrasePackListItemAdapter { item ->
+            { interactor.requestContentFilterPicker(it) }
+        )
+        phrasePackListHeaderAdapter.setData(SpeakPracticeType.PRONUNCIATION, true)
+        phrasePackListItemAdapter = PhrasePackListItemAdapter {
             binding.phrasePackListRecyclerView.performHapticFeedback()
-            interactor.requestPhrasePack(item)
+            interactor.requestPhrasePack(it)
         }
         binding.phrasePackListRecyclerView.adapter =
             ConcatAdapter(phrasePackListHeaderAdapter, phrasePackListItemAdapter)

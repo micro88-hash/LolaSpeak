@@ -3,27 +3,27 @@ package com.lolaspeak.lolaspeak.modules.phrasepacklist.model
 import com.lolaspeak.lolaspeak.networking.model.speak.PhrasePack
 
 data class PhrasePackListItem(
-    val available: Boolean,
-    val categories: List<Int>,
-    val completed: Boolean,
-    val completedPhrasesCount: Int,
-    val cover: String,
     val id: Int,
+    val title: String,
+    val cover: String,
+    val categories: List<Int>,
     val level: String,
     val phrasesCount: Int,
-    val position: Int,
-    val title: String
+    val completedPhrasesCount: Int,
+    val available: Boolean,
+    val completed: Boolean,
+    val position: Int
 ) {
     constructor(pack: PhrasePack, position: Int) : this(
-        id = pack.id,
-        title = pack.title,
-        cover = pack.cover.orEmpty(),
-        categories = pack.categories,
-        level = pack.level,
-        phrasesCount = pack.phrasesCount,
-        completedPhrasesCount = pack.completedPhrasesCount,
-        available = pack.available,
-        completed = pack.completed,
-        position = position,
+        pack.id,
+        pack.title,
+        pack.cover ?: "",
+        pack.categories,
+        pack.level,
+        pack.phrasesCount,
+        pack.completedPhrasesCount,
+        pack.available,
+        pack.completed,
+        position
     )
 }

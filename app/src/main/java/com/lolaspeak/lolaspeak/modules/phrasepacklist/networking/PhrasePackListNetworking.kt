@@ -4,14 +4,14 @@ import com.lolaspeak.lolaspeak.networking.NetworkApiService
 import com.lolaspeak.lolaspeak.networking.model.speak.PhrasePacksResponse
 
 class PhrasePackListNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: NetworkApiService
 ) : PhrasePackListNetworkingInput {
 
     override suspend fun getPhrasePacks(): PhrasePacksResponse? {
-        return (try {
+        return try {
             apiService.getPhrasePacks()
         } catch (e: Exception) {
             null
-        })
+        }
     }
 }

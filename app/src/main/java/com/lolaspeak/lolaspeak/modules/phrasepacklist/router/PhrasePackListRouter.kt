@@ -15,7 +15,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class PhrasePackListRouter(
-    private val activity: WeakReference<PhrasePackListActivity>,
+    private val activity: WeakReference<PhrasePackListActivity>
 ) : PhrasePackListRouterInput {
 
     override fun close() {
@@ -23,52 +23,44 @@ class PhrasePackListRouter(
     }
 
     override fun openPhrasePack(packId: Int) {
-        activity.get()?.let { phrasePackListActivity ->
-            val intent = Intent(phrasePackListActivity, PronunciationActivity::class.java).apply {
-                putExtra("PACK_ID_EXTRA", packId)
-                putExtra("ACTIVITY_SOURCE_EXTRA", Source.PHRASE_PACK_LIST)
-            }
-            phrasePackListActivity.startActivity(intent)
-        }
+        val phrasePackListActivity = activity.get() ?: return
+        val intent = Intent(phrasePackListActivity, PronunciationActivity::class.java)
+        intent.putExtra(PronunciationActivity.PACK_ID_EXTRA, packId)
+        intent.putExtra(PronunciationActivity.ACTIVITY_SOURCE_EXTRA, Source.PHRASE_PACK_LIST)
+        phrasePackListActivity.startActivity(intent)
     }
 
     override fun openAchievement(achievement: AchievementItem) {
-        activity.get()?.let { phrasePackListActivity ->
-            val intent = Intent(phrasePackListActivity, AchievementActivity::class.java).apply {
-                putExtra(AchievementActivity.ACHIEVEMENT_ITEM_EXTRA, achievement)
-                putExtra(AchievementActivity.IS_NEW_ACHIEVEMENT_EXTRA, true)
-            }
-            phrasePackListActivity.startActivity(intent)
-        }
+        val phrasePackListActivity = activity.get() ?: return
+        val intent = Intent(phrasePackListActivity, AchievementActivity::class.java)
+        intent.putExtra(AchievementActivity.ACHIEVEMENT_ITEM_EXTRA, achievement)
+        intent.putExtra(AchievementActivity.IS_NEW_ACHIEVEMENT_EXTRA, true)
+        phrasePackListActivity.startActivity(intent)
     }
 
     override fun openStreakDayCompleted(streakProgress: StreakProgress) {
-        activity.get()?.let { phrasePackListActivity ->
-            val intent = Intent(phrasePackListActivity, StreakDayCompletedActivity::class.java).apply {
-                putExtra(StreakDayCompletedActivity.STREAK_PROGRESS_EXTRA, streakProgress)
-            }
-            phrasePackListActivity.startActivity(intent)
-        }
+        val phrasePackListActivity = activity.get() ?: return
+        val intent = Intent(phrasePackListActivity, StreakDayCompletedActivity::class.java)
+        intent.putExtra(StreakDayCompletedActivity.STREAK_PROGRESS_EXTRA, streakProgress)
+        phrasePackListActivity.startActivity(intent)
     }
 
     override fun openPaywall() {
-        val intent = Intent(activity.get(), PaywallActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.PHRASE_PACK_LIST)
-        }
+        val intent = Intent(activity.get(), PaywallActivity::class.java)
+        intent.putExtra(PaywallActivity.ACTIVITY_SOURCE_EXTRA, Source.PHRASE_PACK_LIST)
         activity.get()?.startActivity(intent)
     }
 
     override fun openWinbackOffer() {
-        val intent = Intent(activity.get(), WinbackOfferActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.PHRASE_PACK_LIST)
-            putExtra(WinbackOfferActivity.IS_FIRST_OFFER_EXTRA, false)
-        }
+        val intent = Intent(activity.get(), WinbackOfferActivity::class.java)
+        intent.putExtra(WinbackOfferActivity.ACTIVITY_SOURCE_EXTRA, Source.PHRASE_PACK_LIST)
+        intent.putExtra(WinbackOfferActivity.IS_FIRST_OFFER_EXTRA, false)
         activity.get()?.startActivity(intent)
     }
 
     override fun openContentFilterPicker(
         launcher: ActivityResultLauncher<ContentFilterRequest>,
-        request: ContentFilterRequest,
+        request: ContentFilterRequest
     ) {
         launcher.launch(request)
     }
