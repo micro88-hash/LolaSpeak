@@ -34,22 +34,20 @@ class EpisodeInfoViewAdapter(
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        when (holder) {
-            is EpisodeInfoButtonViewHolder -> {
-                holder.configure(data[position])
-                holder.setOnClickListener {
-                    when (data[position].type) {
-                        EpisodeInfoItem.ButtonType.TRAINING -> listener.onPracticeRequested()
-                        EpisodeInfoItem.ButtonType.PRONUNCIATION -> listener.onPronunciationRequested()
-                        EpisodeInfoItem.ButtonType.TIPS -> listener.onTipsRequested()
-                        EpisodeInfoItem.ButtonType.ACTION -> listener.onOscarRequested()
-                        EpisodeInfoItem.ButtonType.RECORDING -> Unit
-                    }
+        if (holder is EpisodeInfoButtonViewHolder) {
+            holder.configure(data[position])
+            holder.setOnClickListener {
+                when (data[position].type) {
+                    EpisodeInfoItem.ButtonType.TRAINING -> listener.onPracticeRequested()
+                    EpisodeInfoItem.ButtonType.PRONUNCIATION -> listener.onPronunciationRequested()
+                    EpisodeInfoItem.ButtonType.TIPS -> listener.onTipsRequested()
+                    EpisodeInfoItem.ButtonType.ACTION -> listener.onOscarRequested()
+                    EpisodeInfoItem.ButtonType.RECORDING -> Unit
                 }
             }
-            is EpisodeInfoRecordingViewHolder -> {
-                holder.setOnClickListener { listener.onRecordingRequested() }
-            }
+        }
+        if (holder is EpisodeInfoRecordingViewHolder) {
+            holder.setOnClickListener { listener.onRecordingRequested() }
         }
     }
 

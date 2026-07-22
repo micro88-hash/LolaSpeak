@@ -49,36 +49,36 @@ class EpisodeInfoActivity : LocalizedActivity(), EpisodeInfoActivityInput,
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             binding.contentContainer.setPadding(
                 binding.contentContainer.paddingLeft,
                 systemBars.top,
                 binding.contentContainer.paddingRight,
-                binding.contentContainer.paddingBottom,
+                binding.contentContainer.paddingBottom
             )
             binding.recyclerView.setPadding(
                 binding.recyclerView.paddingLeft,
                 binding.recyclerView.paddingTop,
                 binding.recyclerView.paddingRight,
-                systemBars.bottom,
+                systemBars.bottom
             )
             insets
         }
-        binding.closeButton.setOnClickListener { interactor.requestCloseActivity() }
+        binding.closeButton.setOnClickListener {
+            interactor.requestCloseActivity()
+        }
     }
 
     override fun displayButtons(title: String, list: List<EpisodeInfoItem>) {
         binding.titleLabel.text = title
         binding.loader.visibility = View.GONE
-        val currentAdapter = adapter
-        if (currentAdapter == null) {
-            adapter = EpisodeInfoViewAdapter(list, this).also {
-                binding.recyclerView.layoutManager = LinearLayoutManager(this)
-                binding.recyclerView.adapter = it
-            }
+        if (adapter == null) {
+            adapter = EpisodeInfoViewAdapter(list, this)
+            binding.recyclerView.layoutManager = LinearLayoutManager(this)
+            binding.recyclerView.adapter = adapter
         } else {
-            currentAdapter.update(list)
+            adapter!!.update(list)
         }
     }
 
@@ -145,14 +145,14 @@ class EpisodeInfoActivity : LocalizedActivity(), EpisodeInfoActivityInput,
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
-        if (binding.loader.visibility != View.GONE) {
-            return false
+        if (binding.loader.visibility == View.GONE) {
+            return super.dispatchTouchEvent(ev)
         }
-        return super.dispatchTouchEvent(ev)
+        return false
     }
 
     companion object {
-        const val ACTIVITY_SOURCE_EXTRA = "ACTIVITY_SOURCE_EXTRA"
         const val EPISODE_ID_EXTRA = "EPISODE_ID_EXTRA"
+        const val ACTIVITY_SOURCE_EXTRA = "ACTIVITY_SOURCE_EXTRA"
     }
 }

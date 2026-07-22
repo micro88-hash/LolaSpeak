@@ -27,7 +27,7 @@ class EpisodeInfoInteractor(
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val localStorage: LocalStorageInput,
     private val episodeId: Int,
-    private var source: Source,
+    private var source: Source
 ) : EpisodeInfoInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
@@ -51,12 +51,12 @@ class EpisodeInfoInteractor(
             }
             episode = episodeData
             mixpanelAnalytics.EPISODE_INFO_OPENED(
-                episodeData.courseTitle,
-                episodeData.name,
-                source,
+                episode!!.courseTitle,
+                episode!!.name,
+                source
             )
             withContext(Dispatchers.Main) {
-                presenter.presentButtons(episodeData)
+                presenter.presentButtons(episode!!)
             }
         }
     }
@@ -66,29 +66,40 @@ class EpisodeInfoInteractor(
     }
 
     override fun onPracticeRequested() {
-        val episodeData = episode!!
         val practiceSource = if (source == Source.FEED_NEXT_EPISODE_BUTTON) {
             Source.FEED_NEXT_EPISODE_BUTTON
         } else {
             Source.EPISODE_INFO
         }
-        presenter.presentPractice(episodeData.id, practiceSource)
+        presenter.presentPractice(episode!!.id, practiceSource)
     }
 
     override fun onOscarRequested() {
-        episode?.let { presenter.presentOscar(it.id) }
+        val episodeData = episode
+        if (episodeData != null) {
+            presenter.presentOscar(episodeData.id)
+        }
     }
 
     override fun onTipsRequested() {
-        episode?.let { presenter.presentTips(it.id) }
+        val episodeData = episode
+        if (episodeData != null) {
+            presenter.presentTips(episodeData.id)
+        }
     }
 
     override fun onPronunciationRequested() {
-        episode?.let { presenter.presentPronunciation(it.id) }
+        val episodeData = episode
+        if (episodeData != null) {
+            presenter.presentPronunciation(episodeData.id)
+        }
     }
 
     override fun onRecordingRequested() {
-        episode?.let { presenter.presentReview(it) }
+        val episodeData = episode
+        if (episodeData != null) {
+            presenter.presentReview(episodeData)
+        }
     }
 
     private fun checkXpChange() {
@@ -99,17 +110,19 @@ class EpisodeInfoInteractor(
 
     private fun checkNewAchievements() {
         launch(Dispatchers.IO) {
-            val achievementsProgress =
-                profileNetworking.getAchievementsProgress() ?: return@launch
+            val achievementsProgress = profileNetworking.getAchievementsProgress() ?: return@launch
             val earnedAwards = achievementsProgress.completed.map { AchievementItem(it) }
             withContext(Dispatchers.Main) {
-                achievementsProgress.currentStreak?.let { presenter.presentStreakDayCompleted(it) }
-                earnedAwards.forEach { award ->
+                val currentStreak = achievementsProgress.currentStreak
+                if (currentStreak != null) {
+                    presenter.presentStreakDayCompleted(currentStreak)
+                }
+                for (award in earnedAwards) {
                     presenter.presentAchievement(award)
                     mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
                         Source.EPISODE_INFO,
                         award.kind,
-                        award.level,
+                        award.level
                     )
                 }
             }
@@ -117,21 +130,26 @@ class EpisodeInfoInteractor(
     }
 
     private fun checkUserFeedbackNeeded() {
-        val episodeData = episode ?: return
-        if (localStorage.getCourseUserFeedbackShown(user.id, episodeData.courseId.toString())) {
-            return
-        }
-        launch(Dispatchers.IO) {
-            val courseCompletedInfo =
-                episodeInfoNetworking.checkCourseIsCompleted(episodeData.courseId)
-            if (courseCompletedInfo?.coursePassed == true) {
-                localStorage.setCourseUserFeedbackShown(user.id, episodeData.courseId.toString(), true)
-                withContext(Dispatchers.Main) {
-                    presenter.presentFeedbackModal(
-                        FeedbackDialogKind.FEEDBACK_COURSE,
-                        episodeData.id,
-                        episodeData.courseId,
-                    )
+        val episodeData = episode
+        if (episodeData != null) {
+            if (!localStorage.getCourseUserFeedbackShown(user.id, episodeData.courseId.toString())) {
+                launch(Dispatchers.IO) {
+                    val courseCompletedInfo =
+                        episodeInfoNetworking.checkCourseIsCompleted(episode!!.courseId)
+                    if (courseCompletedInfo != null && courseCompletedInfo.coursePassed) {
+                        localStorage.setCourseUserFeedbackShown(
+                            user.id,
+                            episode!!.courseId.toString(),
+                            true
+                        )
+                        withContext(Dispatchers.Main) {
+                            presenter.presentFeedbackModal(
+                                FeedbackDialogKind.FEEDBACK_COURSE,
+                                episode!!.id,
+                                episode!!.courseId
+                            )
+                        }
+                    }
                 }
             }
         }
