@@ -17,35 +17,42 @@ class FamilyPlanAccountIconAdapter :
         val binding = FamilyPlanAccountIconBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return ItemViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        (holder as ItemViewHolder).bind(getItem(position))
+        val item = getItem(position)
+        (holder as ItemViewHolder).bind(item)
     }
 
     private inner class ItemViewHolder(
-        private val binding: FamilyPlanAccountIconBinding,
+        private val binding: FamilyPlanAccountIconBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: FamilyPlanAccountIcon) {
             val drawableRes = when (item.state) {
-                null -> R.drawable.ic_plan_available
                 FamilyPlanAccountState.INVITED -> R.drawable.ic_plan_invited
                 FamilyPlanAccountState.ACTIVATED -> R.drawable.ic_plan_activated
+                null -> R.drawable.ic_plan_available
             }
             binding.root.setBackgroundResource(drawableRes)
         }
     }
 
     private class ItemDiffCallBack : DiffUtil.ItemCallback<FamilyPlanAccountIcon>() {
-        override fun areItemsTheSame(oldItem: FamilyPlanAccountIcon, newItem: FamilyPlanAccountIcon): Boolean {
+        override fun areItemsTheSame(
+            oldItem: FamilyPlanAccountIcon,
+            newItem: FamilyPlanAccountIcon
+        ): Boolean {
             return oldItem.state == newItem.state
         }
 
-        override fun areContentsTheSame(oldItem: FamilyPlanAccountIcon, newItem: FamilyPlanAccountIcon): Boolean {
+        override fun areContentsTheSame(
+            oldItem: FamilyPlanAccountIcon,
+            newItem: FamilyPlanAccountIcon
+        ): Boolean {
             return oldItem == newItem
         }
     }

@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.modules.familyplanlist.activity.FamilyPlanListAct
 import java.lang.ref.WeakReference
 
 class FamilyPlanListRouter(
-    private val activity: WeakReference<FamilyPlanListActivity>,
+    private val activity: WeakReference<FamilyPlanListActivity>
 ) : FamilyPlanListRouterInput {
 
     override fun close() {
@@ -14,10 +14,9 @@ class FamilyPlanListRouter(
     }
 
     override fun openAddAccount() {
-        activity.get()?.let { familyPlanListActivity ->
-            familyPlanListActivity.startActivity(
-                Intent(familyPlanListActivity, FamilyPlanAddActivity::class.java),
-            )
-        }
+        val familyPlanListActivity = activity.get() ?: return
+        familyPlanListActivity.startActivity(
+            Intent(familyPlanListActivity, FamilyPlanAddActivity::class.java)
+        )
     }
 }
