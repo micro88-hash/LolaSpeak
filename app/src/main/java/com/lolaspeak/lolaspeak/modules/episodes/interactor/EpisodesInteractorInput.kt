@@ -6,9 +6,9 @@ interface EpisodesInteractorInput {
 
     fun initialize(): Unit
     fun requestCloseActivity(): Unit
-    fun requestLoscarAward(): Unit
-    fun requestMoreAboutCourseActivity(): Unit
     fun requestOpenEpisodeInfo(position: Int): Unit
     fun requestPaywall(source: Source, episodeName: String): Unit
+    fun requestMoreAboutCourseActivity(): Unit
     fun showMoreAboutCourseIfNeeded(): Unit
+    fun requestLoscarAward(): Unit
 }

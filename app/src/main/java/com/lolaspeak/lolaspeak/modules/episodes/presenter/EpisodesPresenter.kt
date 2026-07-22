@@ -1,13 +1,13 @@
 package com.lolaspeak.lolaspeak.modules.episodes.presenter
 
-import java.lang.ref.WeakReference
 import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem
 import com.lolaspeak.lolaspeak.modules.episodes.activity.EpisodesActivityInput
 import com.lolaspeak.lolaspeak.networking.model.episodes.CourseData
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
+import java.lang.ref.WeakReference
 
 class EpisodesPresenter(
-    private val activity: WeakReference<EpisodesActivityInput>,
+    private val activity: WeakReference<EpisodesActivityInput>
 ) : EpisodesPresenterInput {
 
     override fun presentInitialData(course: CourseData) {
@@ -31,14 +31,14 @@ class EpisodesPresenter(
         episodesOscarModeCountTotal: Int,
         episodesCount: Int,
         hasOscar: Boolean,
-        isWidget: Boolean,
+        isWidget: Boolean
     ) {
         activity.get()?.displayOscarModal(
             oscarModeUnlocked,
             episodesOscarModeCountTotal,
             episodesCount,
             hasOscar,
-            isWidget,
+            isWidget
         )
         if (hasOscar || episodesOscarModeCountTotal > 0 || oscarModeUnlocked) {
             activity.get()?.setEpisodeListPadding(128)

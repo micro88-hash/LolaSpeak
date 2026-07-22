@@ -6,13 +6,27 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 
 interface EpisodesPresenterInput {
 
-    fun closeActivity(): Unit
-    fun presentEpisodeInfo(episodeId: Int): Unit
-    fun presentInitialData(course: CourseData): Unit
-    fun presentLoaderState(visible: Boolean): Unit
-    fun presentLoscarAward(loscarAwardItem: AchievementItem): Unit
-    fun presentMoreAboutCourseActivity(courseData: CourseData): Unit
-    fun presentOscarModal(oscarModeUnlocked: Boolean, episodesOscarModeCountTotal: Int, episodesCount: Int, hasOscar: Boolean, isWidget: Boolean): Unit
-    fun presentPaywall(source: Source, episodeName: String): Unit
-    fun presentWinbackOffer(source: Source, episodeName: String): Unit
+    fun presentInitialData(course: CourseData)
+
+    fun presentLoaderState(visible: Boolean)
+
+    fun closeActivity()
+
+    fun presentEpisodeInfo(episodeId: Int)
+
+    fun presentOscarModal(
+        oscarModeUnlocked: Boolean,
+        episodesOscarModeCountTotal: Int,
+        episodesCount: Int,
+        hasOscar: Boolean,
+        isWidget: Boolean
+    )
+
+    fun presentPaywall(source: Source, episodeName: String)
+
+    fun presentWinbackOffer(source: Source, episodeName: String)
+
+    fun presentMoreAboutCourseActivity(courseData: CourseData)
+
+    fun presentLoscarAward(loscarAwardItem: AchievementItem)
 }

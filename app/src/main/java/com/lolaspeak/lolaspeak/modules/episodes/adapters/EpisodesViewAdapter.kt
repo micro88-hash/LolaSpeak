@@ -21,16 +21,12 @@ class EpisodesViewAdapter(
     private var mData: CourseData,
     private val onClick: (Int) -> Unit,
     private val onLockedItemClick: (Int, String) -> Unit,
-    private val onMoreClick: () -> Unit,
+    private val onMoreClick: () -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     fun updateData(data: CourseData) {
         mData = data
         notifyDataSetChanged()
-    }
-
-    override fun getItemViewType(position: Int): Int {
-        return if (position == 0) TYPE_HEADER else TYPE_ITEM
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -49,10 +45,16 @@ class EpisodesViewAdapter(
         }
     }
 
-    override fun getItemCount(): Int = mData.episodes.size + 1
+    override fun getItemViewType(position: Int): Int {
+        return if (position == 0) TYPE_HEADER else TYPE_ITEM
+    }
+
+    override fun getItemCount(): Int {
+        return mData.episodes.size + 1
+    }
 
     private inner class ItemViewHolder(
-        private val binding: EpisodesRecyclerRowBinding,
+        private val binding: EpisodesRecyclerRowBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         private val normalBackground: Drawable =
@@ -61,24 +63,23 @@ class EpisodesViewAdapter(
             BackgroundFactory.secondaryButton(itemView.context)
 
         init {
-            itemView.context?.let { context ->
-                binding.nextButton.background =
-                    BackgroundFactory.primaryButton(context)
+            val context = itemView.context
+            if (context != null) {
+                binding.nextButton.background = BackgroundFactory.primaryButton(context)
             }
         }
 
         fun bind() {
-            val episodeIndex = bindingAdapterPosition - 1
+            val adapterPosition = bindingAdapterPosition
+            val episodeIndex = adapterPosition - 1
             reset()
-            initialize(
-                mData.episodes[episodeIndex],
-                episodeIndex,
-                episodeIndex == mData.nextEpisodePosition,
-            )
+            val episode = mData.episodes[episodeIndex]
+            val isNext = episodeIndex == mData.nextEpisodePosition
+            initialize(episode, episodeIndex, isNext)
 
-            val available = true  //mData.episodes[episodeIndex].available
+            val isAvailable = mData.episodes[episodeIndex].available
             val nextItemIsAvailable = if (episodeIndex < mData.episodes.size - 1) {
-                true //mData.episodes[episodeIndex + 1].available
+                mData.episodes[adapterPosition].available
             } else {
                 false
             }
@@ -86,43 +87,47 @@ class EpisodesViewAdapter(
             val isLastInList = episodeIndex == mData.episodes.size - 1
 
             configureNumericLine(
-                episodeIndex + 1,
+                adapterPosition,
                 isFirstInList,
                 isLastInList,
-                available,
-                nextItemIsAvailable,
+                isAvailable,
+                nextItemIsAvailable
             )
         }
 
         private fun reset() {
-            val context = binding.root.context ?: return
-            binding.root.isEnabled = false
-            binding.episodeRowBackground.isEnabled = false
-            binding.episodeRowBackground.background = disabledBackground
-            binding.episodeProgressIconsView.clean()
-            binding.episodePoster.setImageResource(0)
-            binding.episodeTitle.text = ""
-            binding.episodeDuration.text = ""
-            binding.episodeTitle.setTextColor(context.getColor(R.color.text_label04))
-            binding.root.isEnabled = false
+            val context = binding.root.context
+            if (context != null) {
+                binding.root.isEnabled = false
+                binding.episodeRowBackground.isEnabled = false
+                binding.episodeRowBackground.background = disabledBackground
+                binding.episodeProgressIconsView.clean()
+                binding.episodePoster.setImageResource(0)
+                binding.episodeTitle.text = ""
+                binding.episodeDuration.text = ""
+                binding.episodeTitle.setTextColor(context.getColor(R.color.text_label04))
+                binding.root.isEnabled = false
+            }
         }
 
         private fun initialize(episode: EpisodePreview, position: Int, isNext: Boolean) {
-            //val available = episode.available
-            val available = true
-            if (available) {
+            if (episode.available) {
                 binding.episodeRowBackground.isEnabled = true
                 binding.episodeRowBackground.background = normalBackground
-                when (val progress = episode.progress) {
-                    null -> binding.episodeProgressIconsView.activate(false, null, false, false)
-                    else -> binding.episodeProgressIconsView.activate(
+                val progress = episode.progress
+                if (progress == null) {
+                    binding.episodeProgressIconsView.activate(false, null, false, false)
+                } else {
+                    val oscarQuality = progress.oscarQuality?.toInt()
+                    binding.episodeProgressIconsView.activate(
                         progress.trainingQuality != null,
-                        progress.oscarQuality?.toInt(),
+                        oscarQuality,
                         progress.pronunciationQuality != null,
-                        progress.tipsPassed >= episode.tipsCount,
+                        progress.tipsPassed >= episode.tipsCount
                     )
                 }
-                binding.root.context?.let { context ->
+                val context = binding.root.context
+                if (context != null) {
                     binding.episodeTitle.setTextColor(context.getColor(R.color.text_label01))
                 }
                 binding.root.setOnClickListener { view ->
@@ -142,11 +147,10 @@ class EpisodesViewAdapter(
             binding.root.isEnabled = true
             DownloadImageTask(binding.episodePoster).execute(episode.cover, null)
             binding.episodeTitle.text = episode.name
-            binding.episodeDuration.text = buildString {
-                append(UIHelper.formatSecondsTo_mm_ss(episode.duration.roundToInt()))
-                append(" ")
-                append(itemView.resources.getString(R.string.common_minutes_short))
-            }
+            binding.episodeDuration.text =
+                UIHelper.formatSecondsTo_mm_ss(episode.duration.roundToInt()) +
+                    " " +
+                    itemView.resources.getString(R.string.common_minutes_short)
             binding.episodeProgressIconsView.setTipsAreAvailable(episode.tipsCount > 0)
         }
 
@@ -155,9 +159,9 @@ class EpisodesViewAdapter(
             isFirstInList: Boolean,
             isLastInList: Boolean,
             isAvailable: Boolean,
-            nextItemIsAvailable: Boolean,
+            nextItemIsAvailable: Boolean
         ) {
-            binding.topNumericLine.visibility = if (!isFirstInList) View.VISIBLE else View.GONE
+            binding.topNumericLine.visibility = if (isFirstInList) View.GONE else View.VISIBLE
             binding.bottomNumericLine.visibility = if (isLastInList) View.GONE else View.VISIBLE
             if (isAvailable) {
                 binding.topNumericLine.setBackgroundResource(R.drawable.ic_border_gradient)
@@ -177,11 +181,12 @@ class EpisodesViewAdapter(
     }
 
     private inner class HeaderViewHolder(
-        private val binding: EpisodesRecyclerHeaderBinding,
+        private val binding: EpisodesRecyclerHeaderBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
-            itemView.context?.let { context ->
+            val context = itemView.context
+            if (context != null) {
                 binding.moreAboutCourseButton.background =
                     BackgroundFactory.listItemNormal(context, 16f, 1f)
             }

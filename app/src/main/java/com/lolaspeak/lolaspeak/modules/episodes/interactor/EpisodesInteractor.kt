@@ -26,7 +26,7 @@ class EpisodesInteractor(
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val localStorage: LocalStorageInput,
     private val paywallService: PaywallServiceInput,
-    private val courseId: Int,
+    private val courseId: Int
 ) : EpisodesInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
@@ -37,12 +37,11 @@ class EpisodesInteractor(
     override fun initialize() {
         initializationJob?.cancel()
         initializationJob = launch(Dispatchers.IO) {
-            val courseData = networking.getCourse(courseId)
-            course = courseData
-            if (courseData != null) {
+            course = networking.getCourse(courseId)
+            if (course != null) {
                 mixpanelAnalytics.SPEAK_EXPERIENCES_EPISODE_LIST(courseId)
                 withContext(Dispatchers.Main) {
-                    presenter.presentInitialData(courseData)
+                    presenter.presentInitialData(course!!)
                     showOscarModal()
                 }
             }
@@ -50,13 +49,25 @@ class EpisodesInteractor(
     }
 
     private fun showOscarModal() {
-        val episodes = course?.episodes.orEmpty()
-        val oscarCount = episodes.count { episode ->
-            (episode.progress?.oscarQuality ?: 0f) >= 80f
+        val episodes = course?.episodes
+        val oscarCount = if (episodes != null) {
+            episodes.count { episode ->
+                (episode.progress?.oscarQuality ?: 0f) >= 80f
+            }
+        } else {
+            0
         }
-        val tipsUnlocked = episodes.any { episode ->
-            (episode.progress?.tipsPassed ?: 0) > 0 ||
-                (episode.progress != null && episode.tipsCount == 0)
+        val tipsUnlocked = if (episodes != null) {
+            episodes.any { episode ->
+                val tipsPassed = episode.progress?.tipsPassed ?: 0
+                if (tipsPassed > 0) {
+                    true
+                } else {
+                    episode.progress != null && episode.tipsCount == 0
+                }
+            }
+        } else {
+            false
         }
         val alreadyShown = if (oscarCount > 0) {
             localStorage.getOscarProgressShown(user.id).also {
@@ -69,12 +80,13 @@ class EpisodesInteractor(
         } else {
             true
         }
+        val episodesCount = course?.episodes?.size ?: 0
         presenter.presentOscarModal(
             tipsUnlocked,
             oscarCount,
-            episodes.size,
+            episodesCount,
             hasOscar,
-            alreadyShown,
+            alreadyShown
         )
     }
 
@@ -83,17 +95,19 @@ class EpisodesInteractor(
     }
 
     override fun requestOpenEpisodeInfo(position: Int) {
-        val episode = course?.episodes?.getOrNull(position) ?: return
+        val episodes = course?.episodes ?: return
+        val episode = episodes.getOrNull(position) ?: return
         presenter.presentEpisodeInfo(episode.id)
     }
 
     override fun requestPaywall(source: Source, episodeName: String) {
-        val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType ?: PaywallType.NONE
-        if (paywallType == PaywallType.NONE) return
-        if (paywallType == PaywallType.WINBACK_OFFER) {
-            presenter.presentWinbackOffer(source, episodeName)
-        } else {
-            presenter.presentPaywall(source, episodeName)
+        val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
+        if (paywallType != null && paywallType != PaywallType.NONE) {
+            if (paywallType == PaywallType.WINBACK_OFFER) {
+                presenter.presentWinbackOffer(source, episodeName)
+            } else {
+                presenter.presentPaywall(source, episodeName)
+            }
         }
     }
 
@@ -102,7 +116,7 @@ class EpisodesInteractor(
             localStorage.setMoreAboutCourseShown(user.id, courseId.toString(), true)
             requestMoreAboutCourseActivity()
             launch(Dispatchers.Main) {
-                delay(1000)
+                delay(1000L)
                 presenter.presentLoaderState(false)
             }
         } else {
@@ -111,19 +125,24 @@ class EpisodesInteractor(
     }
 
     override fun requestMoreAboutCourseActivity() {
-        course?.let { presenter.presentMoreAboutCourseActivity(it) }
+        if (course != null) {
+            presenter.presentMoreAboutCourseActivity(course!!)
+        }
     }
 
     override fun requestLoscarAward() {
-        val courseData = course ?: return
-        presenter.presentLoscarAward(
-            AchievementItem(
-                kind = AchievementKind.LOSCAR_AWARDS,
-                image = courseData.courseTitleImage_190_80.orEmpty(),
-                shareImage = courseData.shareImage.orEmpty(),
-                courseId = courseData.id,
-            ),
-        )
-        mixpanelAnalytics.ACHIEVEMENTS_VIEW_LOSCAR(Source.EPISODE_LIST, courseData.title)
+        if (course != null) {
+            val courseTitleImage = course!!.courseTitleImage_190_80 ?: ""
+            val shareImage = course!!.shareImage ?: ""
+            presenter.presentLoscarAward(
+                AchievementItem(
+                    kind = AchievementKind.LOSCAR_AWARDS,
+                    image = courseTitleImage,
+                    shareImage = shareImage,
+                    courseId = course!!.id
+                )
+            )
+            mixpanelAnalytics.ACHIEVEMENTS_VIEW_LOSCAR(Source.EPISODE_LIST, course!!.title)
+        }
     }
 }
