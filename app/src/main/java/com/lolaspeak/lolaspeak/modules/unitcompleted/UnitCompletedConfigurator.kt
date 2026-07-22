@@ -11,6 +11,7 @@ import com.lolaspeak.lolaspeak.networking.NetworkApi
 import java.lang.ref.WeakReference
 
 object UnitCompletedConfigurator {
+
     fun configure(activity: UnitCompletedActivity) {
         val unitCompletedRouter = UnitCompletedRouter(WeakReference(activity))
         val unitCompletedPresenter = UnitCompletedPresenter(WeakReference(activity))
@@ -26,9 +27,9 @@ object UnitCompletedConfigurator {
                 getSectionNumber(activity),
                 getSectionName(activity),
                 getSectionImage(activity),
-                getSectionLessons(activity),
+                getSectionLessons(activity)
             ),
-            unitCompletedRouter,
+            unitCompletedRouter
         )
     }
 

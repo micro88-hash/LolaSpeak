@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.modules.unitcompleted.activity.UnitCompletedActiv
 import java.lang.ref.WeakReference
 
 class UnitCompletedRouter(
-    private val activity: WeakReference<UnitCompletedActivity>,
+    private val activity: WeakReference<UnitCompletedActivity>
 ) : UnitCompletedRouterInput {
 
     override fun close() {
