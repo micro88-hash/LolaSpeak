@@ -83,7 +83,7 @@ class TaskCompletedNotificationView @JvmOverloads constructor(
                 parent,
                 false,
             )
-            return ViewHolder(itemBinding, onRemove)
+            return ViewHolder(itemBinding)
         }
 
         override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -95,9 +95,8 @@ class TaskCompletedNotificationView @JvmOverloads constructor(
             holder.cancelTimer()
         }
 
-        class ViewHolder(
+        inner class ViewHolder(
             private val binding: TaskCompletedNotificationItemBinding,
-            private val onRemove: (FreeSpeakingTask) -> Unit,
         ) : RecyclerView.ViewHolder(binding.root) {
 
             private var timer: Handler? = null
@@ -107,8 +106,8 @@ class TaskCompletedNotificationView @JvmOverloads constructor(
                 itemView.alpha = 0f
                 itemView.animate().cancel()
                 itemView.animate().alpha(1f).setDuration(300L).withLayer().start()
-                itemView.setOnClickListener { view ->
-                    view.performHapticFeedback()
+                itemView.setOnClickListener {
+                    itemView.performHapticFeedback()
                     timer?.removeCallbacksAndMessages(null)
                     animateAndRemove(task)
                 }

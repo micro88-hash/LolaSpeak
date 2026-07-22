@@ -7,6 +7,6 @@ data class PuzzleTargetWordItem(
 ) {
     enum class State {
         NORMAL,
-        INCORRECT,
+        INCORRECT
     }
 }

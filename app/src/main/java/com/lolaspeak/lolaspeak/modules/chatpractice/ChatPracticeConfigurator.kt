@@ -21,18 +21,21 @@ import com.lolaspeak.lolaspeak.services.texttospeech.TextToSpeechService
 import java.lang.ref.WeakReference
 
 object ChatPracticeConfigurator {
+
     fun configure(activity: ChatPracticeActivity) {
         val chatPracticeRouter = ChatPracticeRouter(WeakReference(activity))
         val chatPracticePresenter = ChatPracticePresenter(WeakReference(activity))
         val application = activity.application as Application
+        val recognizer = Recognizer(activity, true)
+        val pronunciationService = PronunciationService(false)
         activity.configure(
             ChatPracticeInteractor(
                 chatPracticePresenter,
                 application.localStorage,
                 ChatPracticeNetworking(NetworkApi.INSTANCE.service),
                 EnglishLevelNetworking(NetworkApi.INSTANCE.service),
-                Recognizer(activity, true),
-                PronunciationService(false),
+                recognizer,
+                pronunciationService,
                 LinkingService(),
                 IntonationService(),
                 GrammarService(),

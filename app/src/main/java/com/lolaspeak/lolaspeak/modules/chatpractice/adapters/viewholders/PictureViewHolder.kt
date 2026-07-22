@@ -22,9 +22,9 @@ class PictureViewHolder(
     private var item: ChatMessageItem? = null
 
     init {
-        itemView.context?.let { context ->
+        if (itemView.context != null) {
             binding.continueButton.background =
-                BackgroundFactory.primaryButton(context)
+                BackgroundFactory.primaryButton(itemView.context)
         }
     }
 
@@ -33,30 +33,33 @@ class PictureViewHolder(
         Glide.with(binding.pictureImageView)
             .load(item.coverImage)
             .into(object : CustomTarget<Drawable>() {
-                override fun onResourceReady(resource: Drawable, transition: Transition<in Drawable>?) {
-                    val context = binding.pictureImageView.context ?: return
-                    val (width, height) = UIHelper.calculateSizeToFit(
-                        UIHelper.dip2px(context, resource.intrinsicWidth.toFloat()),
-                        UIHelper.dip2px(context, resource.intrinsicHeight.toFloat()),
-                        UIHelper.dip2px(context, 300f),
-                        UIHelper.dip2px(context, 425f),
-                    )
-                    binding.pictureImageView.layoutParams =
-                        binding.pictureImageView.layoutParams.apply {
-                            this.width = width
-                            this.height = height
-                        }
+                override fun onResourceReady(
+                    resource: Drawable,
+                    transition: Transition<in Drawable>?
+                ) {
+                    val context = binding.pictureImageView.context
+                    if (context != null) {
+                        val (width, height) = UIHelper.calculateSizeToFit(
+                            UIHelper.dip2px(context, resource.intrinsicWidth.toFloat()),
+                            UIHelper.dip2px(context, resource.intrinsicHeight.toFloat()),
+                            UIHelper.dip2px(context, 300f),
+                            UIHelper.dip2px(context, 425f),
+                        )
+                        val params = binding.pictureImageView.layoutParams
+                        params.width = width
+                        params.height = height
+                        binding.pictureImageView.layoutParams = params
+                    }
                     binding.pictureImageView.setImageDrawable(resource)
                 }
 
                 override fun onLoadCleared(placeholder: Drawable?) = Unit
             })
-        if (item.autoplay) {
-            binding.root.context?.let { context ->
-                binding.continueButton.layoutParams =
-                    binding.continueButton.layoutParams.apply {
-                        height = UIHelper.dip2px(context, 56f)
-                    }
+        if (this.item?.autoplay == true) {
+            if (binding.root.context != null) {
+                val params = binding.continueButton.layoutParams
+                params.height = UIHelper.dip2px(binding.root.context, 56f)
+                binding.continueButton.layoutParams = params
             }
             binding.continueButton.visibility = View.VISIBLE
         } else {
@@ -66,22 +69,16 @@ class PictureViewHolder(
             adapter.onMessagePlaybackCompleted(bindingAdapterPosition)
             binding.continueButton.visibility = View.INVISIBLE
             binding.continueButton.post {
-                animateContinueButtonCollapse()
-            }
-        }
-    }
-
-    private fun animateContinueButtonCollapse() {
-        ValueAnimator.ofInt(binding.continueButton.measuredHeight, 0)
-            .setDuration(200L)
-            .apply {
-                addUpdateListener { animator ->
-                    binding.continueButton.layoutParams =
-                        binding.continueButton.layoutParams.apply {
-                            height = animator.animatedValue as Int
-                        }
+                val animator = ValueAnimator.ofInt(
+                    binding.continueButton.measuredHeight,
+                    0,
+                ).setDuration(200L)
+                animator.addUpdateListener { valueAnimator ->
+                    val params = binding.continueButton.layoutParams
+                    params.height = valueAnimator.animatedValue as Int
+                    binding.continueButton.layoutParams = params
                 }
-                addListener(object : Animator.AnimatorListener {
+                animator.addListener(object : Animator.AnimatorListener {
                     override fun onAnimationStart(animation: Animator) = Unit
                     override fun onAnimationCancel(animation: Animator) = Unit
                     override fun onAnimationRepeat(animation: Animator) = Unit
@@ -89,8 +86,9 @@ class PictureViewHolder(
                         binding.continueButton.visibility = View.GONE
                     }
                 })
-                start()
+                animator.start()
             }
+        }
     }
 
     fun releaseResources() {

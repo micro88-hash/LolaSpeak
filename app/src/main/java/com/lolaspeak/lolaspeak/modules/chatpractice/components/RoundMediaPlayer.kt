@@ -9,14 +9,11 @@ import androidx.cardview.widget.CardView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import com.airbnb.lottie.LottieAnimationView
-import com.google.android.material.progressindicator.CircularProgressIndicator
+import com.airbnb.lottie.LottieDrawable
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.databinding.RoundMediaPlayerBinding
 import com.lolaspeak.lolaspeak.extensions.gone
 import com.lolaspeak.lolaspeak.extensions.isRtl
-import android.animation.ValueAnimator
-import com.airbnb.lottie.LottieDrawable
 import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.extensions.visible
 import com.lolaspeak.lolaspeak.helpers.UIHelper
@@ -53,20 +50,43 @@ class RoundMediaPlayer @JvmOverloads constructor(
                 onClickListener?.onClick(this)
             }
         }
-        binding.playerProgress.indicatorDirection =
-            if (resources.isRtl) CircularProgressIndicator.INDICATOR_DIRECTION_CLOCKWISE else 0
+        binding.playerProgress.indicatorDirection = if (resources.isRtl) 1 else 0
         binding.pauseOverlay.setOnClickListener {
             binding.pauseOverlay.performHapticFeedback()
             play()
         }
         binding.audioAnimation.setAnimation("ChatAudioWave.json")
-        binding.audioAnimation.repeatMode = ValueAnimator.RESTART
+        binding.audioAnimation.repeatMode = LottieDrawable.RESTART
         binding.audioAnimation.repeatCount = LottieDrawable.INFINITE
 
         if (!isInEditMode) {
             player = ExoPlayer.Builder(context).build().also { exoPlayer ->
                 exoPlayer.setVideoTextureView(binding.playerTextureView)
-                exoPlayer.addListener(createPlayerListener())
+                exoPlayer.addListener(object : Player.Listener {
+                    override fun onIsPlayingChanged(isPlaying: Boolean) {
+                        if (isPlaying) {
+                            if (currentMediaType == MediaType.VIDEO) {
+                                binding.coverImage.visibility = GONE
+                            }
+                            onPlayListener?.invoke()
+                            postDelayed({ getCurrentPlayerPosition() }, POLL_INTERVAL_MS)
+                        } else {
+                            onPauseListener?.invoke()
+                        }
+                    }
+
+                    override fun onPlaybackStateChanged(playbackState: Int) {
+                        if (playbackState != Player.STATE_ENDED) return
+                        binding.playerProgress.setProgress(10000, true)
+                        postDelayed({
+                            binding.audioAnimation.pauseAnimation()
+                            binding.audioAnimation.visibility = INVISIBLE
+                            binding.playerProgress.gone()
+                            binding.playerProgress.progress = 0
+                            post { onCompleteListener?.invoke() }
+                        }, 400L)
+                    }
+                })
             }
         }
     }
@@ -113,11 +133,9 @@ class RoundMediaPlayer @JvmOverloads constructor(
         binding.pauseOverlayBackground.visibility =
             if (mediaType == MediaType.AUDIO) GONE else VISIBLE
         val mediaItem = MediaItem.fromUri(Uri.parse(source))
-        player?.apply {
-            playWhenReady = false
-            setMediaItem(mediaItem)
-            prepare()
-        }
+        player?.playWhenReady = false
+        player?.setMediaItem(mediaItem)
+        player?.prepare()
     }
 
     fun isPlaying(): Boolean = player?.isPlaying == true
@@ -178,37 +196,9 @@ class RoundMediaPlayer @JvmOverloads constructor(
         postDelayed({ getCurrentPlayerPosition() }, POLL_INTERVAL_MS)
     }
 
-    private fun createPlayerListener(): Player.Listener {
-        return object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) {
-                if (isPlaying) {
-                    if (currentMediaType == MediaType.VIDEO) {
-                        binding.coverImage.visibility = GONE
-                    }
-                    onPlayListener?.invoke()
-                    postDelayed({ getCurrentPlayerPosition() }, POLL_INTERVAL_MS)
-                } else {
-                    onPauseListener?.invoke()
-                }
-            }
-
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState != Player.STATE_ENDED) return
-                binding.playerProgress.setProgress(10000, true)
-                postDelayed({
-                    binding.audioAnimation.pauseAnimation()
-                    binding.audioAnimation.visibility = INVISIBLE
-                    binding.playerProgress.gone()
-                    binding.playerProgress.progress = 0
-                    post { onCompleteListener?.invoke() }
-                }, 400L)
-            }
-        }
-    }
-
     enum class MediaType {
         AUDIO,
-        VIDEO,
+        VIDEO
     }
 
     companion object {

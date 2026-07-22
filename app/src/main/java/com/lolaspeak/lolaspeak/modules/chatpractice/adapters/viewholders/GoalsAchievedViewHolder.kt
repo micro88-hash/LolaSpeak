@@ -13,8 +13,9 @@ class GoalsAchievedViewHolder(
     private var item: ChatMessageItem? = null
 
     init {
-        itemView.context?.let { context ->
-            binding.itemDataContainer.background = BackgroundFactory.chatInfoItem(context)
+        if (itemView.context != null) {
+            binding.itemDataContainer.background =
+                BackgroundFactory.chatInfoItem(itemView.context)
         }
     }
 
@@ -22,7 +23,7 @@ class GoalsAchievedViewHolder(
         this.item = item
         binding.starsTextView.text =
             "⭐ ".repeat(maxOf(item.freeSpeakingCompletedTasksCount, 1)).trim()
-        if (item.autoplay) {
+        if (this.item?.autoplay == true) {
             binding.root.postDelayed({
                 adapter.onMessagePlaybackCompleted(bindingAdapterPosition)
             }, 500L)

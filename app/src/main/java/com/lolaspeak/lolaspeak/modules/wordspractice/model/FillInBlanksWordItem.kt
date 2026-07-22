@@ -10,6 +10,6 @@ data class FillInBlanksWordItem(
     enum class State {
         NORMAL,
         CORRECT,
-        INCORRECT,
+        INCORRECT
     }
 }

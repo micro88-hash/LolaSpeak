@@ -522,7 +522,7 @@ class SpeakItemViewHolder(
         INITIAL,
         RECOGNITION,
         PROCESSING,
-        READY,
+        READY
     }
 
 }

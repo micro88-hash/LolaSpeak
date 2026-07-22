@@ -8,7 +8,7 @@ import kotlin.random.Random
 
 data class NextPhraseItem(
     val id: Int,
-    val phraseId: Int,  // actual this mean Pronunciation Phrase id
+    val phraseId: Int,
     val text: String,
     val translation: String,
     val transcription: String,
@@ -20,16 +20,23 @@ data class NextPhraseItem(
     val maxMicrophoneDurationMillis: Int,
     val showFavorites: Boolean,
     val translationsEnabled: Boolean,
-    private val difficulty: ChatDifficulty,
+    private val difficulty: ChatDifficulty
 ) {
     val serviceTargetText: String
-        get() = if (contentType == ChatPhraseContentType.PRONUNCIATION) transcription else text
+        get() = if (contentType == ChatPhraseContentType.PRONUNCIATION) {
+            transcription
+        } else {
+            text
+        }
 
     fun calculatePhraseTimeout(phonemesPerSecond: Int): Long {
         if (maxMicrophoneDurationMillis != 0) {
             return maxMicrophoneDurationMillis.toLong()
         }
-        return (ceil(serviceTargetText.length.toDouble() / phonemesPerSecond) * 1000).toLong() + 2000
+        val seconds = ceil((serviceTargetText.length.toFloat() / phonemesPerSecond).toDouble())
+            .toFloat()
+            .toLong()
+        return seconds * 1000L + 2000L
     }
 
     fun calculateEndOfSpeechTimeout(endOfSpeechTimeout: Long): Long {
@@ -61,7 +68,11 @@ data class NextPhraseItem(
         id = chatPhrase.id,
         phraseId = chatPhrase.pronunciation.id,
         text = chatPhrase.content.textSource ?: "",
-        translation = if (translationsEnabled) chatPhrase.content.textLocalized ?: "" else "",
+        translation = if (translationsEnabled) {
+            chatPhrase.content.textLocalized ?: ""
+        } else {
+            ""
+        },
         transcription = chatPhrase.content.transcription?.cleaned ?: "",
         targetSymbols = chatPhrase.content.targetSymbols,
         audioSource = chatPhrase.content.audioSource ?: "",

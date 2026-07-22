@@ -27,20 +27,19 @@ class VideoLoopViewHolder(
     private var player: ExoPlayer? = null
 
     init {
-        itemView.context?.let { context ->
+        if (itemView.context != null) {
             binding.continueButton.background =
-                BackgroundFactory.primaryButton(context)
+                BackgroundFactory.primaryButton(itemView.context)
         }
     }
 
     override fun bind(item: ChatMessageItem) {
         this.item = item
         if (item.autoplay) {
-            binding.root.context?.let { context ->
-                binding.continueButton.layoutParams =
-                    binding.continueButton.layoutParams.apply {
-                        height = UIHelper.dip2px(context, 56f)
-                    }
+            if (binding.root.context != null) {
+                val params = binding.continueButton.layoutParams
+                params.height = UIHelper.dip2px(binding.root.context, 56f)
+                binding.continueButton.layoutParams = params
             }
             binding.continueButton.visibility = View.VISIBLE
         } else {
@@ -50,50 +49,16 @@ class VideoLoopViewHolder(
             adapter.onMessagePlaybackCompleted(bindingAdapterPosition)
             binding.continueButton.visibility = View.INVISIBLE
             binding.continueButton.post {
-                animateContinueButtonCollapse()
-            }
-        }
-        Glide.with(binding.coverImage)
-            .load(item.coverImage)
-            .into(object : CustomTarget<Drawable>() {
-                override fun onResourceReady(resource: Drawable, transition: Transition<in Drawable>?) {
-                    val context = binding.coverImage.context ?: return
-                    val (width, height) = UIHelper.calculateSizeToFit(
-                        UIHelper.dip2px(context, resource.intrinsicWidth.toFloat()),
-                        UIHelper.dip2px(context, resource.intrinsicHeight.toFloat()),
-                        UIHelper.dip2px(context, 300f),
-                        UIHelper.dip2px(context, 425f),
-                    )
-                    binding.coverImage.layoutParams =
-                        binding.coverImage.layoutParams.apply {
-                            this.width = width
-                            this.height = height
-                        }
-                    binding.coverImage.setImageDrawable(resource)
+                val animator = ValueAnimator.ofInt(
+                    binding.continueButton.measuredHeight,
+                    0,
+                ).setDuration(200L)
+                animator.addUpdateListener { valueAnimator ->
+                    val params = binding.continueButton.layoutParams
+                    params.height = valueAnimator.animatedValue as Int
+                    binding.continueButton.layoutParams = params
                 }
-
-                override fun onLoadCleared(placeholder: Drawable?) = Unit
-            })
-        binding.root.context?.let { context ->
-            player = ExoPlayer.Builder(context).build().apply {
-                repeatMode = Player.REPEAT_MODE_ONE
-                volume = 0f
-                setVideoTextureView(binding.videoTexture)
-            }
-        }
-    }
-
-    private fun animateContinueButtonCollapse() {
-        ValueAnimator.ofInt(binding.continueButton.measuredHeight, 0)
-            .setDuration(200L)
-            .apply {
-                addUpdateListener { animator ->
-                    binding.continueButton.layoutParams =
-                        binding.continueButton.layoutParams.apply {
-                            height = animator.animatedValue as Int
-                        }
-                }
-                addListener(object : Animator.AnimatorListener {
+                animator.addListener(object : Animator.AnimatorListener {
                     override fun onAnimationStart(animation: Animator) = Unit
                     override fun onAnimationCancel(animation: Animator) = Unit
                     override fun onAnimationRepeat(animation: Animator) = Unit
@@ -101,8 +66,41 @@ class VideoLoopViewHolder(
                         binding.continueButton.visibility = View.GONE
                     }
                 })
-                start()
+                animator.start()
             }
+        }
+        Glide.with(binding.coverImage)
+            .load(item.coverImage)
+            .into(object : CustomTarget<Drawable>() {
+                override fun onResourceReady(
+                    resource: Drawable,
+                    transition: Transition<in Drawable>?
+                ) {
+                    val context = binding.coverImage.context
+                    if (context != null) {
+                        val (width, height) = UIHelper.calculateSizeToFit(
+                            UIHelper.dip2px(context, resource.intrinsicWidth.toFloat()),
+                            UIHelper.dip2px(context, resource.intrinsicHeight.toFloat()),
+                            UIHelper.dip2px(context, 300f),
+                            UIHelper.dip2px(context, 425f),
+                        )
+                        val params = binding.coverImage.layoutParams
+                        params.width = width
+                        params.height = height
+                        binding.coverImage.layoutParams = params
+                    }
+                    binding.coverImage.setImageDrawable(resource)
+                }
+
+                override fun onLoadCleared(placeholder: Drawable?) = Unit
+            })
+        if (binding.root.context != null) {
+            val exoPlayer = ExoPlayer.Builder(binding.root.context).build()
+            player = exoPlayer
+            exoPlayer.repeatMode = Player.REPEAT_MODE_ONE
+            exoPlayer.volume = 0f
+            exoPlayer.setVideoTextureView(binding.videoTexture)
+        }
     }
 
     fun pauseVideo() {
@@ -115,11 +113,9 @@ class VideoLoopViewHolder(
     fun playVideo() {
         val currentItem = item ?: return
         val mediaItem = MediaItem.fromUri(Uri.parse(currentItem.videoSource))
-        player?.apply {
-            setMediaItem(mediaItem)
-            prepare()
-            play()
-        }
+        player?.setMediaItem(mediaItem)
+        player?.prepare()
+        player?.play()
     }
 
     fun releaseResources() {

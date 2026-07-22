@@ -2,6 +2,7 @@ package com.lolaspeak.lolaspeak.modules.chatpractice.services
 
 import com.danikula.videocache.HttpProxyCacheServer
 import com.lolaspeak.lolaspeak.extensions.cacheUrlAsync
+import com.lolaspeak.lolaspeak.extensions.cleaned
 import com.lolaspeak.lolaspeak.extensions.getRecognizedWordsIndices
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.ChatMessageItem
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.ChatPhraseContentType
@@ -43,7 +44,7 @@ class ChatDataService(
     private val isFreeSpeaking: Boolean,
     private val isUserGenerated: Boolean,
     private val chatId: Int,
-    private var showAudioOnly: Boolean,
+    private var showAudioOnly: Boolean
 ) {
     private var partnerMessageTheme = PartnerMessageTheme.DEFAULT
     private var freeSpeakingPartnerImage = ""
@@ -68,13 +69,9 @@ class ChatDataService(
         partnerMessageTheme = PartnerMessageTheme.parse(chatDetails.theme)
 
         val userPhrases = chatDetails.phrases.filter { it.isUserPhrase }
-        val urls = userPhrases.flatMap { phrase ->
-            buildList {
-                phrase.progress?.audioSource?.let { add(it) }
-                phrase.progress?.videoSource?.let { add(it) }
-            }
-        }
-        precacheUsersMediaData(urls)
+        val audioUrls = userPhrases.mapNotNull { it.progress?.audioSource }
+        val videoUrls = userPhrases.mapNotNull { it.progress?.videoSource }
+        precacheUsersMediaData(audioUrls + videoUrls)
 
         val messages = chatDetails.phrases.map { phrase ->
             val message = ChatMessageItem(
@@ -117,14 +114,9 @@ class ChatDataService(
                 val textSource = phrase.content.textSource
                 message.recognizedIndices = textSource?.getRecognizedWordsIndices(
                     phrase.progress?.recognizedText ?: "",
-                )
-                    ?: emptyList()
+                ) ?: emptyList()
                 if (message.contentType == ChatPhraseContentType.PRONUNCIATION) {
-                    val rawTranscription = phrase.content.transcription
-                    val transcription =
-                        rawTranscription?.trim()?.replace("ˈ", "")?.replace("ˌ", "")?.replace("(", "")
-                            ?.replace(")", "")?.replace(Regex("\\s{2,}"), " ")
-                            ?: ""
+                    val transcription = phrase.content.transcription?.cleaned ?: ""
                     val phonemesProbabilities = phrase.progress?.phonemesProbabilities ?: emptyList()
                     message.pronunciationResult = PronunciationServiceType.processRecognitionResult(
                         transcription,
@@ -182,11 +174,9 @@ class ChatDataService(
         freeSpeakingPartnerVoice = chatDetails.voiceType ?: ""
 
         val userPhrases = chatDetails.messages.filter { it.isUserPhrase }
-        val urls = buildList {
-            userPhrases.mapNotNull { it.audio }.forEach { add(it) }
-            userPhrases.mapNotNull { it.video }.forEach { add(it) }
-        }
-        precacheUsersMediaData(urls)
+        val audioUrls = userPhrases.mapNotNull { it.audio }
+        val videoUrls = userPhrases.mapNotNull { it.video }
+        precacheUsersMediaData(audioUrls + videoUrls)
 
         val messages = mutableListOf<ChatMessageItem>()
         for (freeSpeakingMessage in chatDetails.messages) {
@@ -293,7 +283,7 @@ class ChatDataService(
         recognizedText: String,
         recognizedIndices: List<WordIndex>,
         processedRecognitionResult: ProcessedPronunciationResult,
-        grammarResult: GrammarResult,
+        grammarResult: GrammarResult?,
         quality: Float,
     ): ChatMessageItem {
         val displayText = if (isFreeSpeaking || chatDifficulty == ChatDifficulty.GUIDED_SPEAKING) {
@@ -364,17 +354,8 @@ class ChatDataService(
 
         return ChatProgressResponse(
             chatQuality = response.chatQuality ?: 0f,
-            currentFreeSpeakingTaskCompleted = false,
-            freeSpeakingAvailable = false,
-            freeSpeakingCompleted = false,
-            freeSpeakingCompletedTasks = 0,
-            freeSpeakingLevel = "",
-            freeSpeakingNativeness = 0f,
-            freeSpeakingTask = FreeSpeakingTask("", ""),
-            freeSpeakingTotalTasks = 0,
-            freeSpeakingWordsSpoken = 0,
-            messages = messages,
             nextPhrase = nextPhrase,
+            messages = messages,
         )
     }
 
@@ -450,7 +431,7 @@ class ChatDataService(
             freeSpeakingWordsSpoken = response.wordsSpoken ?: 0,
             freeSpeakingAvailable = response.available ?: true,
             freeSpeakingNativeness = response.nativeness ?: 0f,
-            freeSpeakingLevel = response.averageLevel ?: "A1",
+            freeSpeakingLevel = response.averageLevel ?: "A1"
         )
     }
 
@@ -486,10 +467,11 @@ class ChatDataService(
 
     private suspend fun precacheUsersMediaData(urls: List<String>) {
         for (url in urls) {
-            if (url.isEmpty() || proxy.isCached(url)) continue
-            coroutineScope {
-                launch(Dispatchers.IO) {
-                    proxy.cacheUrlAsync(url)
+            if (url.isNotEmpty() && !proxy.isCached(url)) {
+                coroutineScope {
+                    launch(Dispatchers.IO) {
+                        proxy.cacheUrlAsync(url)
+                    }
                 }
             }
         }
@@ -539,7 +521,7 @@ class ChatDataService(
 
     private companion object {
         private const val FREE_SPEAKING_PARTNER_NAME = "Free Speaking"
-        private val freeSpeakingHints = linkedMapOf<FreeSpeakingHintRequest, String>()
-        private val freeSpeakingTranslations = linkedMapOf<String, String>()
+        private val freeSpeakingHints = LinkedHashMap<FreeSpeakingHintRequest, String>()
+        private val freeSpeakingTranslations = LinkedHashMap<String, String>()
     }
 }

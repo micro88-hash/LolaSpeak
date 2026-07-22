@@ -35,15 +35,15 @@ class ChatPracticeRouter(
         quality: Int,
         chatId: Int,
         challengeId: Int?,
-        showGuidedSpeakingButton: Boolean,
+        showGuidedSpeakingButton: Boolean
     ) {
         activity.get()?.let { chatPracticeActivity ->
             val intent = Intent(chatPracticeActivity, ReadingChatRewardActivity::class.java)
-            intent.putExtra("QUALITY_EXTRA", quality)
-            intent.putExtra("CHAT_ID_EXTRA", chatId)
-            intent.putExtra("CHALLENGE_ID_EXTRA", showGuidedSpeakingButton)
+            intent.putExtra(ReadingChatRewardActivity.QUALITY_EXTRA, quality)
+            intent.putExtra(ReadingChatRewardActivity.CHAT_ID_EXTRA, chatId)
+            intent.putExtra(ReadingChatRewardActivity.CHALLENGE_ID_EXTRA, showGuidedSpeakingButton)
             if (challengeId != null) {
-                intent.putExtra("CHALLENGE_ID_EXTRA", challengeId)
+                intent.putExtra(ReadingChatRewardActivity.CHALLENGE_ID_EXTRA, challengeId)
             }
             launcher.launch(intent)
         }
@@ -57,11 +57,11 @@ class ChatPracticeRouter(
         wordsSpoken: Int,
         nativeness: Int,
         level: String,
-        available: Boolean,
+        available: Boolean
     ) {
         activity.get()?.let { chatPracticeActivity ->
             val intent = Intent(chatPracticeActivity, FreeSpeakingRewardActivity::class.java)
-            intent.putExtra("SCORE_EXTRA", score)
+            intent.putExtra(FreeSpeakingRewardActivity.SCORE_EXTRA, score)
             intent.putExtra(FreeSpeakingRewardActivity.TOTAL_TASKS_EXTRA, totalTasks)
             intent.putExtra(FreeSpeakingRewardActivity.COMPLETED_TASKS_EXTRA, completedTasks)
             intent.putExtra(FreeSpeakingRewardActivity.WORDS_SPOKEN_EXTRA, wordsSpoken)
@@ -77,11 +77,11 @@ class ChatPracticeRouter(
         score: Int,
         phrasesCount: Int,
         correctMeaning: Int,
-        correctGrammar: Int,
+        correctGrammar: Int
     ) {
         activity.get()?.let { chatPracticeActivity ->
             val intent = Intent(chatPracticeActivity, GuidedSpeakingRewardActivity::class.java)
-            intent.putExtra("SCORE_EXTRA", score)
+            intent.putExtra(GuidedSpeakingRewardActivity.SCORE_EXTRA, score)
             intent.putExtra(GuidedSpeakingRewardActivity.PHRASES_COUNT_EXTRA, phrasesCount)
             intent.putExtra(GuidedSpeakingRewardActivity.CORRECT_MEANING_EXTRA, correctMeaning)
             intent.putExtra(GuidedSpeakingRewardActivity.CORRECT_GRAMMAR_EXTRA, correctGrammar)
@@ -111,8 +111,8 @@ class ChatPracticeRouter(
     override fun openWatchVideo(watchVideoId: Int, showFavorites: Boolean) {
         activity.get()?.let { chatPracticeActivity ->
             val intent = Intent(chatPracticeActivity, TipsActivity::class.java)
-            intent.putExtra("TIP_ID_EXTRA", watchVideoId)
-            intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.CHATS)
+            intent.putExtra(TipsActivity.TIP_ID_EXTRA, watchVideoId)
+            intent.putExtra(TipsActivity.ACTIVITY_SOURCE_EXTRA, Source.CHATS)
             intent.putExtra(TipsActivity.TIPS_SOURCE_EXTRA, TipsSource.WATCH_VIDEO)
             intent.putExtra(TipsActivity.SHOW_FAVORITES_EXTRA, showFavorites)
             chatPracticeActivity.startActivity(intent)
@@ -127,19 +127,19 @@ class ChatPracticeRouter(
         topicId: Int,
         speakerName: String,
         wordsCollectionKind: WordsCollectionKind,
-        wordsUserPackId: Int,
+        wordsUserPackId: Int
     ) {
         activity.get()?.let { chatPracticeActivity ->
             val intent = Intent(chatPracticeActivity, FavoritesAddActivity::class.java)
-            intent.putExtra("PHRASE_ID_EXTRA", phraseId)
-            intent.putExtra("PHRASE_TEXT_EXTRA", phraseText)
+            intent.putExtra(FavoritesAddActivity.PHRASE_ID_EXTRA, phraseId)
+            intent.putExtra(FavoritesAddActivity.PHRASE_TEXT_EXTRA, phraseText)
             intent.putExtra(FavoritesAddActivity.PHRASE_TRANSLATION_EXTRA, translation)
             intent.putExtra(FavoritesAddActivity.ENGLISH_LEVEL_EXTRA, chatDifficulty)
             intent.putExtra(FavoritesAddActivity.WORDS_ADDED_SOURCE_EXTRA, FavoritesWordsAddedSource.CHAT)
             intent.putExtra(FavoritesAddActivity.TOPIC_ID_EXTRA, topicId)
             intent.putExtra(FavoritesAddActivity.SPEAKER_NAME_EXTRA, speakerName)
-            intent.putExtra("WORDS_COLLECTION_KIND_EXTRA", wordsCollectionKind)
-            intent.putExtra("WORDS_USER_PACK_ID_EXTRA", wordsUserPackId)
+            intent.putExtra(FavoritesAddActivity.WORDS_COLLECTION_KIND_EXTRA, wordsCollectionKind)
+            intent.putExtra(FavoritesAddActivity.WORDS_USER_PACK_ID_EXTRA, wordsUserPackId)
             chatPracticeActivity.startActivity(intent)
         }
     }
@@ -148,11 +148,11 @@ class ChatPracticeRouter(
         recognizedText: String,
         correctedText: String,
         mistakeIndices: List<WordIndex>,
-        improvedIndices: List<WordIndex>,
+        improvedIndices: List<WordIndex>
     ) {
         activity.get()?.let { chatPracticeActivity ->
             val intent = Intent(chatPracticeActivity, GrammarDetailsActivity::class.java)
-            intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.CHATS)
+            intent.putExtra(GrammarDetailsActivity.ACTIVITY_SOURCE_EXTRA, Source.CHATS)
             intent.putExtra(GrammarDetailsActivity.RECOGNIZED_TEXT_EXTRA, recognizedText)
             intent.putExtra(GrammarDetailsActivity.TARGET_TEXT_EXTRA, correctedText)
             intent.putParcelableArrayListExtra(
@@ -170,7 +170,7 @@ class ChatPracticeRouter(
     override fun openWordsCollectionSelector(launcher: ActivityResultLauncher<Intent>) {
         activity.get()?.let { chatPracticeActivity ->
             val intent = Intent(chatPracticeActivity, WordsCollectionListActivity::class.java)
-            intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.CHATS)
+            intent.putExtra(WordsCollectionListActivity.ACTIVITY_SOURCE_EXTRA, Source.CHATS)
             launcher.launch(intent)
         }
     }
