@@ -1,7 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.streakaward.interactor
 
-
-
 interface StreakAwardInteractorInput {
 
     fun close(): Unit

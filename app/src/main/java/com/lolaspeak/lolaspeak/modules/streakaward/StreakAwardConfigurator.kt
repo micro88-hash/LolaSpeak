@@ -9,6 +9,7 @@ import com.lolaspeak.lolaspeak.networking.model.streak.StreaksReachedGoal
 import java.lang.ref.WeakReference
 
 object StreakAwardConfigurator {
+
     fun configure(activity: StreakAwardActivity) {
         val streakAwardRouter = StreakAwardRouter(WeakReference(activity))
         val streakAwardPresenter = StreakAwardPresenter(WeakReference(activity))
@@ -17,9 +18,9 @@ object StreakAwardConfigurator {
             StreakAwardInteractor(
                 streakAwardPresenter,
                 application.mixpanelAnalytics,
-                getStreakGoal(activity),
+                getStreakGoal(activity)
             ),
-            streakAwardRouter,
+            streakAwardRouter
         )
     }
 
