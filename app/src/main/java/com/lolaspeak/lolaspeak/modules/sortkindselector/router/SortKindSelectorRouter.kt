@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.sortkindselector.fragment.SortKindSelecto
 import java.lang.ref.WeakReference
 
 class SortKindSelectorRouter(
-    private val fragment: WeakReference<SortKindSelectorFragment>,
+    private val fragment: WeakReference<SortKindSelectorFragment>
 ) : SortKindSelectorRouterInput {
 
     override fun close() {

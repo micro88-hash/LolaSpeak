@@ -22,20 +22,20 @@ class SortKindSelectorFragment : EdgeToEdgeBottomSheetDialogFragment(), SortKind
 
     private lateinit var interactor: SortKindSelectorInteractorInput
     private lateinit var router: SortKindSelectorRouterInput
-    private lateinit var sortKindItemAdapter: SortKindItemAdapter
     private var _binding: FragmentSortKindSelectorBinding? = null
     private val binding get() = _binding!!
+    private lateinit var sortKindItemAdapter: SortKindItemAdapter
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return super.onCreateDialog(savedInstanceState).apply {
-            context?.setTheme(R.style.BottomSheetDialogTheme)
-        }
+        val dialog = super.onCreateDialog(savedInstanceState)
+        dialog.context.setTheme(R.style.BottomSheetDialogTheme)
+        return dialog
     }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
         _binding = FragmentSortKindSelectorBinding.inflate(inflater, container, false)
         return binding.root
@@ -48,12 +48,10 @@ class SortKindSelectorFragment : EdgeToEdgeBottomSheetDialogFragment(), SortKind
         interactor.initialize()
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
-
-    fun configure(interactor: SortKindSelectorInteractorInput, router: SortKindSelectorRouterInput) {
+    fun configure(
+        interactor: SortKindSelectorInteractorInput,
+        router: SortKindSelectorRouterInput
+    ) {
         this.interactor = interactor
         this.router = router
     }
@@ -61,8 +59,8 @@ class SortKindSelectorFragment : EdgeToEdgeBottomSheetDialogFragment(), SortKind
     private fun configureView() {
         binding.sortKindRecyclerView.layoutManager = LinearLayoutManager(context)
         binding.sortKindRecyclerView.itemAnimator = null
-        sortKindItemAdapter = SortKindItemAdapter { kind ->
-            interactor.selectSortKind(kind)
+        sortKindItemAdapter = SortKindItemAdapter { sortKind ->
+            interactor.selectSortKind(sortKind)
         }
         binding.sortKindRecyclerView.adapter = sortKindItemAdapter
     }
@@ -76,7 +74,15 @@ class SortKindSelectorFragment : EdgeToEdgeBottomSheetDialogFragment(), SortKind
     }
 
     override fun displaySortKindResult(kind: SortKind) {
-        setFragmentResult(SORT_RESULT_KEY, bundleOf(SELECTED_SORT_KIND_PARAM to kind))
+        setFragmentResult(
+            SORT_RESULT_KEY,
+            bundleOf(SELECTED_SORT_KIND_PARAM to kind)
+        )
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
     companion object {
@@ -85,11 +91,12 @@ class SortKindSelectorFragment : EdgeToEdgeBottomSheetDialogFragment(), SortKind
         const val SELECTED_SORT_KIND_PARAM = "SELECTED_SORT_KIND_PARAM"
         const val SORT_RESULT_KEY = "SORT_RESULT_KEY"
 
-        @JvmStatic
         fun newInstance(sortKinds: List<SortKindItem>): SortKindSelectorFragment {
-            return SortKindSelectorFragment().apply {
-                arguments = bundleOf(SORT_KINDS_PARAM to ArrayList(sortKinds))
-            }
+            val fragment = SortKindSelectorFragment()
+            val args = Bundle()
+            args.putParcelableArrayList(SORT_KINDS_PARAM, ArrayList(sortKinds))
+            fragment.arguments = args
+            return fragment
         }
     }
 }

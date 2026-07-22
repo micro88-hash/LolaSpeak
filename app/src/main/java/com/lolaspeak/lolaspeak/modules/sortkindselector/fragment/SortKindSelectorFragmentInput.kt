@@ -6,6 +6,6 @@ import com.lolaspeak.lolaspeak.modules.sortkindselector.model.SortKindItem
 interface SortKindSelectorFragmentInput {
 
     fun close(): Unit
-    fun displaySortKindResult(kind: SortKind): Unit
     fun displaySortKinds(items: List<SortKindItem>): Unit
+    fun displaySortKindResult(kind: SortKind): Unit
 }

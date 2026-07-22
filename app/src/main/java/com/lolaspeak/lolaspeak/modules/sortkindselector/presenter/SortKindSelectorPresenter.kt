@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.modules.sortkindselector.model.SortKindItem
 import java.lang.ref.WeakReference
 
 class SortKindSelectorPresenter(
-    private val fragment: WeakReference<SortKindSelectorFragmentInput>,
+    private val fragment: WeakReference<SortKindSelectorFragmentInput>
 ) : SortKindSelectorPresenterInput {
 
     override fun close() {
@@ -20,5 +20,4 @@ class SortKindSelectorPresenter(
     override fun presentSortKindResult(kind: SortKind) {
         fragment.get()?.displaySortKindResult(kind)
     }
-
 }
