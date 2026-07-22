@@ -23,7 +23,7 @@ class GetStartedInteractor(
     private val paywallService: PaywallServiceInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val internalAnalytics: InternalAnalyticsInput,
-    private val internalAnalyticsV2: InternalAnalyticsV2Input,
+    private val internalAnalyticsV2: InternalAnalyticsV2Input
 ) : GetStartedInteractorInput, CoroutineScope by MainScope() {
 
     private val paywallFetched = AtomicBoolean(false)
@@ -32,23 +32,27 @@ class GetStartedInteractor(
     override fun initialize() {
         launch(Dispatchers.IO) {
             mixpanelAnalytics.GET_STARTED_VIEW()
-            val paywallDeferred = async { paywallService.fetchCurrentPaywallInfo() }
-            val firstLaunchDeferred = async { internalAnalytics.eventFirstLaunch() }
-            paywallDeferred.await()
-            val firstLaunchEventResult = firstLaunchDeferred.await()
+            val currentPaywallInfoDeferred = async {
+                paywallService.fetchCurrentPaywallInfo()
+            }
+            val firstLaunchEventResultDeferred = async {
+                internalAnalytics.eventFirstLaunch()
+            }
+            currentPaywallInfoDeferred.await()
+            val firstLaunchEventResult = firstLaunchEventResultDeferred.await()
             paywallFetched.set(true)
             if (videoIsReady.get()) {
                 withContext(Dispatchers.Main) {
                     presenter.presentLoaderState(false)
                 }
             }
-            firstLaunchEventResult?.let { result ->
+            firstLaunchEventResult?.let {
                 internalAnalyticsV2.firstLaunchEventProblem(
-                    result.error,
-                    result.errorMessage.orEmpty(),
-                    result.eventVersion ?: 0,
-                    result.totalCores ?: 0,
-                    result.screenDiagInch ?: 0f,
+                    it.error,
+                    it.errorMessage,
+                    it.eventVersion,
+                    it.totalCores,
+                    it.screenDiagInch
                 )
             }
             var instanceId: String? = null
@@ -57,7 +61,7 @@ class GetStartedInteractor(
             } catch (_: Exception) {
             }
             internalAnalytics.setInstanceId(instanceId)
-            internalAnalyticsV2.firstLaunch(instanceId.orEmpty())
+            internalAnalyticsV2.firstLaunch(instanceId)
         }
     }
 
@@ -69,12 +73,10 @@ class GetStartedInteractor(
     }
 
     override fun requestOnboardingStart() {
-        val paywallInfo = paywallService.getCurrentPaywallInfo()
-        val isSubscribed = paywallInfo?.isSubscribed == true
-        val freeTrial = paywallInfo?.annualFreeTrial
-        val isAvailable = freeTrial?.isAvailable == true
-        val days = freeTrial?.days ?: 0
-        presenter.presentShortOnboardingActivity(isSubscribed, isAvailable, days)
+        val isSubscribed = paywallService.getCurrentPaywallInfo()?.isSubscribed ?: false
+        val freeTrialAvailable = paywallService.getCurrentPaywallInfo()?.annualFreeTrial?.isAvailable ?: false
+        val freeTrialDays = paywallService.getCurrentPaywallInfo()?.annualFreeTrial?.days ?: 0
+        presenter.presentShortOnboardingActivity(isSubscribed, freeTrialAvailable, freeTrialDays)
     }
 
     override fun requestUserLoginModal() {

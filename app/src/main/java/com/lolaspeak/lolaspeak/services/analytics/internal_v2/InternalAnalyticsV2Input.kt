@@ -16,8 +16,14 @@ interface InternalAnalyticsV2Input {
     suspend fun episodeStart(i: Int, z: Boolean, str: String, z2: Boolean): Any
     suspend fun faqListOpen(): Any
     suspend fun faqTopicOpen(i: Int): Any
-    suspend fun firstLaunch(str: String): Any
-    suspend fun firstLaunchEventProblem(z: Boolean, str: String, num: Int, num2: Int, f: Float): Any
+    suspend fun firstLaunch(instanceId: String?): Any
+    suspend fun firstLaunchEventProblem(
+        error: Boolean,
+        errorMessage: String?,
+        eventVersion: Int?,
+        totalCores: Int?,
+        screenDiagInch: Float?
+    ): Any
     suspend fun freeSpeakingChatClose(str: String, f: Float): Any
     suspend fun freeSpeakingChatFinish(str: String, f: Float): Any
     suspend fun freeSpeakingChatStart(i: Int, str: String, z: Boolean): Any

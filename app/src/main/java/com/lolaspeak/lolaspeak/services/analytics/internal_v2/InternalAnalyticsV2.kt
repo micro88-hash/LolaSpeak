@@ -294,26 +294,26 @@ class InternalAnalyticsV2(
         sendEvent(EventKind.WORDS_FINISH, WordsFinishProperties(practiceSessionId, quality, wordsLearnedIds))
     }
 
-    override suspend fun firstLaunch(instanceId: String) {
+    override suspend fun firstLaunch(instanceId: String?) {
         sendEvent(EventKind.FIRST_LAUNCH, FirstLaunchProperties(instanceId))
     }
 
     override suspend fun firstLaunchEventProblem(
         error: Boolean,
-        errorMessage: String,
-        eventVersion: Int,
-        totalCores: Int,
-        screenDiagInch: Float,
+        errorMessage: String?,
+        eventVersion: Int?,
+        totalCores: Int?,
+        screenDiagInch: Float?
     ) {
         sendEvent(
             EventKind.ANDROID_FIRST_LAUNCH_EVENT_PROBLEM,
             FirstLaunchEventProblemProperties(
-                error = error,
-                errorMessage = errorMessage,
-                eventVersion = eventVersion,
-                totalCores = totalCores,
-                screenDiagInch = screenDiagInch,
-            ),
+                error,
+                errorMessage,
+                eventVersion,
+                totalCores,
+                screenDiagInch
+            )
         )
     }
 

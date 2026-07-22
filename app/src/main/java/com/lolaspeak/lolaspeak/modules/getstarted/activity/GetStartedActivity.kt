@@ -3,13 +3,12 @@ package com.lolaspeak.lolaspeak.modules.getstarted.activity
 import android.net.Uri
 import android.os.Bundle
 import android.view.SurfaceView
-import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.core.view.isVisible
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
-import com.google.android.material.tabs.TabLayout
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.databinding.ActivityGetStartedBinding
@@ -65,21 +64,22 @@ class GetStartedActivity : LocalizedActivity(), GetStartedActivityInput {
             listOf(
                 R.drawable.average_app_rating,
                 R.drawable.amount_of_app_users,
-                R.drawable.amount_of_app_ratings,
-            ),
+                R.drawable.amount_of_app_ratings
+            )
         )
         binding.achievementsPager.currentItem = 1
         binding.achievementsPageIndicator.setupWithViewPager(binding.achievementsPager)
         val tabCount = binding.achievementsPageIndicator.tabCount - 1
         for (i in 1 until tabCount) {
             val size = UIHelper.dip2px(this, 8f)
-            val imageView = ImageView(this).apply {
-                layoutParams = ViewGroup.LayoutParams(size, size)
-                setImageResource(R.drawable.tab_selector)
-            }
+            val imageView = ImageView(this)
+            imageView.layoutParams = ViewGroup.LayoutParams(size, size)
+            imageView.setImageResource(R.drawable.tab_selector)
             binding.achievementsPageIndicator.getTabAt(i)?.customView = imageView
         }
-        binding.achievementsPageIndicator.touchables.forEach { it.isClickable = false }
+        for (touchable in binding.achievementsPageIndicator.touchables) {
+            touchable.isClickable = false
+        }
     }
 
     private fun setupVideoPlayer(surfaceView: SurfaceView, videoResource: Int) {
@@ -87,27 +87,26 @@ class GetStartedActivity : LocalizedActivity(), GetStartedActivityInput {
             Uri.Builder()
                 .scheme("android.resource")
                 .path(videoResource.toString())
-                .build(),
+                .build()
         )
-        videoPlayer = ExoPlayer.Builder(this).build().apply {
-            setVideoSurfaceView(surfaceView)
-            repeatMode = Player.REPEAT_MODE_ONE
-            volume = 0f
-            addListener(object : Player.Listener {
-                override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    if (isPlaying) {
-                        interactor.onVideoIsPlaying()
-                    }
+        videoPlayer = ExoPlayer.Builder(this).build()
+        videoPlayer?.setVideoSurfaceView(surfaceView)
+        videoPlayer?.repeatMode = Player.REPEAT_MODE_ONE
+        videoPlayer?.volume = 0f
+        videoPlayer?.addListener(object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (isPlaying) {
+                    interactor.onVideoIsPlaying()
                 }
-            })
-            setMediaItem(mediaItem)
-            prepare()
-            play()
-        }
+            }
+        })
+        videoPlayer?.setMediaItem(mediaItem)
+        videoPlayer?.prepare()
+        videoPlayer?.play()
     }
 
     override fun displayLoaderState(visible: Boolean) {
-        binding.loader.visibility = if (visible) View.VISIBLE else View.GONE
+        binding.loader.isVisible = visible
     }
 
     override fun displayLanguagesActivity() {
@@ -121,7 +120,7 @@ class GetStartedActivity : LocalizedActivity(), GetStartedActivityInput {
     override fun displayShortOnboardingActivity(
         isSubscribed: Boolean,
         freeTrialAvailable: Boolean,
-        freeTrialDays: Int,
+        freeTrialDays: Int
     ) {
         router.openShortOnboardingActivity(isSubscribed, freeTrialAvailable, freeTrialDays)
     }
