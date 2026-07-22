@@ -5,23 +5,22 @@ import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingByTopicsRespon
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingProgramResponse
 
 class FreeSpeakingNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: NetworkApiService
 ) : FreeSpeakingNetworkingInput {
 
     override suspend fun getFreeSpeakingByTopics(): FreeSpeakingByTopicsResponse? {
-        return (try {
+        return try {
             apiService.getFreeSpeakingByTopics()
         } catch (e: Exception) {
             null
-        })
+        }
     }
 
     override suspend fun getFreeSpeakingProgram(): FreeSpeakingProgramResponse? {
-        return (try {
+        return try {
             apiService.getFreeSpeakingProgram()
         } catch (e: Exception) {
             null
-        })
+        }
     }
-
 }

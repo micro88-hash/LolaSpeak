@@ -14,40 +14,42 @@ import com.lolaspeak.lolaspeak.modules.freespeaking.model.FreeSpeakingCategoryIt
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 
 class FreeSpeakingCategoryItemAdapter(
-    private val onItemClicked: (FreeSpeakingCategoryItem) -> Unit,
+    private val onItemClicked: (FreeSpeakingCategoryItem) -> Unit
 ) : ListAdapter<FreeSpeakingCategoryItem, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
-
-    override fun getItemViewType(position: Int): Int {
-        return if (currentList[position].isMyTopicsItem) ITEM_TYPE_MY_TOPICS else ITEM_TYPE_CATEGORY
-    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
-        return when (viewType) {
-            ITEM_TYPE_MY_TOPICS -> FreeSpeakingMyTopicsItemViewHolder(
-                FreeSpeakingMyTopicsItemBinding.inflate(inflater, parent, false),
+        return if (viewType == ITEM_TYPE_MY_TOPICS) {
+            FreeSpeakingMyTopicsItemViewHolder(
+                FreeSpeakingMyTopicsItemBinding.inflate(inflater, parent, false)
             )
-            else -> FreeSpeakingCategoryItemViewHolder(
-                FreeSpeakingCategoryItemBinding.inflate(inflater, parent, false),
+        } else {
+            FreeSpeakingCategoryItemViewHolder(
+                FreeSpeakingCategoryItemBinding.inflate(inflater, parent, false)
             )
         }
+    }
+
+    override fun getItemViewType(position: Int): Int {
+        return if (!currentList[position].isMyTopicsItem) ITEM_TYPE_CATEGORY else ITEM_TYPE_MY_TOPICS
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = getItem(position)
-        when (holder) {
-            is FreeSpeakingMyTopicsItemViewHolder -> holder.bind(item)
-            is FreeSpeakingCategoryItemViewHolder -> holder.bind(item)
+        if (holder is FreeSpeakingMyTopicsItemViewHolder) {
+            holder.bind(item)
+        } else if (holder is FreeSpeakingCategoryItemViewHolder) {
+            holder.bind(item)
         }
     }
 
     private inner class FreeSpeakingMyTopicsItemViewHolder(
-        private val binding: FreeSpeakingMyTopicsItemBinding,
+        private val binding: FreeSpeakingMyTopicsItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
-            itemView.context?.let { context ->
-                itemView.background = BackgroundFactory.highlightedButton(context)
+            if (itemView.context != null) {
+                itemView.background = BackgroundFactory.highlightedButton(itemView.context)
             }
         }
 
@@ -58,14 +60,14 @@ class FreeSpeakingCategoryItemAdapter(
     }
 
     private inner class FreeSpeakingCategoryItemViewHolder(
-        private val binding: FreeSpeakingCategoryItemBinding,
+        private val binding: FreeSpeakingCategoryItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
-            itemView.context?.let { context ->
-                itemView.background = BackgroundFactory.secondaryButton(context)
+            if (itemView.context != null) {
+                itemView.background = BackgroundFactory.secondaryButton(itemView.context)
                 binding.progressBackgroundView.background =
-                    BackgroundFactory.normalTextInput(context, 6f, 1f)
+                    BackgroundFactory.normalTextInput(itemView.context, 6f, 1f)
             }
         }
 
@@ -74,40 +76,43 @@ class FreeSpeakingCategoryItemAdapter(
             DownloadImageTask(binding.categoryImage).execute(item.image, null)
             alignItemAccordingToPosition(itemView, bindingAdapterPosition)
             binding.categoryName.text = item.name
-            val progress = (item.completedTopics.toFloat() / item.totalTopics) * 100f
-            binding.categoryProgress.setProgress(progress, 0L, null)
+            binding.categoryProgress.setProgress(
+                (item.completedTopics.toFloat() / item.totalTopics) * 100f,
+                0L,
+                null
+            )
         }
-    }
-
-    private fun alignItemAccordingToPosition(itemView: View, position: Int) {
-        val context = itemView.context ?: return
-        val outerMargin = UIHelper.dip2px(context, 24f)
-        val innerMargin = UIHelper.dip2px(context, 8f)
-        val params = itemView.layoutParams as ViewGroup.MarginLayoutParams
-        if (position % 2 == 0) {
-            params.marginStart = outerMargin
-            params.marginEnd = innerMargin
-        } else {
-            params.marginEnd = outerMargin
-            params.marginStart = innerMargin
-        }
-        itemView.layoutParams = params
     }
 
     private class ItemDiffCallBack : DiffUtil.ItemCallback<FreeSpeakingCategoryItem>() {
         override fun areItemsTheSame(
             oldItem: FreeSpeakingCategoryItem,
-            newItem: FreeSpeakingCategoryItem,
+            newItem: FreeSpeakingCategoryItem
         ): Boolean = oldItem.id == newItem.id
 
         override fun areContentsTheSame(
             oldItem: FreeSpeakingCategoryItem,
-            newItem: FreeSpeakingCategoryItem,
+            newItem: FreeSpeakingCategoryItem
         ): Boolean = oldItem == newItem
     }
 
     companion object {
         const val ITEM_TYPE_MY_TOPICS = 0
         const val ITEM_TYPE_CATEGORY = 1
+
+        private fun alignItemAccordingToPosition(itemView: View, position: Int) {
+            if (itemView.context == null) return
+            val outerMargin = UIHelper.dip2px(itemView.context, 24f)
+            val innerMargin = UIHelper.dip2px(itemView.context, 8f)
+            val params = itemView.layoutParams as ViewGroup.MarginLayoutParams
+            if (position % 2 == 0) {
+                params.marginStart = outerMargin
+                params.marginEnd = innerMargin
+            } else {
+                params.marginEnd = outerMargin
+                params.marginStart = innerMargin
+            }
+            itemView.layoutParams = params
+        }
     }
 }

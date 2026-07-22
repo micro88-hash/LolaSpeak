@@ -13,16 +13,19 @@ import com.lolaspeak.lolaspeak.modules.freespeaking.model.FreeSpeakingSelectedTo
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 
 class FreeSpeakingSelectedTopicItemAdapter(
-    private val onClick: (Int) -> Unit,
-) : ListAdapter<FreeSpeakingSelectedTopicItem, RecyclerView.ViewHolder>(FreeSpeakingTopicDiffCallBack()) {
+    private val onClick: (Int) -> Unit
+) : ListAdapter<FreeSpeakingSelectedTopicItem, RecyclerView.ViewHolder>(
+    FreeSpeakingTopicDiffCallBack()
+) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        val binding = FreeSpeakingSelectedTopicItemBinding.inflate(
-            LayoutInflater.from(parent.context),
-            parent,
-            false,
+        return FreeSpeakingSelectedTopicViewHolder(
+            FreeSpeakingSelectedTopicItemBinding.inflate(
+                LayoutInflater.from(parent.context),
+                parent,
+                false
+            )
         )
-        return FreeSpeakingSelectedTopicViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
@@ -30,27 +33,24 @@ class FreeSpeakingSelectedTopicItemAdapter(
     }
 
     private inner class FreeSpeakingSelectedTopicViewHolder(
-        private val binding: FreeSpeakingSelectedTopicItemBinding,
+        private val binding: FreeSpeakingSelectedTopicItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
-            itemView.context?.let { context ->
-                itemView.background =
-                    BackgroundFactory.secondaryButton(context)
+            if (itemView.context != null) {
+                itemView.background = BackgroundFactory.secondaryButton(itemView.context)
             }
         }
 
         fun bind(item: FreeSpeakingSelectedTopicItem) {
             itemView.setOnClickListener { onClick(bindingAdapterPosition) }
-
             DownloadImageTask(binding.freeSpeakingTopicImage).execute(item.image, null)
             DownloadImageTask(binding.freeSpeakingCategoryImage).execute(
                 item.categorySmallImage,
-                null,
+                null
             )
             binding.freeSpeakingTopicDescription.text = item.description
             binding.freeSpeakingCategoryName.text = item.categoryName
-
             if (item.available) {
                 binding.lockIcon.visibility = View.GONE
                 binding.freeSpeakingGoalsProgress.visibility = View.VISIBLE
@@ -62,7 +62,7 @@ class FreeSpeakingSelectedTopicItemAdapter(
                         R.drawable.ic_star_24_yellow
                     } else {
                         R.drawable.ic_star_24_label02
-                    },
+                    }
                 )
             } else {
                 binding.lockIcon.visibility = View.VISIBLE
@@ -76,12 +76,12 @@ class FreeSpeakingSelectedTopicItemAdapter(
         DiffUtil.ItemCallback<FreeSpeakingSelectedTopicItem>() {
         override fun areItemsTheSame(
             oldItem: FreeSpeakingSelectedTopicItem,
-            newItem: FreeSpeakingSelectedTopicItem,
+            newItem: FreeSpeakingSelectedTopicItem
         ): Boolean = oldItem.id == newItem.id
 
         override fun areContentsTheSame(
             oldItem: FreeSpeakingSelectedTopicItem,
-            newItem: FreeSpeakingSelectedTopicItem,
+            newItem: FreeSpeakingSelectedTopicItem
         ): Boolean = oldItem == newItem
     }
 }

@@ -26,12 +26,12 @@ object FreeSpeakingConfigurator {
                 PaywallService(NetworkApi.INSTANCE.service),
                 LeaderboardMyXpService(
                     WeakReference(activity),
-                    LeaderboardNetworking(NetworkApi.INSTANCE.service),
+                    LeaderboardNetworking(NetworkApi.INSTANCE.service)
                 ),
                 application.mixpanelAnalytics,
-                application.localStorage,
+                application.localStorage
             ),
-            freeSpeakingRouter,
+            freeSpeakingRouter
         )
     }
 }

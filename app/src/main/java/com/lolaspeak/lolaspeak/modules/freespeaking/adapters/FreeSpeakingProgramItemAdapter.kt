@@ -16,16 +16,17 @@ import com.lolaspeak.lolaspeak.modules.freespeaking.model.FreeSpeakingProgramIte
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 
 class FreeSpeakingProgramItemAdapter(
-    private val onItemSelected: (FreeSpeakingProgramItem) -> Unit,
+    private val onItemSelected: (FreeSpeakingProgramItem) -> Unit
 ) : ListAdapter<FreeSpeakingProgramItem, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        val binding = FreeSpeakingProgramTopicItemBinding.inflate(
-            LayoutInflater.from(parent.context),
-            parent,
-            false,
+        return ViewHolder(
+            FreeSpeakingProgramTopicItemBinding.inflate(
+                LayoutInflater.from(parent.context),
+                parent,
+                false
+            )
         )
-        return ViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
@@ -33,7 +34,7 @@ class FreeSpeakingProgramItemAdapter(
     }
 
     private inner class ViewHolder(
-        private val binding: FreeSpeakingProgramTopicItemBinding,
+        private val binding: FreeSpeakingProgramTopicItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         private val normalBackground =
@@ -43,19 +44,17 @@ class FreeSpeakingProgramItemAdapter(
 
         fun bind(item: FreeSpeakingProgramItem) {
             val context = binding.root.context ?: return
-
             binding.clickableArea.setOnClickListener { onItemSelected(item) }
             DownloadImageTask(binding.topicImage).execute(item.image, null)
             binding.topicDescription.text = item.description
             binding.topicGoalsProgress.setDashCount(item.goalsCount)
-
             when (item.state) {
                 FreeSpeakingProgramItemState.NORMAL -> {
                     binding.root.isEnabled = true
                     binding.root.background = normalBackground
                     binding.topicImage.grayScale(false)
                     binding.topicDescription.setTextColor(
-                        ContextCompat.getColor(context, R.color.text_label01),
+                        ContextCompat.getColor(context, R.color.text_label01)
                     )
                     binding.arrowIcon.visibility = View.GONE
                     binding.topicGoalsProgress.visibility = View.VISIBLE
@@ -63,7 +62,7 @@ class FreeSpeakingProgramItemAdapter(
                     binding.topicGoalsProgress.alpha = 1f
                     binding.topicGoalsProgress.setBgGradientColorsRes(
                         R.color.text_label02,
-                        R.color.text_label02,
+                        R.color.text_label02
                     )
                     binding.topicGoalsStar.visibility = View.VISIBLE
                     binding.topicGoalsStar.alpha = 1f
@@ -73,30 +72,28 @@ class FreeSpeakingProgramItemAdapter(
                             R.drawable.ic_star_24_yellow
                         } else {
                             R.drawable.ic_star_24_label02
-                        },
+                        }
                     )
                     binding.lockIcon.visibility = View.GONE
                 }
-
                 FreeSpeakingProgramItemState.CURRENT -> {
                     binding.root.isEnabled = true
                     binding.root.background = currentBackground
                     binding.topicImage.grayScale(false)
                     binding.topicDescription.setTextColor(
-                        ContextCompat.getColor(context, R.color.text_label01),
+                        ContextCompat.getColor(context, R.color.text_label01)
                     )
                     binding.arrowIcon.visibility = View.VISIBLE
                     binding.topicGoalsProgress.visibility = View.GONE
                     binding.topicGoalsStar.visibility = View.GONE
                     binding.lockIcon.visibility = View.GONE
                 }
-
                 FreeSpeakingProgramItemState.FUTURE -> {
                     binding.root.isEnabled = false
                     binding.root.background = normalBackground
                     binding.topicImage.grayScale(true)
                     binding.topicDescription.setTextColor(
-                        ContextCompat.getColor(context, R.color.text_label04),
+                        ContextCompat.getColor(context, R.color.text_label04)
                     )
                     binding.arrowIcon.visibility = View.GONE
                     binding.topicGoalsProgress.visibility = View.VISIBLE
@@ -104,7 +101,7 @@ class FreeSpeakingProgramItemAdapter(
                     binding.topicGoalsProgress.alpha = 0.1f
                     binding.topicGoalsProgress.setBgGradientColorsRes(
                         R.color.text_label01,
-                        R.color.text_label01,
+                        R.color.text_label01
                     )
                     binding.topicGoalsStar.visibility = View.VISIBLE
                     binding.topicGoalsStar.alpha = 0.1f
@@ -113,13 +110,12 @@ class FreeSpeakingProgramItemAdapter(
                     binding.topicGoalsStar.setBackgroundResource(R.drawable.ic_star_24_label02)
                     binding.lockIcon.visibility = View.GONE
                 }
-
                 FreeSpeakingProgramItemState.LOCKED -> {
                     binding.root.isEnabled = true
                     binding.root.background = normalBackground
                     binding.topicImage.grayScale(true)
                     binding.topicDescription.setTextColor(
-                        ContextCompat.getColor(context, R.color.text_label04),
+                        ContextCompat.getColor(context, R.color.text_label04)
                     )
                     binding.arrowIcon.visibility = View.GONE
                     binding.topicGoalsProgress.visibility = View.GONE
@@ -133,12 +129,12 @@ class FreeSpeakingProgramItemAdapter(
     private class ItemDiffCallBack : DiffUtil.ItemCallback<FreeSpeakingProgramItem>() {
         override fun areItemsTheSame(
             oldItem: FreeSpeakingProgramItem,
-            newItem: FreeSpeakingProgramItem,
+            newItem: FreeSpeakingProgramItem
         ): Boolean = oldItem.id == newItem.id
 
         override fun areContentsTheSame(
             oldItem: FreeSpeakingProgramItem,
-            newItem: FreeSpeakingProgramItem,
+            newItem: FreeSpeakingProgramItem
         ): Boolean = oldItem == newItem
     }
 }

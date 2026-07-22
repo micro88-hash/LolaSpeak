@@ -3,31 +3,25 @@ package com.lolaspeak.lolaspeak.modules.freespeaking.model
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingCategory
 
 data class FreeSpeakingCategoryItem(
-    val completedTopics: Int,
     val id: Int,
-    val image: String,
-    val isMyTopicsItem: Boolean,
     val name: String,
+    val image: String,
     val totalTopics: Int,
+    val completedTopics: Int,
+    val isMyTopicsItem: Boolean
 ) {
-    companion object {
-        fun createMyTopicsItem(): FreeSpeakingCategoryItem =
-            FreeSpeakingCategoryItem(
-                completedTopics = 0,
-                id = 0,
-                image = "",
-                isMyTopicsItem = true,
-                name = "",
-                totalTopics = 0,
-            )
-    }
-
     constructor(model: FreeSpeakingCategory) : this(
-        id = model.id,
-        name = model.name,
-        image = model.image.orEmpty(),
-        totalTopics = model.progress?.total ?: 0,
-        completedTopics = model.progress?.completed ?: 0,
-        isMyTopicsItem = false,
+        model.id,
+        model.name,
+        model.image ?: "",
+        model.progress?.total ?: 0,
+        model.progress?.completed ?: 0,
+        false
     )
+
+    companion object {
+        fun createMyTopicsItem(): FreeSpeakingCategoryItem {
+            return FreeSpeakingCategoryItem(0, "", "", 0, 0, true)
+        }
+    }
 }
