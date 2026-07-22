@@ -1,11 +1,11 @@
 package com.lolaspeak.lolaspeak.modules.contentfilter.presenter
 
-import java.lang.ref.WeakReference
 import com.lolaspeak.lolaspeak.modules.contentfilter.activity.ContentFilterActivityInput
 import com.lolaspeak.lolaspeak.modules.contentfilter.model.ContentFilter
+import java.lang.ref.WeakReference
 
 class ContentFilterPresenter(
-    private val activity: WeakReference<ContentFilterActivityInput>,
+    private val activity: WeakReference<ContentFilterActivityInput>
 ) : ContentFilterPresenterInput {
 
     override fun close() {

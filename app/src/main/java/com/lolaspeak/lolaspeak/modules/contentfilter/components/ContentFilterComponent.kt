@@ -4,8 +4,8 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.MotionEvent
+import android.view.View
 import android.widget.FrameLayout
-import androidx.core.view.isVisible
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.databinding.SpeakFilterComponentBinding
 import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
@@ -16,7 +16,7 @@ import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 
 class ContentFilterComponent @JvmOverloads constructor(
     context: Context,
-    attrs: AttributeSet? = null,
+    attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
 
     private val binding: SpeakFilterComponentBinding =
@@ -43,34 +43,36 @@ class ContentFilterComponent @JvmOverloads constructor(
     }
 
     private fun resetFilters() {
-        binding.removeFiltersButton.isVisible = false
-        binding.levelChevron.isVisible = true
-        binding.levelImage.isVisible = false
+        binding.removeFiltersButton.visibility = View.GONE
+        binding.levelChevron.visibility = View.VISIBLE
+        binding.levelImage.visibility = View.GONE
         binding.levelImage.setImageResource(R.color.transparent)
         binding.levelButton.background = BackgroundFactory.listItemNormal(context, 16f, 1f)
         binding.levelText.setText(R.string.screen_speak_filter_all_levels)
-        binding.categoryChevron.isVisible = true
-        binding.categoryImage.isVisible = false
+        binding.categoryChevron.visibility = View.VISIBLE
+        binding.categoryImage.visibility = View.GONE
         binding.categoryImage.setImageResource(R.color.transparent)
         binding.categoryButton.background = BackgroundFactory.listItemNormal(context, 16f, 1f)
         binding.categoryText.setText(R.string.screen_speak_filter_all_categories)
     }
 
     fun setFilter(contentFilter: ContentFilter) {
-        binding.removeFiltersButton.isVisible = true
+        binding.removeFiltersButton.visibility = View.VISIBLE
         when (contentFilter.kind) {
             ContentFilterKind.LEVEL -> {
-                binding.levelChevron.isVisible = false
-                binding.levelImage.isVisible = true
+                binding.levelChevron.visibility = View.GONE
+                binding.levelImage.visibility = View.VISIBLE
                 binding.levelImage.setImageResource(contentFilter.imageResId)
-                binding.levelButton.background = BackgroundFactory.listItemSelected(context, 16f, 1f)
+                binding.levelButton.background =
+                    BackgroundFactory.listItemSelected(context, 16f, 1f)
                 binding.levelText.setText(contentFilter.titleResId)
             }
             ContentFilterKind.CATEGORY -> {
-                binding.categoryChevron.isVisible = false
-                binding.categoryImage.isVisible = true
-                DownloadImageTask(binding.categoryImage).execute(contentFilter.imageUrl, null)
-                binding.categoryButton.background = BackgroundFactory.listItemSelected(context, 16f, 1f)
+                binding.categoryChevron.visibility = View.GONE
+                binding.categoryImage.visibility = View.VISIBLE
+                DownloadImageTask(binding.categoryImage).execute(contentFilter.imageUrl)
+                binding.categoryButton.background =
+                    BackgroundFactory.listItemSelected(context, 16f, 1f)
                 binding.categoryText.text = contentFilter.titleText
             }
         }

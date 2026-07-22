@@ -7,7 +7,7 @@ import com.lolaspeak.lolaspeak.modules.contentfilter.model.ContentFilter
 import java.lang.ref.WeakReference
 
 class ContentFilterRouter(
-    private val activity: WeakReference<ContentFilterActivity>,
+    private val activity: WeakReference<ContentFilterActivity>
 ) : ContentFilterRouterInput {
 
     override fun close() {
