@@ -1,7 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.custompractice.adapters
 
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -16,18 +15,18 @@ import com.lolaspeak.lolaspeak.modules.custompractice.model.SearchPromptItem
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 
 class SearchPromptItemAdapter(
-    private val onItemClicked: (SearchPromptItem) -> Unit,
+    private val onItemClicked: (SearchPromptItem) -> Unit
 ) : ListAdapter<SearchPromptItem, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return if (viewType == TYPE_CHAT_ITEM) {
             SpeakSearchPromptImageItemViewHolder(
-                SpeakSearchPromptImageItemBinding.inflate(inflater, parent, false),
+                SpeakSearchPromptImageItemBinding.inflate(inflater, parent, false)
             )
         } else {
             SpeakSearchPromptTextItemViewHolder(
-                SpeakSearchPromptTextItemBinding.inflate(inflater, parent, false),
+                SpeakSearchPromptTextItemBinding.inflate(inflater, parent, false)
             )
         }
     }
@@ -45,7 +44,7 @@ class SearchPromptItemAdapter(
     }
 
     private inner class SpeakSearchPromptImageItemViewHolder(
-        private val binding: SpeakSearchPromptImageItemBinding,
+        private val binding: SpeakSearchPromptImageItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: SearchPromptItem) {
@@ -56,16 +55,18 @@ class SearchPromptItemAdapter(
             val type = item.contentDisplayData?.type
             if (type != null) {
                 if (type == AiContentType.AI_CHAT) {
-                    binding.generatedChatLogo.layoutParams = binding.generatedChatLogo.layoutParams.apply {
-                        height = largeSize
-                        width = largeSize
-                    }
-                    DownloadImageTask(binding.generatedChatLogo).execute(item.contentDisplayData?.image, null)
+                    binding.generatedChatLogo.layoutParams =
+                        binding.generatedChatLogo.layoutParams.apply {
+                            height = largeSize
+                            width = largeSize
+                        }
+                    DownloadImageTask(binding.generatedChatLogo).execute(item.contentDisplayData?.image)
                 } else {
-                    binding.generatedChatLogo.layoutParams = binding.generatedChatLogo.layoutParams.apply {
-                        height = smallSize
-                        width = smallSize
-                    }
+                    binding.generatedChatLogo.layoutParams =
+                        binding.generatedChatLogo.layoutParams.apply {
+                            height = smallSize
+                            width = smallSize
+                        }
                     binding.generatedChatLogo.setImageResource(type.coverImage)
                 }
             } else {
@@ -75,7 +76,7 @@ class SearchPromptItemAdapter(
     }
 
     private inner class SpeakSearchPromptTextItemViewHolder(
-        private val binding: SpeakSearchPromptTextItemBinding,
+        private val binding: SpeakSearchPromptTextItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: SearchPromptItem) {

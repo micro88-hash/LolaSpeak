@@ -15,14 +15,14 @@ import com.lolaspeak.lolaspeak.modules.custompractice.model.SearchHistoryItem
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 
 class SearchHistoryItemAdapter(
-    private val onItemClicked: (SearchHistoryItem) -> Unit,
+    private val onItemClicked: (SearchHistoryItem) -> Unit
 ) : ListAdapter<SearchHistoryItem, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = SearchHistoryItemViewBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return SearchHistoryItemViewHolder(binding)
     }
@@ -32,7 +32,7 @@ class SearchHistoryItemAdapter(
     }
 
     private inner class SearchHistoryItemViewHolder(
-        private val binding: SearchHistoryItemViewBinding,
+        private val binding: SearchHistoryItemViewBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
@@ -50,7 +50,7 @@ class SearchHistoryItemAdapter(
                         height = largeSize
                         width = largeSize
                     }
-                DownloadImageTask(binding.generatedAiContentLogo).execute(item.image, null)
+                DownloadImageTask(binding.generatedAiContentLogo).execute(item.image)
             } else {
                 binding.generatedAiContentLogo.layoutParams =
                     binding.generatedAiContentLogo.layoutParams.apply {
@@ -74,7 +74,7 @@ class SearchHistoryItemAdapter(
                             R.drawable.ic_star_24_yellow
                         } else {
                             R.drawable.ic_star_24_label03_70
-                        },
+                        }
                     )
                 } else {
                     binding.generatedAiContentProgress.visibility = View.GONE

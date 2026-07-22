@@ -7,9 +7,8 @@ import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.AiSearchHistoryR
 import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.GeneratedAiContentResponse
 
 interface CustomPracticeNetworkingInput {
-
-    suspend fun generateAiContent(topic: String, aiTabLayoutItemType: AiTabLayoutItemType): AiContentGenerateResponse?
-    suspend fun getAiContentSearchPrompts(): AiContentSearchPromptsResponse?
-    suspend fun getAiSearchHistory(p: Int): AiSearchHistoryResponse?
+    suspend fun getAiSearchHistory(page: Int): AiSearchHistoryResponse?
+    suspend fun generateAiContent(topic: String, type: AiTabLayoutItemType): AiContentGenerateResponse?
     suspend fun getLastGeneratedAiContent(): GeneratedAiContentResponse?
+    suspend fun getAiContentSearchPrompts(): AiContentSearchPromptsResponse?
 }
