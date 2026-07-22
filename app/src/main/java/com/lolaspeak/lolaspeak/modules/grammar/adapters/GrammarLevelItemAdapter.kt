@@ -10,24 +10,25 @@ import com.lolaspeak.lolaspeak.modules.grammar.model.GrammarLevel
 import kotlin.math.roundToInt
 
 class GrammarLevelItemAdapter(
-    private val onItemSelected: (Int) -> Unit,
+    private val onItemSelected: (position: Int) -> Unit
 ) : ListAdapter<GrammarLevel, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = GrammarLevelItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return GrammarLevelItemViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        (holder as GrammarLevelItemViewHolder).bind(getItem(position))
+        val item = getItem(position)
+        (holder as GrammarLevelItemViewHolder).bind(item)
     }
 
     private inner class GrammarLevelItemViewHolder(
-        private val binding: GrammarLevelItemBinding,
+        private val binding: GrammarLevelItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: GrammarLevel) {

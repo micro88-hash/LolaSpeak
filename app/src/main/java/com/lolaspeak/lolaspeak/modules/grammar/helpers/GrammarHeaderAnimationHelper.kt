@@ -81,7 +81,7 @@ class GrammarHeaderAnimationHelper private constructor() {
         view: View,
         toAlpha: Float,
         duration: Long,
-        startDelay: Long = 0L,
+        startDelay: Long = 0L
     ) {
         view.animate()
             .alpha(toAlpha)
@@ -90,10 +90,14 @@ class GrammarHeaderAnimationHelper private constructor() {
             .setInterpolator(LinearInterpolator())
             .withLayer()
             .withStartAction {
-                if (toAlpha > 0f) view.visibility = View.VISIBLE
+                if (toAlpha > 0f) {
+                    view.visibility = View.VISIBLE
+                }
             }
             .withEndAction {
-                if (toAlpha == 0f) view.visibility = View.INVISIBLE
+                if (toAlpha == 0f) {
+                    view.visibility = View.INVISIBLE
+                }
             }
             .start()
     }
@@ -103,27 +107,26 @@ class GrammarHeaderAnimationHelper private constructor() {
         fromMargin: Int,
         toMargin: Int,
         duration: Long,
-        startDelay: Long = 0L,
+        startDelay: Long = 0L
     ) {
-        ValueAnimator.ofInt(fromMargin, toMargin).apply {
-            this.duration = duration
-            this.startDelay = startDelay
-            interpolator = LinearInterpolator()
-            addUpdateListener { animator ->
-                val margin = animator.animatedValue as Int
-                val params = view.layoutParams as ViewGroup.MarginLayoutParams
-                params.topMargin = margin
-                view.layoutParams = params
-            }
-            start()
+        val animator = ValueAnimator.ofInt(fromMargin, toMargin)
+        animator.duration = duration
+        animator.startDelay = startDelay
+        animator.interpolator = LinearInterpolator()
+        animator.addUpdateListener { anim ->
+            val margin = anim.animatedValue as Int
+            val params = view.layoutParams as ViewGroup.MarginLayoutParams
+            params.topMargin = margin
+            view.layoutParams = params
         }
+        animator.start()
     }
 
     private fun animateViewScale(
         view: View,
         toScale: Float,
         duration: Long,
-        startDelay: Long = 0L,
+        startDelay: Long = 0L
     ) {
         view.pivotY = 0f
         view.animate()
@@ -140,7 +143,7 @@ class GrammarHeaderAnimationHelper private constructor() {
         view: View,
         toPosition: Float,
         duration: Long,
-        startDelay: Long = 0L,
+        startDelay: Long = 0L
     ) {
         view.animate()
             .translationY(toPosition)

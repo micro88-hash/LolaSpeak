@@ -22,22 +22,28 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class GrammarRouter(
-    private val fragment: WeakReference<GrammarFragment>,
+    private val fragment: WeakReference<GrammarFragment>
 ) : GrammarRouterInput {
 
     override fun openStreakDayCompleted(streakProgress: StreakProgress) {
-        val activity = fragment.get()?.activity ?: return
-        val intent = Intent(activity, StreakDayCompletedActivity::class.java)
-        intent.putExtra(StreakDayCompletedActivity.STREAK_PROGRESS_EXTRA, streakProgress)
-        activity.startActivity(intent)
+        fragment.get()?.let { grammarFragment ->
+            grammarFragment.activity?.let { activity ->
+                val intent = Intent(activity, StreakDayCompletedActivity::class.java)
+                intent.putExtra(StreakDayCompletedActivity.STREAK_PROGRESS_EXTRA, streakProgress)
+                activity.startActivity(intent)
+            }
+        }
     }
 
     override fun openAchievement(achievementItem: AchievementItem) {
-        val activity = fragment.get()?.activity ?: return
-        val intent = Intent(activity, AchievementActivity::class.java)
-        intent.putExtra(AchievementActivity.ACHIEVEMENT_ITEM_EXTRA, achievementItem)
-        intent.putExtra(AchievementActivity.IS_NEW_ACHIEVEMENT_EXTRA, true)
-        activity.startActivity(intent)
+        fragment.get()?.let { grammarFragment ->
+            grammarFragment.activity?.let { activity ->
+                val intent = Intent(activity, AchievementActivity::class.java)
+                intent.putExtra(AchievementActivity.ACHIEVEMENT_ITEM_EXTRA, achievementItem)
+                intent.putExtra(AchievementActivity.IS_NEW_ACHIEVEMENT_EXTRA, true)
+                activity.startActivity(intent)
+            }
+        }
     }
 
     override fun openLeaderboardResult(leaderboardResult: LeaderboardResultData) {
@@ -64,12 +70,12 @@ class GrammarRouter(
         launcher: ActivityResultLauncher<Intent>,
         id: Int,
         programId: Int,
-        exerciseSource: GrammarExerciseSource,
+        exerciseSource: GrammarExerciseSource
     ) {
         fragment.get()?.let { grammarFragment ->
             val intent = Intent(grammarFragment.activity, GrammarTheoryActivity::class.java)
             intent.putExtra(GrammarTheoryActivity.GRAMMAR_THEORY_ID_EXTRA, id)
-            intent.putExtra("GRAMMAR_PROGRAM_ID_EXTRA", programId)
+            intent.putExtra(GrammarTheoryActivity.GRAMMAR_PROGRAM_ID_EXTRA, programId)
             intent.putExtra(GrammarTheoryActivity.GRAMMAR_EXERCISE_SOURCE_EXTRA, exerciseSource)
             intent.putExtra(GrammarTheoryActivity.SHOW_NEXT_BUTTON_EXTRA, true)
             launcher.launch(intent)
@@ -79,14 +85,14 @@ class GrammarRouter(
     override fun openGrammarTopic(
         launcher: ActivityResultLauncher<Intent>,
         id: Int,
-        programId: Int,
+        programId: Int
     ) {
         fragment.get()?.let { grammarFragment ->
             val intent = Intent(grammarFragment.activity, WordsPracticeActivity::class.java)
-            intent.putExtra("WORDS_COLLECTION_KIND_EXTRA", WordsCollectionKind.DEFAULT)
+            intent.putExtra(WordsPracticeActivity.WORDS_COLLECTION_KIND_EXTRA, WordsCollectionKind.DEFAULT)
             intent.putExtra(WordsPracticeActivity.GRAMMAR_TOPIC_ID_EXTRA, id)
-            intent.putExtra("GRAMMAR_PROGRAM_ID_EXTRA", programId)
-            intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.GRAMMAR)
+            intent.putExtra(WordsPracticeActivity.GRAMMAR_PROGRAM_ID_EXTRA, programId)
+            intent.putExtra(WordsPracticeActivity.ACTIVITY_SOURCE_EXTRA, Source.GRAMMAR)
             launcher.launch(intent)
         }
     }
@@ -94,32 +100,20 @@ class GrammarRouter(
     override fun openGrammarSpeaking(
         launcher: ActivityResultLauncher<Intent>,
         id: Int,
-        programId: Int,
+        programId: Int
     ) {
         fragment.get()?.let { grammarFragment ->
             val intent = Intent(grammarFragment.activity, GrammarSpeakingActivity::class.java)
             intent.putExtra(GrammarSpeakingActivity.GRAMMAR_SPEAKING_ID_EXTRA, id)
-            intent.putExtra("GRAMMAR_PROGRAM_ID_EXTRA", programId)
+            intent.putExtra(GrammarSpeakingActivity.GRAMMAR_PROGRAM_ID_EXTRA, programId)
             launcher.launch(intent)
         }
     }
 
     override fun openFeedbackModal() {
         fragment.get()?.let { grammarFragment ->
-            FeedbackFragment.newInstance(
-                FeedbackDialogKind.FEEDBACK_GRAMMAR,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-            ).show(grammarFragment.childFragmentManager, FeedbackFragment.TAG)
+            FeedbackFragment.newInstance(FeedbackDialogKind.FEEDBACK_GRAMMAR)
+                .show(grammarFragment.childFragmentManager, FeedbackFragment.TAG)
         }
     }
 

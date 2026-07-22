@@ -41,7 +41,7 @@ class GrammarInteractor(
     private val leaderboardNetworking: LeaderboardNetworkingInput,
     private val leaderboardMyXpService: LeaderboardMyXpServiceInput,
     private val localStorage: LocalStorageInput,
-    private val paywallService: PaywallServiceInput,
+    private val paywallService: PaywallServiceInput
 ) : GrammarInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
@@ -71,8 +71,7 @@ class GrammarInteractor(
         if (!isInitialized) {
             presenter.presentLoaderState(true)
         }
-        val practice = nextPractice
-        if (practice == null) {
+        if (nextPractice == null) {
             initializationJob?.cancel()
             initializationJob = launch(Dispatchers.IO) {
                 grammarProgram = grammarNetworking.getGrammarProgram()
@@ -94,25 +93,35 @@ class GrammarInteractor(
             return
         }
         val isSubscribed = paywallService.getCurrentPaywallInfo()?.isSubscribed == true
+        val practice = nextPractice!!
         nextPractice = null
         if (practice.locked && !isSubscribed) {
             presenter.presentPaywall(Source.GRAMMAR)
             return
         }
         mixpanelAnalytics.GRAMMAR_PRESS_NEXT_PRACTICE(practice.type)
-        openGrammarExercise(practice.type, practice.id, practice.programId, GrammarExerciseSource.NEXT)
+        openGrammarExercise(
+            practice.type,
+            practice.id,
+            practice.programId,
+            GrammarExerciseSource.NEXT
+        )
     }
 
     private fun showGrammarData() {
         val program = grammarProgram ?: return
-        val levelIndex = when {
-            searchLevelId != -1 -> {
-                val id = searchLevelId
-                searchLevelId = -1
-                program.data.indexOfFirst { it.id == id }.takeIf { it >= 0 }
-                    ?: getCurrentLevelIndex(program)
+        val levelIndex: Int
+        if (searchLevelId != -1) {
+            val id = searchLevelId
+            searchLevelId = -1
+            val index = program.data.indexOfFirst { it.id == id }
+            levelIndex = if (index != -1) {
+                index
+            } else {
+                getCurrentLevelIndex(program)
             }
-            else -> getCurrentLevelIndex(program)
+        } else {
+            levelIndex = getCurrentLevelIndex(program)
         }
         currentLevelIndex = levelIndex
         val levels = program.data.map { GrammarLevel(it) }
@@ -122,15 +131,16 @@ class GrammarInteractor(
     private fun getCurrentLevelIndex(program: GrammarProgramResponse): Int {
         val lastLevel = program.lastLevel ?: return 0
         val index = program.data.indexOfFirst { it.id == lastLevel }
-        return if (index >= 0) index else 0
+        return if (index != -1) index else 0
     }
 
     private suspend fun checkFirstLoadTooltip() {
-        if (localStorage.getGrammarFirstLoadTooltipShown(user.id)) return
-        localStorage.setGrammarFirstLoadTooltipShown(user.id, true)
-        requestHeaderState(GrammarHeaderState.EXPANDED)
-        delay(300)
-        presenter.presentFirstLoadTooltip()
+        if (!localStorage.getGrammarFirstLoadTooltipShown(user.id)) {
+            localStorage.setGrammarFirstLoadTooltipShown(user.id, true)
+            requestHeaderState(GrammarHeaderState.EXPANDED)
+            delay(300)
+            presenter.presentFirstLoadTooltip()
+        }
     }
 
     private fun checkFeedbackNeeded() {
@@ -142,14 +152,13 @@ class GrammarInteractor(
             .filter { it.state == GrammarExerciseState.COMPLETED }
             .map { it.type }
             .toSet()
-        if (completedTypes.size != GrammarExerciseType.entries.size ||
-            localStorage.getGrammarFeedbackShown(user.id)
+        if (completedTypes.size == GrammarExerciseType.entries.size &&
+            !localStorage.getGrammarFeedbackShown(user.id)
         ) {
-            return
+            mixpanelAnalytics.GRAMMAR_FEEDBACK_SHOWN()
+            localStorage.setGrammarFeedbackShown(user.id, true)
+            presenter.presentFeedbackModal()
         }
-        mixpanelAnalytics.GRAMMAR_FEEDBACK_SHOWN()
-        localStorage.setGrammarFeedbackShown(user.id, true)
-        presenter.presentFeedbackModal()
     }
 
     private fun checkXpChange() {
@@ -171,13 +180,15 @@ class GrammarInteractor(
             if (achievementsProgress != null) {
                 val earnedAwards = achievementsProgress.completed.map { AchievementItem(it) }
                 withContext(Dispatchers.Main) {
-                    achievementsProgress.currentStreak?.let { presenter.presentStreakDayCompleted(it) }
+                    achievementsProgress.currentStreak?.let {
+                        presenter.presentStreakDayCompleted(it)
+                    }
                     for (achievementItem in earnedAwards) {
                         presenter.presentAchievement(achievementItem)
                         mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
                             Source.GRAMMAR,
                             achievementItem.kind,
-                            achievementItem.level,
+                            achievementItem.level
                         )
                     }
                 }
@@ -189,7 +200,9 @@ class GrammarInteractor(
         }
     }
 
-    override fun requestProfile() = presenter.presentProfile()
+    override fun requestProfile() {
+        presenter.presentProfile()
+    }
 
     override fun requestHeaderState(state: GrammarHeaderState) {
         presenter.presentHeaderState(grammarHeaderState, state)
@@ -197,45 +210,48 @@ class GrammarInteractor(
     }
 
     override fun requestLevel(position: Int) {
-        val program = grammarProgram ?: return
-        val level = program.data.getOrNull(position) ?: return
         if (currentLevelIndex != -1 && currentLevelIndex != position && searchTopicId == -1) {
-            mixpanelAnalytics.GRAMMAR_LEVEL_CHANGE(level.name)
+            grammarProgram?.data?.getOrNull(position)?.let { level ->
+                mixpanelAnalytics.GRAMMAR_LEVEL_CHANGE(level.name)
+            }
         }
         currentLevelIndex = position
+        val level = grammarProgram?.data?.getOrNull(currentLevelIndex) ?: return
         val isSubscribed = paywallService.getCurrentPaywallInfo()?.isSubscribed == true
         val levelModel = GrammarLevel(level)
         val unlockedTopics = level.data.filter { !it.locked || isSubscribed }
-        val selectedTopic: NetworkGrammarTopic? = when {
-            searchTopicId != -1 -> {
-                val id = searchTopicId
-                searchTopicId = -1
-                unlockedTopics.firstOrNull { it.id == id }
-            }
-            else -> {
+        val selectedTopic: NetworkGrammarTopic?
+        if (searchTopicId != -1) {
+            val id = searchTopicId
+            searchTopicId = -1
+            selectedTopic = unlockedTopics.firstOrNull { it.id == id }
+        } else {
+            selectedTopic = unlockedTopics.firstOrNull { topic ->
                 val lastProgram = level.lastProgram
-                if (lastProgram != null) unlockedTopics.firstOrNull { it.id == lastProgram } else null
+                lastProgram != null && topic.id == lastProgram
             }
         }
         val topicModels = level.data.map { topic ->
             GrammarTopic(topic, isSubscribed, topic == selectedTopic)
         }
-        selectedTopic?.let {
-            presenter.presentCurrentTopicBannerData(GrammarTopic(it, isSubscribed, true))
+        if (selectedTopic != null) {
+            presenter.presentCurrentTopicBannerData(GrammarTopic(selectedTopic, isSubscribed, true))
         }
         expandedTopicIndex = topicModels.indexOfFirst { it.isExpanded }
         presenter.presentLevelData(levelModel)
-        val currentExerciseIndex = topicModels
-            .firstOrNull { it.isExpanded }
-            ?.exercises
-            ?.indexOfFirst { it.state == GrammarExerciseState.CURRENT }
-            ?.takeIf { it >= 0 } ?: -1
+        val expandedTopic = topicModels.firstOrNull { it.isExpanded }
+        var currentExerciseIndex = -1
+        if (expandedTopic != null) {
+            val index = expandedTopic.exercises.indexOfFirst { it.state == GrammarExerciseState.CURRENT }
+            if (index != -1) {
+                currentExerciseIndex = index
+            }
+        }
         presenter.presentLevelTopics(topicModels, expandedTopicIndex, currentExerciseIndex)
     }
 
     override fun onTopicClicked(position: Int) {
-        val program = grammarProgram ?: return
-        val level = program.data.getOrNull(currentLevelIndex) ?: return
+        val level = grammarProgram?.data?.getOrNull(currentLevelIndex) ?: return
         val isSubscribed = paywallService.getCurrentPaywallInfo()?.isSubscribed == true
         val topic = level.data.getOrNull(position)
         if (topic != null && topic.locked && !isSubscribed) {
@@ -248,19 +264,31 @@ class GrammarInteractor(
         val topicModels = level.data.mapIndexed { index, networkTopic ->
             GrammarTopic(networkTopic, isSubscribed, index == expandedTopicIndex)
         }
-        val currentExerciseIndex = topicModels
-            .firstOrNull { it.isExpanded }
-            ?.exercises
-            ?.indexOfFirst { it.state == GrammarExerciseState.CURRENT }
-            ?.takeIf { it >= 0 } ?: -1
+        val expandedTopic = topicModels.firstOrNull { it.isExpanded }
+        var currentExerciseIndex = -1
+        if (expandedTopic != null) {
+            val index = expandedTopic.exercises.indexOfFirst { it.state == GrammarExerciseState.CURRENT }
+            if (index != -1) {
+                currentExerciseIndex = index
+            }
+        }
         presenter.presentLevelTopics(topicModels, expandedTopicIndex, currentExerciseIndex)
     }
 
-    override fun onExerciseClicked(topic: GrammarTopic, exercise: GrammarExercise, exerciseSource: GrammarExerciseSource) {
+    override fun onExerciseClicked(
+        topic: GrammarTopic,
+        exercise: GrammarExercise,
+        exerciseSource: GrammarExerciseSource
+    ) {
         openGrammarExercise(exercise.type, exercise.id, topic.id, exerciseSource)
     }
 
-    private fun openGrammarExercise(type: GrammarExerciseType, id: Int, programId: Int, exerciseSource: GrammarExerciseSource) {
+    private fun openGrammarExercise(
+        type: GrammarExerciseType,
+        id: Int,
+        programId: Int,
+        exerciseSource: GrammarExerciseSource
+    ) {
         when (type) {
             GrammarExerciseType.TOPIC -> presenter.presentGrammarTopic(id, programId)
             GrammarExerciseType.SPEAKING -> presenter.presentGrammarSpeaking(id, programId)
@@ -287,25 +315,24 @@ class GrammarInteractor(
 
     private fun showCurrentSearchResult() {
         val isSubscribed = paywallService.getCurrentPaywallInfo()?.isSubscribed == true
-        val results = if (currentSearchText.isNotEmpty()) {
-            val program = grammarProgram
-            val levels = program?.data
+        val results: List<GrammarSearchItem> = if (currentSearchText.isNotEmpty()) {
+            val levels = grammarProgram?.data
             if (levels != null) {
                 levels.mapNotNull { level ->
                     val matchingTopics = level.data.filter { topic ->
                         topic.name.contains(currentSearchText, ignoreCase = true)
                     }
-                    if (matchingTopics.isEmpty()) {
-                        null
+                    val topicItems = matchingTopics.map { topic ->
+                        GrammarSearchItem(
+                            level.id,
+                            level.name,
+                            GrammarTopic(topic, isSubscribed, false)
+                        )
+                    }
+                    if (topicItems.isNotEmpty()) {
+                        listOf(GrammarSearchItem(level.id, level.name, null)) + topicItems
                     } else {
-                        listOf(GrammarSearchItem(level.id, level.name, null)) +
-                            matchingTopics.map { topic ->
-                                GrammarSearchItem(
-                                    levelId = level.id,
-                                    levelName = level.name,
-                                    topic = GrammarTopic(topic, isSubscribed, false),
-                                )
-                            }
+                        null
                     }
                 }.flatten()
             } else {
@@ -337,7 +364,7 @@ class GrammarInteractor(
     override fun collapseExpandedHeader() {
         if (grammarHeaderState == GrammarHeaderState.EXPANDED) {
             launch(Dispatchers.Main) {
-                delay(300)
+                delay(150)
                 requestHeaderState(GrammarHeaderState.COLLAPSED)
             }
         }
@@ -345,18 +372,19 @@ class GrammarInteractor(
 
     override fun onExpandedTopicVisibilityChanged(shouldShowBanner: Boolean) {
         if (expandedTopicIndex >= 0 && grammarHeaderState != GrammarHeaderState.SEARCH) {
-            val program = grammarProgram ?: return
-            val level = program.data.getOrNull(currentLevelIndex) ?: return
-            val topic = level.data.getOrNull(expandedTopicIndex) ?: return
-            val isSubscribed = paywallService.getCurrentPaywallInfo()?.isSubscribed == true
-            val topicModel = GrammarTopic(topic, isSubscribed, true)
-            if (shouldShowBanner != isBannerVisible) {
-                isBannerVisible = shouldShowBanner
-                if (shouldShowBanner) {
-                    presenter.presentCurrentTopicBannerVisibility(true)
-                    presenter.presentCurrentTopicBannerData(topicModel)
-                } else {
-                    presenter.presentCurrentTopicBannerVisibility(false)
+            val topic = grammarProgram?.data?.getOrNull(currentLevelIndex)
+                ?.data?.getOrNull(expandedTopicIndex)
+            if (topic != null) {
+                val isSubscribed = paywallService.getCurrentPaywallInfo()?.isSubscribed == true
+                val topicModel = GrammarTopic(topic, isSubscribed, true)
+                if (shouldShowBanner != isBannerVisible) {
+                    isBannerVisible = shouldShowBanner
+                    if (shouldShowBanner) {
+                        presenter.presentCurrentTopicBannerVisibility(true)
+                        presenter.presentCurrentTopicBannerData(topicModel)
+                    } else {
+                        presenter.presentCurrentTopicBannerVisibility(false)
+                    }
                 }
             }
             return
@@ -367,7 +395,11 @@ class GrammarInteractor(
         }
     }
 
-    override fun requestPaywallFromBadge() = presenter.presentPaywall(Source.PAYWALL_BADGE)
+    override fun requestPaywallFromBadge() {
+        presenter.presentPaywall(Source.PAYWALL_BADGE)
+    }
 
-    override fun requestGiftPurchaseScreen() = presenter.presentGiftPurchaseScreen()
+    override fun requestGiftPurchaseScreen() {
+        presenter.presentGiftPurchaseScreen()
+    }
 }
