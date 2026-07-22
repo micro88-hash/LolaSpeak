@@ -7,7 +7,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.components.RecyclerViewSpacerItemDecoration
@@ -19,8 +18,8 @@ import com.lolaspeak.lolaspeak.modules.grammardetails.adapters.GrammarDetailsIte
 import com.lolaspeak.lolaspeak.modules.grammardetails.interactor.GrammarDetailsInteractorInput
 import com.lolaspeak.lolaspeak.modules.grammardetails.model.GrammarDetailsItem
 import com.lolaspeak.lolaspeak.modules.grammardetails.router.GrammarDetailsRouterInput
-import com.lolaspeak.lolaspeak.modules.wordscollectionlist.activity.WordsCollectionListActivity
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
+import com.lolaspeak.lolaspeak.modules.wordscollectionlist.activity.WordsCollectionListActivity
 import com.lolaspeak.lolaspeak.networking.model.practice.WordIndex
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 
@@ -32,11 +31,13 @@ class GrammarDetailsActivity : LocalizedActivity(), GrammarDetailsActivityInput 
 
     private val wordsCollectionSelectorLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode != RESULT_OK || result.data == null) return@registerForActivityResult
-            val packId = result.data!!.getIntExtra(WordsCollectionListActivity.WORDS_USER_PACK_ID_EXTRA, 0)
-            val kind = result.data!!.getSerializableExtra(WordsCollectionListActivity.WORDS_COLLECTION_KIND_EXTRA)
-                as? WordsCollectionKind ?: return@registerForActivityResult
-            interactor.requestFavoritesAdd(kind, packId)
+            if (result.resultCode == RESULT_OK && result.data != null) {
+                val packId = result.data!!.getIntExtra(WordsCollectionListActivity.WORDS_USER_PACK_ID_EXTRA, 0)
+                val collectionKind = result.data!!.getSerializableExtra(WordsCollectionListActivity.WORDS_COLLECTION_KIND_EXTRA) as? WordsCollectionKind
+                if (collectionKind != null) {
+                    interactor.requestFavoritesAdd(collectionKind, packId)
+                }
+            }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -56,7 +57,7 @@ class GrammarDetailsActivity : LocalizedActivity(), GrammarDetailsActivityInput 
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.grammarDetailsRecyclerView) { v, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             v.setPadding(v.paddingLeft, systemBars.top, v.paddingRight, systemBars.bottom)
             insets
@@ -64,7 +65,7 @@ class GrammarDetailsActivity : LocalizedActivity(), GrammarDetailsActivityInput 
         binding.grammarDetailsRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.grammarDetailsRecyclerView.itemAnimator = null
         binding.grammarDetailsRecyclerView.addItemDecoration(
-            RecyclerViewSpacerItemDecoration(UIHelper.dip2px(this, 16f), 0, true),
+            RecyclerViewSpacerItemDecoration(UIHelper.dip2px(this, 16f), 0, true)
         )
     }
 
@@ -84,15 +85,15 @@ class GrammarDetailsActivity : LocalizedActivity(), GrammarDetailsActivityInput 
         source: Source,
         mistakeIndices: List<WordIndex>,
         improvedIndices: List<WordIndex>,
-        grammarDetailsItems: List<GrammarDetailsItem>,
+        grammarDetailsItems: List<GrammarDetailsItem>
     ) {
-        val headerRes = if (source == Source.BUDDY) {
+        val titleRes = if (source == Source.BUDDY) {
             R.string.screen_study_buddy_mistake_details
         } else {
             R.string.chats_conversation_free_speaking_grammar_details_header
         }
         val headerAdapter = GrammarDetailsHeaderAdapter(
-            headerRes,
+            titleRes,
             originalText,
             recognizedText,
             correctedText,
@@ -100,11 +101,10 @@ class GrammarDetailsActivity : LocalizedActivity(), GrammarDetailsActivityInput 
             mistakeIndices,
             improvedIndices,
             { interactor.requestToClose() },
-            { interactor.requestWordsCollectionSelector() },
+            { interactor.requestWordsCollectionSelector() }
         )
         val itemAdapter = GrammarDetailsItemAdapter(grammarDetailsItems)
-        binding.grammarDetailsRecyclerView.adapter =
-            ConcatAdapter(headerAdapter as RecyclerView.Adapter<*>, itemAdapter as RecyclerView.Adapter<*>)
+        binding.grammarDetailsRecyclerView.adapter = ConcatAdapter(headerAdapter, itemAdapter)
     }
 
     override fun displayWordsCollectionSelector() {
@@ -114,21 +114,21 @@ class GrammarDetailsActivity : LocalizedActivity(), GrammarDetailsActivityInput 
     override fun displayFavoritesScreen(
         phraseText: String,
         wordsCollectionKind: WordsCollectionKind,
-        wordsUserPackId: Int,
+        wordsUserPackId: Int
     ) {
         router.openFavoritesScreen(phraseText, wordsCollectionKind, wordsUserPackId)
     }
 
     companion object {
-        const val ACTIVITY_SOURCE_EXTRA = "ACTIVITY_SOURCE_EXTRA"
-        const val ASSIGNMENT_TEXT = "ASSIGNMENT_TEXT"
-        const val GRAMMAR_TASK = "GRAMMAR_TASK"
-        const val IMPROVED_INDICES_EXTRA = "IMPROVED_INDICES_EXTRA"
-        const val INCORRECT_MEANING_EXTRA = "INCORRECT_MEANING_EXTRA"
-        const val MISTAKE_INDICES_EXTRA = "MISTAKE_INDICES_EXTRA"
-        const val ORIGINAL_TEXT_ENGLISH_EXTRA = "ORIGINAL_TEXT_ENGLISH_EXTRA"
         const val ORIGINAL_TEXT_EXTRA = "ORIGINAL_TEXT_EXTRA"
-        const val RECOGNIZED_TEXT_EXTRA = "RECOGNIZED_TEXT_EXTRA"
+        const val ORIGINAL_TEXT_ENGLISH_EXTRA = "ORIGINAL_TEXT_ENGLISH_EXTRA"
         const val TARGET_TEXT_EXTRA = "TARGET_TEXT_EXTRA"
+        const val RECOGNIZED_TEXT_EXTRA = "RECOGNIZED_TEXT_EXTRA"
+        const val MISTAKE_INDICES_EXTRA = "MISTAKE_INDICES_EXTRA"
+        const val IMPROVED_INDICES_EXTRA = "IMPROVED_INDICES_EXTRA"
+        const val ACTIVITY_SOURCE_EXTRA = "ACTIVITY_SOURCE_EXTRA"
+        const val INCORRECT_MEANING_EXTRA = "INCORRECT_MEANING_EXTRA"
+        const val GRAMMAR_TASK = "GRAMMAR_TASK"
+        const val ASSIGNMENT_TEXT = "ASSIGNMENT_TEXT"
     }
 }
