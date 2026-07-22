@@ -1,14 +1,14 @@
 package com.lolaspeak.lolaspeak.modules.onboarding.presenter
 
+import android.net.Uri
 import com.lolaspeak.lolaspeak.modules.onboarding.activity.OnboardingActivityInput
 import com.lolaspeak.lolaspeak.modules.practice.model.PracticeState
 import com.lolaspeak.lolaspeak.modules.practice.services.SubtitlesService.Subtitles
 import com.lolaspeak.lolaspeak.networking.model.practice.WordIndex
-import android.net.Uri
 import java.lang.ref.WeakReference
 
 class OnboardingPresenter(
-    private val activity: WeakReference<OnboardingActivityInput>,
+    private val activity: WeakReference<OnboardingActivityInput>
 ) : OnboardingPresenterInput {
 
     override fun presentVideo(rawId: Int) {
@@ -82,5 +82,4 @@ class OnboardingPresenter(
     override fun presentPressToSpeakTooltip(visible: Boolean) {
         activity.get()?.displayPressToSpeakTooltip(visible)
     }
-
 }

@@ -15,27 +15,34 @@ enum class Onboarding {
     val data: OnboardingEpisodeItem
         get() = episodeItem!!
 
-    val fileName: Int
-        get() = when (this) {
-            INTRO -> R.raw.onboarding_intro
-            REVIEW -> R.raw.onboarding_review
-        }
+    fun fullDuration(): Int {
+        return ((INTRO.data.duration + REVIEW.data.duration) * 1000.0f).toInt()
+    }
 
     val timeOffset: Int
-        get() = if (this == REVIEW) {
-            (INTRO.data.duration * 1000).toInt()
-        } else {
-            0
+        get() {
+            return when (this) {
+                REVIEW -> (INTRO.data.duration * 1000.0f).toInt()
+                INTRO -> 0
+            }
         }
 
-    fun fullDuration(): Int =
-        ((INTRO.data.duration + REVIEW.data.duration) * 1000).toInt()
+    val fileName: Int
+        get() {
+            return when (this) {
+                INTRO -> R.raw.onboarding_intro
+                REVIEW -> R.raw.onboarding_review
+            }
+        }
 
     companion object {
+        @JvmStatic
         fun introMapToReview(map: HashMap<Int, String>, offset: Int): HashMap<Int, String> {
             val result = HashMap<Int, String>()
-            for ((key, value) in map) {
-                result[key - offset] = value
+            val iterator = map.keys.iterator()
+            while (iterator.hasNext()) {
+                val keyValue = iterator.next()
+                result.put(keyValue - offset, map[keyValue]!!)
             }
             return result
         }
