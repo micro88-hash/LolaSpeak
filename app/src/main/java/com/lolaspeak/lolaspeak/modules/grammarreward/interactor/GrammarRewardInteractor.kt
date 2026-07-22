@@ -9,7 +9,7 @@ class GrammarRewardInteractor(
     private val presenter: GrammarRewardPresenterInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val quality: Int,
-    private val nextPracticeAvailable: Boolean,
+    private val nextPracticeAvailable: Boolean
 ) : GrammarRewardInteractorInput, CoroutineScope by MainScope() {
 
     override fun notifyProgressAnimationEnd(x: Double, y: Double) {
@@ -39,8 +39,8 @@ class GrammarRewardInteractor(
     override fun requestToContinue() {
         if (nextPracticeAvailable) {
             presenter.presentNextPractice()
-        } else {
-            presenter.closeActivity()
+            return
         }
+        presenter.closeActivity()
     }
 }

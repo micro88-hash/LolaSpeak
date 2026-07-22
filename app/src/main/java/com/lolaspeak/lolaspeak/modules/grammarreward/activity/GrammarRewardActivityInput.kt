@@ -1,15 +1,13 @@
 package com.lolaspeak.lolaspeak.modules.grammarreward.activity
 
-
-
 interface GrammarRewardActivityInput {
 
-    fun closeActivity(): Unit
-    fun displayButtons(nextPracticeAvailable: Boolean): Unit
-    fun displayNextPractice(): Unit
-    fun displayQuality(quality: Int): Unit
-    fun displayTitle(title: String): Unit
-    fun displayTryAgain(): Unit
-    fun playProgressCompletedAudio(): Unit
-    fun stopProgressAudio(): Unit
+    fun displayQuality(quality: Int)
+    fun displayButtons(nextPracticeAvailable: Boolean)
+    fun displayTitle(title: String)
+    fun closeActivity()
+    fun displayTryAgain()
+    fun displayNextPractice()
+    fun stopProgressAudio()
+    fun playProgressCompletedAudio()
 }
