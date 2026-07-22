@@ -26,7 +26,7 @@ class WordsUserPackMenuModal : EdgeToEdgeBottomSheetDialogFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
         _binding = WordsUserPackMenuModalBinding.inflate(inflater, container, false)
         return binding.root
@@ -62,9 +62,8 @@ class WordsUserPackMenuModal : EdgeToEdgeBottomSheetDialogFragment() {
         const val RENAME_RESULT_KEY = "RENAME_RESULT_KEY"
         const val DELETE_RESULT_KEY = "DELETE_RESULT_KEY"
 
-        @JvmField
-        val INSTANCE = Companion
-
-        fun newInstance(): WordsUserPackMenuModal = WordsUserPackMenuModal()
+        fun newInstance(): WordsUserPackMenuModal {
+            return WordsUserPackMenuModal()
+        }
     }
 }

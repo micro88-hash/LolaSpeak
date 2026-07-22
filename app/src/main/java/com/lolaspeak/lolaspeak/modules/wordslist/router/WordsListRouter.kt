@@ -20,7 +20,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class WordsListRouter(
-    private val activity: WeakReference<WordsListActivity>,
+    private val activity: WeakReference<WordsListActivity>
 ) : WordsListRouterInput {
 
     override fun close() {
@@ -39,16 +39,16 @@ class WordsListRouter(
         selectedWords: List<Int>,
         packId: Int,
         difficulty: String,
-        wordsCount: Int,
+        wordsCount: Int
     ) {
         val wordsListActivity = activity.get() ?: return
         val intent = Intent(wordsListActivity, WordsPracticeActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.WORDS)
-            putExtra("WORDS_COLLECTION_KIND_EXTRA", wordsCollectionKind)
-            putExtra("WORDS_TO_LEARN_EXTRA", selectedWords.toIntArray())
-            putExtra("PACK_ID_EXTRA", packId)
-            putExtra("DIFFICULTY_EXTRA", difficulty)
-            putExtra("WORDS_COUNT_EXTRA", wordsCount)
+            putExtra(WordsPracticeActivity.ACTIVITY_SOURCE_EXTRA, Source.WORDS)
+            putExtra(WordsPracticeActivity.WORDS_COLLECTION_KIND_EXTRA, wordsCollectionKind)
+            putExtra(WordsPracticeActivity.WORDS_TO_LEARN_EXTRA, selectedWords.toIntArray())
+            putExtra(WordsPracticeActivity.PACK_ID_EXTRA, packId)
+            putExtra(WordsPracticeActivity.DIFFICULTY_EXTRA, difficulty)
+            putExtra(WordsPracticeActivity.WORDS_COUNT_EXTRA, wordsCount)
         }
         launcher.launch(intent)
     }
@@ -56,9 +56,9 @@ class WordsListRouter(
     override fun openFiveStarRateModal() {
         val wordsListActivity = activity.get() ?: return
         FiveStarRateModal.newInstance(
-            showGratitude = true,
-            journeyItemTypeSettingsMode = FiveStarRateModal.JourneyItemTypeSettingsMode.HIDDEN,
-            journeyItemType = null,
+            true,
+            FiveStarRateModal.JourneyItemTypeSettingsMode.HIDDEN,
+            null
         ).show(wordsListActivity.supportFragmentManager, FiveStarRateModal.TAG)
     }
 
@@ -76,13 +76,13 @@ class WordsListRouter(
             null,
             null,
             null,
-            null,
+            null
         ).show(wordsListActivity.supportFragmentManager, FeedbackFragment.TAG)
     }
 
     override fun openDailyWordsWidgetModal() {
         val wordsListActivity = activity.get() ?: return
-        DailyWordsWidgetModal.newInstance(false)
+        DailyWordsWidgetModal.newInstance()
             .show(wordsListActivity.supportFragmentManager, DailyWordsWidgetModal.TAG)
     }
 
@@ -102,13 +102,13 @@ class WordsListRouter(
         launcher: ActivityResultLauncher<Intent>,
         packId: Int,
         packTitle: String,
-        packEmoji: String,
+        packEmoji: String
     ) {
         val wordsListActivity = activity.get() ?: return
         val intent = Intent(wordsListActivity, WordsCollectionDataActivity::class.java).apply {
-            putExtra("PACK_ID_EXTRA", packId)
-            putExtra("PACK_TITLE_EXTRA", packTitle)
-            putExtra("PACK_EMOJI_EXTRA", packEmoji)
+            putExtra(WordsCollectionDataActivity.PACK_ID_EXTRA, packId)
+            putExtra(WordsCollectionDataActivity.PACK_TITLE_EXTRA, packTitle)
+            putExtra(WordsCollectionDataActivity.PACK_EMOJI_EXTRA, packEmoji)
         }
         launcher.launch(intent)
     }
@@ -116,7 +116,7 @@ class WordsListRouter(
     override fun openPaywall() {
         val wordsListActivity = activity.get() ?: return
         val intent = Intent(wordsListActivity, PaywallActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.WORDS)
+            putExtra(PaywallActivity.ACTIVITY_SOURCE_EXTRA, Source.WORDS)
         }
         wordsListActivity.startActivity(intent)
     }
@@ -124,7 +124,7 @@ class WordsListRouter(
     override fun openWinbackOffer() {
         val wordsListActivity = activity.get() ?: return
         val intent = Intent(wordsListActivity, WinbackOfferActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.WORDS)
+            putExtra(WinbackOfferActivity.ACTIVITY_SOURCE_EXTRA, Source.WORDS)
             putExtra(WinbackOfferActivity.IS_FIRST_OFFER_EXTRA, false)
         }
         wordsListActivity.startActivity(intent)

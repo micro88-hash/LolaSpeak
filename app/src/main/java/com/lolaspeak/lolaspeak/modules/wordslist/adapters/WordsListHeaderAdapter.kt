@@ -15,132 +15,93 @@ import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 class WordsListHeaderAdapter(
     private val onCloseClicked: () -> Unit,
     private val onMenuClicked: () -> Unit,
-    private val onSortClicked: () -> Unit,
+    private val onSortClicked: () -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    private var itemsCountTextView: TextView? = null
-    private var menuButton: ImageButton? = null
-    private var packEmoji: TextView? = null
     private var packIcon: ImageView? = null
-    private var sortButton: TextView? = null
+    private var packEmoji: TextView? = null
     private var titleTextView: TextView? = null
-
-    override fun getItemCount(): Int = 1
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        val binding = WordsListRecyclerHeaderBinding.inflate(
-            LayoutInflater.from(parent.context),
-            parent,
-            false,
-        )
-        return HeaderViewHolder(binding)
-    }
-
-    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = Unit
+    private var itemsCountTextView: TextView? = null
+    private var sortButton: TextView? = null
+    private var menuButton: ImageButton? = null
 
     fun updateData(
         wordsCollectionKind: WordsCollectionKind,
         packTitle: String,
-        packIconUrl: String,
-        packEmojiText: String,
-        count: Int,
+        packIcon: String,
+        packEmoji: String,
+        count: Int
     ) {
         val itemsCountView = itemsCountTextView
         if (itemsCountView != null) {
-            val resources = itemsCountTextView!!.resources
-            itemsCountView.text = resources.getQuantityString(
+            itemsCountView.text = itemsCountTextView!!.resources.getQuantityString(
                 R.plurals.common_plural_words,
                 count,
-                count,
+                count
             )
         }
-        val sortView = sortButton
-        if (sortView != null) {
-            sortView.visibility = if (count > 0) View.VISIBLE else View.INVISIBLE
-        }
-        val menuView = menuButton
-        if (menuView != null) {
-            menuView.visibility =
-                if (wordsCollectionKind == WordsCollectionKind.USER_PACKS) View.VISIBLE else View.INVISIBLE
-        }
+        sortButton?.visibility = if (count > 0) View.VISIBLE else View.INVISIBLE
+        menuButton?.visibility =
+            if (wordsCollectionKind == WordsCollectionKind.USER_PACKS) View.VISIBLE else View.INVISIBLE
         if (wordsCollectionKind == WordsCollectionKind.USER_PACKS) {
-            val emojiView = packEmoji
-            if (emojiView != null) {
-                emojiView.visibility = View.VISIBLE
-            }
-            val emojiTextView = packEmoji
-            if (emojiTextView != null) {
-                emojiTextView.text = packEmojiText
-            }
+            this.packEmoji?.visibility = View.VISIBLE
+            this.packEmoji?.text = packEmoji
         } else {
-            val emojiView = packEmoji
-            if (emojiView != null) {
-                emojiView.visibility = View.GONE
-            }
-            val emojiTextView = packEmoji
-            if (emojiTextView != null) {
-                emojiTextView.text = ""
-            }
+            this.packEmoji?.visibility = View.GONE
+            this.packEmoji?.text = ""
         }
         when (wordsCollectionKind) {
             WordsCollectionKind.PACKS -> {
-                val iconView = packIcon
+                val iconView = this.packIcon
                 if (iconView != null) {
-                    if (packIconUrl.length > 0) {
+                    if (packIcon.length > 0) {
                         iconView.visibility = View.VISIBLE
-                        DownloadImageTask(iconView).execute(packIconUrl, null)
+                        DownloadImageTask(iconView).execute(packIcon)
                     } else {
                         iconView.visibility = View.GONE
                     }
                 }
             }
             WordsCollectionKind.FAVORITES -> {
-                val iconView = packIcon
-                if (iconView != null) {
-                    iconView.visibility = View.VISIBLE
-                }
-                val favoritesIcon = packIcon
-                if (favoritesIcon != null) {
-                    favoritesIcon.setImageResource(R.drawable.ic_favorites_glassy)
-                }
+                this.packIcon?.visibility = View.VISIBLE
+                this.packIcon?.setImageResource(R.drawable.ic_favorites_glassy)
             }
             else -> {
-                val iconView = packIcon
-                if (iconView != null) {
-                    iconView.visibility = View.GONE
-                }
+                this.packIcon?.visibility = View.GONE
             }
         }
         when (wordsCollectionKind) {
             WordsCollectionKind.FAVORITES -> {
-                val titleView = titleTextView
-                if (titleView != null) {
-                    titleView.setText(R.string.screen_favorites_title)
-                }
+                titleTextView?.setText(R.string.screen_favorites_title)
             }
             WordsCollectionKind.COMPLETED -> {
-                val titleView = titleTextView
-                if (titleView != null) {
-                    titleView.setText(R.string.screen_unspeakable_list_learned_header_title)
-                }
+                titleTextView?.setText(R.string.screen_unspeakable_list_learned_header_title)
             }
             WordsCollectionKind.IN_PROGRESS -> {
-                val titleView = titleTextView
-                if (titleView != null) {
-                    titleView.setText(R.string.screen_unspeakable_list_inProgress_header_title)
-                }
+                titleTextView?.setText(R.string.screen_unspeakable_list_inProgress_header_title)
             }
             else -> {
-                val titleView = titleTextView
-                if (titleView != null) {
-                    titleView.text = packTitle
-                }
+                titleTextView?.text = packTitle
             }
         }
     }
 
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val binding = WordsListRecyclerHeaderBinding.inflate(
+            LayoutInflater.from(parent.context),
+            parent,
+            false
+        )
+        return HeaderViewHolder(binding)
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+    }
+
+    override fun getItemCount(): Int = 1
+
     inner class HeaderViewHolder(
-        binding: WordsListRecyclerHeaderBinding,
+        binding: WordsListRecyclerHeaderBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
@@ -150,9 +111,15 @@ class WordsListHeaderAdapter(
             packEmoji = binding.packEmoji
             sortButton = binding.sortButton
             menuButton = binding.menuButton
-            binding.closeButton.setOnClickListener { onCloseClicked() }
-            binding.menuButton.setOnClickListener { onMenuClicked() }
-            binding.sortButton.setOnClickListener { onSortClicked() }
+            binding.closeButton.setOnClickListener {
+                onCloseClicked()
+            }
+            binding.menuButton.setOnClickListener {
+                onMenuClicked()
+            }
+            binding.sortButton.setOnClickListener {
+                onSortClicked()
+            }
         }
     }
 }

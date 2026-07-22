@@ -18,12 +18,12 @@ data class WordListItem(
     val translationsEnabled: Boolean,
     val wordsCollectionKind: WordsCollectionKind,
     var isPlaying: Boolean = false,
-    var showTopLine: Boolean = false,
+    var showTopLine: Boolean = false
 ) {
     constructor(
         model: WordsProgressPackItem,
         translationsEnabled: Boolean,
-        wordsCollectionKind: WordsCollectionKind,
+        wordsCollectionKind: WordsCollectionKind
     ) : this(
         id = model.id,
         text = model.word,
@@ -31,17 +31,17 @@ data class WordListItem(
         mistakeTotal = model.mistakeTotal,
         completed = model.completed,
         translation = model.translation,
-        description = model.description?.joinToString("\n").orEmpty(),
-        voiceOver = model.voiceOver.orEmpty(),
+        description = model.description?.joinToString("\n") ?: "",
+        voiceOver = model.voiceOver ?: "",
         isAvailableForPractice = true,
         translationsEnabled = translationsEnabled,
-        wordsCollectionKind = wordsCollectionKind,
+        wordsCollectionKind = wordsCollectionKind
     )
 
     constructor(
         model: WordsBuiltInPackItem,
         translationsEnabled: Boolean,
-        wordsCollectionKind: WordsCollectionKind,
+        wordsCollectionKind: WordsCollectionKind
     ) : this(
         id = model.word.id,
         text = model.word.text,
@@ -49,17 +49,17 @@ data class WordListItem(
         mistakeTotal = model.mistakeTotal,
         completed = model.completed,
         translation = model.word.translation,
-        description = model.word.description?.joinToString("\n").orEmpty(),
-        voiceOver = model.word.voiceOver.orEmpty(),
+        description = model.word.description?.joinToString("\n") ?: "",
+        voiceOver = model.word.voiceOver ?: "",
         isAvailableForPractice = true,
         translationsEnabled = translationsEnabled,
-        wordsCollectionKind = wordsCollectionKind,
+        wordsCollectionKind = wordsCollectionKind
     )
 
     constructor(
         model: WordsUserPackItem,
         translationsEnabled: Boolean,
-        wordsCollectionKind: WordsCollectionKind,
+        wordsCollectionKind: WordsCollectionKind
     ) : this(
         id = model.word.id,
         text = model.word.text,
@@ -67,10 +67,10 @@ data class WordListItem(
         mistakeTotal = model.mistakeTotal,
         completed = model.completed,
         translation = model.word.translation,
-        description = model.word.description?.joinToString("\n").orEmpty(),
-        voiceOver = model.word.voiceOver.orEmpty(),
+        description = model.word.description?.joinToString("\n") ?: "",
+        voiceOver = model.word.voiceOver ?: "",
         isAvailableForPractice = model.isAvailableForPractice,
         translationsEnabled = translationsEnabled,
-        wordsCollectionKind = wordsCollectionKind,
+        wordsCollectionKind = wordsCollectionKind
     )
 }

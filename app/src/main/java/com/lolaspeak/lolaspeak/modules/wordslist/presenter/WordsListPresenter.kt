@@ -7,7 +7,7 @@ import com.lolaspeak.lolaspeak.modules.wordslist.model.WordListItem
 import java.lang.ref.WeakReference
 
 class WordsListPresenter(
-    private val activity: WeakReference<WordsListActivityInput>,
+    private val activity: WeakReference<WordsListActivityInput>
 ) : WordsListPresenterInput {
 
     override fun close() {
@@ -26,7 +26,7 @@ class WordsListPresenter(
         items: List<WordListItem>,
         practiceAvailable: Boolean,
         expiresInMillis: Long,
-        hasWordsAvailableForPractice: Boolean,
+        hasWordsAvailableForPractice: Boolean
     ) {
         activity.get()?.displayWordItems(
             wordsCollectionKind,
@@ -36,7 +36,7 @@ class WordsListPresenter(
             items,
             practiceAvailable,
             expiresInMillis,
-            hasWordsAvailableForPractice,
+            hasWordsAvailableForPractice
         )
     }
 
@@ -61,14 +61,14 @@ class WordsListPresenter(
         selectedWords: List<Int>,
         packId: Int,
         difficulty: String,
-        wordsCount: Int,
+        wordsCount: Int
     ) {
         activity.get()?.displayWordsPractice(
             wordsCollectionKind,
             selectedWords,
             packId,
             difficulty,
-            wordsCount,
+            wordsCount
         )
     }
 

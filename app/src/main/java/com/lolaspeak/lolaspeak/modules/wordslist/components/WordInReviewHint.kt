@@ -20,7 +20,7 @@ class WordInReviewHint : EdgeToEdgeBottomSheetDialogFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
         return WordInReviewHintBinding.inflate(inflater, container, false).root
     }
@@ -28,9 +28,8 @@ class WordInReviewHint : EdgeToEdgeBottomSheetDialogFragment() {
     companion object {
         const val TAG = "WordInReviewHint"
 
-        @JvmField
-        val INSTANCE = Companion
-
-        fun newInstance(): WordInReviewHint = WordInReviewHint()
+        fun newInstance(): WordInReviewHint {
+            return WordInReviewHint()
+        }
     }
 }

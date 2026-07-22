@@ -15,19 +15,23 @@ class WordsListItemAdapter(
     private val onPlayClicked: (Int) -> Unit,
     private val onStopClicked: () -> Unit,
     private val onDeleteClicked: (Int) -> Unit,
-    private val onItemClicked: (WordListItem) -> Unit,
+    private val onItemClicked: (WordListItem) -> Unit
 ) : ListAdapter<WordListItem, RecyclerView.ViewHolder>(WordsItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = WordsListRecyclerItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return WordListItemViewHolder(binding)
     }
 
-    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: MutableList<Any>) {
+    override fun onBindViewHolder(
+        holder: RecyclerView.ViewHolder,
+        position: Int,
+        payloads: MutableList<Any>
+    ) {
         val payload = payloads.lastOrNull()
         if (payload is IsPlayingPayload) {
             (holder as WordListItemViewHolder).bindIsPlaying(payload.isPLaying)
@@ -42,7 +46,7 @@ class WordsListItemAdapter(
     }
 
     private inner class WordListItemViewHolder(
-        private val binding: WordsListRecyclerItemBinding,
+        private val binding: WordsListRecyclerItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: WordListItem) {
@@ -85,21 +89,29 @@ class WordsListItemAdapter(
                 }
 
                 val trainTotal = item.trainTotal - item.mistakeTotal
-                when {
-                    item.completed -> binding.progressIcon.setImageResource(R.drawable.list_icon_selected_32)
-                    item.trainTotal == 0 -> {
-                        binding.progressIcon.visibility = View.GONE
-                        binding.newIcon.visibility = View.VISIBLE
-                    }
-                    trainTotal >= 8 -> binding.progressIcon.setImageResource(R.drawable.ic_in_progress_8_glassy)
-                    trainTotal == 7 -> binding.progressIcon.setImageResource(R.drawable.ic_in_progress_7_glassy)
-                    trainTotal == 6 -> binding.progressIcon.setImageResource(R.drawable.ic_in_progress_6_glassy)
-                    trainTotal == 5 -> binding.progressIcon.setImageResource(R.drawable.ic_in_progress_5_glassy)
-                    trainTotal == 4 -> binding.progressIcon.setImageResource(R.drawable.ic_in_progress_4_glassy)
-                    trainTotal == 3 -> binding.progressIcon.setImageResource(R.drawable.ic_in_progress_3_glassy)
-                    trainTotal == 2 -> binding.progressIcon.setImageResource(R.drawable.ic_in_progress_2_glassy)
-                    trainTotal == 1 -> binding.progressIcon.setImageResource(R.drawable.ic_in_progress_1_glassy)
-                    else -> binding.progressIcon.setImageResource(R.color.transparent)
+                if (item.completed) {
+                    binding.progressIcon.setImageResource(R.drawable.list_icon_selected_32)
+                } else if (item.trainTotal == 0) {
+                    binding.progressIcon.visibility = View.INVISIBLE
+                    binding.newIcon.visibility = View.VISIBLE
+                } else if (trainTotal >= 8) {
+                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_8_glassy)
+                } else if (trainTotal == 7) {
+                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_7_glassy)
+                } else if (trainTotal == 6) {
+                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_6_glassy)
+                } else if (trainTotal == 5) {
+                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_5_glassy)
+                } else if (trainTotal == 4) {
+                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_4_glassy)
+                } else if (trainTotal == 3) {
+                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_3_glassy)
+                } else if (trainTotal == 2) {
+                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_2_glassy)
+                } else if (trainTotal == 1) {
+                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_1_glassy)
+                } else {
+                    binding.progressIcon.setImageResource(R.color.transparent)
                 }
             } else {
                 binding.textView.setTextColor(context.getColor(R.color.text_label03))
