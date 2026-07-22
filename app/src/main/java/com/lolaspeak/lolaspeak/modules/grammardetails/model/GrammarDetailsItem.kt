@@ -4,5 +4,5 @@ import com.lolaspeak.lolaspeak.services.grammardetails.model.GrammarDetailsItem 
 
 data class GrammarDetailsItem(
     val item: ServiceGrammarDetailsItem,
-    var isExpanded: Boolean = false,
+    var isExpanded: Boolean = false
 )

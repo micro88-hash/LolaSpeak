@@ -5,11 +5,15 @@ import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarLevel as NetworkG
 data class GrammarLevel(
     val id: Int,
     val name: String,
-    val progress: Float,
+    val progress: Float
 ) {
-    constructor(level: NetworkGrammarLevel) : this(
-        id = level.id,
-        name = level.name,
-        progress = if (level.total == 0) 0f else level.completed.toFloat() / level.total,
+    constructor(model: NetworkGrammarLevel) : this(
+        model.id,
+        model.name,
+        if (model.total != 0) {
+            model.completed.toFloat() / model.total.toFloat()
+        } else {
+            0f
+        }
     )
 }

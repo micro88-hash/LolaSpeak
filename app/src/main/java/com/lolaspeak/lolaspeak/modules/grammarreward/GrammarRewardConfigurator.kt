@@ -17,15 +17,17 @@ object GrammarRewardConfigurator {
                 grammarRewardPresenter,
                 application.mixpanelAnalytics,
                 getQuality(activity),
-                getNextPracticeAvailable(activity),
+                getNextPracticeAvailable(activity)
             ),
-            grammarRewardRouter,
+            grammarRewardRouter
         )
     }
 
-    private fun getQuality(activity: GrammarRewardActivity): Int =
-        activity.intent.getIntExtra("QUALITY_EXTRA", 0)
+    private fun getQuality(activity: GrammarRewardActivity): Int {
+        return activity.intent.getIntExtra(GrammarRewardActivity.QUALITY_EXTRA, 0)
+    }
 
-    private fun getNextPracticeAvailable(activity: GrammarRewardActivity): Boolean =
-        activity.intent.getBooleanExtra(GrammarRewardActivity.NEXT_PRACTICE_AVAILABLE_EXTRA, false)
+    private fun getNextPracticeAvailable(activity: GrammarRewardActivity): Boolean {
+        return activity.intent.getBooleanExtra(GrammarRewardActivity.NEXT_PRACTICE_AVAILABLE_EXTRA, false)
+    }
 }

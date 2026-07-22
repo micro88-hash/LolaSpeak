@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.modules.grammarreward.activity.GrammarRewardActiv
 import java.lang.ref.WeakReference
 
 class GrammarRewardRouter(
-    private val activity: WeakReference<GrammarRewardActivity>,
+    private val activity: WeakReference<GrammarRewardActivity>
 ) : GrammarRewardRouterInput {
 
     override fun close() {
@@ -14,13 +14,13 @@ class GrammarRewardRouter(
     }
 
     override fun closeAndTryAgain() {
-        val intent = Intent().putExtra("TRY_AGAIN_EXTRA", true)
+        val intent = Intent().putExtra(GrammarRewardActivity.TRY_AGAIN_EXTRA, true)
         activity.get()?.setResult(Activity.RESULT_OK, intent)
         activity.get()?.finish()
     }
 
     override fun closeAndNextPractice() {
-        val intent = Intent().putExtra("NEXT_PRACTICE_EXTRA", true)
+        val intent = Intent().putExtra(GrammarRewardActivity.NEXT_PRACTICE_EXTRA, true)
         activity.get()?.setResult(Activity.RESULT_OK, intent)
         activity.get()?.finish()
     }

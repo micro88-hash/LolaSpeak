@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarNextPractice
 import java.lang.ref.WeakReference
 
 class GrammarTheoryPresenter(
-    private val activity: WeakReference<GrammarTheoryActivityInput>,
+    private val activity: WeakReference<GrammarTheoryActivityInput>
 ) : GrammarTheoryPresenterInput {
 
     override fun close() {

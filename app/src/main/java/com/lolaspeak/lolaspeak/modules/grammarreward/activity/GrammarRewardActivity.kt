@@ -73,10 +73,10 @@ class GrammarRewardActivity : LocalizedActivity(), GrammarRewardActivityInput {
     override fun displayTitle(title: String) {
         binding.titleLabel.text = title
         binding.titleLabel.visibility = View.VISIBLE
-        ObjectAnimator.ofFloat(binding.titleLabel, View.SCALE_X, 0.5f, 1f).setDuration(1000L).start()
-        ObjectAnimator.ofFloat(binding.titleLabel, View.SCALE_Y, 0.5f, 1f).setDuration(1000L).start()
-        ObjectAnimator.ofFloat(binding.titleLabel, View.ALPHA, 0f, 1f).setDuration(1000L).start()
-        ObjectAnimator.ofFloat(binding.titleLabel, View.TRANSLATION_Y, 100f, 0f).setDuration(1000L).start()
+        ObjectAnimator.ofFloat(binding.titleLabel, View.SCALE_X, 0.5f, 1.0f).setDuration(1000L).start()
+        ObjectAnimator.ofFloat(binding.titleLabel, View.SCALE_Y, 0.5f, 1.0f).setDuration(1000L).start()
+        ObjectAnimator.ofFloat(binding.titleLabel, View.ALPHA, 0f, 1.0f).setDuration(1000L).start()
+        ObjectAnimator.ofFloat(binding.titleLabel, View.TRANSLATION_Y, 100.0f, 0f).setDuration(1000L).start()
     }
 
     override fun closeActivity() {
@@ -104,8 +104,7 @@ class GrammarRewardActivity : LocalizedActivity(), GrammarRewardActivityInput {
     }
 
     override fun playProgressCompletedAudio() {
-        fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)
-        fillingProgressCompletedAudioPlayer!!.start()
+        fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)?.also { it.start() }
     }
 
     override fun onDestroy() {
@@ -114,9 +113,9 @@ class GrammarRewardActivity : LocalizedActivity(), GrammarRewardActivityInput {
     }
 
     companion object {
-        const val NEXT_PRACTICE_AVAILABLE_EXTRA = "NEXT_PRACTICE_AVAILABLE_EXTRA"
+        const val TRY_AGAIN_EXTRA = "TRY_AGAIN_EXTRA"
         const val NEXT_PRACTICE_EXTRA = "NEXT_PRACTICE_EXTRA"
         const val QUALITY_EXTRA = "QUALITY_EXTRA"
-        const val TRY_AGAIN_EXTRA = "TRY_AGAIN_EXTRA"
+        const val NEXT_PRACTICE_AVAILABLE_EXTRA = "NEXT_PRACTICE_AVAILABLE_EXTRA"
     }
 }

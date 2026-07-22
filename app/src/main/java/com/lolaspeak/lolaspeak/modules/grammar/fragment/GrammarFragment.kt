@@ -6,18 +6,17 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.text.Editable
-import android.text.TextWatcher
 import android.util.DisplayMetrics
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
-import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
+import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -30,9 +29,9 @@ import com.lolaspeak.lolaspeak.databinding.FragmentGrammarBinding
 import com.lolaspeak.lolaspeak.databinding.GrammarLevelItemBinding
 import com.lolaspeak.lolaspeak.extensions.currentView
 import com.lolaspeak.lolaspeak.extensions.getFullScreenSize
-import com.lolaspeak.lolaspeak.extensions.layoutDirectionSign
 import com.lolaspeak.lolaspeak.extensions.gone
 import com.lolaspeak.lolaspeak.extensions.hideKeyboard
+import com.lolaspeak.lolaspeak.extensions.layoutDirectionSign
 import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.extensions.showKeyboard
 import com.lolaspeak.lolaspeak.extensions.splitInTwoLines
@@ -53,14 +52,13 @@ import com.lolaspeak.lolaspeak.modules.grammar.model.GrammarTopic
 import com.lolaspeak.lolaspeak.modules.grammar.router.GrammarRouterInput
 import com.lolaspeak.lolaspeak.modules.leaderboardresult.model.LeaderboardResultData
 import com.lolaspeak.lolaspeak.modules.main.components.BadgesAwareComponent
-import com.lolaspeak.lolaspeak.modules.main.components.PaywallBadge
 import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
-import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarExercise
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarNextPractice
 import com.lolaspeak.lolaspeak.networking.model.streak.StreakProgress
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.GrammarExerciseSource
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import com.skydoves.balloon.BalloonAlign
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
@@ -77,15 +75,16 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
     private val practiceResultLauncher: ActivityResultLauncher<Intent> =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode != Activity.RESULT_OK || result.data == null) return@registerForActivityResult
-            val nextPractice = result.data!!.getParcelableExtra<GrammarNextPractice>(NEXT_PRACTICE_EXTRA)
-                ?: return@registerForActivityResult
-            interactor.setNextPractice(nextPractice)
+            val nextPractice = result.data!!.getParcelableExtra(NEXT_PRACTICE_EXTRA) as? GrammarNextPractice
+            if (nextPractice != null) {
+                interactor.setNextPractice(nextPractice)
+            }
         }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
         binding = FragmentGrammarBinding.inflate(inflater, container, false)
         return binding!!.root
@@ -97,59 +96,32 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
         configureView()
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        binding = null
-    }
-
     fun configure(interactor: GrammarInteractorInput, router: GrammarRouterInput) {
         this.interactor = interactor
         this.router = router
     }
 
     private fun configureView() {
-        val b = binding ?: return
         val context = context ?: return
+        val b = binding ?: return
         ViewCompat.setOnApplyWindowInsetsListener(b.root) { _, insets ->
             val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
             val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             val defaultBottomPadding = systemBars.bottom + UIHelper.dip2px(context, 60f)
             if (imeVisible) {
-                b.topicsRecyclerView.setPadding(
-                    b.topicsRecyclerView.paddingLeft,
-                    b.topicsRecyclerView.paddingTop,
-                    b.topicsRecyclerView.paddingRight,
-                    imeBottom,
-                )
-                b.searchRecyclerView.setPadding(
-                    b.searchRecyclerView.paddingLeft,
-                    b.searchRecyclerView.paddingTop,
-                    b.searchRecyclerView.paddingRight,
-                    imeBottom,
-                )
-                (b.noResultText.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
-                    params.bottomMargin = imeBottom
-                    b.noResultText.layoutParams = params
+                b.topicsRecyclerView.updatePadding(bottom = imeBottom)
+                b.searchRecyclerView.updatePadding(bottom = imeBottom)
+                b.noResultText.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    bottomMargin = imeBottom
                 }
             } else {
-                b.topicsRecyclerView.setPadding(
-                    b.topicsRecyclerView.paddingLeft,
-                    b.topicsRecyclerView.paddingTop,
-                    b.topicsRecyclerView.paddingRight,
-                    defaultBottomPadding,
-                )
-                b.searchRecyclerView.setPadding(
-                    b.searchRecyclerView.paddingLeft,
-                    b.searchRecyclerView.paddingTop,
-                    b.searchRecyclerView.paddingRight,
-                    defaultBottomPadding,
-                )
-                (b.noResultText.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
-                    params.bottomMargin = defaultBottomPadding
-                    b.noResultText.layoutParams = params
+                b.topicsRecyclerView.updatePadding(bottom = defaultBottomPadding)
+                b.searchRecyclerView.updatePadding(bottom = defaultBottomPadding)
+                b.noResultText.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    bottomMargin = defaultBottomPadding
                 }
             }
             insets
@@ -223,12 +195,12 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
             ((context.getFullScreenSize().width / 2f) - UIHelper.dip2px(context, 144.48001f)) / 2f
         b.grammarLevelPager.setPageTransformer { page, position ->
             val clamped = position.coerceIn(-1f, 1f)
-            val scale = (1f - kotlin.math.abs(clamped)) + (minScale * kotlin.math.abs(clamped))
+            val scale = (1f - abs(clamped)) + (minScale * abs(clamped))
             page.scaleX = scale
             page.scaleY = scale
             val translation = (clamped * pageOffset - (2 * position) * pageOffset) + (position * translationFactor)
             page.translationX = translation * resources.layoutDirectionSign
-            GrammarLevelItemBinding.bind(page).selectedLevelBg.alpha = 1f - kotlin.math.abs(clamped)
+            GrammarLevelItemBinding.bind(page).selectedLevelBg.alpha = 1f - abs(clamped)
         }
         b.grammarLevelPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageScrollStateChanged(state: Int) {
@@ -262,7 +234,7 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
             { topic, exercise ->
                 b.topicsRecyclerView.performHapticFeedback()
                 interactor.onExerciseClicked(topic, exercise, GrammarExerciseSource.TAB)
-            },
+            }
         )
         b.topicsRecyclerView.adapter = grammarTopicItemAdapter
         b.searchRecyclerView.layoutManager = LinearLayoutManager(context)
@@ -322,58 +294,54 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
     }
 
     override fun displayLevelData(level: GrammarLevel) {
-        binding?.apply {
-            currentGrammarLevelTextView.text = level.name
-            currentGrammarLevelProgressBar.progress = (level.progress * 10000).roundToInt()
-        }
+        val b = binding ?: return
+        b.currentGrammarLevelTextView.text = level.name
+        b.currentGrammarLevelProgressBar.progress = (level.progress * 10000).roundToInt()
     }
 
     override fun displayLevelTopics(
         topics: List<GrammarTopic>,
         expandedTopicIndex: Int,
-        currentExerciseIndex: Int,
+        currentExerciseIndex: Int
     ) {
         val b = binding ?: return
         grammarTopicItemAdapter.submitList(topics) {
             if (expandedTopicIndex < 0 || expandedTopicIndex >= topics.size) return@submitList
             b.topicsRecyclerView.postDelayed({
                 b.topicsRecyclerView.post {
-                    scrollToExpandedTopic(b, expandedTopicIndex, currentExerciseIndex)
+                    val ctx = context
+                    if (ctx != null) {
+                        val overScrollMode = b.topicsRecyclerView.overScrollMode
+                        b.topicsRecyclerView.overScrollMode = View.OVER_SCROLL_NEVER
+                        b.topicsRecyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                            override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
+                                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                                    rv.removeOnScrollListener(this)
+                                    rv.overScrollMode = overScrollMode
+                                }
+                            }
+                        })
+                        val smoothScroller = object : LinearSmoothScroller(ctx) {
+                            override fun getVerticalSnapPreference(): Int = SNAP_TO_START
+
+                            override fun calculateSpeedPerPixel(displayMetrics: DisplayMetrics): Float {
+                                return 50f / displayMetrics.densityDpi
+                            }
+
+                            override fun calculateDyToMakeVisible(view: View, snapPreference: Int): Int {
+                                return super.calculateDyToMakeVisible(view, snapPreference) +
+                                    calculateOffsetForExerciseIndex(
+                                        b.topicsRecyclerView.height,
+                                        currentExerciseIndex
+                                    )
+                            }
+                        }
+                        smoothScroller.targetPosition = expandedTopicIndex
+                        b.topicsRecyclerView.layoutManager?.startSmoothScroll(smoothScroller)
+                    }
                 }
             }, 50L)
         }
-    }
-
-    private fun scrollToExpandedTopic(
-        b: FragmentGrammarBinding,
-        topicIndex: Int,
-        exerciseIndex: Int,
-    ) {
-        val ctx = context ?: return
-        val overScrollMode = b.topicsRecyclerView.overScrollMode
-        b.topicsRecyclerView.overScrollMode = View.OVER_SCROLL_NEVER
-        b.topicsRecyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
-                    rv.removeOnScrollListener(this)
-                    rv.overScrollMode = overScrollMode
-                }
-            }
-        })
-        val smoothScroller = object : LinearSmoothScroller(ctx) {
-            override fun getVerticalSnapPreference(): Int = SNAP_TO_START
-
-            override fun calculateSpeedPerPixel(displayMetrics: DisplayMetrics): Float {
-                return 50f / displayMetrics.densityDpi
-            }
-
-            override fun calculateDyToMakeVisible(view: View, snapPreference: Int): Int {
-                return super.calculateDyToMakeVisible(view, snapPreference) +
-                    calculateOffsetForExerciseIndex(b.topicsRecyclerView.height, exerciseIndex)
-            }
-        }
-        smoothScroller.targetPosition = topicIndex
-        b.topicsRecyclerView.layoutManager?.startSmoothScroll(smoothScroller)
     }
 
     private fun calculateOffsetForExerciseIndex(recyclerViewHeight: Int, exerciseIndex: Int): Int {
@@ -385,33 +353,38 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
         if (screenItemWidth > itemWidth) {
             itemWidth = screenItemWidth
         }
-        if (exerciseIndex < 0) return 0
-        var offset = ((recyclerViewHeight / 2) - spacing - itemSpacing -
-            ((exerciseIndex / 2) * (screenItemWidth + itemSpacing)) - (itemWidth / 2f))
-        if (exerciseIndex % 2 == 0) {
-            offset -= itemSpacing
+        var offset = 0f
+        if (exerciseIndex >= 0) {
+            var spacingToSubtract = itemSpacing
+            offset = ((recyclerViewHeight / 2) - spacing - itemSpacing -
+                ((exerciseIndex / 2) * (screenItemWidth + itemSpacing)) - (itemWidth / 2f))
+            if (exerciseIndex % 2 == 0) {
+                spacingToSubtract = 0f
+            }
+            offset -= spacingToSubtract
         }
         return offset.toInt()
     }
 
     override fun displayHeaderState(oldState: GrammarHeaderState, newState: GrammarHeaderState) {
         when (oldState) {
-            GrammarHeaderState.COLLAPSED -> when (newState) {
-                GrammarHeaderState.EXPANDED ->
+            GrammarHeaderState.COLLAPSED -> {
+                if (newState == GrammarHeaderState.EXPANDED) {
                     GrammarHeaderAnimationHelper.INSTANCE.animateHeaderCollapsedToExpanded(binding)
-                GrammarHeaderState.SEARCH ->
+                } else if (newState == GrammarHeaderState.SEARCH) {
                     GrammarHeaderAnimationHelper.INSTANCE.animateHeaderCollapsedToSearch(binding)
-                else -> Unit
+                }
             }
-            GrammarHeaderState.EXPANDED -> when (newState) {
-                GrammarHeaderState.COLLAPSED ->
+            GrammarHeaderState.EXPANDED -> {
+                if (newState == GrammarHeaderState.COLLAPSED) {
                     GrammarHeaderAnimationHelper.INSTANCE.animateHeaderExpandedToCollapsed(binding)
-                GrammarHeaderState.SEARCH ->
+                } else if (newState == GrammarHeaderState.SEARCH) {
                     GrammarHeaderAnimationHelper.INSTANCE.animateHeaderExpandedToSearch(binding)
-                else -> Unit
+                }
             }
-            GrammarHeaderState.SEARCH ->
+            GrammarHeaderState.SEARCH -> {
                 GrammarHeaderAnimationHelper.INSTANCE.animateHeaderSearchToCollapsed(binding)
+            }
         }
     }
 
@@ -421,13 +394,9 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
         b.topicsRecyclerView.visibility = View.GONE
         b.searchRecyclerView.visibility = View.VISIBLE
         b.searchTextInput.showKeyboard()
-        b.searchTextInput.addTextChangedListener(object : TextWatcher {
-            override fun afterTextChanged(s: Editable?) = Unit
-            override fun beforeTextChanged(text: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(text: CharSequence?, start: Int, before: Int, count: Int) {
-                interactor.searchTextChanged(text?.toString().orEmpty())
-            }
-        })
+        b.searchTextInput.doOnTextChanged { text, _, _, _ ->
+            interactor.searchTextChanged((text ?: "").toString())
+        }
     }
 
     override fun displaySearchClose() {
@@ -435,12 +404,8 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
         b.topicsRecyclerView.visibility = View.VISIBLE
         b.searchRecyclerView.visibility = View.GONE
         b.searchTextInput.hideKeyboard()
-        b.searchTextInput.addTextChangedListener(object : TextWatcher {
-            override fun afterTextChanged(s: Editable?) = Unit
-            override fun beforeTextChanged(text: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(text: CharSequence?, start: Int, before: Int, count: Int) = Unit
-        })
-        b.searchTextInput.text?.clear()
+        b.searchTextInput.doOnTextChanged { _, _, _, _ -> }
+        b.searchTextInput.text.clear()
         grammarSearchItemAdapter.submitList(null)
         checkExpandedTopicVisibility()
     }
@@ -477,36 +442,51 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
     override fun displayFirstLoadTooltip() {
         val b = binding ?: return
         if (context == null || !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+        val context = requireContext()
         val currentView = b.grammarLevelPager.currentView ?: return
-        val tooltipText = getString(R.string.screen_grammar_difficulty_tooltip).splitInTwoLines
+        val tooltipText = context.getString(R.string.screen_grammar_difficulty_tooltip).splitInTwoLines
         ModalTextTooltip(
-            requireContext(),
+            context,
             this,
             currentView,
             BalloonAlign.BOTTOM,
             -2,
             ModalTextTooltip.HighlightShape.OVAL,
             ModalTextTooltip.AnchorActionType.TOUCH,
-            tooltipText,
+            tooltipText
         ).show()
     }
 
     private fun checkExpandedTopicVisibility() {
         val b = binding ?: return
         val layoutManager = b.topicsRecyclerView.layoutManager as? LinearLayoutManager ?: return
-        val expandedIndex = grammarTopicItemAdapter.currentList.indexOfFirst { it.isExpanded }
-        if (expandedIndex < 0) {
-            interactor.onExpandedTopicVisibilityChanged(false)
-            return
+        val itemCount = grammarTopicItemAdapter.itemCount
+        var expandedIndex = -1
+        var i = 0
+        while (i < itemCount) {
+            val topic = grammarTopicItemAdapter.currentList.getOrNull(i)
+            if (topic != null && topic.isExpanded) {
+                expandedIndex = i
+                break
+            }
+            i++
         }
-        val topicView = layoutManager.findViewByPosition(expandedIndex)
-        if (topicView != null) {
-            val context = context ?: return
-            val topThreshold = UIHelper.dip2px(context, 40f)
-            val bottomThreshold = UIHelper.dip2px(context, 100f)
-            val partiallyHidden = topicView.top < -topThreshold
-            val visibleEnough = topicView.bottom >= bottomThreshold
-            interactor.onExpandedTopicVisibilityChanged(visibleEnough && partiallyHidden)
+        if (expandedIndex >= 0) {
+            val topicView = layoutManager.findViewByPosition(expandedIndex)
+            if (topicView != null) {
+                val context = context ?: return
+                val topThreshold = UIHelper.dip2px(context, 40f)
+                val bottomThreshold = UIHelper.dip2px(context, 100f)
+                val partiallyHidden = topicView.top < -topThreshold
+                val visible = if (topicView.bottom < bottomThreshold) {
+                    false
+                } else {
+                    partiallyHidden
+                }
+                interactor.onExpandedTopicVisibilityChanged(visible)
+            } else {
+                interactor.onExpandedTopicVisibilityChanged(false)
+            }
         } else {
             interactor.onExpandedTopicVisibilityChanged(false)
         }
@@ -523,33 +503,35 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
                 mainHandler.postDelayed(runnable, 300L)
             }
         } else {
-            showBannerRunnable?.let { mainHandler.removeCallbacks(it) }
-            showBannerRunnable = null
+            val runnable = showBannerRunnable
+            if (runnable != null) {
+                mainHandler.removeCallbacks(runnable)
+                showBannerRunnable = null
+            }
             binding?.currentTopicBanner?.root?.gone()
         }
     }
 
     override fun displayCurrentTopicBannerData(topic: GrammarTopic) {
-        binding?.currentTopicBanner?.apply {
-            currentTopicDescription.text = topic.name
-            if (topic.available) {
-                lockIcon.visibility = View.GONE
-                topicProgress.visibility = View.VISIBLE
-                topicTick.visibility = View.VISIBLE
-                topicProgress.setDashCount(topic.total)
-                topicProgress.setProgress(topic.completed)
-                topicTick.setImageResource(
-                    if (topic.completed >= topic.total) {
-                        R.drawable.grammar_tick_yellow
-                    } else {
-                        R.drawable.grammar_tick_grey
-                    },
-                )
-            } else {
-                lockIcon.visibility = View.VISIBLE
-                topicProgress.visibility = View.GONE
-                topicTick.visibility = View.GONE
-            }
+        val b = binding ?: return
+        b.currentTopicBanner.currentTopicDescription.text = topic.name
+        if (topic.available) {
+            b.currentTopicBanner.lockIcon.visibility = View.GONE
+            b.currentTopicBanner.topicProgress.visibility = View.VISIBLE
+            b.currentTopicBanner.topicTick.visibility = View.VISIBLE
+            b.currentTopicBanner.topicProgress.setDashCount(topic.total)
+            b.currentTopicBanner.topicProgress.setProgress(topic.completed)
+            b.currentTopicBanner.topicTick.setImageResource(
+                if (topic.completed >= topic.total) {
+                    R.drawable.grammar_tick_yellow
+                } else {
+                    R.drawable.grammar_tick_grey
+                }
+            )
+        } else {
+            b.currentTopicBanner.lockIcon.visibility = View.VISIBLE
+            b.currentTopicBanner.topicProgress.visibility = View.GONE
+            b.currentTopicBanner.topicTick.visibility = View.GONE
         }
     }
 
@@ -561,12 +543,11 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
         currentPaywallType: PaywallType,
         trialAvailable: Boolean,
         expirationMillis: Long,
-        discount: Int,
+        discount: Int
     ) {
-        binding?.paywallBadge?.apply {
-            visibility = View.VISIBLE
-            setData(currentPaywallType, trialAvailable, expirationMillis, discount)
-        }
+        val b = binding ?: return
+        b.paywallBadge.visibility = View.VISIBLE
+        b.paywallBadge.setData(currentPaywallType, trialAvailable, expirationMillis, discount)
     }
 
     override fun updatePaywallBadgeTimer(hours: String, minutes: String, seconds: String, warning: Boolean) {
@@ -574,17 +555,15 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
     }
 
     override fun hidePaywallBadge() {
-        binding?.paywallBadge?.apply {
-            visibility = View.GONE
-            setData(PaywallType.NONE)
-        }
+        val b = binding ?: return
+        b.paywallBadge.visibility = View.GONE
+        b.paywallBadge.setData(PaywallType.NONE)
     }
 
     override fun showGiftBadge(image: String, text: String) {
-        binding?.giftBadge?.apply {
-            visibility = View.VISIBLE
-            setData(image, text)
-        }
+        val b = binding ?: return
+        b.giftBadge.visibility = View.VISIBLE
+        b.giftBadge.setData(image, text)
     }
 
     override fun hideGiftBadge() {
@@ -593,8 +572,5 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
 
     companion object {
         const val NEXT_PRACTICE_EXTRA = "NEXT_PRACTICE_EXTRA"
-
-        @JvmStatic
-        fun newInstance(): GrammarFragment = GrammarFragment()
     }
 }

@@ -5,8 +5,11 @@ import androidx.activity.result.ActivityResultLauncher
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 
 interface GrammarDetailsRouterInput {
-
-    fun close(): Unit
-    fun openFavoritesScreen(phraseText: String, wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int): Unit
-    fun openWordsCollectionSelector(launcher: ActivityResultLauncher<Intent>): Unit
+    fun close()
+    fun openWordsCollectionSelector(launcher: ActivityResultLauncher<Intent>)
+    fun openFavoritesScreen(
+        phraseText: String,
+        wordsCollectionKind: WordsCollectionKind,
+        wordsUserPackId: Int
+    )
 }

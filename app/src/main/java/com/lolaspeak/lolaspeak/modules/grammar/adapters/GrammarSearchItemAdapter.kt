@@ -11,25 +11,20 @@ import com.lolaspeak.lolaspeak.databinding.GrammarSearchLevelItemBinding
 import com.lolaspeak.lolaspeak.databinding.GrammarSearchTopicItemBinding
 import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
 import com.lolaspeak.lolaspeak.modules.grammar.model.GrammarSearchItem
-import com.lolaspeak.lolaspeak.modules.grammar.model.GrammarTopic
 
 class GrammarSearchItemAdapter(
-    private val onItemSelected: (GrammarSearchItem) -> Unit,
+    private val onItemSelected: (item: GrammarSearchItem) -> Unit
 ) : ListAdapter<GrammarSearchItem, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
-
-    override fun getItemViewType(position: Int): Int {
-        return if (currentList[position].topic == null) TYPE_LEVEL else TYPE_ITEM
-    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return if (viewType == TYPE_LEVEL) {
             GrammarSearchLevelItemViewHolder(
-                GrammarSearchLevelItemBinding.inflate(inflater, parent, false),
+                GrammarSearchLevelItemBinding.inflate(inflater, parent, false)
             )
         } else {
             GrammarSearchTopicItemViewHolder(
-                GrammarSearchTopicItemBinding.inflate(inflater, parent, false),
+                GrammarSearchTopicItemBinding.inflate(inflater, parent, false)
             )
         }
     }
@@ -42,8 +37,12 @@ class GrammarSearchItemAdapter(
         }
     }
 
+    override fun getItemViewType(position: Int): Int {
+        return if (currentList[position].topic == null) TYPE_LEVEL else TYPE_ITEM
+    }
+
     private inner class GrammarSearchLevelItemViewHolder(
-        private val binding: GrammarSearchLevelItemBinding,
+        private val binding: GrammarSearchLevelItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: GrammarSearchItem) {
@@ -52,18 +51,21 @@ class GrammarSearchItemAdapter(
     }
 
     private inner class GrammarSearchTopicItemViewHolder(
-        private val binding: GrammarSearchTopicItemBinding,
+        private val binding: GrammarSearchTopicItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
-            itemView.context?.let { context ->
+            val context = itemView.context
+            if (context != null) {
                 itemView.background = BackgroundFactory.cardViewNormal(context)
             }
         }
 
         fun bind(item: GrammarSearchItem) {
+            itemView.setOnClickListener {
+                onItemSelected(item)
+            }
             val topic = item.topic ?: return
-            itemView.setOnClickListener { onItemSelected(item) }
 
             binding.topicDescriptionCollapsed.text = topic.name
             binding.topicDescriptionExpanded.text = topic.name
@@ -80,7 +82,7 @@ class GrammarSearchItemAdapter(
                         R.drawable.grammar_tick_yellow
                     } else {
                         R.drawable.grammar_tick_grey
-                    },
+                    }
                 )
             } else {
                 binding.lockIcon.visibility = View.VISIBLE
@@ -92,12 +94,18 @@ class GrammarSearchItemAdapter(
     }
 
     private class ItemDiffCallBack : DiffUtil.ItemCallback<GrammarSearchItem>() {
-        override fun areItemsTheSame(oldItem: GrammarSearchItem, newItem: GrammarSearchItem): Boolean {
-            if (oldItem.levelId != newItem.levelId) return false
-            return oldItem.topic?.id == newItem.topic?.id
+        override fun areItemsTheSame(
+            oldItem: GrammarSearchItem,
+            newItem: GrammarSearchItem
+        ): Boolean {
+            return oldItem.levelId == newItem.levelId &&
+                oldItem.topic?.id == newItem.topic?.id
         }
 
-        override fun areContentsTheSame(oldItem: GrammarSearchItem, newItem: GrammarSearchItem): Boolean {
+        override fun areContentsTheSame(
+            oldItem: GrammarSearchItem,
+            newItem: GrammarSearchItem
+        ): Boolean {
             return oldItem == newItem
         }
     }

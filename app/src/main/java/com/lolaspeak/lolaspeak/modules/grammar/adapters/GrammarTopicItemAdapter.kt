@@ -17,47 +17,51 @@ import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarExercise
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarExerciseState
 
 class GrammarTopicItemAdapter(
-    private val onTopicSelected: (Int) -> Unit,
-    private val onExerciseSelected: (GrammarTopic, GrammarExercise) -> Unit,
+    private val onTopicSelected: (topicIndex: Int) -> Unit,
+    private val onExerciseSelected: (topic: GrammarTopic, exercise: GrammarExercise) -> Unit
 ) : ListAdapter<GrammarTopic, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = GrammarTopicItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return GrammarTopicItemViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        (holder as GrammarTopicItemViewHolder).bind(getItem(position))
+        val item = getItem(position)
+        (holder as GrammarTopicItemViewHolder).bind(item)
     }
 
     private inner class GrammarTopicItemViewHolder(
-        private val binding: GrammarTopicItemBinding,
+        private val binding: GrammarTopicItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
-            itemView.context?.let { context ->
+            val context = itemView.context
+            if (context != null) {
                 val spacing = UIHelper.dip2px(context, 16f)
                 binding.exercisesRecyclerView.layoutManager =
                     GridLayoutManager(context, 2, RecyclerView.VERTICAL, false)
                 binding.exercisesRecyclerView.addItemDecoration(
-                    RecyclerViewGridSpacingDecoration(2, 0, spacing),
+                    RecyclerViewGridSpacingDecoration(2, 0, spacing)
                 )
                 itemView.background = BackgroundFactory.cardViewNormal(context)
             }
         }
 
         fun bind(item: GrammarTopic) {
-            itemView.setOnClickListener { onTopicSelected(bindingAdapterPosition) }
+            itemView.setOnClickListener {
+                onTopicSelected(bindingAdapterPosition)
+            }
 
             val currentExerciseIndex = item.exercises.indexOfFirst {
                 it.state == GrammarExerciseState.CURRENT
             }
-            val exerciseAdapter = GrammarExerciseItemAdapter(currentExerciseIndex) { exercise ->
-                onExerciseSelected(item, exercise)
+            val exerciseAdapter = GrammarExerciseItemAdapter(currentExerciseIndex) {
+                onExerciseSelected(item, it)
             }
 
             binding.topicDescriptionCollapsed.text = item.name
@@ -75,7 +79,7 @@ class GrammarTopicItemAdapter(
                         R.drawable.grammar_tick_yellow
                     } else {
                         R.drawable.grammar_tick_grey
-                    },
+                    }
                 )
             } else {
                 binding.lockIcon.visibility = View.VISIBLE

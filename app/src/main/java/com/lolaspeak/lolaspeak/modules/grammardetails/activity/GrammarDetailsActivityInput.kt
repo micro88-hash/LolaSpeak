@@ -8,8 +8,21 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 interface GrammarDetailsActivityInput {
 
     fun close(): Unit
-    fun displayFavoritesScreen(phraseText: String, wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int): Unit
-    fun displayGrammarDetails(originalText: String, recognizedText: String, correctedText: String, incorrectMeaning: Boolean, source: Source, mistakeIndices: List<WordIndex>, improvedIndices: List<WordIndex>, grammarDetailsItems: List<GrammarDetailsItem>): Unit
     fun displayLoaderState(visible: Boolean): Unit
+    fun displayGrammarDetails(
+        originalText: String,
+        recognizedText: String,
+        correctedText: String,
+        incorrectMeaning: Boolean,
+        source: Source,
+        mistakeIndices: List<WordIndex>,
+        improvedIndices: List<WordIndex>,
+        grammarDetailsItems: List<GrammarDetailsItem>
+    ): Unit
     fun displayWordsCollectionSelector(): Unit
+    fun displayFavoritesScreen(
+        phraseText: String,
+        wordsCollectionKind: WordsCollectionKind,
+        wordsUserPackId: Int
+    ): Unit
 }

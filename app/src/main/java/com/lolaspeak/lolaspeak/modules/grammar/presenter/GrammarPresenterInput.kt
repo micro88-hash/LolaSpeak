@@ -12,26 +12,30 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 
 interface GrammarPresenterInput {
 
-    fun presentAchievement(achievementItem: AchievementItem): Unit
-    fun presentCurrentTopicBannerData(topic: GrammarTopic): Unit
-    fun presentCurrentTopicBannerVisibility(visible: Boolean): Unit
-    fun presentFeedbackModal(): Unit
-    fun presentFirstLoadTooltip(): Unit
-    fun presentGiftPurchaseScreen(): Unit
-    fun presentGrammarLevels(levels: List<GrammarLevel>, currentLevelIndex: Int): Unit
-    fun presentGrammarSpeaking(id: Int, programId: Int): Unit
-    fun presentGrammarTheory(id: Int, programId: Int, exerciseSource: GrammarExerciseSource): Unit
-    fun presentGrammarTopic(id: Int, programId: Int): Unit
-    fun presentHeaderState(oldState: GrammarHeaderState, newState: GrammarHeaderState): Unit
-    fun presentLeaderboardResult(leaderboardResult: LeaderboardResultData): Unit
-    fun presentLevelData(level: GrammarLevel): Unit
-    fun presentLevelTopics(topics: List<GrammarTopic>, expandedTopicIndex: Int, currentExerciseIndex: Int): Unit
-    fun presentLoaderState(visible: Boolean): Unit
-    fun presentNoResultState(visible: Boolean): Unit
-    fun presentPaywall(source: Source): Unit
-    fun presentProfile(): Unit
-    fun presentSearchClose(): Unit
-    fun presentSearchOpen(): Unit
-    fun presentSearchResult(searchItems: List<GrammarSearchItem>): Unit
-    fun presentStreakDayCompleted(streakProgress: StreakProgress): Unit
+    fun presentLoaderState(visible: Boolean)
+    fun presentStreakDayCompleted(streakProgress: StreakProgress)
+    fun presentAchievement(achievementItem: AchievementItem)
+    fun presentLeaderboardResult(leaderboardResult: LeaderboardResultData)
+    fun presentProfile()
+    fun presentPaywall(source: Source)
+    fun presentGrammarLevels(levels: List<GrammarLevel>, currentLevelIndex: Int)
+    fun presentLevelData(level: GrammarLevel)
+    fun presentLevelTopics(
+        topics: List<GrammarTopic>,
+        expandedTopicIndex: Int,
+        currentExerciseIndex: Int
+    )
+    fun presentHeaderState(oldState: GrammarHeaderState, newState: GrammarHeaderState)
+    fun presentSearchOpen()
+    fun presentSearchClose()
+    fun presentSearchResult(searchItems: List<GrammarSearchItem>)
+    fun presentNoResultState(visible: Boolean)
+    fun presentGrammarTheory(id: Int, programId: Int, exerciseSource: GrammarExerciseSource)
+    fun presentGrammarTopic(id: Int, programId: Int)
+    fun presentGrammarSpeaking(id: Int, programId: Int)
+    fun presentFeedbackModal()
+    fun presentFirstLoadTooltip()
+    fun presentCurrentTopicBannerVisibility(visible: Boolean)
+    fun presentCurrentTopicBannerData(topic: GrammarTopic)
+    fun presentGiftPurchaseScreen()
 }

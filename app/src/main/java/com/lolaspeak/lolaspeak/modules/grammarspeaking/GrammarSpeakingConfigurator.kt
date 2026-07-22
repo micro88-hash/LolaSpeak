@@ -30,18 +30,21 @@ object GrammarSpeakingConfigurator {
                 InternalAnalyticsV2(WeakReference(activity)),
                 getGrammarSpeakingId(activity),
                 getGrammarProgramId(activity),
-                getIsAiContent(activity),
+                getIsAiContent(activity)
             ),
-            grammarSpeakingRouter,
+            grammarSpeakingRouter
         )
     }
 
-    private fun getGrammarSpeakingId(activity: GrammarSpeakingActivity): Int =
-        activity.intent.getIntExtra(GrammarSpeakingActivity.GRAMMAR_SPEAKING_ID_EXTRA, 0)
+    private fun getGrammarSpeakingId(activity: GrammarSpeakingActivity): Int {
+        return activity.intent.getIntExtra(GrammarSpeakingActivity.GRAMMAR_SPEAKING_ID_EXTRA, 0)
+    }
 
-    private fun getGrammarProgramId(activity: GrammarSpeakingActivity): Int =
-        activity.intent.getIntExtra("GRAMMAR_PROGRAM_ID_EXTRA", 0)
+    private fun getGrammarProgramId(activity: GrammarSpeakingActivity): Int {
+        return activity.intent.getIntExtra(GrammarSpeakingActivity.GRAMMAR_PROGRAM_ID_EXTRA, 0)
+    }
 
-    private fun getIsAiContent(activity: GrammarSpeakingActivity): Boolean =
-        activity.intent.getBooleanExtra("IS_AI_CONTENT_EXTRA", false)
+    private fun getIsAiContent(activity: GrammarSpeakingActivity): Boolean {
+        return activity.intent.getBooleanExtra(GrammarSpeakingActivity.IS_AI_CONTENT_EXTRA, false)
+    }
 }

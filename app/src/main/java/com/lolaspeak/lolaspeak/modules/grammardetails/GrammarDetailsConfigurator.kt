@@ -11,6 +11,7 @@ import com.lolaspeak.lolaspeak.services.grammardetails.GrammarDetailsService
 import java.lang.ref.WeakReference
 
 object GrammarDetailsConfigurator {
+
     fun configure(activity: GrammarDetailsActivity) {
         val grammarDetailsRouter = GrammarDetailsRouter(WeakReference(activity))
         val grammarDetailsPresenter = GrammarDetailsPresenter(WeakReference(activity))
@@ -30,43 +31,51 @@ object GrammarDetailsConfigurator {
                 getIncorrectMeaning(activity),
                 getGrammarTask(activity),
                 getAssignmentText(activity),
-                getSource(activity),
+                getSource(activity)
             ),
-            grammarDetailsRouter,
+            grammarDetailsRouter
         )
     }
 
-    private fun getOriginalText(activity: GrammarDetailsActivity): String =
-        activity.intent.getStringExtra(GrammarDetailsActivity.ORIGINAL_TEXT_EXTRA) ?: ""
+    private fun getOriginalText(activity: GrammarDetailsActivity): String {
+        return activity.intent.getStringExtra(GrammarDetailsActivity.ORIGINAL_TEXT_EXTRA) ?: ""
+    }
 
-    private fun getOriginalTextEnglish(activity: GrammarDetailsActivity): String =
-        activity.intent.getStringExtra(GrammarDetailsActivity.ORIGINAL_TEXT_ENGLISH_EXTRA) ?: ""
+    private fun getOriginalTextEnglish(activity: GrammarDetailsActivity): String {
+        return activity.intent.getStringExtra(GrammarDetailsActivity.ORIGINAL_TEXT_ENGLISH_EXTRA) ?: ""
+    }
 
-    private fun getRecognizedText(activity: GrammarDetailsActivity): String =
-        activity.intent.getStringExtra(GrammarDetailsActivity.RECOGNIZED_TEXT_EXTRA) ?: ""
+    private fun getRecognizedText(activity: GrammarDetailsActivity): String {
+        return activity.intent.getStringExtra(GrammarDetailsActivity.RECOGNIZED_TEXT_EXTRA) ?: ""
+    }
 
-    private fun getTargetText(activity: GrammarDetailsActivity): String =
-        activity.intent.getStringExtra(GrammarDetailsActivity.TARGET_TEXT_EXTRA) ?: ""
+    private fun getTargetText(activity: GrammarDetailsActivity): String {
+        return activity.intent.getStringExtra(GrammarDetailsActivity.TARGET_TEXT_EXTRA) ?: ""
+    }
 
-    private fun getIncorrectMeaning(activity: GrammarDetailsActivity): Boolean =
-        activity.intent.getBooleanExtra(GrammarDetailsActivity.INCORRECT_MEANING_EXTRA, false)
+    private fun getIncorrectMeaning(activity: GrammarDetailsActivity): Boolean {
+        return activity.intent.getBooleanExtra(GrammarDetailsActivity.INCORRECT_MEANING_EXTRA, false)
+    }
 
-    @Suppress("DEPRECATION")
-    private fun getMistakeIndices(activity: GrammarDetailsActivity): List<WordIndex> =
-        activity.intent.getParcelableArrayListExtra<WordIndex>(GrammarDetailsActivity.MISTAKE_INDICES_EXTRA)
+    private fun getMistakeIndices(activity: GrammarDetailsActivity): List<WordIndex> {
+        return activity.intent.getParcelableArrayListExtra(GrammarDetailsActivity.MISTAKE_INDICES_EXTRA)
             ?: emptyList()
+    }
 
-    @Suppress("DEPRECATION")
-    private fun getImprovedIndices(activity: GrammarDetailsActivity): List<WordIndex> =
-        activity.intent.getParcelableArrayListExtra<WordIndex>(GrammarDetailsActivity.IMPROVED_INDICES_EXTRA)
+    private fun getImprovedIndices(activity: GrammarDetailsActivity): List<WordIndex> {
+        return activity.intent.getParcelableArrayListExtra(GrammarDetailsActivity.IMPROVED_INDICES_EXTRA)
             ?: emptyList()
+    }
 
-    private fun getGrammarTask(activity: GrammarDetailsActivity): String? =
-        activity.intent.getStringExtra(GrammarDetailsActivity.GRAMMAR_TASK)
+    private fun getGrammarTask(activity: GrammarDetailsActivity): String? {
+        return activity.intent.getStringExtra(GrammarDetailsActivity.GRAMMAR_TASK)
+    }
 
-    private fun getAssignmentText(activity: GrammarDetailsActivity): String? =
-        activity.intent.getStringExtra(GrammarDetailsActivity.ASSIGNMENT_TEXT)
+    private fun getAssignmentText(activity: GrammarDetailsActivity): String? {
+        return activity.intent.getStringExtra(GrammarDetailsActivity.ASSIGNMENT_TEXT)
+    }
 
-    private fun getSource(activity: GrammarDetailsActivity): Source =
-        activity.intent.getSerializableExtra("ACTIVITY_SOURCE_EXTRA") as Source
+    private fun getSource(activity: GrammarDetailsActivity): Source {
+        return activity.intent.getSerializableExtra(GrammarDetailsActivity.ACTIVITY_SOURCE_EXTRA) as Source
+    }
 }

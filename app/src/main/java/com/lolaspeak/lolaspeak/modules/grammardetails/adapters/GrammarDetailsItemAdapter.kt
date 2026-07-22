@@ -12,7 +12,7 @@ import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
 import com.lolaspeak.lolaspeak.modules.grammardetails.model.GrammarDetailsItem
 
 class GrammarDetailsItemAdapter(
-    private val items: List<GrammarDetailsItem>,
+    private val items: List<GrammarDetailsItem>
 ) : RecyclerView.Adapter<GrammarDetailsItemAdapter.GrammarDetailsItemViewHolder>() {
 
     private var expandedPosition = items.indexOfFirst { it.isExpanded }
@@ -22,7 +22,7 @@ class GrammarDetailsItemAdapter(
         val binding = GrammarDetailsItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return GrammarDetailsItemViewHolder(binding)
     }
@@ -34,7 +34,7 @@ class GrammarDetailsItemAdapter(
     override fun getItemCount(): Int = items.size
 
     inner class GrammarDetailsItemViewHolder(
-        private val binding: GrammarDetailsItemBinding,
+        private val binding: GrammarDetailsItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
@@ -44,23 +44,23 @@ class GrammarDetailsItemAdapter(
             binding.headerContainer.setOnClickListener {
                 initialBinding = false
                 val position = bindingAdapterPosition
-                if (position == -1) return@setOnClickListener
-
-                if (expandedPosition == position) {
-                    items[position].isExpanded = false
-                    notifyItemChanged(position)
-                    expandedPosition = -1
-                } else {
-                    if (expandedPosition >= 0) {
-                        items[expandedPosition].isExpanded = false
-                        notifyItemChanged(expandedPosition)
+                if (position != -1) {
+                    if (expandedPosition == position) {
+                        items[position].isExpanded = false
+                        notifyItemChanged(position)
+                        expandedPosition = -1
+                    } else {
+                        if (expandedPosition >= 0) {
+                            items[expandedPosition].isExpanded = false
+                            notifyItemChanged(expandedPosition)
+                        }
+                        items[position].isExpanded = true
+                        notifyItemChanged(position)
+                        expandedPosition = position
                     }
-                    items[position].isExpanded = true
-                    notifyItemChanged(position)
-                    expandedPosition = position
+                    val parent = itemView.parent as ViewGroup
+                    TransitionManager.beginDelayedTransition(parent, ChangeBounds())
                 }
-                val parent = itemView.parent as ViewGroup
-                TransitionManager.beginDelayedTransition(parent, ChangeBounds())
             }
             binding.correctionRecyclerView.layoutManager =
                 LinearLayoutManager(itemView.context)
@@ -74,10 +74,8 @@ class GrammarDetailsItemAdapter(
             binding.correctionRecyclerView.adapter = correctionAdapter
             correctionAdapter.submitList(item.item.corrections)
 
-            val collapsedHeight = (68 * Resources.getSystem().displayMetrics.density).toInt()
-            val params = itemView.layoutParams
-
             if (item.isExpanded) {
+                val params = itemView.layoutParams
                 params.height = ViewGroup.LayoutParams.WRAP_CONTENT
                 itemView.layoutParams = params
                 if (initialBinding) {
@@ -93,7 +91,8 @@ class GrammarDetailsItemAdapter(
                         .alpha(0f).setDuration(300).withLayer().start()
                 }
             } else {
-                params.height = collapsedHeight
+                val params = itemView.layoutParams
+                params.height = (68 * Resources.getSystem().displayMetrics.density).toInt()
                 itemView.layoutParams = params
                 if (initialBinding) {
                     binding.headerTextView.alpha = 1f

@@ -9,7 +9,7 @@ interface GrammarDetailsServiceType {
         targetSentence: String,
         language: String,
         task: String?,
-        assignmentText: String?,
+        assignmentText: String?
     ): List<GrammarDetailsItem>?
 
     companion object {

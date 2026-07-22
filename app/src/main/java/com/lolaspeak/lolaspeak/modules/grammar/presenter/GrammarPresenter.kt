@@ -13,7 +13,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class GrammarPresenter(
-    private val fragment: WeakReference<GrammarFragmentInput>,
+    private val fragment: WeakReference<GrammarFragmentInput>
 ) : GrammarPresenterInput {
 
     override fun presentLoaderState(visible: Boolean) {
@@ -51,7 +51,7 @@ class GrammarPresenter(
     override fun presentLevelTopics(
         topics: List<GrammarTopic>,
         expandedTopicIndex: Int,
-        currentExerciseIndex: Int,
+        currentExerciseIndex: Int
     ) {
         fragment.get()?.displayLevelTopics(topics, expandedTopicIndex, currentExerciseIndex)
     }
