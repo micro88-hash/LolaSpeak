@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.wordspractice.activity
 
-import androidx.media3.common.MimeTypes
 import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordsPracticeItem
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarNextPractice
 import com.lolaspeak.lolaspeak.networking.model.practice.WordIndex

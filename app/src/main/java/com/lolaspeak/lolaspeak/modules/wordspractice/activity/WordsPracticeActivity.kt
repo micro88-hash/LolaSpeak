@@ -1,14 +1,13 @@
 package com.lolaspeak.lolaspeak.modules.wordspractice.activity
 
 import android.content.Intent
+import android.content.res.Resources
 import android.media.MediaPlayer
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import android.speech.tts.Voice
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,7 +17,6 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.MarginPageTransformer
-import androidx.viewpager2.widget.ViewPager2
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.components.LockedContentHint
@@ -34,19 +32,16 @@ import com.lolaspeak.lolaspeak.modules.wordspractice.WordsPracticeConfigurator
 import com.lolaspeak.lolaspeak.modules.wordspractice.adapters.WordsPracticeItemsAdapter
 import com.lolaspeak.lolaspeak.modules.wordspractice.adapters.viewholders.SpeakItemViewHolder
 import com.lolaspeak.lolaspeak.modules.wordspractice.interactor.WordsPracticeInteractorInput
-import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordAudioItem
 import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordsPracticeItem
-import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordsPracticeItemResult
 import com.lolaspeak.lolaspeak.modules.wordspractice.router.WordsPracticeRouterInput
 import com.lolaspeak.lolaspeak.modules.wordsreward.activity.WordsRewardActivity
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarNextPractice
 import com.lolaspeak.lolaspeak.networking.model.practice.WordIndex
 import com.permissionx.guolindev.PermissionX
-import com.permissionx.guolindev.callback.ExplainReasonCallback
-import com.permissionx.guolindev.callback.RequestCallback
 import java.util.Locale
 import java.util.UUID
 import kotlin.math.roundToInt
+import androidx.core.net.toUri
 
 class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
 
@@ -106,7 +101,7 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
 
     private fun configureView() {
         textToSpeech = TextToSpeech(this, { status ->
-            if (status != TextToSpeech.SUCCESS) return@TextToSpeech
+            if (status == TextToSpeech.ERROR) return@TextToSpeech
             textToSpeech?.language = Locale.US
             val voice = textToSpeech?.voices?.firstOrNull { it.name == "en-us-x-tpc-local" }
             if (voice != null) {
@@ -114,8 +109,12 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
             }
         }, "com.google.android.tts")
         textToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) = Unit
-            override fun onError(utteranceId: String?) = Unit
+            override fun onStart(utteranceId: String?) {
+            }
+
+            override fun onError(utteranceId: String?) {
+            }
+
             override fun onDone(utteranceId: String?) {
                 interactor.requestWordAudioDone()
             }
@@ -157,7 +156,7 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
         )
         binding.wordsTaskPager.adapter = adapter
         binding.wordsTaskPager.setPageTransformer(
-            MarginPageTransformer((24 * resources.displayMetrics.density).roundToInt()),
+            MarginPageTransformer((24 * Resources.getSystem().displayMetrics.density).roundToInt())
         )
 
         binding.nextButton.background = BackgroundFactory.primaryButton(this)
@@ -171,7 +170,10 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
             interactor.requestTheory()
         }
 
-        supportFragmentManager.setFragmentResultListener(LockedContentHint.LOCKED_CONTENT_HINT_REQUEST_KEY, this) { _, _ ->
+        supportFragmentManager.setFragmentResultListener(
+            LockedContentHint.LOCKED_CONTENT_HINT_REQUEST_KEY,
+            this
+        ) { _, _ ->
             interactor.doNotShowSpeakItems()
         }
 
@@ -192,20 +194,20 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
     }
 
     private fun checkPermission(permission: String, result: (Boolean) -> Unit) {
+        val builder = PermissionX.init(this)
+            .permissions(permission)
+            .onExplainRequestReason { scope, deniedList ->
+                scope.showRequestReasonDialog(
+                    deniedList,
+                    getString(R.string.screen_chats_enable_permissions),
+                    getString(R.string.common_ok),
+                    getString(R.string.common_cancel),
+                )
+            }
         try {
-            PermissionX.init(this)
-                .permissions(permission)
-                .onExplainRequestReason(ExplainReasonCallback { scope, deniedList ->
-                    scope.showRequestReasonDialog(
-                        deniedList,
-                        getString(R.string.screen_chats_enable_permissions),
-                        getString(R.string.common_ok),
-                        getString(R.string.common_cancel),
-                    )
-                })
-                .request(RequestCallback { granted, _, _ ->
-                    result(granted)
-                })
+            builder.request { granted, _, _ ->
+                result(granted)
+            }
         } catch (_: Exception) {
             result(false)
         }
@@ -214,8 +216,9 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
     override fun releaseResources() {
         val recyclerView = binding.wordsTaskPager.getChildAt(0) as? RecyclerView ?: return
         for (i in 0 until adapter.itemCount) {
-            (recyclerView.findViewHolderForAdapterPosition(i) as? WordsPracticeItemsAdapter.WordsPracticeItemsViewHolder)
-                ?.releaseResources()
+            val holder = recyclerView.findViewHolderForAdapterPosition(i)
+                as? WordsPracticeItemsAdapter.WordsPracticeItemsViewHolder
+            holder?.releaseResources()
         }
     }
 
@@ -237,7 +240,7 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
             "android.resource://$packageName/${R.raw.start_counter}",
             object : PracticeCounterComponent.Callback {
                 override fun onSkipClicked() {
-                    binding.counter.isVisible = false
+                    binding.counter.visibility = View.GONE
                     interactor.notifyCounterClosed()
                 }
 
@@ -246,7 +249,7 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
                 }
 
                 override fun onCompleted() {
-                    binding.counter.isVisible = false
+                    binding.counter.visibility = View.GONE
                     interactor.notifyCounterClosed()
                 }
             },
@@ -272,7 +275,7 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
 
     override fun displayEmptyPracticeItems() {
         adapter.submitList(null)
-        binding.wordsTaskPager.setCurrentItem(0, false)
+        binding.wordsTaskPager.setCurrentItem(0)
         binding.segmentedProgressBar.setProgress(0)
     }
 
@@ -284,16 +287,18 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
 
     private fun getViewHolder(position: Int): WordsPracticeItemsAdapter.WordsPracticeItemsViewHolder? {
         val recyclerView = binding.wordsTaskPager.getChildAt(0) as? RecyclerView ?: return null
-        return recyclerView.findViewHolderForAdapterPosition(position) as? WordsPracticeItemsAdapter.WordsPracticeItemsViewHolder
+        return recyclerView.findViewHolderForAdapterPosition(position)
+            as? WordsPracticeItemsAdapter.WordsPracticeItemsViewHolder
     }
 
-    private fun getViewSpeakItemViewHolder(position: Int): SpeakItemViewHolder? =
-        getViewHolder(position) as? SpeakItemViewHolder
+    private fun getViewSpeakItemViewHolder(position: Int): SpeakItemViewHolder? {
+        return getViewHolder(position) as? SpeakItemViewHolder
+    }
 
     override fun displayPracticeItem(index: Int) {
         binding.segmentedProgressBar.setProgress(index + 1)
         mainHandler.post {
-            binding.wordsTaskPager.setCurrentItem(index, false)
+            binding.wordsTaskPager.setCurrentItem(index)
             mainHandler.postDelayed({
                 getViewHolder(index)?.playAudio()
             }, 300L)
@@ -302,8 +307,8 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
 
     override fun displayPracticeItemCheck(index: Int) {
         val result = getViewHolder(index)?.check() ?: return
-        interactor.processWordsPracticeResult(result)
-    }
+            interactor.processWordsPracticeResult(result)
+        }
 
     override fun displayWordsIssueReportModal(contentId: Int, extendedType: String, extendedContent: String) {
         router.openWordsIssueReportModal(contentId, extendedType, extendedContent)
@@ -331,8 +336,29 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
         }
     }
 
+    override fun playCongratulationAudio() {
+        congratulationAudioPlayer = MediaPlayer.create(this, R.raw.pronunciation_success)
+        congratulationAudioPlayer!!.setVolume(0.1f, 0.1f)
+        congratulationAudioPlayer!!.start()
+    }
+
+    override fun stopCongratulationAudio() {
+        try {
+            congratulationAudioPlayer?.stop()
+            congratulationAudioPlayer?.release()
+        } catch (_: Exception) {
+        }
+    }
+
     override fun displayTextToSpeech(word: String) {
         textToSpeech?.speak(word, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString())
+    }
+
+    override fun displayVoiceOver(audio: String) {
+        val mediaItem = MediaItem.fromUri(audio.toUri())
+        wordAudioPlayer?.setMediaItem(mediaItem)
+        wordAudioPlayer?.prepare()
+        wordAudioPlayer?.play()
     }
 
     override fun displayWordAudioDone() {
@@ -343,42 +369,42 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
 
     override fun displaySpacedRepetitionModal(visible: Boolean) {
         if (visible) {
-            val modal = binding.spacedRepetitionModal
-            modal.titleView.apply {
-                animate().cancel()
-                alpha = 0f
-                translationY = UIHelper.dip2px(this@WordsPracticeActivity, 16f).toFloat()
-            }
-            modal.subtitleView.apply {
-                animate().cancel()
-                alpha = 0f
-                translationY = UIHelper.dip2px(this@WordsPracticeActivity, 16f).toFloat()
-            }
-            modal.graphContainer.apply {
-                animate().cancel()
-                alpha = 0f
-                scaleX = 0.9f
-                scaleY = 0.9f
-            }
-            modal.clarificationView.apply {
-                animate().cancel()
-                alpha = 0f
-                scaleX = 0.9f
-                scaleY = 0.9f
-            }
-            modal.startButton.apply {
-                animate().cancel()
-                setOnClickListener { interactor.requestSpacedRepetition() }
-                alpha = 0f
-            }
-            modal.root.visible(animate = false)
-            modal.titleView.animate().alpha(1f).translationY(0f).setDuration(400L).setStartDelay(300L).withLayer().start()
-            modal.subtitleView.animate().alpha(1f).translationY(0f).setDuration(400L).setStartDelay(500L).withLayer().start()
-            modal.graphContainer.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(400L).setStartDelay(700L).withLayer().start()
-            modal.clarificationView.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(300L).setStartDelay(800L).withLayer().start()
-            modal.startButton.animate().alpha(1f).setDuration(400L).setStartDelay(1000L).withLayer().start()
+            val titleView = binding.spacedRepetitionModal.titleView
+            titleView.animate().cancel()
+            titleView.alpha = 0f
+            titleView.translationY = UIHelper.dip2px(this, 16f).toFloat()
+
+            val subtitleView = binding.spacedRepetitionModal.subtitleView
+            subtitleView.animate().cancel()
+            subtitleView.alpha = 0f
+            subtitleView.translationY = UIHelper.dip2px(this, 16f).toFloat()
+
+            val graphContainer = binding.spacedRepetitionModal.graphContainer
+            graphContainer.animate().cancel()
+            graphContainer.alpha = 0f
+            graphContainer.scaleX = 0.9f
+            graphContainer.scaleY = 0.9f
+
+            val clarificationView = binding.spacedRepetitionModal.clarificationView
+            clarificationView.animate().cancel()
+            clarificationView.alpha = 0f
+            clarificationView.scaleX = 0.9f
+            clarificationView.scaleY = 0.9f
+
+            val startButton = binding.spacedRepetitionModal.startButton
+            startButton.animate().cancel()
+            startButton.setOnClickListener { interactor.requestSpacedRepetition() }
+            startButton.alpha = 0f
+
+            binding.spacedRepetitionModal.root.visible()
+
+            titleView.animate().alpha(1f).translationY(0f).setDuration(400L).setStartDelay(300L).withLayer().start()
+            subtitleView.animate().alpha(1f).translationY(0f).setDuration(400L).setStartDelay(500L).withLayer().start()
+            graphContainer.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(400L).setStartDelay(700L).withLayer().start()
+            clarificationView.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(300L).setStartDelay(800L).withLayer().start()
+            startButton.animate().alpha(1f).setDuration(400L).setStartDelay(1000L).withLayer().start()
         } else {
-            binding.spacedRepetitionModal.root.gone(animate = false)
+            binding.spacedRepetitionModal.root.gone()
         }
     }
 
@@ -404,12 +430,10 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
     }
 
     override fun displayActivityPackIdAndWordsResult(packId: Int, words: List<Int>) {
-        setResult(
-            RESULT_OK,
-            Intent()
-                .putExtra(PACK_ID_EXTRA, packId)
-                .putExtra(WORDS_TO_LEARN_EXTRA, words.toIntArray()),
-        )
+        val intent = Intent()
+            .putExtra(PACK_ID_EXTRA, packId)
+            .putExtra(WORDS_TO_LEARN_EXTRA, words.toIntArray())
+        setResult(RESULT_OK, intent)
     }
 
     override fun displayRecognitionResult(
@@ -469,36 +493,12 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
         router.openTheory(theoryId)
     }
 
-    override fun playCongratulationAudio() {
-        congratulationAudioPlayer = MediaPlayer.create(this, R.raw.pronunciation_success)?.apply {
-            setVolume(0.1f, 0.1f)
-            start()
-        }
-    }
-
-    override fun stopCongratulationAudio() {
-        try {
-            congratulationAudioPlayer?.stop()
-            congratulationAudioPlayer?.release()
-        } catch (_: Exception) {
-        }
-        congratulationAudioPlayer = null
-    }
-
     override fun showLoader() {
-        binding.loader.isVisible = true
+        binding.loader.visibility = View.VISIBLE
     }
 
     override fun hideLoader() {
-        binding.loader.isVisible = false
-    }
-
-    override fun displayVoiceOver(audio: String) {
-        wordAudioPlayer?.apply {
-            setMediaItem(MediaItem.fromUri(Uri.parse(audio)))
-            prepare()
-            play()
-        }
+        binding.loader.visibility = View.GONE
     }
 
     companion object {

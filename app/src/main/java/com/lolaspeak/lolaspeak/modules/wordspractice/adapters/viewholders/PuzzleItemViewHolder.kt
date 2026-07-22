@@ -2,9 +2,6 @@ package com.lolaspeak.lolaspeak.modules.wordspractice.adapters.viewholders
 
 import android.view.MotionEvent
 import android.view.View
-import android.widget.Button
-import android.widget.ImageButton
-import android.widget.TextView
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.flexbox.FlexDirection
@@ -25,8 +22,6 @@ import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordAudioItem
 import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordsPracticeItem
 import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordsPracticeItemKind
 import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordsPracticeItemResult
-import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeItemOption
-import java.util.Collections
 import java.util.Locale
 
 class PuzzleItemViewHolder(
@@ -37,7 +32,7 @@ class PuzzleItemViewHolder(
     private val sourceAdapter = PuzzleSourceWordItemAdapter(
         onItemClicked = ::onSourceItemClicked,
         onTextToSpeech = { text ->
-            parentAdapter.onWordAudio.invoke(WordAudioItem(audio = "", text = text))
+            parentAdapter.onWordAudio.invoke(WordAudioItem(audio = null, text = text))
         },
     )
 
@@ -45,7 +40,7 @@ class PuzzleItemViewHolder(
         onItemDrag = ::onTargetItemDrag,
         onItemClicked = ::onTargetItemClicked,
         onTextToSpeech = { text ->
-            parentAdapter.onWordAudio.invoke(WordAudioItem(audio = "", text = text))
+            parentAdapter.onWordAudio.invoke(WordAudioItem(audio = null, text = text))
         },
     )
 
@@ -78,21 +73,42 @@ class PuzzleItemViewHolder(
                 ItemTouchHelper.UP or ItemTouchHelper.DOWN or ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT,
                 0,
             ) {
+                private var isDragging = false
+
                 override fun isLongPressDragEnabled(): Boolean = false
 
                 override fun onMove(
                     recyclerView: RecyclerView,
-                    source: RecyclerView.ViewHolder,
+                    viewHolder: RecyclerView.ViewHolder,
                     target: RecyclerView.ViewHolder,
                 ): Boolean {
-                    val fromPosition = source.bindingAdapterPosition
+                    val fromPosition = viewHolder.bindingAdapterPosition
                     val toPosition = target.bindingAdapterPosition
                     if (fromPosition == RecyclerView.NO_POSITION || toPosition == RecyclerView.NO_POSITION) {
                         return false
                     }
-                    Collections.swap(selectedIds, fromPosition, toPosition)
+                    if (fromPosition < 0 || fromPosition >= selectedIds.size ||
+                        toPosition < 0 || toPosition >= selectedIds.size
+                    ) {
+                        return false
+                    }
+                    val id = selectedIds.removeAt(fromPosition)
+                    selectedIds.add(toPosition, id)
                     updateItemLists(checked = false)
+                    recyclerView.performHapticFeedback()
                     return true
+                }
+
+                override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
+                    super.onSelectedChanged(viewHolder, actionState)
+                    if (actionState == ItemTouchHelper.ACTION_STATE_DRAG) {
+                        isDragging = true
+                        return
+                    }
+                    if (actionState == ItemTouchHelper.ACTION_STATE_IDLE && isDragging) {
+                        isDragging = false
+                        binding.targetRecyclerView.performHapticFeedback()
+                    }
                 }
 
                 override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) = Unit
@@ -123,7 +139,7 @@ class PuzzleItemViewHolder(
         }
 
         if (context != null) {
-            binding.checkButton.background = BackgroundFactory.primaryButton(context, 24f, 1f)
+            binding.checkButton.background = BackgroundFactory.primaryButton(context)
         }
 
         binding.checkButton.setOnClickListener {

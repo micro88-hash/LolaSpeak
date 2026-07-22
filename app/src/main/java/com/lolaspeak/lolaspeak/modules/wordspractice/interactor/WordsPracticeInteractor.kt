@@ -15,7 +15,6 @@ import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarHistoryRequest
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarNextPractice
 import com.lolaspeak.lolaspeak.networking.model.journey.JourneyWordsProgressRequest
 import com.lolaspeak.lolaspeak.networking.model.words.practice.GrammarTopicResultRequest
-import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeItem as NetworkWordsPracticeItem
 import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeRequest
 import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeResultRequest
 import com.lolaspeak.lolaspeak.services.analytics.internal_v2.InternalAnalyticsV2Input
@@ -62,11 +61,11 @@ class WordsPracticeInteractor(
     private val source: Source,
 ) : WordsPracticeInteractorInput, CoroutineScope by MainScope() {
 
+    private val nextItemDelay: Long = 800L
     private val user: UserInput = User()
     private val pronunciationSettings: PronunciationSettings =
         remoteConfigService.getPronunciationSettings()
     private val practiceSessionId: String = UUID.randomUUID().toString()
-    private val nextItemDelay: Long = 800L
 
     private var practiceItems: List<WordsPracticeItem> = emptyList()
     private val closeModuleRequested = AtomicBoolean(false)
@@ -108,61 +107,93 @@ class WordsPracticeInteractor(
         presenter.presentCounter()
         setRecognizerListener()
         initializationJob = launch(Dispatchers.IO) {
-            val translationsEnabled = localStorage.currentLanguage != UserLanguageHelper.ENG_LANG_CODE
-
-            val wordsPracticeData = when {
-                source == Source.JOURNEY && journeyItemId != 0 ->
-                    wordsPracticeNetworking.getJourneyWordsPracticeData(journeyItemId)
-                grammarTopicId != 0 -> {
-                    if (source != Source.SPEAK && source != Source.SEARCH_HISTORY) {
-                        wordsPracticeNetworking.postGrammarHistory(
-                            GrammarHistoryRequest(grammarProgramId, grammarTopicId, GrammarExerciseType.TOPIC),
-                        )
-                        wordsPracticeNetworking.getGrammarTopicPracticeData(grammarTopicId, grammarProgramId)
-                    } else {
-                        launch(Dispatchers.IO) {
-                            val response = wordsPracticeNetworking.generateAiGrammarSpeaking(grammarTopicId)
-                            nextPractice = response?.data
-                        }
-                        wordsPracticeNetworking.getAiGrammarExercise(grammarTopicId)
-                    }
-                }
-                else ->
-                    wordsPracticeNetworking.getWordsPracticeData(
-                        WordsPracticeRequest(
-                            packId = if (packId != 0) packId else 0,
-                            words = words,
-                            wordsType = wordsCollectionKind,
+            val wordsPracticeData = if (source == Source.JOURNEY && journeyItemId != 0) {
+                wordsPracticeNetworking.getJourneyWordsPracticeData(journeyItemId)
+            } else if (grammarTopicId != 0) {
+                if (source != Source.SPEAK && source != Source.SEARCH_HISTORY) {
+                    wordsPracticeNetworking.postGrammarHistory(
+                        GrammarHistoryRequest(
+                            grammarProgramId,
+                            grammarTopicId,
+                            GrammarExerciseType.TOPIC,
                         ),
                     )
-            }
-
-            if (wordsPracticeData == null) {
-                withContext(Dispatchers.Main) { close() }
-                return@launch
-            }
-
-            theoryId = wordsPracticeData.theoryId
-            wordsPracticeData.nextPractice?.let { nextPractice = it }
-            wordsLearnedBeforePractice = wordsPracticeData.wordsLearnedTotal
-            wordsInProgressBeforePractice = wordsPracticeData.wordsInProgressTotal
-
-            val mainItems = wordsPracticeData.data.mapNotNull { it.toModel(translationsEnabled) }
-            val repeatItems = wordsPracticeData.repeatData?.mapNotNull { it.toModel(translationsEnabled) }.orEmpty()
-            repetitionStartIndex = if (repeatItems.isNotEmpty()) mainItems.size else -1
-            practiceItems = mainItems + repeatItems
-
-            val permissionNeeded = practiceItems.any {
-                it.kind == WordsPracticeItemKind.READ_SPEAK ||
-                    it.kind == WordsPracticeItemKind.TRANSLATE_SPEAK
-            }
-
-            withContext(Dispatchers.Main) {
-                if (permissionNeeded) {
-                    presenter.presentPermissionRequest()
+                    wordsPracticeNetworking.getGrammarTopicPracticeData(
+                        grammarTopicId,
+                        grammarProgramId,
+                    )
                 } else {
-                    startPractice()
+                    launch(Dispatchers.IO) {
+                        val response = wordsPracticeNetworking.generateAiGrammarSpeaking(grammarTopicId)
+                        nextPractice = response?.data
+                    }
+                    wordsPracticeNetworking.getAiGrammarExercise(grammarTopicId)
                 }
+            } else {
+                val request = if (words.isNotEmpty()) {
+                    WordsPracticeRequest(words = words)
+                } else if (wordsCollectionKind == WordsCollectionKind.PACKS) {
+                    WordsPracticeRequest(
+                        wordsType = wordsCollectionKind,
+                        packId = packId,
+                    )
+                } else {
+                    WordsPracticeRequest(wordsType = wordsCollectionKind)
+                }
+                wordsPracticeNetworking.getWordsPracticeData(request)
+            }
+
+            if (wordsPracticeData != null) {
+                wordsPracticeData.nextPractice?.let { nextPractice = it }
+                theoryId = wordsPracticeData.theoryId
+
+                val wordsPracticeMainData = wordsPracticeData.data.filter { it.data != null }
+                val wordsPracticeRepeatData = wordsPracticeData.repeatData
+                    ?.filter { it.data != null }
+                    ?: emptyList()
+
+                if (wordsPracticeMainData.isNotEmpty()) {
+                    wordsLearnedBeforePractice = wordsPracticeData.wordsLearnedTotal
+                    wordsInProgressBeforePractice = wordsPracticeData.wordsInProgressTotal
+
+                    if (wordsPracticeRepeatData.isNotEmpty()) {
+                        repetitionStartIndex = wordsPracticeMainData.size
+                    }
+
+                    val translationsEnabled =
+                        if (localStorage.currentLanguage == "en") {
+                            localStorage.secondLanguage.isNotEmpty()
+                        } else {
+                            true
+                        }
+
+                    practiceItems = (wordsPracticeMainData + wordsPracticeRepeatData).mapNotNull { item ->
+                        val kind = WordsPracticeItemKind.parse(item.type)
+                        val data = item.data
+                        if (kind != null && data != null) {
+                            WordsPracticeItem(item.id, kind, data, translationsEnabled)
+                        } else {
+                            null
+                        }
+                    }
+
+                    val permissionNeeded = practiceItems.any {
+                        it.kind == WordsPracticeItemKind.READ_SPEAK ||
+                            it.kind == WordsPracticeItemKind.TRANSLATE_SPEAK
+                    }
+
+                    withContext(Dispatchers.Main) {
+                        if (permissionNeeded) {
+                            presenter.presentPermissionRequest()
+                        } else {
+                            startPractice()
+                        }
+                    }
+                } else {
+                    close()
+                }
+            } else {
+                close()
             }
         }
     }
@@ -187,6 +218,7 @@ class WordsPracticeInteractor(
             } else {
                 mixpanelAnalytics.WORDS_START_DAILY_PRACTICE(difficulty, wordsCount, source, journeyType)
             }
+            val topicId = if (packId != 0) packId else null
             val wordsStartSource = when {
                 source == Source.JOURNEY -> WordsStartSource.JOURNEY
                 grammarTopicId != 0 -> WordsStartSource.GRAMMAR
@@ -214,7 +246,9 @@ class WordsPracticeInteractor(
             override fun onRecognitionStart() = Unit
 
             override fun onRecognized(index: Int, hypothesis: String) {
-                if (currentPracticeItemIndex != index || index in recognizedIndices) return
+                if (currentPracticeItemIndex != index) return
+                if (currentPracticeItemIndex in recognizedIndices) return
+
                 lastRecognizedText = hypothesis
                 val textForRecognition = getTextForRecognition()
                 val recognizedWords = textForRecognition.getRecognizedWordsIndices(hypothesis)
@@ -224,7 +258,7 @@ class WordsPracticeInteractor(
                     hypothesis,
                     recognizedWords,
                 )
-                val expectedWordCount = textForRecognition.cleaned.split(" ").size
+                val expectedWordCount = textForRecognition.trim().split(" ").size
                 if (recognizedWords.size == expectedWordCount) {
                     recognizedIndices.add(currentPracticeItemIndex)
                     presenter.presentRecognitionProcessing(currentPracticeItemIndex)
@@ -233,15 +267,19 @@ class WordsPracticeInteractor(
             }
 
             override fun onFinalResult(index: Int, hypothesis: String) {
-                if (currentPracticeItemIndex == index && currentPracticeItemIndex !in recognizedIndices) {
-                    lastRecognizedText = hypothesis
-                    val textForRecognition = getTextForRecognition()
-                    presenter.presentRecognitionResult(
-                        currentPracticeItemIndex,
-                        textForRecognition,
-                        hypothesis,
-                        textForRecognition.getRecognizedWordsIndices(hypothesis),
-                    )
+                if (currentPracticeItemIndex == index) {
+                    if (currentPracticeItemIndex !in recognizedIndices) {
+                        lastRecognizedText = hypothesis
+                        val textForRecognition = getTextForRecognition()
+                        val recognizedWords =
+                            textForRecognition.getRecognizedWordsIndices(hypothesis)
+                        presenter.presentRecognitionResult(
+                            currentPracticeItemIndex,
+                            textForRecognition,
+                            hypothesis,
+                            recognizedWords,
+                        )
+                    }
                 }
                 if (currentPracticeItemIndex == index) {
                     presenter.presentFinalRecognitionResult(currentPracticeItemIndex)
@@ -368,7 +406,8 @@ class WordsPracticeInteractor(
 
     private fun finishPractice() {
         presenter.presentNextButtonState(false)
-        localStorage.setWordsPracticeCount(user.id, localStorage.getWordsPracticeCount(user.id) + 1)
+        val count = localStorage.getWordsPracticeCount(user.id)
+        localStorage.setWordsPracticeCount(user.id, count + 1)
         launch(Dispatchers.IO) {
             if (source == Source.JOURNEY && journeyItemId != 0) {
                 wordsPracticeNetworking.saveJourneyWordsState(
@@ -404,11 +443,12 @@ class WordsPracticeInteractor(
                 wordsLearnedBeforePractice,
                 wordsInProgressBeforePractice,
             )
+            val typeForAnalytics = getJourneyWordsTypeForAnalytics()
             mixpanelAnalytics.WORDS_VIEW_DAILY_PRACTICE_RESULT(
                 difficulty,
                 wordIds.distinct().size,
                 source,
-                getJourneyWordsTypeForAnalytics(),
+                typeForAnalytics,
             )
         }
     }
@@ -435,21 +475,19 @@ class WordsPracticeInteractor(
         networkRequestInProgress.set(true)
         launch(Dispatchers.IO) {
             if (grammarTopicId != 0) {
-                wordsPracticeNetworking.postGrammarTopicProgress(
-                    GrammarTopicResultRequest(
-                        exerciseItem = result.itemId,
-                        trainTotal = 1,
-                        mistakeTotal = if (result.isCorrect) 0 else 1,
-                    ),
+                val request = GrammarTopicResultRequest(
+                    exerciseItem = result.itemId,
+                    trainTotal = 1,
+                    mistakeTotal = if (result.isCorrect) null else 1,
                 )
+                wordsPracticeNetworking.postGrammarTopicProgress(request)
             } else {
-                wordsPracticeNetworking.saveWordsPracticeResult(
-                    WordsPracticeResultRequest(
-                        word = result.wordId,
-                        trainTotal = 1,
-                        mistakeTotal = if (result.isCorrect) 0 else 1,
-                    ),
+                val request = WordsPracticeResultRequest(
+                    word = result.wordId,
+                    trainTotal = 1,
+                    mistakeTotal = if (result.isCorrect) null else 1,
                 )
+                wordsPracticeNetworking.saveWordsPracticeResult(request)
             }
             networkRequestInProgress.set(false)
             if (closeModuleRequested.get()) {
@@ -563,16 +601,6 @@ class WordsPracticeInteractor(
     }
 
     private fun calculateRecognitionTimeout(text: String): Long {
-        return (ceil(text.length / pronunciationSettings.phonemesPerSecond.toDouble()) * 1000).toLong() + 2000L
-    }
-
-    private fun NetworkWordsPracticeItem.toModel(translationsEnabled: Boolean): WordsPracticeItem? {
-        val kind = WordsPracticeItemKind.parse(type) ?: return null
-        return WordsPracticeItem(
-            id = id,
-            kind = kind,
-            data = data,
-            translationsEnabled = translationsEnabled,
-        )
+        return (ceil(text.length.toFloat() / pronunciationSettings.phonemesPerSecond.toFloat()).toLong() * 1000L) + 2000L
     }
 }

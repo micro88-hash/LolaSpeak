@@ -3,7 +3,7 @@ package com.lolaspeak.lolaspeak.modules.wordspractice.adapters.viewholders
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
@@ -197,7 +197,9 @@ class BlanksItemViewHolder(
         resultContainer.meaningText.visibility = View.GONE
         if (context != null) {
             if (isCorrect) {
-                resultContainer.root.updateBottomMargin(context, 20f)
+                resultContainer.root.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    bottomMargin = UIHelper.dip2px(context, 20f)
+                }
                 resultContainer.resultTextView.setTextColor(context.getColor(R.color.warnings_green))
                 resultContainer.resultTextView.setText(R.string.screen_unspeakable_modes_answer_bravo)
                 resultContainer.resultTextView.setCompoundDrawablesRelativeWithIntrinsicBounds(
@@ -217,7 +219,9 @@ class BlanksItemViewHolder(
                 } else {
                     resultContainer.translateButton.visibility = View.GONE
                 }
-                resultContainer.root.updateBottomMargin(context, 88f)
+                resultContainer.root.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    bottomMargin = UIHelper.dip2px(context, 88f)
+                }
                 resultContainer.resultTextView.setTextColor(context.getColor(R.color.warnings_red))
                 resultContainer.resultTextView.setText(R.string.screen_unspeakable_modes_answer_incorrect)
                 resultContainer.resultTextView.setCompoundDrawablesRelativeWithIntrinsicBounds(
@@ -261,12 +265,5 @@ class BlanksItemViewHolder(
             itemId = item?.id ?: 0,
             wordId = item?.data?.correctId ?: 0,
         )
-    }
-
-    private fun ConstraintLayout.updateBottomMargin(context: android.content.Context, dp: Float) {
-        (layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
-            params.bottomMargin = UIHelper.dip2px(context, dp)
-            layoutParams = params
-        }
     }
 }
