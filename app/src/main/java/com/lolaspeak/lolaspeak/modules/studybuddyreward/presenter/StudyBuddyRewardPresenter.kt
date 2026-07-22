@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.studybuddyreward.model.StudyBuddyResultGr
 import java.lang.ref.WeakReference
 
 class StudyBuddyRewardPresenter(
-    private val activity: WeakReference<StudyBuddyRewardActivityInput>,
+    private val activity: WeakReference<StudyBuddyRewardActivityInput>
 ) : StudyBuddyRewardPresenterInput {
 
     override fun close() {

@@ -23,9 +23,9 @@ object StudyBuddyRewardConfigurator {
                 StudyBuddyNetworking(NetworkApi.INSTANCE.service),
                 PaywallService(NetworkApi.INSTANCE.service),
                 application.mixpanelAnalytics,
-                application.localStorage,
+                application.localStorage
             ),
-            studyBuddyRewardRouter,
+            studyBuddyRewardRouter
         )
     }
 

@@ -23,7 +23,7 @@ class StudyBuddyRewardInteractor(
     private val studyBuddyNetworking: StudyBuddyNetworkingInput,
     private val paywallService: PaywallServiceInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
-    private val localStorage: LocalStorageInput,
+    private val localStorage: LocalStorageInput
 ) : StudyBuddyRewardInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
@@ -33,7 +33,7 @@ class StudyBuddyRewardInteractor(
         mixpanelAnalytics.BUDDY_VIEW_RESULTS()
         if (resultItems.isNotEmpty()) {
             val correctCount = resultItems.count { it.isCorrect }
-            val score = ((correctCount.toDouble() / resultItems.size) * 100).roundToInt()
+            val score = ((correctCount.toFloat() / resultItems.size) * 100).roundToInt()
             groups = resultItems
                 .groupBy { it.isCorrect }
                 .map { (isCorrect, items) -> StudyBuddyResultGroup(items, isCorrect) }
@@ -59,12 +59,12 @@ class StudyBuddyRewardInteractor(
         launch(Dispatchers.IO) {
             val response = studyBuddyNetworking.getStudyBuddyIsAvailable()
             withContext(Dispatchers.Main) {
-                if (response == null || response.available) {
+                if (response != null && !response.available) {
+                    showPaywall()
+                } else {
                     mixpanelAnalytics.BUDDY_NEXT_PRACTICE()
                     presenter.presentNextPracticeResult()
                     presenter.close()
-                } else {
-                    showPaywall()
                 }
             }
         }
@@ -74,12 +74,12 @@ class StudyBuddyRewardInteractor(
         launch(Dispatchers.IO) {
             val response = studyBuddyNetworking.getStudyBuddyIsAvailable()
             withContext(Dispatchers.Main) {
-                if (response == null || response.available) {
+                if (response != null && !response.available) {
+                    showPaywall()
+                } else {
                     mixpanelAnalytics.BUDDY_START_OVER()
                     presenter.presentTryAgainResult()
                     presenter.close()
-                } else {
-                    showPaywall()
                 }
             }
         }
@@ -87,13 +87,14 @@ class StudyBuddyRewardInteractor(
 
     private fun showPaywall() {
         val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
-        if (paywallType == null || paywallType == PaywallType.NONE) {
-            return
-        }
-        if (paywallType == PaywallType.WINBACK_OFFER) {
-            presenter.presentWinbackOffer()
-        } else {
-            presenter.presentPaywall()
+        if (paywallType != null) {
+            if (paywallType != PaywallType.NONE) {
+                if (paywallType == PaywallType.WINBACK_OFFER) {
+                    presenter.presentWinbackOffer()
+                    return
+                }
+                presenter.presentPaywall()
+            }
         }
     }
 
