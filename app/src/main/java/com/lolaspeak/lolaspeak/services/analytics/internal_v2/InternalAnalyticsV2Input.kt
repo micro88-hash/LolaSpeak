@@ -25,7 +25,7 @@ interface InternalAnalyticsV2Input {
     suspend fun journeySettingsSaveDisabledKinds(list: List<String>): Any
     suspend fun languageChange(str: String): Any
     suspend fun levelChange(str: String): Any
-    suspend fun onboardingFinished(f: Float, f2: Float, str: String, num: Int, str2: String, i: Int, z: Boolean, str3: String): Any
+    suspend fun onboardingFinished(f: Float, f2: Float, str: String?, num: Int?, str2: String, i: Int, z: Boolean, str3: String): Any
     suspend fun paywallClose(str: String, f: Float): Any
     suspend fun paywallLocale(str: String): Any
     suspend fun paywallOpen(str: String, str2: String): Any

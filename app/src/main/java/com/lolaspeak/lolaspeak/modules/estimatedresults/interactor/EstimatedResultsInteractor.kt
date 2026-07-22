@@ -22,7 +22,7 @@ class EstimatedResultsInteractor(
     private val engagementRate: Float,
     private val age: String?,
     private val how: Int?,
-    private val userLevel: String,
+    private val userLevel: String
 ) : EstimatedResultsInteractorInput, CoroutineScope by MainScope() {
 
     private var currentIndex = 0
@@ -36,9 +36,9 @@ class EstimatedResultsInteractor(
         if (currentIndex == pagesCount - 1) {
             trackOnboardingFinishedEvent()
             checkPaywallAndClose()
-        } else {
-            presenter.presentNext()
+            return
         }
+        presenter.presentNext()
     }
 
     override fun requestPrevious() {
@@ -52,16 +52,16 @@ class EstimatedResultsInteractor(
     private fun trackOnboardingFinishedEvent() {
         launch(Dispatchers.IO) {
             val onboardingTime =
-                (System.currentTimeMillis() - localStorage.lastLaunchTimeMillis) / 1000f
+                (System.currentTimeMillis() - localStorage.lastLaunchTimeMillis).toFloat() / 1000f
             internalAnalyticsV2.onboardingFinished(
                 onboardingTime,
                 engagementRate,
-                age ?: "",
-                how ?: 0,
+                age,
+                how,
                 userLevel,
                 practiceGoal.minutesPerDay,
                 localStorage.notificationIsEnabled,
-                localStorage.currentLanguage,
+                localStorage.currentLanguage
             )
         }
     }
@@ -70,9 +70,9 @@ class EstimatedResultsInteractor(
         val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType ?: PaywallType.NONE
         if (paywallType != PaywallType.NONE) {
             presenter.presentPaywall()
-        } else {
-            close()
+            return
         }
+        close()
     }
 
     private fun close() {

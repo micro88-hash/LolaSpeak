@@ -12,6 +12,7 @@ import com.lolaspeak.lolaspeak.services.paywall.PaywallService
 import java.lang.ref.WeakReference
 
 object EstimatedResultsConfigurator {
+
     fun configure(activity: EstimatedResultsActivity) {
         val estimatedResultsRouter = EstimatedResultsRouter(WeakReference(activity))
         val estimatedResultsPresenter = EstimatedResultsPresenter(WeakReference(activity))
@@ -27,20 +28,19 @@ object EstimatedResultsConfigurator {
                 getEngagementRate(activity),
                 getAge(activity),
                 getHow(activity),
-                getUserLevel(activity),
+                getUserLevel(activity)
             ),
-            estimatedResultsRouter,
+            estimatedResultsRouter
         )
     }
 
     private fun getPracticeGoal(activity: EstimatedResultsActivity): PracticeGoal {
-        val serializableExtra = activity.intent.getSerializableExtra(EstimatedResultsActivity.PRACTICE_GOAL_EXTRA)
-        val practiceGoal = serializableExtra as? PracticeGoal
+        val practiceGoal = activity.intent.getSerializableExtra(EstimatedResultsActivity.PRACTICE_GOAL_EXTRA) as? PracticeGoal
         return practiceGoal ?: PracticeGoal.MINUTES_15
     }
 
     private fun getEngagementRate(activity: EstimatedResultsActivity): Float {
-        return activity.intent.getFloatExtra(EstimatedResultsActivity.ENGAGEMENT_RATE_EXTRA, 0.0f)
+        return activity.intent.getFloatExtra(EstimatedResultsActivity.ENGAGEMENT_RATE_EXTRA, 0f)
     }
 
     private fun getAge(activity: EstimatedResultsActivity): String? {

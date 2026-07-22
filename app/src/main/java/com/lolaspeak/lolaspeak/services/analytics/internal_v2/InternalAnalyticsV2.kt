@@ -320,25 +320,25 @@ class InternalAnalyticsV2(
     override suspend fun onboardingFinished(
         totalTimeSeconds: Float,
         engagementRate: Float,
-        age: String,
-        how: Int,
+        age: String?,
+        how: Int?,
         userLevel: String,
         preferredPracticeTimeMinutes: Int,
         notificationEnabled: Boolean,
-        language: String,
+        language: String
     ) {
         sendEvent(
             EventKind.ONBOARDING_FINISHED,
             OnboardingFinishedProperties(
-                age = age,
-                engagementRate = engagementRate,
-                how = how,
-                language = language,
-                notificationEnabled = notificationEnabled,
-                preferredPracticeTimeMinutes = preferredPracticeTimeMinutes,
-                totalTimeSeconds = totalTimeSeconds,
-                userLevel = userLevel,
-            ),
+                totalTimeSeconds,
+                engagementRate,
+                age,
+                how,
+                userLevel,
+                preferredPracticeTimeMinutes,
+                notificationEnabled,
+                language
+            )
         )
     }
 
