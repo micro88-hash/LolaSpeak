@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.freespeakingcategory.model.FreeSpeakingCa
 import java.lang.ref.WeakReference
 
 class FreeSpeakingCategoryPresenter(
-    private val activity: WeakReference<FreeSpeakingCategoryActivityInput>,
+    private val activity: WeakReference<FreeSpeakingCategoryActivityInput>
 ) : FreeSpeakingCategoryPresenterInput {
 
     override fun close() {
@@ -19,7 +19,7 @@ class FreeSpeakingCategoryPresenter(
     override fun presentTopicsList(
         categoryImage: String,
         categoryName: String,
-        items: List<FreeSpeakingCategoryTopicItem>,
+        items: List<FreeSpeakingCategoryTopicItem>
     ) {
         activity.get()?.displayCategoryList(categoryImage, categoryName, items)
     }

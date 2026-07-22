@@ -5,22 +5,22 @@ import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingCategoryTopics
 import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.GeneratedAiChatListResponse
 
 class FreeSpeakingCategoryNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: NetworkApiService
 ) : FreeSpeakingCategoryNetworkingInput {
 
     override suspend fun getFreeSpeakingTopics(categoryId: Int): FreeSpeakingCategoryTopicsResponse? {
-        return (try {
+        return try {
             apiService.getFreeSpeakingCategoryTopics(categoryId)
         } catch (e: Exception) {
             null
-        })
+        }
     }
 
     override suspend fun getGeneratedAiChatList(): GeneratedAiChatListResponse? {
-        return (try {
+        return try {
             apiService.getGeneratedAiChatList()
         } catch (e: Exception) {
             null
-        })
+        }
     }
 }

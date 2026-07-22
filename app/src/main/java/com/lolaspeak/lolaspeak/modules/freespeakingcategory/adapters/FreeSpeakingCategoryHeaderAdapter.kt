@@ -9,14 +9,12 @@ import com.lolaspeak.lolaspeak.databinding.FreeSpeakingTopicHeaderBinding
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 
 class FreeSpeakingCategoryHeaderAdapter(
-    private val onCloseClickListener: () -> Unit,
+    private val onCloseClickListener: () -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private var imageUrl: String = ""
     private var titleText: String = ""
     private var isMyItems: Boolean = false
-
-    override fun getItemCount(): Int = 1
 
     fun setData(image: String, text: String) {
         imageUrl = image
@@ -36,7 +34,7 @@ class FreeSpeakingCategoryHeaderAdapter(
         val binding = FreeSpeakingTopicHeaderBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return ViewHolder(binding)
     }
@@ -45,28 +43,32 @@ class FreeSpeakingCategoryHeaderAdapter(
         (holder as ViewHolder).bind()
     }
 
+    override fun getItemCount(): Int = 1
+
     private inner class ViewHolder(
-        private val binding: FreeSpeakingTopicHeaderBinding,
+        private val binding: FreeSpeakingTopicHeaderBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
-            binding.closeButton.setOnClickListener { onCloseClickListener() }
+            binding.closeButton.setOnClickListener {
+                onCloseClickListener()
+            }
         }
 
         fun bind() {
-            if (!isMyItems) {
-                if (imageUrl.isNotEmpty()) {
-                    binding.iconImage.visibility = View.VISIBLE
-                    DownloadImageTask(binding.iconImage).execute(imageUrl) { }
-                } else {
-                    binding.iconImage.visibility = View.GONE
-                }
-                binding.titleLabel.text = titleText
+            if (isMyItems) {
+                binding.iconImage.visibility = View.VISIBLE
+                binding.iconImage.setImageResource(R.drawable.my_topics_free_speaking_logo)
+                binding.titleLabel.setText(R.string.chats_list_my_topics)
                 return
             }
-            binding.iconImage.visibility = View.VISIBLE
-            binding.iconImage.setImageResource(R.drawable.my_topics_free_speaking_logo)
-            binding.titleLabel.setText(R.string.chats_list_my_topics)
+            if (imageUrl.isNotEmpty()) {
+                binding.iconImage.visibility = View.VISIBLE
+                DownloadImageTask(binding.iconImage).execute(imageUrl)
+            } else {
+                binding.iconImage.visibility = View.GONE
+            }
+            binding.titleLabel.text = titleText
         }
     }
 }

@@ -13,6 +13,7 @@ import com.lolaspeak.lolaspeak.services.paywall.PaywallService
 import java.lang.ref.WeakReference
 
 object FreeSpeakingCategoryConfigurator {
+
     fun configure(activity: FreeSpeakingCategoryActivity) {
         val freeSpeakingCategoryRouter = FreeSpeakingCategoryRouter(WeakReference(activity))
         val freeSpeakingCategoryPresenter = FreeSpeakingCategoryPresenter(WeakReference(activity))
@@ -26,26 +27,30 @@ object FreeSpeakingCategoryConfigurator {
                 PaywallService(NetworkApi.INSTANCE.service),
                 LeaderboardMyXpService(
                     WeakReference(activity),
-                    LeaderboardNetworking(NetworkApi.INSTANCE.service),
+                    LeaderboardNetworking(NetworkApi.INSTANCE.service)
                 ),
                 getCategoryId(activity),
                 getCategoryName(activity),
                 getCategoryImage(activity),
-                getIsMyTopicsExtra(activity),
+                getIsMyTopicsExtra(activity)
             ),
-            freeSpeakingCategoryRouter,
+            freeSpeakingCategoryRouter
         )
     }
 
-    private fun getCategoryId(activity: FreeSpeakingCategoryActivity): Int =
-        activity.intent.getIntExtra(FreeSpeakingCategoryActivity.CATEGORY_ID_EXTRA, 0)
+    private fun getCategoryId(activity: FreeSpeakingCategoryActivity): Int {
+        return activity.intent.getIntExtra(FreeSpeakingCategoryActivity.CATEGORY_ID_EXTRA, 0)
+    }
 
-    private fun getCategoryName(activity: FreeSpeakingCategoryActivity): String =
-        activity.intent.getStringExtra(FreeSpeakingCategoryActivity.CATEGORY_NAME_EXTRA) ?: ""
+    private fun getCategoryName(activity: FreeSpeakingCategoryActivity): String {
+        return activity.intent.getStringExtra(FreeSpeakingCategoryActivity.CATEGORY_NAME_EXTRA) ?: ""
+    }
 
-    private fun getCategoryImage(activity: FreeSpeakingCategoryActivity): String =
-        activity.intent.getStringExtra(FreeSpeakingCategoryActivity.CATEGORY_IMAGE_EXTRA) ?: ""
+    private fun getCategoryImage(activity: FreeSpeakingCategoryActivity): String {
+        return activity.intent.getStringExtra(FreeSpeakingCategoryActivity.CATEGORY_IMAGE_EXTRA) ?: ""
+    }
 
-    private fun getIsMyTopicsExtra(activity: FreeSpeakingCategoryActivity): Boolean =
-        activity.intent.getBooleanExtra(FreeSpeakingCategoryActivity.IS_MY_TOPICS_EXTRA, false)
+    private fun getIsMyTopicsExtra(activity: FreeSpeakingCategoryActivity): Boolean {
+        return activity.intent.getBooleanExtra(FreeSpeakingCategoryActivity.IS_MY_TOPICS_EXTRA, false)
+    }
 }

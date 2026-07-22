@@ -4,7 +4,9 @@ import com.lolaspeak.lolaspeak.modules.freespeakingcategory.model.FreeSpeakingCa
 
 interface FreeSpeakingCategoryInteractorInput {
 
-    fun close(): Unit
-    fun onResume(): Unit
-    fun requestTopic(item: FreeSpeakingCategoryTopicItem): Unit
+    fun close()
+
+    fun onResume()
+
+    fun requestTopic(item: FreeSpeakingCategoryTopicItem)
 }

@@ -13,35 +13,38 @@ import com.lolaspeak.lolaspeak.modules.freespeakingcategory.model.FreeSpeakingCa
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 
 class FreeSpeakingCategoryTopicItemAdapter(
-    private val onItemClicked: (FreeSpeakingCategoryTopicItem) -> Unit,
-) : ListAdapter<FreeSpeakingCategoryTopicItem, RecyclerView.ViewHolder>(ItemDiffCallback()) {
+    private val onItemClicked: (FreeSpeakingCategoryTopicItem) -> Unit
+) : ListAdapter<FreeSpeakingCategoryTopicItem, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = FreeSpeakingCategoryTopicItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return ViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        (holder as ViewHolder).bind(getItem(position))
+        val item = getItem(position)
+        (holder as ViewHolder).bind(item)
     }
 
     private inner class ViewHolder(
-        private val binding: FreeSpeakingCategoryTopicItemBinding,
+        private val binding: FreeSpeakingCategoryTopicItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
-            itemView.context?.let { context ->
-                itemView.background = BackgroundFactory.listItemNormal(context, 0f, 0f)
+            if (itemView.context != null) {
+                itemView.background = BackgroundFactory.listItemNormal(itemView.context)
             }
         }
 
         fun bind(item: FreeSpeakingCategoryTopicItem) {
-            itemView.setOnClickListener { onItemClicked(item) }
-            DownloadImageTask(binding.topicImage).execute(item.image) { }
+            itemView.setOnClickListener {
+                onItemClicked(item)
+            }
+            DownloadImageTask(binding.topicImage).execute(item.image)
             binding.topicDescription.text = item.description
             if (item.available) {
                 binding.lockIcon.visibility = View.GONE
@@ -54,7 +57,7 @@ class FreeSpeakingCategoryTopicItemAdapter(
                         R.drawable.ic_star_24_yellow
                     } else {
                         R.drawable.ic_star_24_label02
-                    },
+                    }
                 )
             } else {
                 binding.lockIcon.visibility = View.VISIBLE
@@ -64,15 +67,19 @@ class FreeSpeakingCategoryTopicItemAdapter(
         }
     }
 
-    private class ItemDiffCallback : DiffUtil.ItemCallback<FreeSpeakingCategoryTopicItem>() {
+    private class ItemDiffCallBack : DiffUtil.ItemCallback<FreeSpeakingCategoryTopicItem>() {
         override fun areItemsTheSame(
             oldItem: FreeSpeakingCategoryTopicItem,
-            newItem: FreeSpeakingCategoryTopicItem,
-        ): Boolean = oldItem.id == newItem.id
+            newItem: FreeSpeakingCategoryTopicItem
+        ): Boolean {
+            return oldItem.id == newItem.id
+        }
 
         override fun areContentsTheSame(
             oldItem: FreeSpeakingCategoryTopicItem,
-            newItem: FreeSpeakingCategoryTopicItem,
-        ): Boolean = oldItem == newItem
+            newItem: FreeSpeakingCategoryTopicItem
+        ): Boolean {
+            return oldItem == newItem
+        }
     }
 }

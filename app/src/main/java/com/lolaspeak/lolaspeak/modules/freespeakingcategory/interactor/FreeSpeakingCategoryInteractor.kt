@@ -28,13 +28,75 @@ class FreeSpeakingCategoryInteractor(
     private val categoryId: Int,
     private val categoryName: String,
     private val categoryImage: String,
-    private val isMyTopics: Boolean,
+    private val isMyTopics: Boolean
 ) : FreeSpeakingCategoryInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
     private var completedTopicsCount: Int = -1
     private var selectedFreeSpeakingTopicId: Int = 0
     private var initializationJob: Job? = null
+
+    private fun initialize() {
+        initializationJob?.cancel()
+        initializationJob = launch(Dispatchers.IO) {
+            if (isMyTopics) {
+                val generatedAiChatListDeferred = async {
+                    topicsNetworking.getGeneratedAiChatList()
+                }
+                val subscriptionDataDeferred = async {
+                    paywallService.getSubscriptionData()
+                }
+                val generatedAiChatListResponse = generatedAiChatListDeferred.await()
+                val subscriptionData = subscriptionDataDeferred.await()
+                if (generatedAiChatListResponse != null) {
+                    val items = generatedAiChatListResponse.data.map { chat ->
+                        FreeSpeakingCategoryTopicItem(chat, subscriptionData.isSubscribed)
+                    }
+                    withContext(Dispatchers.Main) {
+                        presenter.presentMyTopicsList(items)
+                        presenter.presentLoaderState(false)
+                    }
+                } else {
+                    close()
+                }
+            } else {
+                if (categoryId != 0) {
+                    val topicsResponseDeferred = async {
+                        topicsNetworking.getFreeSpeakingTopics(categoryId)
+                    }
+                    val subscriptionDataDeferred = async {
+                        paywallService.getSubscriptionData()
+                    }
+                    val topicsResponse = topicsResponseDeferred.await()
+                    val subscriptionData = subscriptionDataDeferred.await()
+                    if (topicsResponse != null) {
+                        val items = topicsResponse.data.map { topic ->
+                            FreeSpeakingCategoryTopicItem(topic, subscriptionData.isSubscribed)
+                        }
+                        withContext(Dispatchers.Main) {
+                            presenter.presentTopicsList(categoryImage, categoryName, items)
+                            presenter.presentLoaderState(false)
+                        }
+                        val completedCount = topicsResponse.data.count { topic ->
+                            topic.progress?.completed == true
+                        }
+                        if (!localStorage.getFreeSpeakingFeedbackShown(user.id) &&
+                            completedTopicsCount == 0 &&
+                            completedCount == 1
+                        ) {
+                            localStorage.setFreeSpeakingFeedbackShown(user.id, true)
+                            presenter.presentFeedbackModal(selectedFreeSpeakingTopicId)
+                        }
+                        completedTopicsCount = completedCount
+                    } else {
+                        close()
+                    }
+                } else {
+                    close()
+                }
+            }
+        }
+    }
 
     override fun close() {
         presenter.close()
@@ -44,62 +106,6 @@ class FreeSpeakingCategoryInteractor(
         mixpanelAnalytics.SPEAK_AI_CHATS_TOPIC_VIEW(categoryId)
         initialize()
         checkXpChange()
-    }
-
-    private fun initialize() {
-        initializationJob?.cancel()
-        initializationJob = launch(Dispatchers.IO) {
-            if (isMyTopics) {
-                val generatedAiChatListDeferred = async { topicsNetworking.getGeneratedAiChatList() }
-                val subscriptionDataDeferred = async { paywallService.getSubscriptionData() }
-                val generatedAiChatListResponse = generatedAiChatListDeferred.await()
-                val subscriptionData = subscriptionDataDeferred.await()
-                if (generatedAiChatListResponse == null) {
-                    close()
-                    return@launch
-                }
-                val isSubscribed = subscriptionData.isSubscribed
-                val items = generatedAiChatListResponse.data.map { chat ->
-                    FreeSpeakingCategoryTopicItem(chat, isSubscribed)
-                }
-                withContext(Dispatchers.Main) {
-                    presenter.presentMyTopicsList(items)
-                    presenter.presentLoaderState(false)
-                }
-            } else {
-                if (categoryId == 0) {
-                    close()
-                    return@launch
-                }
-                val topicsResponseDeferred = async { topicsNetworking.getFreeSpeakingTopics(categoryId) }
-                val subscriptionDataDeferred = async { paywallService.getSubscriptionData() }
-                val topicsResponse = topicsResponseDeferred.await()
-                val subscriptionData = subscriptionDataDeferred.await()
-                if (topicsResponse == null) {
-                    close()
-                    return@launch
-                }
-                val isSubscribed = subscriptionData.isSubscribed
-                val items = topicsResponse.data.map { topic ->
-                    FreeSpeakingCategoryTopicItem(topic, isSubscribed)
-                }
-                withContext(Dispatchers.Main) {
-                    presenter.presentTopicsList(categoryImage, categoryName, items)
-                    presenter.presentLoaderState(false)
-                }
-                val completedCount = topicsResponse.data.count { topic ->
-                    topic.progress?.completed == true
-                }
-                if (!localStorage.getFreeSpeakingFeedbackShown(user.id) &&
-                    completedTopicsCount == 0 &&
-                    completedCount == 1
-                ) {
-                    localStorage.setFreeSpeakingFeedbackShown(user.id, true)
-                    presenter.presentFeedbackModal(selectedFreeSpeakingTopicId)
-                }
-                completedTopicsCount = completedCount
-            }
-        }
     }
 
     private fun checkXpChange() {
@@ -114,15 +120,16 @@ class FreeSpeakingCategoryInteractor(
             presenter.presentTopic(
                 item.id,
                 localStorage.selectedChatDifficulty.toString(),
-                isMyTopics,
+                isMyTopics
             )
             return
         }
         val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
-        if (paywallType == null || paywallType == PaywallType.NONE) return
-        if (paywallType == PaywallType.WINBACK_OFFER) {
-            presenter.presentWinbackOffer()
-        } else {
+        if (paywallType != null && paywallType != PaywallType.NONE) {
+            if (paywallType == PaywallType.WINBACK_OFFER) {
+                presenter.presentWinbackOffer()
+                return
+            }
             presenter.presentPaywall()
         }
     }
