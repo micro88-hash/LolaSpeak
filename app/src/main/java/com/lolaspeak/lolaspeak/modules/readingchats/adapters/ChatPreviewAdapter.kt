@@ -18,7 +18,7 @@ import kotlin.math.roundToInt
 class ChatPreviewAdapter(
     private var data: List<ChatPreviewItem>,
     private var currentDifficulty: ChatDifficulty,
-    private val onClick: (Int) -> Unit,
+    private val onClick: (Int) -> Unit
 ) : RecyclerView.Adapter<ChatPreviewAdapter.ViewHolder>() {
 
     fun setCurrentDifficulty(difficulty: ChatDifficulty) {
@@ -35,19 +35,24 @@ class ChatPreviewAdapter(
         val binding = ChatPreviewItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return ViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        data.getOrNull(position)?.let { holder.bind(it) }
+        val item = data.getOrNull(position)
+        if (item != null) {
+            holder.bind(item)
+        }
     }
 
-    override fun getItemCount(): Int = data.size
+    override fun getItemCount(): Int {
+        return data.size
+    }
 
     inner class ViewHolder(
-        private val binding: ChatPreviewItemBinding,
+        private val binding: ChatPreviewItemBinding
     ) : RecyclerView.ViewHolder(binding.root), Player.Listener {
 
         private var item: ChatPreviewItem? = null
@@ -79,20 +84,36 @@ class ChatPreviewAdapter(
                 binding.chatPreviewProgress.visibility = View.INVISIBLE
             }
 
-            binding.itemLock.visibility = if (item.available) View.INVISIBLE else View.VISIBLE
+            if (item.available) {
+                binding.itemLock.visibility = View.INVISIBLE
+            } else {
+                binding.itemLock.visibility = View.VISIBLE
+            }
         }
 
         fun playVideo(player: ExoPlayer?) {
             val previewItem = item ?: return
-            player?.addListener(this)
-            player?.setVideoTextureView(binding.chatPreviewVideoTexture)
-            player?.setMediaItem(MediaItem.fromUri(Uri.parse(previewItem.preview)))
-            player?.prepare()
-            player?.play()
+            if (player != null) {
+                player.addListener(this)
+            }
+            if (player != null) {
+                player.setVideoTextureView(binding.chatPreviewVideoTexture)
+            }
+            if (player != null) {
+                player.setMediaItem(MediaItem.fromUri(Uri.parse(previewItem.preview)))
+            }
+            if (player != null) {
+                player.prepare()
+            }
+            if (player != null) {
+                player.play()
+            }
         }
 
         fun hideTextureView(player: ExoPlayer?) {
-            player?.removeListener(this)
+            if (player != null) {
+                player.removeListener(this)
+            }
             binding.chatPreviewVideoTexture.visibility = View.GONE
         }
 

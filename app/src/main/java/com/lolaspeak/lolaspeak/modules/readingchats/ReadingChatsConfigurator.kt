@@ -24,13 +24,13 @@ object ReadingChatsConfigurator {
                 PaywallService(NetworkApi.INSTANCE.service),
                 LeaderboardMyXpService(
                     WeakReference(activity),
-                    LeaderboardNetworking(NetworkApi.INSTANCE.service),
+                    LeaderboardNetworking(NetworkApi.INSTANCE.service)
                 ),
                 application.localStorage,
                 application.mixpanelAnalytics,
-                application.proxy,
+                application.proxy
             ),
-            readingChatsRouter,
+            readingChatsRouter
         )
     }
 }

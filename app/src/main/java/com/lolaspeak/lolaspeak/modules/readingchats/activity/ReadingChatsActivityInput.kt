@@ -16,7 +16,11 @@ interface ReadingChatsActivityInput {
     fun displayLoaderState(visible: Boolean): Unit
     fun displayPaywall(): Unit
     fun displaySelectedChatDifficulty(chatDifficulty: ChatDifficulty): Unit
-    fun displaySelectedPartnerPreviews(chatPreviews: List<ChatPreviewItem>, animateChatPreviews: Boolean, difficulty: ChatDifficulty): Unit
+    fun displaySelectedPartnerPreviews(
+        chatPreviews: List<ChatPreviewItem>,
+        animateChatPreviews: Boolean,
+        difficulty: ChatDifficulty
+    ): Unit
     fun displayStartChatButton(buttonTextKey: Int, available: Boolean): Unit
     fun displayWinbackOffer(): Unit
 }

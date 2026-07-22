@@ -10,16 +10,16 @@ data class ChatPartnerItem(
     val chats: List<ChatPreviewItem>,
     val completedChatsCount: Int,
     val started: Boolean,
-    var selected: Boolean = false,
+    var selected: Boolean = false
 ) {
     constructor(model: ReadingChatPartner) : this(
         id = model.id,
         name = model.name,
-        description = model.description.orEmpty(),
-        cover = model.cover.orEmpty(),
+        description = model.description ?: "",
+        cover = model.cover ?: "",
         chats = model.chats.map { ChatPreviewItem(it) },
         completedChatsCount = model.completedChatsCount,
-        started = model.started,
+        started = model.started
     )
 
     constructor(id: Int) : this(
@@ -29,6 +29,6 @@ data class ChatPartnerItem(
         cover = "",
         chats = emptyList(),
         completedChatsCount = 0,
-        started = false,
+        started = false
     )
 }

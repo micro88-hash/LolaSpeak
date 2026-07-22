@@ -10,7 +10,7 @@ class ChatPreviewItem(
     var preview: String,
     val previewFirstFrame: String,
     private val progress: List<ReadingChatPreviewProgress>,
-    val available: Boolean,
+    val available: Boolean
 ) {
     constructor(model: ReadingChatPreview) : this(
         id = model.id,
@@ -19,16 +19,16 @@ class ChatPreviewItem(
         preview = model.preview ?: "",
         previewFirstFrame = model.previewFirstFrame ?: "",
         progress = model.progress,
-        available = model.available,
+        available = model.available
     )
 
     fun getIsStarted(difficulty: ChatDifficulty): Boolean {
         if (difficulty == ChatDifficulty.GUIDED_SPEAKING) {
-            return progress.any { it.isGuidedSpeaking }
+            return progress.find { it.isGuidedSpeaking } != null
         }
-        return progress.any {
+        return progress.find {
             it.englishLevel == difficulty.toString() && !it.isGuidedSpeaking
-        }
+        } != null
     }
 
     fun getIsCompleted(difficulty: ChatDifficulty): Boolean {

@@ -9,7 +9,7 @@ import com.lolaspeak.lolaspeak.modules.readingchats.model.ChatPreviewItem
 import java.lang.ref.WeakReference
 
 class ReadingChatsPresenter(
-    private val activity: WeakReference<ReadingChatsActivityInput>,
+    private val activity: WeakReference<ReadingChatsActivityInput>
 ) : ReadingChatsPresenterInput {
 
     override fun close() {
@@ -24,7 +24,11 @@ class ReadingChatsPresenter(
         activity.get()?.displayChatPartners(chatPartners)
     }
 
-    override fun presentSelectedPartnerPreviews(chatPreviews: List<ChatPreviewItem>, animateChatPreviews: Boolean, difficulty: ChatDifficulty) {
+    override fun presentSelectedPartnerPreviews(
+        chatPreviews: List<ChatPreviewItem>,
+        animateChatPreviews: Boolean,
+        difficulty: ChatDifficulty
+    ) {
         activity.get()?.displaySelectedPartnerPreviews(chatPreviews, animateChatPreviews, difficulty)
     }
 
@@ -53,10 +57,12 @@ class ReadingChatsPresenter(
     }
 
     override fun presentStartChatButton(available: Boolean, started: Boolean) {
-        val buttonTextKey = when {
-            !available -> R.string.screen_journey_unlock
-            started -> R.string.common_continue
-            else -> R.string.screen_chats_action_button_label
+        val buttonTextKey = if (!available) {
+            R.string.screen_journey_unlock
+        } else if (started) {
+            R.string.common_continue
+        } else {
+            R.string.screen_chats_action_button_label
         }
         activity.get()?.displayStartChatButton(buttonTextKey, available)
     }
@@ -64,5 +70,4 @@ class ReadingChatsPresenter(
     override fun presentChatDifficultyTooltip() {
         activity.get()?.displayChatDifficultyTooltip()
     }
-
 }

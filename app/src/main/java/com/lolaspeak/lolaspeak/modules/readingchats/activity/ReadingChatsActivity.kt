@@ -6,6 +6,7 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.doOnLayout
+import androidx.core.view.get
 import androidx.lifecycle.Lifecycle
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
@@ -60,118 +61,121 @@ class ReadingChatsActivity : LocalizedActivity(), ReadingChatsActivityInput {
         configureView()
     }
 
-    fun configure(interactor: ReadingChatsInteractorInput, router: ReadingChatsRouterInput) {
+    private fun configureView() {
+        player = ExoPlayer.Builder(this).build()
+        player?.repeatMode = Player.REPEAT_MODE_ONE
+        player?.volume = 0f
+        with(binding) {
+            closeButton.setOnClickListener {
+                interactor.close()
+            }
+            partnersRecyclerView.layoutManager =
+                LinearLayoutManager(this@ReadingChatsActivity, RecyclerView.HORIZONTAL, false)
+            chatPartnersAdapter = ChatPartnersAdapter {
+                interactor.selectChatPartner(it)
+            }
+            partnersRecyclerView.adapter = chatPartnersAdapter
+            startChatButton.background =
+                BackgroundFactory.primaryButton(this@ReadingChatsActivity)
+            startChatButton.setOnClickListener {
+                startChatButton.performHapticFeedback()
+                interactor.startSelectedChat()
+            }
+            chatDifficultyButtonContainer.setOnClickListener {
+                chatDifficultyButtonContainer.performHapticFeedback()
+                interactor.requestChatDifficultySelector()
+            }
+            supportFragmentManager.setFragmentResultListener(
+                ChatDifficultySelector.DIFFICULTY_REQUEST_KEY,
+                this@ReadingChatsActivity
+            ) { _, bundle ->
+                val difficulty =
+                    bundle.getSerializable(ChatDifficultySelector.DIFFICULTY_PARAM) as? ChatDifficulty
+                        ?: ChatDifficulty.BEGINNER
+                chatDifficultyButtonContainer.performHapticFeedback()
+                interactor.setSelectedChatDifficulty(difficulty, true)
+            }
+            (chatPreviewPager.getChildAt(0) as RecyclerView).overScrollMode =
+                View.OVER_SCROLL_NEVER
+            viewPagerSwipeViewLeft.setOnTouchListener(
+                TouchClickListener(
+                    this@ReadingChatsActivity,
+                    { motionEvent ->
+                        chatPreviewPager.dispatchTouchEvent(motionEvent)
+                    },
+                    {
+                        chatPreviewPager.currentItem = chatPreviewPager.currentItem - 1
+                    }
+                )
+            )
+            viewPagerSwipeViewRight.setOnTouchListener(
+                TouchClickListener(
+                    this@ReadingChatsActivity,
+                    { motionEvent ->
+                        chatPreviewPager.dispatchTouchEvent(motionEvent)
+                    },
+                    {
+                        chatPreviewPager.currentItem = chatPreviewPager.currentItem + 1
+                    }
+                )
+            )
+            chatPreviewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+                override fun onPageSelected(position: Int) {
+                    super.onPageSelected(position)
+                    interactor.setSelectedChatId(position)
+                    chatPreviewPager.performHapticFeedback()
+                    viewPagerSwipeViewLeft.visibility =
+                        if (position == 0) View.INVISIBLE else View.VISIBLE
+                    val itemCount = chatPreviewPager.adapter?.itemCount ?: 0
+                    viewPagerSwipeViewRight.visibility =
+                        if (position == itemCount - 1) View.INVISIBLE else View.VISIBLE
+                    stopVideo()
+                    playVideo(position)
+                }
+            })
+            chatPreviewPagerContainer.doOnLayout {
+                val pagerWidth = min(
+                    UIHelper.dip2px(this@ReadingChatsActivity, 210f),
+                    chatPreviewPagerContainer.height / 2
+                )
+                val layoutParams =
+                    chatPreviewPager.layoutParams as ConstraintLayout.LayoutParams
+                layoutParams.width = pagerWidth
+                chatPreviewPager.layoutParams = layoutParams
+                chatPreviewPager.doOnLayout {
+                    val screenWidth = getFullScreenSize().width
+                    val pageTransformer = ViewPager2.PageTransformer { page, position ->
+                        val offset = chatPreviewPager.width * 0.25f
+                        val pageOffset =
+                            (screenWidth - chatPreviewPager.width) / 2f - offset
+                        page.pivotX = page.width / 2f
+                        page.pivotY = page.width / 2f
+                        val clampedPosition = position.coerceIn(-1f, 1f)
+                        val absPosition = 1 - kotlin.math.abs(clampedPosition)
+                        val scale = 0.7f * absPosition + 0.3f
+                        page.scaleX = scale
+                        page.scaleY = scale
+                        val translation =
+                            (-clampedPosition) *
+                                ((page.width - page.width * page.scaleX) / 2f) +
+                                clampedPosition * pageOffset
+                        page.translationX =
+                            translation * resources.layoutDirectionSign
+                        val itemBinding = ChatPreviewItemBinding.bind(page)
+                        itemBinding.chatPreviewProgressContainer.alpha = absPosition
+                    }
+                    chatPreviewPager.setPageTransformer(pageTransformer)
+                }
+            }
+        }
+    }
+
+    fun configure(
+        interactor: ReadingChatsInteractorInput,
+        router: ReadingChatsRouterInput
+    ) {
         this.interactor = interactor
         this.router = router
-    }
-
-    private fun configureView() {
-        player = ExoPlayer.Builder(this).build().apply {
-            repeatMode = Player.REPEAT_MODE_ONE
-            volume = 0f
-        }
-        binding.closeButton.setOnClickListener { interactor.close() }
-        binding.partnersRecyclerView.layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
-        chatPartnersAdapter = ChatPartnersAdapter { partner ->
-            interactor.selectChatPartner(partner)
-        }
-        binding.partnersRecyclerView.adapter = chatPartnersAdapter
-        binding.startChatButton.background = BackgroundFactory.primaryButton(this)
-        binding.startChatButton.setOnClickListener {
-            binding.startChatButton.performHapticFeedback()
-            interactor.startSelectedChat()
-        }
-        binding.chatDifficultyButtonContainer.setOnClickListener {
-            binding.chatDifficultyButtonContainer.performHapticFeedback()
-            interactor.requestChatDifficultySelector()
-        }
-        supportFragmentManager.setFragmentResultListener(
-            ChatDifficultySelector.DIFFICULTY_REQUEST_KEY,
-            this,
-        ) { _, bundle ->
-            val difficulty = bundle.getSerializable(ChatDifficultySelector.DIFFICULTY_PARAM) as? ChatDifficulty
-                ?: ChatDifficulty.BEGINNER
-            binding.chatDifficultyButtonContainer.performHapticFeedback()
-            interactor.setSelectedChatDifficulty(difficulty, userInvoked = true)
-        }
-        (binding.chatPreviewPager.getChildAt(0) as? RecyclerView)?.overScrollMode = View.OVER_SCROLL_NEVER
-        binding.viewPagerSwipeViewLeft.setOnTouchListener(
-            TouchClickListener(
-                this,
-                { motionEvent -> binding.chatPreviewPager.dispatchTouchEvent(motionEvent) },
-                { binding.chatPreviewPager.currentItem = binding.chatPreviewPager.currentItem - 1 },
-            ),
-        )
-        binding.viewPagerSwipeViewRight.setOnTouchListener(
-            TouchClickListener(
-                this,
-                { motionEvent -> binding.chatPreviewPager.dispatchTouchEvent(motionEvent) },
-                { binding.chatPreviewPager.currentItem = binding.chatPreviewPager.currentItem + 1 },
-            ),
-        )
-        binding.chatPreviewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                super.onPageSelected(position)
-                interactor.setSelectedChatId(position)
-                binding.chatPreviewPager.performHapticFeedback()
-                binding.viewPagerSwipeViewLeft.visibility =
-                    if (position == 0) View.INVISIBLE else View.VISIBLE
-                val itemCount = binding.chatPreviewPager.adapter?.itemCount ?: 0
-                binding.viewPagerSwipeViewRight.visibility =
-                    if (position == itemCount - 1) View.INVISIBLE else View.VISIBLE
-                stopVideo()
-                playVideo(position)
-            }
-        })
-        setupChatPreviewPagerLayout()
-    }
-
-    private fun setupChatPreviewPagerLayout() {
-        binding.chatPreviewPagerContainer.doOnLayout {
-            val pagerWidth = min(
-                UIHelper.dip2px(this, 210f),
-                binding.chatPreviewPagerContainer.height / 2,
-            )
-            val layoutParams = binding.chatPreviewPager.layoutParams as ConstraintLayout.LayoutParams
-            layoutParams.width = pagerWidth
-            binding.chatPreviewPager.layoutParams = layoutParams
-            binding.chatPreviewPager.doOnLayout {
-                setupPageTransformer()
-            }
-        }
-    }
-
-    private fun setupPageTransformer() {
-        val screenWidth = getFullScreenSize().width
-        binding.chatPreviewPager.setPageTransformer { page, position ->
-            page.pivotX = page.width / 2f
-            page.pivotY = page.width / 2f
-            val clampedPosition = position.coerceIn(-1f, 1f)
-            val absPosition = 1 - kotlin.math.abs(clampedPosition)
-            val scale = 0.7f * absPosition + 0.3f
-            page.scaleX = scale
-            page.scaleY = scale
-            val translation = (-clampedPosition) * ((page.width - page.width * page.scaleX) / 2f) +
-                clampedPosition * (((screenWidth - binding.chatPreviewPager.width) / 2) -
-                    binding.chatPreviewPager.width * 0.25f)
-            page.translationX = translation * resources.layoutDirectionSign
-            val itemBinding = ChatPreviewItemBinding.bind(page)
-            itemBinding.chatPreviewProgressContainer.alpha = absPosition
-        }
-    }
-
-    private fun positionChatDifficultyButton() {
-        val density = Resources.getSystem().displayMetrics.density
-        val topMargin = (
-            (
-                (binding.chatPreviewPagerContainer.height - binding.chatPreviewPager.width) -
-                    (90 * density).roundToInt()
-                ) / 2
-            ) + binding.chatPreviewPager.width + (32 * density).roundToInt()
-        val maxTop = binding.chatPreviewPagerContainer.height - (88 * density).roundToInt()
-        val layoutParams = binding.chatDifficultyButtonContainer.layoutParams as ConstraintLayout.LayoutParams
-        layoutParams.topMargin = min(topMargin, maxTop)
-        binding.chatDifficultyButtonContainer.layoutParams = layoutParams
     }
 
     override fun close() {
@@ -189,7 +193,7 @@ class ReadingChatsActivity : LocalizedActivity(), ReadingChatsActivityInput {
     override fun displaySelectedPartnerPreviews(
         chatPreviews: List<ChatPreviewItem>,
         animateChatPreviews: Boolean,
-        difficulty: ChatDifficulty,
+        difficulty: ChatDifficulty
     ) {
         if (animateChatPreviews) {
             hideChatPreviews()
@@ -213,16 +217,18 @@ class ReadingChatsActivity : LocalizedActivity(), ReadingChatsActivityInput {
                 .start()
             return
         }
-        val adapter = chatPreviewAdapter
-        if (adapter != null && binding.chatPreviewPager.adapter != null) {
-            adapter.update(chatPreviews)
+        if (chatPreviewAdapter != null && binding.chatPreviewPager.adapter != null) {
+            chatPreviewAdapter?.update(chatPreviews)
             return
         }
         setupChatPreviewAdapter(chatPreviews, difficulty)
         positionChatDifficultyButton()
     }
 
-    private fun setupChatPreviewAdapter(chatPreviews: List<ChatPreviewItem>, difficulty: ChatDifficulty) {
+    private fun setupChatPreviewAdapter(
+        chatPreviews: List<ChatPreviewItem>,
+        difficulty: ChatDifficulty
+    ) {
         chatPreviewAdapter = ChatPreviewAdapter(chatPreviews, difficulty) { position ->
             if (binding.chatPreviewPager.currentItem == position) {
                 binding.chatPreviewPager.performHapticFeedback()
@@ -245,7 +251,7 @@ class ReadingChatsActivity : LocalizedActivity(), ReadingChatsActivityInput {
     private fun stopVideo() {
         player?.clearVideoSurface()
         player?.stop()
-        val recyclerView = binding.chatPreviewPager.getChildAt(0) as? RecyclerView ?: return
+        val recyclerView = binding.chatPreviewPager[0] as RecyclerView
         val itemCount = chatPreviewAdapter?.itemCount ?: 0
         for (i in 0 until itemCount) {
             val holder = recyclerView.findViewHolderForAdapterPosition(i)
@@ -256,11 +262,26 @@ class ReadingChatsActivity : LocalizedActivity(), ReadingChatsActivityInput {
     }
 
     private fun playVideo(position: Int) {
-        val recyclerView = binding.chatPreviewPager.getChildAt(0) as? RecyclerView ?: return
+        val recyclerView = binding.chatPreviewPager[0] as RecyclerView
         val holder = recyclerView.findViewHolderForAdapterPosition(position)
         if (holder is ChatPreviewAdapter.ViewHolder) {
             holder.playVideo(player)
         }
+    }
+
+    private fun positionChatDifficultyButton() {
+        val density = Resources.getSystem().displayMetrics.density
+        val topMargin = (
+            (
+                (binding.chatPreviewPagerContainer.height - binding.chatPreviewPager.width) -
+                    (90 * density).roundToInt()
+                ) / 2
+            ) + binding.chatPreviewPager.width + (32 * density).roundToInt()
+        val maxTop = binding.chatPreviewPagerContainer.height - (88 * density).roundToInt()
+        val layoutParams =
+            binding.chatDifficultyButtonContainer.layoutParams as ConstraintLayout.LayoutParams
+        layoutParams.topMargin = min(topMargin, maxTop)
+        binding.chatDifficultyButtonContainer.layoutParams = layoutParams
     }
 
     override fun displayChatPractice(chatId: Int, chatDifficulty: String) {
@@ -284,7 +305,6 @@ class ReadingChatsActivity : LocalizedActivity(), ReadingChatsActivityInput {
                 binding.chatDifficultyButtonBase.alpha = 1f
                 binding.chatDifficultyButtonBase.setImageResource(drawableRes)
             }
-            .start()
         chatPreviewAdapter?.setCurrentDifficulty(chatDifficulty)
     }
 
@@ -295,7 +315,7 @@ class ReadingChatsActivity : LocalizedActivity(), ReadingChatsActivityInput {
     override fun displayFeedbackModal(
         feedbackKind: FeedbackDialogKind,
         chatId: Int,
-        chatDifficulty: String,
+        chatDifficulty: String
     ) {
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             router.openFeedbackModal(feedbackKind, chatId, chatDifficulty)
@@ -313,7 +333,8 @@ class ReadingChatsActivity : LocalizedActivity(), ReadingChatsActivityInput {
     override fun displayStartChatButton(buttonTextKey: Int, available: Boolean) {
         binding.startChatButtonText.post {
             binding.startChatButtonText.setText(buttonTextKey)
-            binding.startChatButtonLockIcon.visibility = if (available) View.GONE else View.VISIBLE
+            binding.startChatButtonLockIcon.visibility =
+                if (!available) View.VISIBLE else View.GONE
         }
     }
 
@@ -327,7 +348,7 @@ class ReadingChatsActivity : LocalizedActivity(), ReadingChatsActivityInput {
                 -2,
                 ModalTextTooltip.HighlightShape.OVAL,
                 ModalTextTooltip.AnchorActionType.CLICK,
-                R.string.chats_list_difficulty_hint,
+                R.string.chats_list_difficulty_hint
             ).show()
         }
     }
