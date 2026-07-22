@@ -70,16 +70,17 @@ class EpisodesViewAdapter(
         }
 
         fun bind() {
-            val adapterPosition = bindingAdapterPosition
-            val episodeIndex = adapterPosition - 1
+            val episodeIndex = bindingAdapterPosition - 1
+            val nextEpisodeIndex = episodeIndex + 1
             reset()
             val episode = mData.episodes[episodeIndex]
             val isNext = episodeIndex == mData.nextEpisodePosition
             initialize(episode, episodeIndex, isNext)
 
-            val isAvailable = mData.episodes[episodeIndex].available
+            //TODO: allow all episodes to be clickable
+            val isAvailable = true // val isAvailable = mData.episodes[episodeIndex].available
             val nextItemIsAvailable = if (episodeIndex < mData.episodes.size - 1) {
-                mData.episodes[adapterPosition].available
+                true //mData.episodes[nextEpisodeIndex].available
             } else {
                 false
             }
@@ -87,7 +88,7 @@ class EpisodesViewAdapter(
             val isLastInList = episodeIndex == mData.episodes.size - 1
 
             configureNumericLine(
-                adapterPosition,
+                nextEpisodeIndex,
                 isFirstInList,
                 isLastInList,
                 isAvailable,
@@ -111,7 +112,9 @@ class EpisodesViewAdapter(
         }
 
         private fun initialize(episode: EpisodePreview, position: Int, isNext: Boolean) {
-            if (episode.available) {
+            //TODO: allow to click all episodes  //val isAvailable = episode.available
+            val isAvailable = true
+            if (isAvailable) {
                 binding.episodeRowBackground.isEnabled = true
                 binding.episodeRowBackground.background = normalBackground
                 val progress = episode.progress
