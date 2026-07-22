@@ -20,48 +20,48 @@ class JourneySectionsListInteractor(
     private val presenter: JourneySectionsListPresenterInput,
     private val journeySectionsListNetworking: JourneySectionsListNetworkingInput,
     private val englishLevelNetworking: EnglishLevelNetworkingInput,
-    private val mixpanelAnalytics: MixpanelAnalyticsInput,
+    private val mixpanelAnalytics: MixpanelAnalyticsInput
 ) : JourneySectionsListInteractorInput, CoroutineScope by MainScope() {
 
-    private var fetchItemsJob: Job? = null
     private val user: UserInput = User()
+    private var fetchItemsJob: Job? = null
 
     override fun initialize() {
         mixpanelAnalytics.JOURNEY_VIEW_SECTION_LIST()
+
         fetchItemsJob?.cancel()
         fetchItemsJob = launch(Dispatchers.IO) {
-            val journeySectionsDeferred = async { journeySectionsListNetworking.getJourneySections() }
-            val usersLevelDeferred = async { englishLevelNetworking.getUsersLevel() }
-            val journeySectionsResponse = journeySectionsDeferred.await()
-            val usersLevelResponse = usersLevelDeferred.await()
-            val currentEnglishLevel = EnglishLevel.parse(usersLevelResponse?.level)
-            if (journeySectionsResponse == null) {
-                withContext(Dispatchers.Main) {
-                    close()
-                }
-                return@launch
+            val journeySectionsDeferred = async {
+                journeySectionsListNetworking.getJourneySections()
             }
-            val mapped = journeySectionsResponse.journeySections.map { JourneySectionsListItem(it) }
-            val firstNonCompletedIndex =
-                mapped.indexOfFirst { it.state != JourneySectionsListItem.State.COMPLETED }
-            val journeySections = if (firstNonCompletedIndex >= 0) {
-                mapped.mapIndexed { index, item ->
-                    if (index == firstNonCompletedIndex) {
-                        item.copy(state = JourneySectionsListItem.State.CURRENT)
-                    } else {
-                        item
-                    }
+            val usersLevelDeferred = async {
+                englishLevelNetworking.getUsersLevel()
+            }
+
+            val journeySectionsResponse = journeySectionsDeferred.await()
+            val currentEnglishLevel = EnglishLevel.parse(usersLevelDeferred.await()?.level)
+
+            if (journeySectionsResponse != null) {
+                val journeySections = journeySectionsResponse.journeySections.map {
+                    JourneySectionsListItem(it)
+                }
+
+                journeySections.firstOrNull {
+                    it.state != JourneySectionsListItem.State.COMPLETED
+                }?.state = JourneySectionsListItem.State.CURRENT
+
+                val currentSectionIndex = journeySections.indexOfFirst {
+                    it.state == JourneySectionsListItem.State.CURRENT
+                }
+
+                withContext(Dispatchers.Main) {
+                    presenter.presentEnglishLevel(currentEnglishLevel)
+                    presenter.presentJourneySections(journeySections)
+                    presenter.presentCurrentSection(currentSectionIndex)
+                    presenter.presentLoaderState(false)
                 }
             } else {
-                mapped
-            }
-            val currentSectionIndex =
-                journeySections.indexOfFirst { it.state == JourneySectionsListItem.State.CURRENT }
-            withContext(Dispatchers.Main) {
-                presenter.presentEnglishLevel(currentEnglishLevel)
-                presenter.presentJourneySections(journeySections)
-                presenter.presentCurrentSection(currentSectionIndex)
-                presenter.presentLoaderState(false)
+                close()
             }
         }
     }
@@ -78,9 +78,7 @@ class JourneySectionsListInteractor(
                 close()
             }
             JourneySectionsListItem.State.LOCKED -> {
-                //presenter.presentFutureContentHint()
-                presenter.presentSelectedSectionResult(section.id)
-                close()
+                presenter.presentFutureContentHint()
             }
         }
     }
