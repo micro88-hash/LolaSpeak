@@ -1,15 +1,13 @@
 package com.lolaspeak.lolaspeak.modules.wordscollectiondata.activity
 
-
-
 interface WordsCollectionDataActivityInput {
 
-    fun close(): Unit
-    fun displayActivityResult(packId: Int, packTitle: String, packEmoji: String): Unit
-    fun displayCollectionEmoji(emoji: String): Unit
-    fun displayCollectionTitle(title: String): Unit
-    fun displayEditMode(editMode: Boolean): Unit
-    fun displayEmojiPicker(): Unit
-    fun displaySaveButtonEnabledState(enabled: Boolean): Unit
-    fun displaySaveButtonLoadingState(loading: Boolean): Unit
+    fun close()
+    fun displaySaveButtonLoadingState(loading: Boolean)
+    fun displaySaveButtonEnabledState(enabled: Boolean)
+    fun displayCollectionEmoji(emoji: String)
+    fun displayCollectionTitle(title: String)
+    fun displayEmojiPicker()
+    fun displayEditMode(editMode: Boolean)
+    fun displayActivityResult(packId: Int, packTitle: String, packEmoji: String)
 }

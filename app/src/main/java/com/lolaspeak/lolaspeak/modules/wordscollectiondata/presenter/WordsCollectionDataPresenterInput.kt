@@ -1,15 +1,13 @@
 package com.lolaspeak.lolaspeak.modules.wordscollectiondata.presenter
 
-
-
 interface WordsCollectionDataPresenterInput {
 
-    fun close(): Unit
-    fun presentActivityResult(packId: Int, packTitle: String, packEmoji: String): Unit
-    fun presentCollectionEmoji(emoji: String): Unit
-    fun presentCollectionTitle(title: String): Unit
-    fun presentEditMode(editMode: Boolean): Unit
-    fun presentEmojiPicker(): Unit
-    fun presentSaveButtonEnabledState(enabled: Boolean): Unit
-    fun presentSaveButtonLoadingState(loading: Boolean): Unit
+    fun close()
+    fun presentSaveButtonLoadingState(loading: Boolean)
+    fun presentSaveButtonEnabledState(enabled: Boolean)
+    fun presentCollectionEmoji(emoji: String)
+    fun presentCollectionTitle(title: String)
+    fun presentEmojiPicker()
+    fun presentEditMode(editMode: Boolean)
+    fun presentActivityResult(packId: Int, packTitle: String, packEmoji: String)
 }

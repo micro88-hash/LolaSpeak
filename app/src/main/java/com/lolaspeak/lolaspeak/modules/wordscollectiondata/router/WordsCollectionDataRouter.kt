@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.wordscollectiondata.activity.WordsCollect
 import java.lang.ref.WeakReference
 
 class WordsCollectionDataRouter(
-    private val activity: WeakReference<WordsCollectionDataActivity>,
+    private val activity: WeakReference<WordsCollectionDataActivity>
 ) : WordsCollectionDataRouterInput {
 
     override fun close() {
@@ -13,8 +13,10 @@ class WordsCollectionDataRouter(
     }
 
     override fun openEmojiPicker() {
-        val wordsCollectionDataActivity = activity.get() ?: return
-        EmojiPickerModal.INSTANCE.newInstance()
-            .show(wordsCollectionDataActivity.supportFragmentManager, EmojiPickerModal.TAG)
+        val activity = activity.get()
+        if (activity != null) {
+            EmojiPickerModal.newInstance()
+                .show(activity.supportFragmentManager, EmojiPickerModal.TAG)
+        }
     }
 }
