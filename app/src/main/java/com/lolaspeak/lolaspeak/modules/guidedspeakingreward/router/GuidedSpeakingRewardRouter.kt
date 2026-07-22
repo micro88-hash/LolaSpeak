@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.modules.guidedspeakingreward.activity.GuidedSpeak
 import java.lang.ref.WeakReference
 
 class GuidedSpeakingRewardRouter(
-    private val activity: WeakReference<GuidedSpeakingRewardActivity>,
+    private val activity: WeakReference<GuidedSpeakingRewardActivity>
 ) : GuidedSpeakingRewardRouterInput {
 
     override fun close() {
@@ -14,7 +14,8 @@ class GuidedSpeakingRewardRouter(
     }
 
     override fun closeAndTryAgain() {
-        val intent = Intent().putExtra("TRY_AGAIN_EXTRA", true)
+        val intent = Intent()
+        intent.putExtra(GuidedSpeakingRewardActivity.TRY_AGAIN_EXTRA, true)
         activity.get()?.setResult(Activity.RESULT_OK, intent)
         activity.get()?.finish()
     }
