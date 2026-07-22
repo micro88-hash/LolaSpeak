@@ -8,7 +8,7 @@ import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingPhrase
 import java.lang.ref.WeakReference
 
 class GrammarSpeakingPresenter(
-    private val activity: WeakReference<GrammarSpeakingActivityInput>,
+    private val activity: WeakReference<GrammarSpeakingActivityInput>
 ) : GrammarSpeakingPresenterInput {
 
     override fun close() {
@@ -78,7 +78,7 @@ class GrammarSpeakingPresenter(
     override fun presentFavoritesScreen(
         phraseText: String,
         wordsCollectionKind: WordsCollectionKind,
-        wordsUserPackId: Int,
+        wordsUserPackId: Int
     ) {
         activity.get()?.displayFavoritesScreen(phraseText, wordsCollectionKind, wordsUserPackId)
     }
@@ -127,7 +127,7 @@ class GrammarSpeakingPresenter(
         sentence: String,
         targetSentence: String,
         grammarTask: String,
-        assignmentText: String,
+        assignmentText: String
     ) {
         activity.get()?.displayGrammar(sentence, targetSentence, grammarTask, assignmentText)
     }

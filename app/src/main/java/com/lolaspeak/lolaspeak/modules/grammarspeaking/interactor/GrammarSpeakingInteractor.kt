@@ -9,13 +9,11 @@ import com.lolaspeak.lolaspeak.modules.languages.helpers.UserLanguageHelper
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarExerciseType
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarHistoryRequest
-import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingCompareRequest
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarNextPractice
+import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingCompareRequest
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingPhrase
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingPhraseContentKind
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingProgressRequest
-import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingProgressResponse
-import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingResponse
 import com.lolaspeak.lolaspeak.services.analytics.internal_v2.InternalAnalyticsV2Input
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInput
 import com.lolaspeak.lolaspeak.services.grammar.GrammarServiceType
@@ -25,6 +23,10 @@ import com.lolaspeak.lolaspeak.services.remoteconfig.RemoteConfigServiceInput
 import com.lolaspeak.lolaspeak.services.remoteconfig.model.PronunciationSettings
 import com.lolaspeak.lolaspeak.services.user.User
 import com.lolaspeak.lolaspeak.services.user.UserInput
+import java.io.IOException
+import java.util.UUID
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -32,9 +34,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.UUID
-import kotlin.math.ceil
-import kotlin.math.roundToInt
 
 class GrammarSpeakingInteractor(
     private val presenter: GrammarSpeakingPresenterInput,
@@ -42,25 +41,25 @@ class GrammarSpeakingInteractor(
     private val localStorage: LocalStorageInput,
     private val recognizer: RecognizerInput,
     private val grammarService: GrammarServiceType,
-    remoteConfigService: RemoteConfigServiceInput,
+    private val remoteConfigService: RemoteConfigServiceInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val internalAnalyticsV2: InternalAnalyticsV2Input,
     private val grammarSpeakingId: Int,
     private val grammarProgramId: Int,
-    private val isAiContent: Boolean,
+    private val isAiContent: Boolean
 ) : GrammarSpeakingInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
-    private val pronunciationSettings: PronunciationSettings = remoteConfigService.getPronunciationSettings()
     private var userMediaPlayer: MediaPlayer? = null
     private var isUserAudioPlaying: Boolean = false
+    private val pronunciationSettings: PronunciationSettings = remoteConfigService.getPronunciationSettings()
     private var recordedAudioPath: String = ""
     private var recognizedText: String = ""
     private var currentQualityFromService: Int = 0
     private var practiceSessionId: String = ""
     private var currentTask: GrammarSpeakingPhrase? = null
     private var lastFavoritesPhrase: String = ""
-    private var taskItems: MutableList<GrammarSpeakingTaskItem> = mutableListOf()
+    private var taskItems: MutableList<GrammarSpeakingTaskItem> = ArrayList()
     private var theoryId: Int? = null
     private var nextPractice: GrammarNextPractice? = null
 
@@ -83,8 +82,11 @@ class GrammarSpeakingInteractor(
 
     private fun setRecognizerListener() {
         recognizer.setListener(object : RecognizerInput.Callback {
-            override fun onFinalResult(index: Int, hypothesis: String) = Unit
-            override fun onRecognized(index: Int, hypothesis: String) = Unit
+            override fun onFinalResult(index: Int, hypothesis: String) {
+            }
+
+            override fun onRecognized(index: Int, hypothesis: String) {
+            }
 
             override fun onFileRecorded(index: Int, filepath: String) {
                 recordedAudioPath = filepath
@@ -116,27 +118,32 @@ class GrammarSpeakingInteractor(
 
     private fun startServiceForContentType() {
         val task = currentTask ?: return
-        if (task.contentType != GrammarSpeakingPhraseContentKind.TEXT) return
-        launch(Dispatchers.IO) {
-            try {
-                val text = grammarService.recognizeText(recordedAudioPath, false)
-                recognizedText = text
-                val compareResult = networking.putGrammarSpeakingCompare(
-                    task.id,
-                    GrammarSpeakingCompareRequest(text),
-                )
-                currentQualityFromService = if (compareResult?.grammar == true && compareResult.meaning) 100 else 0
-                withContext(Dispatchers.Main) {
-                    val isCorrect = currentQualityFromService == 100
-                    if (isCorrect) presenter.presentCongratulation()
-                    presenter.presentTaskResult(recognizedText, isCorrect)
-                    presenter.presentUserAudioPreview(recordedAudioPath)
-                }
-            } catch (_: Exception) {
-                withContext(Dispatchers.Main) {
-                    recognizer.cancel()
-                    presenter.presentRecognitionError()
-                    cancelUserAnswer()
+        when (task.contentType) {
+            GrammarSpeakingPhraseContentKind.TEXT -> {
+                launch(Dispatchers.IO) {
+                    try {
+                        recognizedText = grammarService.recognizeText(recordedAudioPath, false)
+                        val compareResult = networking.putGrammarSpeakingCompare(
+                            task.id,
+                            GrammarSpeakingCompareRequest(recognizedText)
+                        )
+                        currentQualityFromService =
+                            if (compareResult?.grammar == true && compareResult.meaning) 100 else 0
+                        withContext(Dispatchers.Main) {
+                            val isCorrect = currentQualityFromService == 100
+                            if (isCorrect) {
+                                presenter.presentCongratulation()
+                            }
+                            presenter.presentTaskResult(recognizedText, isCorrect)
+                            presenter.presentUserAudioPreview(recordedAudioPath)
+                        }
+                    } catch (_: Exception) {
+                        withContext(Dispatchers.Main) {
+                            recognizer.cancel()
+                            presenter.presentRecognitionError()
+                            cancelUserAnswer()
+                        }
+                    }
                 }
             }
         }
@@ -146,44 +153,53 @@ class GrammarSpeakingInteractor(
         practiceSessionId = UUID.randomUUID().toString()
         launch(Dispatchers.IO) {
             mixpanelAnalytics.GRAMMAR_START_SPEAKING()
-            val response = if (isAiContent) {
+            val grammarSpeakingResponse = if (isAiContent) {
                 networking.getGrammarSpeaking(grammarSpeakingId)
             } else {
                 networking.postGrammarHistory(
-                    GrammarHistoryRequest(grammarProgramId, grammarSpeakingId, GrammarExerciseType.SPEAKING),
+                    GrammarHistoryRequest(
+                        grammarProgramId,
+                        grammarSpeakingId,
+                        GrammarExerciseType.SPEAKING
+                    )
                 )
                 networking.getGrammarSpeaking(grammarSpeakingId, grammarProgramId)
             }
-            if (response == null) {
-                withContext(Dispatchers.Main) { close() }
-                return@launch
-            }
-            theoryId = if (isAiContent) grammarSpeakingId else response.theoryId
-            nextPractice = response.nextPractice
-            currentTask = response.next
-            withContext(Dispatchers.Main) {
-                presentPracticeResponse(response)
+            if (grammarSpeakingResponse != null) {
+                theoryId = if (isAiContent) grammarSpeakingId else grammarSpeakingResponse.theoryId
+                currentTask = grammarSpeakingResponse.next
+                nextPractice = grammarSpeakingResponse.nextPractice
+                withContext(Dispatchers.Main) {
+                    presenter.presentProgressBarTotal(grammarSpeakingResponse.totalPhrasesCount)
+                    taskItems = grammarSpeakingResponse.phrases
+                        .map { GrammarSpeakingTaskItem(it) }
+                        .toMutableList()
+                    val task = currentTask
+                    if (task != null) {
+                        presenter.presentCurrentTask(task)
+                        presenter.presentHintButtonState(true)
+                    } else {
+                        presenter.presentHintButtonState(false)
+                    }
+                    presenter.presentEmptyResult()
+                    presenter.presentTaskItems(taskItems.asReversed())
+                    presenter.presentProgressBarProgress(taskItems.size + 1)
+                    if (grammarSpeakingResponse.started) {
+                        if (currentTask == null) {
+                            presenter.presentTryAgainView()
+                        } else {
+                            presenter.presentStartOverView()
+                        }
+                    } else {
+                        presenter.presentUserInputControlsView()
+                    }
+                    presenter.presentTheoryButtonState(theoryId != null)
+                    presenter.presentLoaderState(false)
+                }
+            } else {
+                close()
             }
         }
-    }
-
-    private fun presentPracticeResponse(response: GrammarSpeakingResponse) {
-        presenter.presentProgressBarTotal(response.totalPhrasesCount)
-        taskItems = response.phrases.map { GrammarSpeakingTaskItem(it) }.toMutableList()
-        currentTask?.let {
-            presenter.presentCurrentTask(it)
-            presenter.presentHintButtonState(true)
-        } ?: presenter.presentHintButtonState(false)
-        presenter.presentEmptyResult()
-        presenter.presentTaskItems(taskItems.asReversed())
-        presenter.presentProgressBarProgress(taskItems.size + 1)
-        if (response.started) {
-            if (currentTask == null) presenter.presentTryAgainView() else presenter.presentStartOverView()
-        } else {
-            presenter.presentUserInputControlsView()
-        }
-        presenter.presentTheoryButtonState(theoryId != null)
-        presenter.presentLoaderState(false)
     }
 
     override fun onCloseClicked() = close()
@@ -195,11 +211,20 @@ class GrammarSpeakingInteractor(
     }
 
     override fun toggleUserAudio() {
-        if (isUserAudioPlaying) stopUserAudio() else playUserAudio()
+        if (isUserAudioPlaying) {
+            stopUserAudio()
+        } else {
+            playUserAudio()
+        }
     }
 
-    override fun startOverFromReward() = startOverCurrentPractice()
-    override fun startOverClicked() = startOverCurrentPractice()
+    override fun startOverFromReward() {
+        startOverCurrentPractice()
+    }
+
+    override fun startOverClicked() {
+        startOverCurrentPractice()
+    }
 
     private fun startOverCurrentPractice() {
         presenter.presentTaskItems(emptyList())
@@ -207,7 +232,7 @@ class GrammarSpeakingInteractor(
         presenter.presentContinueViewHidden()
         launch(Dispatchers.IO) {
             networking.deleteGrammarSpeaking(grammarSpeakingId)
-            withContext(Dispatchers.Main) { startPractice() }
+            startPractice()
         }
     }
 
@@ -232,17 +257,20 @@ class GrammarSpeakingInteractor(
     override fun startUserAnswer() {
         val task = currentTask ?: return
         presenter.presentHintButtonState(false)
-        val durationMs = (ceil(task.content.englishSentence.length / pronunciationSettings.phonemesPerSecond.toDouble()) * 1000).toLong() + 2000
+        val durationMs =
+            (ceil(task.content.englishSentence.length.toFloat() / pronunciationSettings.phonemesPerSecond.toFloat()).toLong() * 1000L) + 2000L
         recognizer.start(
             task.id,
             task.content.englishSentence,
             durationMs,
             pronunciationSettings.endOfSpeechTimeout,
-            false,
+            false
         )
     }
 
-    override fun finishUserAnswer() = recognizer.stop()
+    override fun finishUserAnswer() {
+        recognizer.stop()
+    }
 
     override fun sendUserAnswer() {
         stopUserAudio()
@@ -256,47 +284,51 @@ class GrammarSpeakingInteractor(
                 taskItems.add(
                     GrammarSpeakingTaskItem(task).copy(
                         correct = currentQualityFromService == 100,
-                        recognizedText = recognizedText,
-                    ),
+                        recognizedText = recognizedText
+                    )
                 )
                 presenter.presentTaskItems(taskItems.asReversed())
             }
             withContext(Dispatchers.IO) {
+                val delayDeferred = async {
+                    delay(400)
+                }
                 val progressDeferred = async {
                     networking.postGrammarSpeakingProgress(
                         task.id,
                         GrammarSpeakingProgressRequest(
                             recognizedString = recognizedText,
-                            quality = currentQualityFromService,
-                        ),
+                            quality = currentQualityFromService
+                        )
                     )
                 }
-                val delayDeferred = async { delay(400) }
                 delayDeferred.await()
                 val progressResponse = progressDeferred.await()
                 withContext(Dispatchers.Main) {
-                    handleProgressResponse(progressResponse)
+                    if (progressResponse != null) {
+                        currentTask = progressResponse.nextAnswer
+                        if (progressResponse.completed) {
+                            presenter.presentFinishView()
+                        } else {
+                            taskItems = progressResponse.nextPhrases
+                                .map { GrammarSpeakingTaskItem(it) }
+                                .toMutableList()
+                            val nextTask = currentTask
+                            if (nextTask != null) {
+                                presenter.presentCurrentTask(nextTask)
+                                presenter.presentHintButtonState(true)
+                            } else {
+                                presenter.presentHintButtonState(false)
+                            }
+                            presenter.presentEmptyResult()
+                            presenter.presentTaskItems(taskItems.asReversed())
+                        }
+                        presenter.presentProgressBarProgress(taskItems.size + 1)
+                    }
                     presenter.presentChatComponentReset()
                 }
             }
         }
-    }
-
-    private fun handleProgressResponse(progressResponse: GrammarSpeakingProgressResponse?) {
-        if (progressResponse == null) return
-        currentTask = progressResponse.nextAnswer
-        if (progressResponse.completed) {
-            presenter.presentFinishView()
-        } else {
-            taskItems = progressResponse.nextPhrases.map { GrammarSpeakingTaskItem(it) }.toMutableList()
-            currentTask?.let {
-                presenter.presentCurrentTask(it)
-                presenter.presentHintButtonState(true)
-            } ?: presenter.presentHintButtonState(false)
-            presenter.presentEmptyResult()
-            presenter.presentTaskItems(taskItems.asReversed())
-        }
-        presenter.presentProgressBarProgress(taskItems.size + 1)
     }
 
     override fun cancelUserAnswer() {
@@ -308,9 +340,10 @@ class GrammarSpeakingInteractor(
     override fun requireRewardScreen() {
         mixpanelAnalytics.GRAMMAR_VIEW_SPEAKING_RESULT()
         val qualities = taskItems.map { if (it.correct) 100 else 0 }
-        val average = if (qualities.isEmpty()) 0 else qualities.average().roundToInt()
+        val average = qualities.average()
+        val quality = if (average.isNaN()) 0 else average.roundToInt()
         val showNextPractice = nextPractice != null && !isAiContent
-        presenter.presentRewardScreen(average, showNextPractice)
+        presenter.presentRewardScreen(quality, showNextPractice)
     }
 
     override fun requestGrammar() {
@@ -321,50 +354,57 @@ class GrammarSpeakingInteractor(
             recognizedText,
             task.content.englishSentence,
             task.content.textSource,
-            task.content.textToShow,
+            task.content.textToShow
         )
     }
 
-    override fun requestIssue() = presenter.presentIssueReportModal(grammarSpeakingId)
+    override fun requestIssue() {
+        presenter.presentIssueReportModal(grammarSpeakingId)
+    }
 
     override fun requestTheory() {
         stopUserAudio()
         finishUserAnswer()
-        theoryId?.let { presenter.presentTheory(it, isAiContent) }
+        val id = theoryId
+        if (id != null) {
+            presenter.presentTheory(id, isAiContent)
+        }
     }
 
     override fun requestNextPractice() {
-        nextPractice?.let { presenter.presentActivityResult(it) }
+        val practice = nextPractice
+        if (practice != null) {
+            presenter.presentActivityResult(practice)
+        }
         presenter.close()
     }
 
     private fun playUserAudio() {
-        if (recordedAudioPath.isEmpty()) return
-        isUserAudioPlaying = true
-        presenter.presentReplayUserAudioButtonState(true)
-        userMediaPlayer = MediaPlayer().apply {
-            setOnCompletionListener {
+        if (recordedAudioPath.isNotEmpty()) {
+            isUserAudioPlaying = true
+            presenter.presentReplayUserAudioButtonState(true)
+            val mediaPlayer = MediaPlayer()
+            userMediaPlayer = mediaPlayer
+            mediaPlayer.setOnCompletionListener {
                 isUserAudioPlaying = false
                 presenter.presentReplayUserAudioButtonState(false)
             }
-            setOnErrorListener { _, _, _ ->
+            mediaPlayer.setOnErrorListener { _, _, _ ->
                 isUserAudioPlaying = false
                 presenter.presentReplayUserAudioButtonState(false)
                 false
             }
-            setAudioAttributes(
+            mediaPlayer.setAudioAttributes(
                 AudioAttributes.Builder()
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                     .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .build(),
+                    .build()
             )
             try {
-                setDataSource(recordedAudioPath)
-                setOnPreparedListener { it.start() }
-                prepareAsync()
-            } catch (_: Exception) {
-                isUserAudioPlaying = false
-                presenter.presentReplayUserAudioButtonState(false)
+                mediaPlayer.setDataSource(recordedAudioPath)
+                mediaPlayer.setOnPreparedListener { it.start() }
+                mediaPlayer.prepareAsync()
+            } catch (_: IOException) {
             }
         }
     }
@@ -373,14 +413,13 @@ class GrammarSpeakingInteractor(
         isUserAudioPlaying = false
         presenter.presentReplayUserAudioButtonState(false)
         try {
-            userMediaPlayer?.let { player ->
-                if (player.isPlaying) player.stop()
-                player.reset()
-                player.release()
+            if (userMediaPlayer?.isPlaying == true) {
+                userMediaPlayer?.stop()
             }
+            userMediaPlayer?.reset()
         } catch (_: Exception) {
-            userMediaPlayer?.release()
         } finally {
+            userMediaPlayer?.release()
             userMediaPlayer = null
         }
     }

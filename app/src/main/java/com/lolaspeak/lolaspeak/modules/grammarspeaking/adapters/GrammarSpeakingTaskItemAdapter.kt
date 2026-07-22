@@ -12,24 +12,25 @@ import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
 import com.lolaspeak.lolaspeak.modules.grammarspeaking.model.GrammarSpeakingTaskItem
 
 class GrammarSpeakingTaskItemAdapter(
-    private val onFavoritesClicked: (GrammarSpeakingTaskItem) -> Unit,
+    private val onFavoritesClicked: (GrammarSpeakingTaskItem) -> Unit
 ) : ListAdapter<GrammarSpeakingTaskItem, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = GrammarSpeakingTaskItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return GrammarSpeakingTaskItemViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        (holder as GrammarSpeakingTaskItemViewHolder).bind(getItem(position))
+        val item = getItem(position)
+        (holder as GrammarSpeakingTaskItemViewHolder).bind(item)
     }
 
     private inner class GrammarSpeakingTaskItemViewHolder(
-        private val binding: GrammarSpeakingTaskItemBinding,
+        private val binding: GrammarSpeakingTaskItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         private val taskBackground: Drawable
@@ -37,15 +38,16 @@ class GrammarSpeakingTaskItemAdapter(
         private val incorrectBackground: Drawable
 
         init {
-            val context = itemView.context
-            taskBackground = BackgroundFactory.grammarSpeakingChatTask(context)
-            correctBackground = BackgroundFactory.grammarSpeakingChatCorrect(context)
-            incorrectBackground = BackgroundFactory.grammarSpeakingChatIncorrect(context)
+            taskBackground = BackgroundFactory.grammarSpeakingChatTask(itemView.context)
+            correctBackground = BackgroundFactory.grammarSpeakingChatCorrect(itemView.context)
+            incorrectBackground = BackgroundFactory.grammarSpeakingChatIncorrect(itemView.context)
         }
 
         fun bind(item: GrammarSpeakingTaskItem) {
             binding.taskContainer.background = taskBackground
-            binding.favoritesButton.setOnClickListener { onFavoritesClicked(item) }
+            binding.favoritesButton.setOnClickListener {
+                onFavoritesClicked(item)
+            }
             binding.taskTextView.text = item.textLocalized
             binding.taskPhraseTextView.text = item.textToShow
             binding.favoritesButton.visibility = View.VISIBLE
@@ -59,12 +61,16 @@ class GrammarSpeakingTaskItemAdapter(
     private class ItemDiffCallBack : DiffUtil.ItemCallback<GrammarSpeakingTaskItem>() {
         override fun areItemsTheSame(
             oldItem: GrammarSpeakingTaskItem,
-            newItem: GrammarSpeakingTaskItem,
-        ): Boolean = oldItem.id == newItem.id
+            newItem: GrammarSpeakingTaskItem
+        ): Boolean {
+            return oldItem.id == newItem.id
+        }
 
         override fun areContentsTheSame(
             oldItem: GrammarSpeakingTaskItem,
-            newItem: GrammarSpeakingTaskItem,
-        ): Boolean = oldItem == newItem
+            newItem: GrammarSpeakingTaskItem
+        ): Boolean {
+            return oldItem == newItem
+        }
     }
 }
