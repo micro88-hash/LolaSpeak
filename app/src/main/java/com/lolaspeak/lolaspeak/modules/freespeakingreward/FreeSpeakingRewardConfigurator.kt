@@ -32,7 +32,7 @@ object FreeSpeakingRewardConfigurator {
     }
 
     private fun getScore(activity: FreeSpeakingRewardActivity): Int =
-        activity.intent.getIntExtra("SCORE_EXTRA", 0)
+        activity.intent.getIntExtra(FreeSpeakingRewardActivity.SCORE_EXTRA, 0)
 
     private fun getWordsSpoken(activity: FreeSpeakingRewardActivity): Int =
         activity.intent.getIntExtra(FreeSpeakingRewardActivity.WORDS_SPOKEN_EXTRA, 0)

@@ -56,7 +56,7 @@ class EstimatedResultsInteractor(
             internalAnalyticsV2.onboardingFinished(
                 onboardingTime,
                 engagementRate,
-                age!!,
+                age ?: "",
                 how ?: 0,
                 userLevel,
                 practiceGoal.minutesPerDay,

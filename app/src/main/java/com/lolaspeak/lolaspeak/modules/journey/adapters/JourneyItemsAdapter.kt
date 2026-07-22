@@ -331,7 +331,8 @@ class JourneyItemsAdapter(
                     binding.videoTexture.applyMargins(0)
                     DownloadImageTask(binding.itemImageView)
                         .execute(item.largePreviewImage, false, null)
-                    playCoverVideo(binding.videoTexture, item.largePreviewVideo.toUri())
+                    //TODO: check again. I closed it to prevent download video every time
+                    //playCoverVideo(binding.videoTexture, item.largePreviewVideo.toUri())
                 }
             }
             binding.typeTextView.setText(item.type.titleTextRes)

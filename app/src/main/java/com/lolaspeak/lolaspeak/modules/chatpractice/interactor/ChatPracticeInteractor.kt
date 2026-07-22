@@ -353,16 +353,16 @@ class ChatPracticeInteractor(
 
     private fun regularChatProgress(): Int {
         if (totalPhrasesCount <= 0) return 0
-        return ((chatMessages.size.toFloat() / totalPhrasesCount) * 100).roundToInt()
+        return ((chatMessages.size / totalPhrasesCount.toFloat()) * 100).roundToInt()
     }
 
     private fun freeSpeakingChatCompletionRate(): Float {
         if (maxUsersPhraseCount > 0) {
             val userPhraseCount = chatMessages.count { it.isUserPhrase }
-            return userPhraseCount.toFloat() / maxUsersPhraseCount
+            return userPhraseCount / maxUsersPhraseCount.toFloat()
         }
         if (freeSpeakingTotalTasks > 0) {
-            return freeSpeakingCompletedTasks.toFloat() / freeSpeakingTotalTasks
+            return freeSpeakingCompletedTasks / freeSpeakingTotalTasks.toFloat()
         }
         return 0f
     }
@@ -938,7 +938,7 @@ class ChatPracticeInteractor(
                 recognizedText,
                 recognizedIndices,
                 processed,
-                currentGrammarResult!!,
+                currentGrammarResult,
                 quality,
             ),
         )
