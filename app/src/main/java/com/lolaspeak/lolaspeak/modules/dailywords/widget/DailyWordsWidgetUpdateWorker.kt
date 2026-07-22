@@ -10,8 +10,9 @@ import kotlinx.coroutines.withContext
 
 class DailyWordsWidgetUpdateWorker(
     context: Context,
-    params: WorkerParameters,
+    params: WorkerParameters
 ) : CoroutineWorker(context, params) {
+
     override suspend fun doWork(): ListenableWorker.Result {
         return try {
             val localStorage = LocalStorage.createInstance(applicationContext)
