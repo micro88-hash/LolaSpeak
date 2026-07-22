@@ -10,24 +10,23 @@ import com.lolaspeak.lolaspeak.networking.NetworkApi
 import java.lang.ref.WeakReference
 
 object WordsRewardConfigurator {
+
     fun configure(activity: WordsRewardActivity) {
-        val wordsRewardRouter = WordsRewardRouter(WeakReference(activity))
-        val wordsRewardPresenter = WordsRewardPresenter(WeakReference(activity))
+        val router = WordsRewardRouter(WeakReference(activity))
+        val presenter = WordsRewardPresenter(WeakReference(activity))
         val application = activity.application as Application
-        activity.configure(
-            WordsRewardInteractor(
-                wordsRewardPresenter,
-                WordsRewardNetworking(NetworkApi.INSTANCE.service),
-                application.localStorage,
-                application.mixpanelAnalytics,
-                getWords(activity),
-                getCorrectAmount(activity),
-                getExercisesAmount(activity),
-                getWordsLearnedBeforePractice(activity),
-                getWordsInProgressBeforePractice(activity),
-            ),
-            wordsRewardRouter,
+        val interactor = WordsRewardInteractor(
+            presenter,
+            WordsRewardNetworking(NetworkApi.INSTANCE.service),
+            application.localStorage,
+            application.mixpanelAnalytics,
+            getWords(activity),
+            getCorrectAmount(activity),
+            getExercisesAmount(activity),
+            getWordsLearnedBeforePractice(activity),
+            getWordsInProgressBeforePractice(activity)
         )
+        activity.configure(interactor, router)
     }
 
     private fun getWords(activity: WordsRewardActivity): List<Int> {

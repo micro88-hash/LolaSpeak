@@ -5,15 +5,16 @@ import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeStat
 import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeStatisticsResponse
 
 class WordsRewardNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: NetworkApiService
 ) : WordsRewardNetworkingInput {
 
-    override suspend fun retrieveWordsPracticeStatistics(request: WordsPracticeStatisticsRequest): WordsPracticeStatisticsResponse? {
-        return (try {
+    override suspend fun retrieveWordsPracticeStatistics(
+        request: WordsPracticeStatisticsRequest
+    ): WordsPracticeStatisticsResponse? {
+        return try {
             apiService.retrieveWordsPracticeStatistics(request)
         } catch (e: Exception) {
             null
-        })
+        }
     }
-
 }

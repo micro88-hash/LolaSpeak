@@ -26,8 +26,10 @@ class WordsRewardActivity : LocalizedActivity(), WordsRewardActivityInput {
     private var fillingProgressAudioPlayer: MediaPlayer? = null
     private var fillingProgressCompletedAudioPlayer: MediaPlayer? = null
 
-    private val progressAnimationListener = RewardProgress.OnRewardProgressListener { x, y ->
-        interactor.notifyProgressAnimationEnd(x, y)
+    private val progressAnimationListener = object : RewardProgress.OnRewardProgressListener {
+        override fun onProgressAnimationEnd(x: Double, y: Double) {
+            interactor.notifyProgressAnimationEnd(x, y)
+        }
     }
 
     private val learnedWordsAdapter = WordsProgressItemAdapter()
@@ -52,9 +54,13 @@ class WordsRewardActivity : LocalizedActivity(), WordsRewardActivityInput {
         fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)
         binding.learnedWordsContainer.background = BackgroundFactory.cardViewNormal(this)
         binding.inProgressWordsContainer.background = BackgroundFactory.cardViewNormal(this)
-        binding.closeButton.setOnClickListener { interactor.requestToClose() }
+        binding.closeButton.setOnClickListener {
+            interactor.requestToClose()
+        }
         binding.continueButton.background = BackgroundFactory.primaryButton(this)
-        binding.continueButton.setOnClickListener { interactor.requestToClose() }
+        binding.continueButton.setOnClickListener {
+            interactor.requestToClose()
+        }
         binding.learnedWordsRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.learnedWordsRecyclerView.adapter = learnedWordsAdapter
         binding.inProgressWordsRecyclerView.layoutManager = LinearLayoutManager(this)
@@ -73,7 +79,7 @@ class WordsRewardActivity : LocalizedActivity(), WordsRewardActivityInput {
     override fun displayActivityResult(completedIds: List<Int>) {
         setResult(
             RESULT_OK,
-            Intent().putExtra(COMPLETED_IDS_EXTRA, completedIds.toIntArray()),
+            Intent().putExtra(COMPLETED_IDS_EXTRA, completedIds.toIntArray())
         )
     }
 
@@ -97,32 +103,35 @@ class WordsRewardActivity : LocalizedActivity(), WordsRewardActivityInput {
     }
 
     override fun playProgressCompletedAudio() {
-        fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)?.also { it.start() }
+        fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)
+        fillingProgressCompletedAudioPlayer?.start()
     }
 
     override fun displayCompletedWords(newLearned: Int, completed: List<WordsProgressPackItem>) {
-        if (completed.isEmpty()) return
-        if (newLearned > 0) {
-            binding.learnedWordsTextView.text = "+$newLearned"
-            binding.learnedWordsTextView.visibility = View.VISIBLE
-        } else {
-            binding.learnedWordsTextView.visibility = View.GONE
-        }
-        learnedWordsAdapter.submitList(completed) {
-            binding.learnedWordsContainer.visible(animate = false)
+        if (completed.isNotEmpty()) {
+            if (newLearned > 0) {
+                binding.learnedWordsTextView.text = "+$newLearned"
+                binding.learnedWordsTextView.visibility = View.VISIBLE
+            } else {
+                binding.learnedWordsTextView.visibility = View.GONE
+            }
+            learnedWordsAdapter.submitList(completed) {
+                binding.learnedWordsContainer.visible()
+            }
         }
     }
 
     override fun displayInProgressWords(newInProgress: Int, inProgress: List<WordsProgressPackItem>) {
-        if (inProgress.isEmpty()) return
-        if (newInProgress > 0) {
-            binding.inProgressWordsTextView.text = "+$newInProgress"
-            binding.inProgressWordsTextView.visibility = View.VISIBLE
-        } else {
-            binding.inProgressWordsTextView.visibility = View.GONE
-        }
-        inProgressWordsAdapter.submitList(inProgress) {
-            binding.inProgressWordsContainer.visible(animate = false)
+        if (inProgress.isNotEmpty()) {
+            if (newInProgress > 0) {
+                binding.inProgressWordsTextView.text = "+$newInProgress"
+                binding.inProgressWordsTextView.visibility = View.VISIBLE
+            } else {
+                binding.inProgressWordsTextView.visibility = View.GONE
+            }
+            inProgressWordsAdapter.submitList(inProgress) {
+                binding.inProgressWordsContainer.visible()
+            }
         }
     }
 
@@ -132,11 +141,11 @@ class WordsRewardActivity : LocalizedActivity(), WordsRewardActivityInput {
     }
 
     companion object {
-        const val COMPLETED_IDS_EXTRA = "COMPLETED_IDS_EXTRA"
+        const val WORDS_EXTRA = "WORDS_EXTRA"
         const val CORRECT_AMOUNT_EXTRA = "CORRECT_AMOUNT_EXTRA"
         const val EXERCISES_AMOUNT_EXTRA = "EXERCISES_AMOUNT_EXTRA"
-        const val WORDS_EXTRA = "WORDS_EXTRA"
-        const val WORDS_IN_PROGRESS_BEFORE_PRACTICE_EXTRA = "WORDS_IN_PROGRESS_BEFORE_PRACTICE_EXTRA"
         const val WORDS_LEARNED_BEFORE_PRACTICE_EXTRA = "WORDS_LEARNED_BEFORE_PRACTICE_EXTRA"
+        const val WORDS_IN_PROGRESS_BEFORE_PRACTICE_EXTRA = "WORDS_IN_PROGRESS_BEFORE_PRACTICE_EXTRA"
+        const val COMPLETED_IDS_EXTRA = "COMPLETED_IDS_EXTRA"
     }
 }

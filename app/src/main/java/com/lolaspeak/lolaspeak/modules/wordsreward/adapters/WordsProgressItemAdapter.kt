@@ -19,17 +19,18 @@ class WordsProgressItemAdapter :
         val binding = WordsRewardProgressItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return WordsProgressItemViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        (holder as WordsProgressItemViewHolder).bind(getItem(position))
+        val item = getItem(position)
+        (holder as WordsProgressItemViewHolder).bind(item)
     }
 
     private inner class WordsProgressItemViewHolder(
-        private val binding: WordsRewardProgressItemBinding,
+        private val binding: WordsRewardProgressItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: WordsProgressPackItem) {
@@ -40,30 +41,59 @@ class WordsProgressItemAdapter :
             binding.translationView.visibility =
                 if (showTranslations) View.VISIBLE else View.GONE
 
-            val trainTotal = item.trainTotal - item.mistakeTotal
-            binding.progressIcon.setImageResource(
-                when {
-                    item.completed -> R.drawable.list_icon_selected_24
-                    trainTotal >= 8 -> R.drawable.ic_in_progress_8_glassy
-                    trainTotal == 7 -> R.drawable.ic_in_progress_7_glassy
-                    trainTotal == 6 -> R.drawable.ic_in_progress_6_glassy
-                    trainTotal == 5 -> R.drawable.ic_in_progress_5_glassy
-                    trainTotal == 4 -> R.drawable.ic_in_progress_4_glassy
-                    trainTotal == 3 -> R.drawable.ic_in_progress_3_glassy
-                    trainTotal == 2 -> R.drawable.ic_in_progress_2_glassy
-                    trainTotal == 1 -> R.drawable.ic_in_progress_1_glassy
-                    else -> R.color.transparent
-                },
-            )
+            val progress = item.trainTotal - item.mistakeTotal
+            if (item.completed) {
+                binding.progressIcon.setImageResource(R.drawable.list_icon_selected_24)
+                return
+            }
+            if (progress >= 8) {
+                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_8_glassy)
+                return
+            }
+            if (progress == 7) {
+                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_7_glassy)
+                return
+            }
+            if (progress == 6) {
+                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_6_glassy)
+                return
+            }
+            if (progress == 5) {
+                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_5_glassy)
+                return
+            }
+            if (progress == 4) {
+                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_4_glassy)
+                return
+            }
+            if (progress == 3) {
+                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_3_glassy)
+                return
+            }
+            if (progress == 2) {
+                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_2_glassy)
+                return
+            }
+            if (progress == 1) {
+                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_1_glassy)
+                return
+            }
+            binding.progressIcon.setImageResource(R.color.transparent)
         }
     }
 
     private class WordsProgressItemDiffCallBack : DiffUtil.ItemCallback<WordsProgressPackItem>() {
-        override fun areItemsTheSame(oldItem: WordsProgressPackItem, newItem: WordsProgressPackItem): Boolean {
+        override fun areItemsTheSame(
+            oldItem: WordsProgressPackItem,
+            newItem: WordsProgressPackItem
+        ): Boolean {
             return oldItem.id == newItem.id
         }
 
-        override fun areContentsTheSame(oldItem: WordsProgressPackItem, newItem: WordsProgressPackItem): Boolean {
+        override fun areContentsTheSame(
+            oldItem: WordsProgressPackItem,
+            newItem: WordsProgressPackItem
+        ): Boolean {
             return oldItem == newItem
         }
     }

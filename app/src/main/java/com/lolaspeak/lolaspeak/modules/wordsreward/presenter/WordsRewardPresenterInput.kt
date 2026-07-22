@@ -4,12 +4,12 @@ import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsProgressPackIte
 
 interface WordsRewardPresenterInput {
 
-    fun close(): Unit
-    fun presentActivityResult(completedIds: List<Int>): Unit
-    fun presentCompletedWords(newLearned: Int, completed: List<WordsProgressPackItem>): Unit
-    fun presentInProgressWords(newInProgress: Int, inProgress: List<WordsProgressPackItem>): Unit
-    fun presentProgressCompletedAudio(): Unit
-    fun presentScore(score: Int): Unit
-    fun presentShowTranslations(value: Boolean): Unit
-    fun stopProgressAudio(): Unit
+    fun close()
+    fun presentScore(score: Int)
+    fun stopProgressAudio()
+    fun presentProgressCompletedAudio()
+    fun presentCompletedWords(newLearned: Int, completed: List<WordsProgressPackItem>)
+    fun presentInProgressWords(newInProgress: Int, inProgress: List<WordsProgressPackItem>)
+    fun presentShowTranslations(value: Boolean)
+    fun presentActivityResult(completedIds: List<Int>)
 }
