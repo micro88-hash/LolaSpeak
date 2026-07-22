@@ -5,7 +5,6 @@ import android.content.res.Resources
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
-import android.widget.Button
 import androidx.core.view.get
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
@@ -14,10 +13,9 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.MarginPageTransformer
-import androidx.viewpager2.widget.ViewPager2
+import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.components.ModalTextTooltip
-import com.lolaspeak.lolaspeak.components.SegmentedProgressBar
 import com.lolaspeak.lolaspeak.databinding.ActivityWordsToLearnBinding
 import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
@@ -26,8 +24,8 @@ import com.lolaspeak.lolaspeak.modules.wordstolearn.adapters.WordsToLearnItemAda
 import com.lolaspeak.lolaspeak.modules.wordstolearn.interactor.WordsToLearnInteractorInput
 import com.lolaspeak.lolaspeak.modules.wordstolearn.model.WordsToLearnItem
 import com.lolaspeak.lolaspeak.modules.wordstolearn.router.WordsToLearnRouterInput
-import com.lolaspeak.lolaspeak.R
 import com.skydoves.balloon.BalloonAlign
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class WordsToLearnActivity : LocalizedActivity(), WordsToLearnActivityInput {
@@ -40,10 +38,13 @@ class WordsToLearnActivity : LocalizedActivity(), WordsToLearnActivityInput {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         binding = ActivityWordsToLearnBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
         WordsToLearnConfigurator.configure(this)
         configureView()
+
         interactor.initialize()
     }
 
@@ -53,50 +54,56 @@ class WordsToLearnActivity : LocalizedActivity(), WordsToLearnActivityInput {
     }
 
     private fun configureView() {
-        wordAudioPlayer = ExoPlayer.Builder(this).build().apply {
-            addListener(
-                object : Player.Listener {
-                    override fun onPlaybackStateChanged(playbackState: Int) {
-                        if (playbackState == Player.STATE_ENDED) {
-                            showPlayButton()
-                        }
-                    }
-                },
-            )
+        wordAudioPlayer = ExoPlayer.Builder(this).build()
+        wordAudioPlayer!!.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_ENDED) {
+                    showPlayButton()
+                }
+            }
+        })
+
+        val normalBackground = BackgroundFactory.segmentedProgressNormal(this)
+        val currentBackground = BackgroundFactory.segmentedProgressCurrent(this)
+        binding.segmentedProgressBar.setNormalBackground(normalBackground)
+        binding.segmentedProgressBar.setCurrentBackground(currentBackground)
+        binding.segmentedProgressBar.setPassedBackground(currentBackground)
+
+        binding.closeButton.setOnClickListener {
+            interactor.requestToClose()
         }
-        val normalProgress = BackgroundFactory.segmentedProgressNormal(this)
-        val currentProgress = BackgroundFactory.segmentedProgressCurrent(this)
-        binding.segmentedProgressBar.apply {
-            setNormalBackground(normalProgress)
-            setCurrentBackground(currentProgress)
-            setPassedBackground(currentProgress)
+        binding.issueButton.setOnClickListener {
+            interactor.reportIssue()
         }
-        binding.closeButton.setOnClickListener { interactor.requestToClose() }
-        binding.issueButton.setOnClickListener { interactor.reportIssue() }
+
         binding.skipButton.background = BackgroundFactory.secondaryButton(this)
         binding.skipButton.setOnClickListener {
-            if (binding.skipButton.alpha == 1f) {
+            if (binding.skipButton.alpha == 1.0f) {
                 binding.skipButton.performHapticFeedback()
             }
             interactor.skipCurrentWord()
         }
+
         binding.learnButton.background = BackgroundFactory.primaryButton(this)
         binding.learnButton.setOnClickListener {
-            if (binding.learnButton.alpha == 1f) {
+            if (binding.learnButton.alpha == 1.0f) {
                 binding.learnButton.performHapticFeedback()
             }
             interactor.learnCurrentWord()
         }
+
         binding.wordsPager.offscreenPageLimit = 1
         binding.wordsPager.isUserInputEnabled = false
-        binding.wordsPager.setPageTransformer(
-            MarginPageTransformer((16 * Resources.getSystem().displayMetrics.density).toInt()),
-        )
+
+        val marginPx = (16 * Resources.getSystem().displayMetrics.density).toInt()
+        binding.wordsPager.setPageTransformer(MarginPageTransformer(marginPx))
+
         wordsAdapter = WordsToLearnItemAdapter(
             { interactor.playCurrentWordSound() },
-            { interactor.stopCurrentWordSound() },
+            { interactor.stopCurrentWordSound() }
         )
         binding.wordsPager.adapter = wordsAdapter
+
         binding.noMoreWordsModal.continueButton.background =
             BackgroundFactory.primaryButton(this)
         binding.noMoreWordsModal.continueButton.setOnClickListener {
@@ -105,24 +112,29 @@ class WordsToLearnActivity : LocalizedActivity(), WordsToLearnActivityInput {
         }
     }
 
-    private fun getWordViewHolder(position: Int): WordsToLearnItemAdapter.WordsToLearnItemViewHolder? {
+    private fun getWordViewHolder(
+        position: Int
+    ): WordsToLearnItemAdapter.WordsToLearnItemViewHolder? {
         val recyclerView = binding.wordsPager[0] as RecyclerView
         val holder = recyclerView.findViewHolderForAdapterPosition(position)
         return holder as? WordsToLearnItemAdapter.WordsToLearnItemViewHolder
     }
 
-    override fun close() = router.close()
+    override fun close() {
+        router.close()
+    }
 
     override fun displaySelectedWordsResult(words: Set<Int>, launchedFromWidget: Boolean) {
-        val intent = Intent().apply {
-            putExtra(WORDS_TO_LEARN_EXTRA, words.toIntArray())
-            putExtra(LAUNCHED_FROM_WIDGET_EXTRA, launchedFromWidget)
-        }
+        val intent = Intent()
+        intent.putExtra(WORDS_TO_LEARN_EXTRA, words.toIntArray())
+        intent.putExtra(LAUNCHED_FROM_WIDGET_EXTRA, launchedFromWidget)
         setResult(RESULT_OK, intent)
     }
 
     override fun displayAlreadyLearnedWordsResult() {
-        setResult(RESULT_OK, Intent().putExtra(PRACTICE_ALREADY_LEARNED_WORDS_EXTRA, true))
+        val intent = Intent()
+        intent.putExtra(PRACTICE_ALREADY_LEARNED_WORDS_EXTRA, true)
+        setResult(RESULT_OK, intent)
     }
 
     override fun displayLoaderState(visible: Boolean) {
@@ -136,7 +148,7 @@ class WordsToLearnActivity : LocalizedActivity(), WordsToLearnActivityInput {
 
     override fun displayTotalWordsCount(totalCount: Int) {
         binding.totalWordsCount.text = totalCount.toString()
-        binding.segmentedProgressBar.initialize(totalCount, 0)
+        binding.segmentedProgressBar.initialize(totalCount)
     }
 
     override fun displayWordsToLearn(wordsToLearn: List<WordsToLearnItem>) {
@@ -145,18 +157,19 @@ class WordsToLearnActivity : LocalizedActivity(), WordsToLearnActivityInput {
         }
     }
 
-    override fun displayIssueReportModal(wordId: Int) = router.openIssueReportModal(wordId)
+    override fun displayIssueReportModal(wordId: Int) {
+        router.openIssueReportModal(wordId)
+    }
 
     override fun displayWordItem(index: Int) {
         binding.wordsPager.currentItem = index
     }
 
     override fun displayWordSoundPlay(audio: String) {
-        wordAudioPlayer?.apply {
-            setMediaItem(MediaItem.fromUri(Uri.parse(audio)))
-            prepare()
-            play()
-        }
+        val mediaItem = MediaItem.fromUri(Uri.parse(audio))
+        wordAudioPlayer?.setMediaItem(mediaItem)
+        wordAudioPlayer?.prepare()
+        wordAudioPlayer?.play()
         showStopButton()
     }
 
@@ -166,7 +179,7 @@ class WordsToLearnActivity : LocalizedActivity(), WordsToLearnActivityInput {
     }
 
     override fun displayNoMoreWordsModal() {
-        binding.noMoreWordsModal.root.isVisible = true
+        binding.noMoreWordsModal.root.visibility = View.VISIBLE
     }
 
     override fun displayButtonsEnabledState(enabled: Boolean) {
@@ -176,49 +189,67 @@ class WordsToLearnActivity : LocalizedActivity(), WordsToLearnActivityInput {
 
     override fun displayWordsToLearnTooltips(translationsEnabled: Boolean) {
         lifecycleScope.launch {
-            val viewHolder = getWordViewHolder(binding.wordsPager.currentItem) ?: return@launch
+            lateinit var translationImageView: View
+            while (true) {
+                delay(100L)
+                val view =
+                    getWordViewHolder(binding.wordsPager.currentItem)?.getTranslationImageView()
+                if (view != null) {
+                    translationImageView = view
+                    break
+                }
+            }
+
             val translationTooltip = ModalTextTooltip(
                 this@WordsToLearnActivity,
                 this@WordsToLearnActivity,
-                viewHolder.translationImageView,
-                BalloonAlign.TOP,
-                ModalTextTooltip.WRAP_CONTENT,
-                ModalTextTooltip.HighlightShape.OVAL,
-                ModalTextTooltip.AnchorActionType.TOUCH,
-                R.string.words_tooltip_words_selector_translation,
-            )
-            val meaningTooltip = ModalTextTooltip(
-                this@WordsToLearnActivity,
-                this@WordsToLearnActivity,
-                viewHolder.itemView.findViewById(R.id.wordButtonPlay),
-                BalloonAlign.TOP,
-                ModalTextTooltip.WRAP_CONTENT,
-                ModalTextTooltip.HighlightShape.OVAL,
-                ModalTextTooltip.AnchorActionType.CLICK,
-                R.string.words_tooltip_words_selector_meaning,
-            )
-            val skipLearnTooltip = ModalTextTooltip(
-                this@WordsToLearnActivity,
-                this@WordsToLearnActivity,
-                binding.learnButton,
+                translationImageView,
                 BalloonAlign.TOP,
                 ModalTextTooltip.WRAP_CONTENT,
                 ModalTextTooltip.HighlightShape.ROUND_RECT,
                 ModalTextTooltip.AnchorActionType.CLICK,
-                R.string.words_tooltip_words_selector_skip_or_learn,
+                if (translationsEnabled) {
+                    R.string.words_tooltip_words_selector_translation
+                } else {
+                    R.string.words_tooltip_words_selector_meaning
+                }
+            )
+
+            val skipOrLearnTooltip = ModalTextTooltip(
+                this@WordsToLearnActivity,
+                this@WordsToLearnActivity,
+                binding.buttonsContainer,
+                BalloonAlign.TOP,
+                ModalTextTooltip.WRAP_CONTENT,
+                ModalTextTooltip.HighlightShape.ROUND_RECT,
+                ModalTextTooltip.AnchorActionType.CLICK,
+                R.string.words_tooltip_words_selector_skip_or_learn
             ).setClickableViews(listOf(binding.skipButton, binding.learnButton))
-            if (translationsEnabled) {
-                translationTooltip.await()
-            } else {
-                meaningTooltip.await()
-            }
-            skipLearnTooltip.show()
+
+            val addWordsTooltip = ModalTextTooltip(
+                this@WordsToLearnActivity,
+                this@WordsToLearnActivity,
+                binding.wordsCountContainer,
+                BalloonAlign.BOTTOM,
+                ModalTextTooltip.WRAP_CONTENT,
+                ModalTextTooltip.HighlightShape.ROUND_RECT,
+                ModalTextTooltip.AnchorActionType.CLICK,
+                R.string.words_tooltip_words_selector_add_words
+            )
+
+            translationTooltip
+                .relayShow(skipOrLearnTooltip)
+                .relayShow(addWordsTooltip)
+            translationTooltip.show()
         }
     }
 
     private fun showPlayButton() {
-        repeat(wordsAdapter.itemCount) { index ->
-            getWordViewHolder(index)?.showPlayButton()
+        val count = wordsAdapter.itemCount
+        var i = 0
+        while (i < count) {
+            getWordViewHolder(i)?.showPlayButton()
+            i++
         }
     }
 
@@ -234,11 +265,11 @@ class WordsToLearnActivity : LocalizedActivity(), WordsToLearnActivityInput {
     }
 
     companion object {
-        const val AI_CONTENT_ID_EXTRA = "AI_CONTENT_ID_EXTRA"
+        const val WORDS_TO_LEARN_EXTRA = "WORDS_TO_LEARN_EXTRA"
         const val JOURNEY_ITEM_ID_EXTRA = "JOURNEY_ITEM_ID_EXTRA"
+        const val AI_CONTENT_ID_EXTRA = "AI_CONTENT_ID_EXTRA"
+        const val USE_WORD_FROM_WIDGET_EXTRA = "USE_WORD_FROM_WIDGET_EXTRA"
         const val LAUNCHED_FROM_WIDGET_EXTRA = "LAUNCHED_FROM_WIDGET_EXTRA"
         const val PRACTICE_ALREADY_LEARNED_WORDS_EXTRA = "PRACTICE_ALREADY_LEARNED_WORDS_EXTRA"
-        const val USE_WORD_FROM_WIDGET_EXTRA = "USE_WORD_FROM_WIDGET_EXTRA"
-        const val WORDS_TO_LEARN_EXTRA = "WORDS_TO_LEARN_EXTRA"
     }
 }

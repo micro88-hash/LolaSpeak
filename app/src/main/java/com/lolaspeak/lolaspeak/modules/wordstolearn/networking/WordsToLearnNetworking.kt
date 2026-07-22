@@ -10,20 +10,18 @@ import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordsToLearnD
 import com.lolaspeak.lolaspeak.services.analytics.internal_v2.model.NewOldTestVariant
 
 class WordsToLearnNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: NetworkApiService
 ) : WordsToLearnNetworkingInput {
 
-    override suspend fun getAiWordsToLearn(packId: Int): WordsToLearnDataResponse? {
+    override suspend fun getWordsToLearn(
+        useWordFromWidget: Boolean,
+        model: NewOldTestVariant
+    ): WordsToLearnDataResponse? {
         return (try {
-            apiService.getAiWordsList(packId)
-        } catch (e: Exception) {
-            null
-        })
-    }
-
-    override suspend fun getDailyWordsWidgetData(): DailyWordsWidgetDataResponse? {
-        return (try {
-            apiService.getDailyWordsWidgetData()
+            apiService.getWordsToLearn(
+                if (useWordFromWidget) 1 else 0,
+                model.toString()
+            )
         } catch (e: Exception) {
             null
         })
@@ -37,15 +35,18 @@ class WordsToLearnNetworking(
         })
     }
 
-    override suspend fun getWordsToLearn(fromWidget: Boolean, state: NewOldTestVariant): WordsToLearnDataResponse? {
+    override suspend fun getAiWordsToLearn(aiContentId: Int): WordsToLearnDataResponse? {
         return (try {
-            apiService.getWordsToLearn(if (fromWidget) 1 else 0, state.toString())
+            apiService.getAiWordsList(aiContentId)
         } catch (e: Exception) {
             null
         })
     }
 
-    override suspend fun saveJourneyWordsState(itemId: Int, request: JourneyWordsProgressRequest): OkResponse? {
+    override suspend fun saveJourneyWordsState(
+        itemId: Int,
+        request: JourneyWordsProgressRequest
+    ): OkResponse? {
         return (try {
             apiService.saveJourneyWordsState(itemId, request)
         } catch (e: Exception) {
@@ -53,10 +54,21 @@ class WordsToLearnNetworking(
         })
     }
 
-    override suspend fun saveSelectedWords(words: List<WordSelectionAnswer>, batch: Boolean) {
+    override suspend fun saveSelectedWords(
+        words: List<WordSelectionAnswer>,
+        prepareBatch: Boolean
+    ) {
         try {
-            apiService.saveSelectedWords(SelectWordsRequest(prepareBatch = batch, words = words))
-        } catch (_: Exception) {
+            apiService.saveSelectedWords(SelectWordsRequest(words = words, prepareBatch = prepareBatch))
+        } catch (e: Exception) {
         }
+    }
+
+    override suspend fun getDailyWordsWidgetData(): DailyWordsWidgetDataResponse? {
+        return (try {
+            apiService.getDailyWordsWidgetData()
+        } catch (e: Exception) {
+            null
+        })
     }
 }

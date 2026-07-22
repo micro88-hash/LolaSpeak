@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.wordstolearn.model.WordsToLearnItem
 import java.lang.ref.WeakReference
 
 class WordsToLearnPresenter(
-    private val activity: WeakReference<WordsToLearnActivityInput>,
+    private val activity: WeakReference<WordsToLearnActivityInput>
 ) : WordsToLearnPresenterInput {
 
     override fun close() {
