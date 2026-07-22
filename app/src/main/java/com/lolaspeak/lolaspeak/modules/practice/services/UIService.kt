@@ -8,7 +8,7 @@ import com.lolaspeak.lolaspeak.modules.practice.model.PracticeMode
 import com.lolaspeak.lolaspeak.modules.practice.model.PracticeState
 
 class UIService(
-    private val binding: ActivityPracticeBinding,
+    private val binding: ActivityPracticeBinding
 ) : UIServiceInput {
 
     private var titleState = TitleState.HIDDEN
@@ -23,19 +23,19 @@ class UIService(
         applyModifiers()
     }
 
-    override fun setState(practiceState: PracticeState) {
-        if (currentPracticeState == practiceState) {
+    override fun setState(state: PracticeState) {
+        if (currentPracticeState == state) {
             return
         }
-        currentPracticeState = practiceState
+        currentPracticeState = state
         applyModifiers()
     }
 
-    override fun setMode(practiceMode: PracticeMode) {
-        if (currentPracticeMode == practiceMode) {
+    override fun setMode(mode: PracticeMode) {
+        if (currentPracticeMode == mode) {
             return
         }
-        currentPracticeMode = practiceMode
+        currentPracticeMode = mode
         applyModifiers()
     }
 
@@ -80,7 +80,7 @@ class UIService(
         if (!nonePauseMode) {
             binding.modeLabel.text = binding.modeLabel.context.resources
                 .getString(currentPracticeMode.getStringResource())
-                .replace("\n", "")
+                .replace(Regex("\n"), "")
         } else {
             binding.modeLabel.visibility = View.GONE
         }
@@ -97,8 +97,8 @@ class UIService(
     }
 
     private fun updateAudioWaveContainer() {
-        if (currentPracticeState == PracticeState.WAITING_FOR_RECOGNITION &&
-            currentPracticeMode == PracticeMode.LISTEN_SPEAK
+        if (currentPracticeState == PracticeState.WAITING_FOR_RECOGNITION
+            && currentPracticeMode == PracticeMode.LISTEN_SPEAK
         ) {
             binding.audioWaveContainer.visibility = View.VISIBLE
         } else {
@@ -107,9 +107,9 @@ class UIService(
     }
 
     private fun updateAudioPlayInTitle() {
-        if (currentPracticeState == PracticeState.WAITING_FOR_RECOGNITION &&
-            !nonePauseMode &&
-            currentPracticeMode != PracticeMode.LISTEN_SPEAK
+        if (currentPracticeState == PracticeState.WAITING_FOR_RECOGNITION
+            && !nonePauseMode
+            && currentPracticeMode != PracticeMode.LISTEN_SPEAK
         ) {
             binding.playAudioButton.visibility = View.VISIBLE
             binding.playAudioButton.isEnabled = true
@@ -122,12 +122,10 @@ class UIService(
     }
 
     private fun updateTitles() {
-        if (titleState == TitleState.HIDDEN ||
-            (currentPracticeMode == PracticeMode.LISTEN_SPEAK &&
-                currentPracticeState == PracticeState.WAITING_FOR_RECOGNITION)
+        if (titleState != TitleState.HIDDEN
+            && !(currentPracticeMode == PracticeMode.LISTEN_SPEAK
+                && currentPracticeState == PracticeState.WAITING_FOR_RECOGNITION)
         ) {
-            binding.subtitleContainer.visibility = View.GONE
-        } else {
             binding.subtitleContainer.visibility = View.VISIBLE
             if (titleState == TitleState.USER) {
                 binding.subtitleContainer.setBackgroundResource(R.drawable.subtitles_background_white)
@@ -136,6 +134,8 @@ class UIService(
                 binding.subtitleContainer.setBackgroundResource(R.drawable.subtitles_background_black)
                 binding.subtitleView.setTextColor(Color.parseColor("#808080"))
             }
+        } else {
+            binding.subtitleContainer.visibility = View.GONE
         }
         if (translationState == TitleState.HIDDEN) {
             binding.subtitleTranslation.visibility = View.GONE
@@ -170,8 +170,8 @@ class UIService(
     }
 
     private fun setRewindForwardState() {
-        if (currentPracticeState == PracticeState.RECOGNITION ||
-            currentPracticeState == PracticeState.WAITING_FOR_RECOGNITION
+        if (currentPracticeState == PracticeState.RECOGNITION
+            || currentPracticeState == PracticeState.WAITING_FOR_RECOGNITION
         ) {
             binding.rewindForward.isEnabled = false
         } else {

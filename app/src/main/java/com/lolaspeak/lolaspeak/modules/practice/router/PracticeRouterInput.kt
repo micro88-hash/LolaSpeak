@@ -12,25 +12,25 @@ interface PracticeRouterInput {
         episodeId: Int,
         episodeName: String,
         quality: Int,
-        finished: Boolean,
-        tipsPassed: Boolean,
-        tipsCount: Int,
-        tipsWithProgress: Int,
-        courseId: String,
+        isOscarMode: Boolean,
+        improveEpisodesPronunciation: Boolean,
+        episodesCount: Int,
+        finishedEpisodesCount: Int,
+        courseTitle: String,
         pronunciationScore: Int,
-        pronunciationPassed: Int,
-        readAndSpeakOnly: Int,
+        smoothness: Int,
+        intonation: Int
     )
     fun openFavoritesScreen(
         launcher: ActivityResultLauncher<Intent>,
-        episodeId: Int,
-        phraseId: String,
+        phraseId: Int,
         phraseText: String,
-        source: FavoritesWordsAddedSource,
-        wordId: Int,
-        wordText: String,
-        collectionKind: WordsCollectionKind,
-        collectionId: Int,
+        phraseTranslation: String,
+        wordsAddedSource: FavoritesWordsAddedSource,
+        episodeId: Int,
+        courseName: String,
+        wordsCollectionKind: WordsCollectionKind,
+        wordsUserPackId: Int
     )
     fun openIssueReportModal(episodeId: Int)
     fun openWordsCollectionSelector(launcher: ActivityResultLauncher<Intent>)

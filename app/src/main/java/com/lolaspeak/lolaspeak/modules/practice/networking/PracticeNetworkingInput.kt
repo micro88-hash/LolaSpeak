@@ -5,9 +5,8 @@ import com.lolaspeak.lolaspeak.networking.model.practice.EpisodeProgressRequest
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationProgressRequestData
 
 interface PracticeNetworkingInput {
-
-    suspend fun getData(id: Int, unitId: Int): EpisodeData?
-    suspend fun getData(id: Int): EpisodeData?
-    suspend fun pushPhraseProgress(request: PronunciationProgressRequestData)
-    suspend fun saveEpisodesProgress(request: EpisodeProgressRequest)
+    suspend fun getData(episodeId: Int): EpisodeData?
+    suspend fun getData(episodeId: Int, unitId: Int): EpisodeData?
+    suspend fun pushPhraseProgress(data: PronunciationProgressRequestData)
+    suspend fun saveEpisodesProgress(data: EpisodeProgressRequest)
 }

@@ -28,7 +28,7 @@ interface PracticeActivityInput {
         wordId: Int,
         wordText: String,
         collectionKind: WordsCollectionKind,
-        collectionId: Int,
+        collectionId: Int
     )
     fun displayFirstEpisodeLocalVideo()
     fun displayHiddenWords(words: List<WordIndex>)
@@ -51,14 +51,14 @@ interface PracticeActivityInput {
         courseId: String,
         pronunciationScore: Int,
         pronunciationPassed: Int,
-        readAndSpeakOnly: Int,
+        readAndSpeakOnly: Int
     )
     fun displaySegmentProgress(progress: Float)
     fun displaySettingMenu(
         subtitlesVisible: Boolean,
         audioVisible: Boolean,
         modesVisible: Boolean,
-        shuffleVisible: Boolean,
+        shuffleVisible: Boolean
     )
     fun displayShuffleMode(enabled: Boolean)
     fun displaySpeakAnimation(visible: Boolean)

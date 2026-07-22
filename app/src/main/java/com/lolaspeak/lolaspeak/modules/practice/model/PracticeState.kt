@@ -4,5 +4,5 @@ enum class PracticeState {
     PLAYING,
     PAUSED,
     WAITING_FOR_RECOGNITION,
-    RECOGNITION,
+    RECOGNITION
 }

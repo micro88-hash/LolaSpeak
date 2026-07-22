@@ -64,7 +64,7 @@ class PracticeInteractor(
     private val internalAnalyticsV2: InternalAnalyticsV2Input,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val localStorage: LocalStorageInput,
-    private val proxy: HttpProxyCacheServer,
+    private val proxy: HttpProxyCacheServer
 ) : PracticeInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
@@ -102,8 +102,13 @@ class PracticeInteractor(
 
     override fun initialize() {
         setRecognizerListener()
-        val serverUrl = remoteConfigService.getAndroidPronunciationServers().randomOrNull()
-        pronunciationService.setServerUrl(serverUrl ?: "")
+        val servers = remoteConfigService.getAndroidPronunciationServers()
+        val serverUrl = if (servers.isNotEmpty()) {
+            servers.random()
+        } else {
+            ""
+        }
+        pronunciationService.setServerUrl(serverUrl)
         if (nonePauseMode) {
             presenter.presentModesSetting(false)
         }
@@ -123,12 +128,13 @@ class PracticeInteractor(
                 presenter.leaveEpisode()
                 return@launch
             }
-            episodeData.video = proxy.getProxyUrl(video)
+            val proxiedVideo = proxy.getProxyUrl(video)
+            episodeData.video = proxiedVideo
             internalAnalyticsV2.episodeStart(
                 episodeId,
                 nonePauseMode,
                 practiceSessionId,
-                activitySource == Source.JOURNEY,
+                activitySource == Source.JOURNEY
             )
             withContext(Dispatchers.Main) {
                 requestInitialPracticeMode()
@@ -137,7 +143,7 @@ class PracticeInteractor(
                 if (episodeData.name == FIRST_EPISODE_NAME) {
                     presenter.presentFirstEpisodeLocalVideo()
                 } else {
-                    presenter.presentVideo(episodeData.video!!)
+                    presenter.presentVideo(proxiedVideo)
                 }
                 presenter.presentFavoritesButton(episodeData.name != FIRST_EPISODE_NAME)
                 subtitlesService.setTranslationSubtitlesEnabledSetting(localStorage.translationsEnabled())
@@ -148,9 +154,9 @@ class PracticeInteractor(
                 }
                 mixpanelAnalytics.EPISODE_START(
                     episodeData.name,
-                    episodeData.courseTitle.orEmpty(),
+                    episodeData.courseTitle ?: "",
                     episodeMode,
-                    activitySource,
+                    activitySource
                 )
             }
         }
@@ -164,7 +170,7 @@ class PracticeInteractor(
         }
         progress = milliseconds
         presenter.presentCurrentProgress(
-            ceil(milliseconds * 1000.0 / episodeData.duration).toInt(),
+            ceil(milliseconds * 1000.0 / episodeData.duration).toInt()
         )
         val segmentIndex = findSegmentIndex(milliseconds)
         currentSegmentTime = milliseconds - currentSegmentStartTime
@@ -216,7 +222,7 @@ class PracticeInteractor(
             localStorage.setUnrecognizedPhrasesCount(user.id, 0)
             localStorage.setTooFastWizardShowsCount(
                 user.id,
-                localStorage.getTooFastWizardShowsCount(user.id) + 1,
+                localStorage.getTooFastWizardShowsCount(user.id) + 1
             )
             showTooFastWizard()
         }
@@ -255,7 +261,7 @@ class PracticeInteractor(
             episodeData?.name.orEmpty(),
             episodeData?.courseTitle.orEmpty(),
             currentIndex,
-            trainingSetting,
+            trainingSetting
         )
     }
 
@@ -300,7 +306,7 @@ class PracticeInteractor(
         if (currentIndex < 0 || episode == null) return
         recognizedPhrases.remove(currentIndex)
         presenter.presentRecognitionPhrase(ArrayList(), ArrayList())
-        val episodeData = episode!!
+        val episodeData = episode ?: return
         val segment = episodeData.timeline[currentIndex]
         currentPracticeState = PracticeState.RECOGNITION
         needToSeekTo?.let { seekTo ->
@@ -315,7 +321,7 @@ class PracticeInteractor(
             "${segment.id}-$currentIndex",
             currentIndex,
             rateIsSlower,
-            segment.subtitlesSource,
+            segment.subtitlesSource
         )
         presenter.presentCurrentState(currentPracticeState, currentPracticeMode)
         presenter.presentPressToSpeakWizard(false)
@@ -386,14 +392,14 @@ class PracticeInteractor(
                 episodeData?.courseTitle.orEmpty(),
                 episodeData?.name.orEmpty(),
                 currentIndex,
-                0.75f,
+                0.75f
             )
         } else {
             mixpanelAnalytics.EPISODE_VIDEO_SPEED_CHANGED(
                 episodeData?.courseTitle.orEmpty(),
                 episodeData?.name.orEmpty(),
                 currentIndex,
-                1.0f,
+                1.0f
             )
         }
     }
@@ -412,7 +418,7 @@ class PracticeInteractor(
 
     override fun setProgressAudio(milliseconds: Int, duration: Int) {
         presenter.presentAudioProgress(
-            ceil((milliseconds * 100).toFloat() / duration).toInt(),
+            ceil((milliseconds * 100).toFloat() / duration).toInt()
         )
     }
 
@@ -424,14 +430,14 @@ class PracticeInteractor(
             val episodeData = episode
             mixpanelAnalytics.EPISODE_VIDEO_SETTING_OPENED(
                 episodeData?.courseTitle.orEmpty(),
-                episodeData?.name.orEmpty(),
+                episodeData?.name.orEmpty()
             )
         }
         presenter.presentSettingMenu(
             settingMenuOpened,
             subtitlesService.isTranslationSubtitlesEnabled(),
             subtitlesService.isSubtitlesEnabled(),
-            localStorage.currentLanguage != UserLanguageHelper.ENG_LANG_CODE,
+            localStorage.currentLanguage != UserLanguageHelper.ENG_LANG_CODE
         )
     }
 
@@ -482,18 +488,18 @@ class PracticeInteractor(
             episodeData?.courseTitle.orEmpty(),
             nonePauseMode,
             quality.roundToInt(),
-            activitySource,
+            activitySource
         )
         launch(Dispatchers.IO) {
-            if (episode == null) return@launch
+            val completedEpisode = episode ?: return@launch
             networking.saveEpisodesProgress(
                 EpisodeProgressRequest(
-                    episodeID = episode!!.id,
+                    episodeID = completedEpisode.id,
                     trainingQuality = if (nonePauseMode) null else quality,
                     oscarQuality = if (nonePauseMode) quality else null,
                     segmentProgressList = if (nonePauseMode) null else segmentProgressList,
-                    journeyUnitId = unitId,
-                ),
+                    journeyUnitId = unitId
+                )
             )
             internalAnalytics.eventEpisodeFinished(quality)
             internalAnalyticsV2.episodeFinish(practiceSessionId, quality)
@@ -513,7 +519,7 @@ class PracticeInteractor(
         val episodeData = episode
         mixpanelAnalytics.EPISODE_TRAINING_SETTING_OPENED(
             episodeData?.courseTitle.orEmpty(),
-            episodeData?.name.orEmpty(),
+            episodeData?.name.orEmpty()
         )
     }
 
@@ -542,7 +548,7 @@ class PracticeInteractor(
 
     override fun requestAddToFavorites(
         wordsCollectionKind: WordsCollectionKind,
-        wordsUserPackId: Int,
+        wordsUserPackId: Int
     ) {
         val episodeData = episode ?: return
         val segmentData = episodeData.timeline[currentIndex]
@@ -561,7 +567,7 @@ class PracticeInteractor(
             episodeData.id,
             episodeData.courseTitle ?: "",
             wordsCollectionKind,
-            wordsUserPackId,
+            wordsUserPackId
         )
     }
 
@@ -581,7 +587,7 @@ class PracticeInteractor(
         mixpanelAnalytics.APPLICATION_PERMISSIONS(
             Source.EPISODE,
             PermissionsType.MICROPHONE,
-            permissionsResult,
+            permissionsResult
         )
     }
 
@@ -605,7 +611,7 @@ class PracticeInteractor(
                 episodeData?.name.orEmpty(),
                 episodeData?.courseTitle.orEmpty(),
                 currentIndex,
-                TrainingSetting.SHUFFLE_MODE,
+                TrainingSetting.SHUFFLE_MODE
             )
         }
     }
@@ -645,7 +651,7 @@ class PracticeInteractor(
             episodeData.courseTitle.orEmpty(),
             if (pronunciationQuality.isNaN()) 0 else pronunciationQuality.roundToInt(),
             if (fluencyQuality.isNaN()) 0 else fluencyQuality.roundToInt(),
-            if (intonationQuality.isNaN()) 0 else intonationQuality.roundToInt(),
+            if (intonationQuality.isNaN()) 0 else intonationQuality.roundToInt()
         )
     }
 
@@ -654,7 +660,7 @@ class PracticeInteractor(
         presenter.seekVideoTo(milliseconds)
         presenter.presentRecognitionPhrase(
             ArrayList(),
-            subtitlesService.getVisibleSubtitles().hiddenIndexes,
+            subtitlesService.getVisibleSubtitles().hiddenIndexes
         )
     }
 
@@ -669,7 +675,7 @@ class PracticeInteractor(
             override fun onRecognized(index: Int, hypothesis: String) {
                 Log.d(
                     "onRecognized",
-                    "$hypothesis - $index - $currentIndex - $seeking",
+                    "$hypothesis - $index - $currentIndex - $seeking"
                 )
                 if (index >= 0) {
                     val episodeData = episode
@@ -684,8 +690,8 @@ class PracticeInteractor(
                                     segmentId = segmentData.id,
                                     file = null,
                                     recognizedText = hypothesis,
-                                    quality = 0f,
-                                ),
+                                    quality = 0f
+                                )
                             )
                         } else {
                             segmentProgress.recognizedText = hypothesis
@@ -696,7 +702,7 @@ class PracticeInteractor(
                                 segmentData.subtitlesSource.getRecognizedWordsIndices(hypothesis)
                             presenter.presentRecognitionPhrase(
                                 recognizedWords,
-                                subtitlesService.getVisibleSubtitles().hiddenIndexes,
+                                subtitlesService.getVisibleSubtitles().hiddenIndexes
                             )
                             val words = segmentData.subtitlesSource
                                 .split(Regex(" "))
@@ -752,39 +758,40 @@ class PracticeInteractor(
 
     private fun startPronunciationService(segmentIndex: Int, filepath: String) {
         val episodeData = episode ?: return
-        val segmentData = episodeData.timeline.getOrNull(segmentIndex) ?: return
-        val pronunciation = segmentData.pronunciation ?: return
+        val segmentData = episodeData.timeline[segmentIndex]
+        val phrase = segmentData.pronunciation ?: return
         pronunciationService.setListener(object : PronunciationServiceType.PronunciationListener {
             override fun pronunciationOnRecognized(response: PronunciationResponse, filePath: String) {
-                if (phrasesResults[pronunciation.id] == null) {
-                    phrasesResults[pronunciation.id] = PronunciationProgressRequestData(
-                        phraseID = pronunciation.id,
-                        journeyUnitId = null,
-                        englishLevel = EnglishLevel.INTERMEDIATE.toString(),
+                if (phrasesResults[phrase.id] == null) {
+                    phrasesResults[phrase.id] = PronunciationProgressRequestData(
+                        phraseID = phrase.id,
+                        englishLevel = EnglishLevel.INTERMEDIATE.toString()
                     )
                 }
-                val phraseProgress = phrasesResults[pronunciation.id] ?: return
-                phraseProgress.results = response.result
-                phraseProgress.phonemesProbabilities = response.charLevelsProbs
-                phraseProgress.fluencyQuality = response.fluency
-                phraseProgress.intonationQuality = response.intonation
-                phraseProgress.charsPerSecond = response.charsPerSecond
-                val score = PronunciationServiceType.processRecognitionResult(
-                    pronunciation.transcription.cleaned,
-                    pronunciationSettings.beginnerSensitivity,
-                    response.charLevelsProbs,
-                ).score
-                phraseProgress.quality = score
-                saveRecognitionResult(phraseProgress, filePath, segmentData.id)
+                val phraseProgress = phrasesResults[phrase.id]
+                if (phraseProgress != null) {
+                    phraseProgress.results = response.result
+                    phraseProgress.phonemesProbabilities = response.charLevelsProbs
+                    phraseProgress.fluencyQuality = response.fluency
+                    phraseProgress.intonationQuality = response.intonation
+                    phraseProgress.charsPerSecond = response.charsPerSecond
+                    val score = PronunciationServiceType.processRecognitionResult(
+                        phrase.transcription.cleaned,
+                        pronunciationSettings.beginnerSensitivity,
+                        response.charLevelsProbs
+                    ).score
+                    phraseProgress.quality = score
+                    saveRecognitionResult(phraseProgress, filePath, segmentData.id)
+                }
             }
         })
-        pronunciationService.recognize(filepath, pronunciation.transcription.cleaned)
+        pronunciationService.recognize(filepath, phrase.transcription.cleaned)
     }
 
     private fun saveRecognitionResult(
         phraseProgress: PronunciationProgressRequestData,
         filePath: String,
-        segmentId: Int,
+        segmentId: Int
     ) {
         launch(Dispatchers.IO) {
             val uid = FirebaseAuth.getInstance().uid
@@ -865,7 +872,7 @@ class PracticeInteractor(
                         .split(" ")
                         .take(visibleItems.size)
                         .joinToString(" ")
-                        .length,
+                        .length
                 )
             }
         }
@@ -881,8 +888,8 @@ class PracticeInteractor(
                 segment.subtitlesTarget,
                 segment.recognition,
                 segment.subtitlesAudio ?: "",
-                segment.getHiddenWordsIndexes(currentPracticeMode).orEmpty(),
-            ),
+                segment.getHiddenWordsIndexes(currentPracticeMode).orEmpty()
+            )
         )
         if (segment.recognition) {
             if (!nonePauseMode) {
@@ -906,7 +913,7 @@ class PracticeInteractor(
             PracticeState.RECOGNITION -> {
                 if (currentPracticeMode == PracticeMode.HIDDEN_WORDS) {
                     presenter.presentHiddenWords(
-                        segment.getHiddenWordsIndexes(currentPracticeMode) ?: ArrayList(),
+                        segment.getHiddenWordsIndexes(currentPracticeMode) ?: ArrayList()
                     )
                 }
                 presenter.presentSpeakAnimation(false)
@@ -918,14 +925,14 @@ class PracticeInteractor(
                     "${segment.id}-$currentIndex",
                     currentIndex,
                     rateIsSlower,
-                    segment.subtitlesSource,
+                    segment.subtitlesSource
                 )
             }
             PracticeState.WAITING_FOR_RECOGNITION -> {
                 presenter.presentTextToSpeechEnabled(true)
                 if (currentPracticeMode == PracticeMode.HIDDEN_WORDS) {
                     presenter.presentHiddenWords(
-                        segment.getHiddenWordsIndexes(currentPracticeMode) ?: ArrayList(),
+                        segment.getHiddenWordsIndexes(currentPracticeMode) ?: ArrayList()
                     )
                 }
                 recognizer.stop()
@@ -986,7 +993,7 @@ class PracticeInteractor(
                     100
                 } else {
                     recognizedCount * 100 / wordCount
-                },
+                }
             )
         }
         if (scores.isEmpty()) return 0f

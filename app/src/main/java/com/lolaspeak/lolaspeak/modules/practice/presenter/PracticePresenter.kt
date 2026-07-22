@@ -13,27 +13,42 @@ import com.lolaspeak.lolaspeak.networking.model.practice.WordIndex
 import java.lang.ref.WeakReference
 
 class PracticePresenter(
-    private val activity: WeakReference<PracticeActivityInput>,
+    private val activity: WeakReference<PracticeActivityInput>
 ) : PracticePresenterInput {
 
     override fun presentVideo(url: String) {
-        activity.get()?.displayVideo(url)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayVideo(url)
     }
 
     override fun presentFirstEpisodeLocalVideo() {
-        activity.get()?.displayFirstEpisodeLocalVideo()
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayFirstEpisodeLocalVideo()
     }
 
     override fun presentPressToSpeakWizard(visible: Boolean) {
-        activity.get()?.displayPressToSpeakWizard(visible)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayPressToSpeakWizard(visible)
     }
 
     override fun presentSubtitlesSettingsWizard() {
-        activity.get()?.displaySubtitlesSettingsWizard()
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displaySubtitlesSettingsWizard()
     }
 
     override fun presentAlignedText(index: Int) {
-        activity.get()?.displayAlignedText(index)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayAlignedText(index)
     }
 
     override fun presentFavoritesScreen(
@@ -44,9 +59,12 @@ class PracticePresenter(
         packId: Int,
         packTitle: String,
         wordsCollectionKind: WordsCollectionKind,
-        wordsUserPackId: Int,
+        wordsUserPackId: Int
     ) {
-        activity.get()?.displayFavoritesScreen(
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayFavoritesScreen(
             episodeId,
             episodeTitle,
             episodeSubtitle,
@@ -54,131 +72,217 @@ class PracticePresenter(
             packId,
             packTitle,
             wordsCollectionKind,
-            wordsUserPackId,
+            wordsUserPackId
         )
     }
 
     override fun presentFavoritesButton(visible: Boolean) {
-        activity.get()?.displayFavoritesButton(visible)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayFavoritesButton(visible)
     }
 
     override fun presentActivityResult(result: Int) {
-        activity.get()?.displayActivityResult(result)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayActivityResult(result)
     }
 
     override fun presentPracticeModeTooltip() {
-        activity.get()?.displayPracticeModeTooltip()
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayPracticeModeTooltip()
     }
 
     override fun presentWordsCollectionSelector() {
-        activity.get()?.displayWordsCollectionSelector()
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayWordsCollectionSelector()
     }
 
     override fun prepareAudioTracks(segments: List<SegmentData>) {
+        if (activity.get() == null) {
+            return
+        }
         val tracks = HashMap<Int, String>()
-        segments.forEachIndexed { index, segmentData ->
+        var index = 0
+        for (segmentData in segments) {
             if (segmentData.recognition && segmentData.subtitlesAudio != null) {
                 tracks[index] = segmentData.subtitlesAudio
             }
+            index++
         }
-        activity.get()?.prepareAudioTracks(tracks)
+        activity.get()!!.prepareAudioTracks(tracks)
     }
 
     override fun presentCurrentProgress(progress: Int) {
-        activity.get()?.displayCurrentProgress(progress)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayCurrentProgress(progress)
     }
 
     override fun presentCurrentMode(mode: PracticeMode) {
-        activity.get()?.displayMode(mode)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayMode(mode)
     }
 
     override fun presentCurrentModeLabel(mode: PracticeMode) {
-        activity.get()?.displayModeLabel(mode)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayModeLabel(mode)
     }
 
     override fun presentSubtitles(subtitles: SubtitlesService.Subtitles) {
-        activity.get()?.displaySubtitles(subtitles)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displaySubtitles(subtitles)
     }
 
     override fun presentCurrentState(state: PracticeState, mode: PracticeMode) {
-        activity.get()?.displayCurrentState(state, mode)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayCurrentState(state, mode)
     }
 
     override fun presentSegmentProgress(percent: Float) {
-        activity.get()?.displaySegmentProgress(percent)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displaySegmentProgress(percent)
     }
 
     override fun seekVideoTo(milliseconds: Int) {
-        activity.get()?.seekVideoTo(milliseconds)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.seekVideoTo(milliseconds)
     }
 
     override fun presentRecognitionPhrase(indices: List<WordIndex>, hiddenIndices: List<WordIndex>) {
-        activity.get()?.displayRecognitionPhrase(indices, hiddenIndices)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayRecognitionPhrase(indices, hiddenIndices)
     }
 
     override fun presentSpeakAnimation(active: Boolean) {
-        activity.get()?.displaySpeakAnimation(active)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displaySpeakAnimation(active)
     }
 
     override fun presentRateState(active: Boolean) {
-        activity.get()?.displayRateState(active)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayRateState(active)
     }
 
     override fun playAudio(index: Int) {
-        activity.get()?.playAudio(index)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.playAudio(index)
     }
 
     override fun presentAudioWave(amplitude: Int) {
-        activity.get()?.displayAudioWave(amplitude)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayAudioWave(amplitude)
     }
 
     override fun pauseAudio() {
-        activity.get()?.pauseAudio()
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.pauseAudio()
     }
 
     override fun presentAudioProgress(progress: Int) {
-        activity.get()?.displayAudioProgress(progress)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayAudioProgress(progress)
     }
 
     override fun presentHiddenWords(indices: List<WordIndex>) {
-        activity.get()?.displayHiddenWords(indices)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayHiddenWords(indices)
     }
 
     override fun presentCloseMenu(visible: Boolean) {
-        activity.get()?.displayCloseMenu(visible)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayCloseMenu(visible)
     }
 
     override fun presentSettingMenu(
         active: Boolean,
         translation: Boolean,
         parentPhrases: Boolean,
-        translationIsNeeded: Boolean,
+        translationIsNeeded: Boolean
     ) {
-        activity.get()?.displaySettingMenu(active, translation, parentPhrases, translationIsNeeded)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displaySettingMenu(active, translation, parentPhrases, translationIsNeeded)
     }
 
     override fun leaveEpisode() {
-        activity.get()?.leaveEpisode()
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.leaveEpisode()
     }
 
     override fun presentModesSetting(visible: Boolean) {
-        activity.get()?.displayModesSetting(visible)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayModesSetting(visible)
     }
 
     override fun destroy() {
-        activity.get()?.destroy()
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.destroy()
     }
 
     override fun presentShuffleMode(enabled: Boolean) {
-        activity.get()?.displayShuffleMode(enabled)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayShuffleMode(enabled)
     }
 
     override fun congratulate() {
-        activity.get()?.congratulate()
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.congratulate()
     }
 
     override fun backToEpisodeInfo() {
-        activity.get()?.backToEpisodeInfo()
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.backToEpisodeInfo()
     }
 
     override fun presentRewardActivity(
@@ -192,9 +296,12 @@ class PracticePresenter(
         successVideoUrl: String,
         pronunciationScore: Int,
         smoothness: Int,
-        intonation: Int,
+        intonation: Int
     ) {
-        activity.get()?.displayRewardActivity(
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayRewardActivity(
             episodeId,
             episodeTitle,
             quality,
@@ -205,37 +312,54 @@ class PracticePresenter(
             successVideoUrl,
             pronunciationScore,
             smoothness,
-            intonation,
+            intonation
         )
     }
 
     override fun presentCounter(counter: String, isOscarMode: Boolean) {
-        val input = activity.get() as? Activity ?: return
-        val label = if (isOscarMode) {
-            input.resources.getString(R.string.screen_episodes_countdown_oscar_title)
-        } else {
-            input.resources.getString(R.string.screen_episodes_countdown_training_title)
+        if (activity.get() == null) {
+            return
         }
-        activity.get()?.displayCounter(counter, label)
+        val label = if (isOscarMode) {
+            (activity.get() as Activity).resources.getString(R.string.screen_episodes_countdown_oscar_title)
+        } else {
+            (activity.get() as Activity).resources.getString(R.string.screen_episodes_countdown_training_title)
+        }
+        activity.get()!!.displayCounter(counter, label)
     }
 
     override fun presentRepeat() {
-        activity.get()?.repeatEpisode()
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.repeatEpisode()
     }
 
     override fun presentTextToSpeech(text: String) {
-        activity.get()?.textToSpeech(text)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.textToSpeech(text)
     }
 
     override fun presentTextToSpeechEnabled(enabled: Boolean) {
-        activity.get()?.setTextToSpeechEnabled(enabled)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.setTextToSpeechEnabled(enabled)
     }
 
     override fun presentTooFastWizard(visible: Boolean) {
-        activity.get()?.displayTooFastWizard(visible)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayTooFastWizard(visible)
     }
 
     override fun presentIssueReportModal(episodeId: Int) {
-        activity.get()?.displayIssueReportModal(episodeId)
+        if (activity.get() == null) {
+            return
+        }
+        activity.get()!!.displayIssueReportModal(episodeId)
     }
 }

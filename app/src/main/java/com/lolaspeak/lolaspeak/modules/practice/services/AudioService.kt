@@ -15,14 +15,14 @@ import rm.com.audiowave.AudioWaveView
 class AudioService(
     tracksByIndex: Map<Int, String>,
     private val playInTitle: LottieAnimationView,
-    private val callback: AudioServiceInput.Callback,
+    private val callback: AudioServiceInput.Callback
 ) : AudioServiceInput {
 
     private val tracks: MutableMap<Int, ByteArray> = HashMap()
     private val TAG = "AudioService"
     private val audioProgressUpdateHandler = Handler(Looper.getMainLooper())
     private var mediaPlayer: MediaPlayer? = null
-    private val audioProgressUpdateRunnable: Runnable
+    private var audioProgressUpdateRunnable: Runnable
 
     init {
         playInTitle.setAnimation("playback_static.json")
@@ -30,23 +30,26 @@ class AudioService(
         playInTitle.repeatCount = -1
         playInTitle.playAnimation()
         playInTitle.addAnimatorListener(object : Animator.AnimatorListener {
-            override fun onAnimationCancel(animation: Animator) = Unit
+            override fun onAnimationCancel(animation: Animator) {
+            }
 
-            override fun onAnimationEnd(animation: Animator) = Unit
+            override fun onAnimationEnd(animation: Animator) {
+            }
 
-            override fun onAnimationStart(animation: Animator) = Unit
+            override fun onAnimationStart(animation: Animator) {
+            }
 
             override fun onAnimationRepeat(animation: Animator) {
                 val player = mediaPlayer
-                if (player == null || player.isPlaying) {
-                    return
+                if (player != null && !player.isPlaying) {
+                    playInTitle.setAnimation("playback_static.json")
+                    playInTitle.playAnimation()
                 }
-                playInTitle.setAnimation("playback_static.json")
-                playInTitle.playAnimation()
             }
         })
         audioProgressUpdateRunnable = Runnable {
-            mediaPlayer?.let { player ->
+            val player = mediaPlayer
+            if (player != null) {
                 callback.onProgress(player.currentPosition, player.duration)
             }
             audioProgressUpdateHandler.postDelayed(audioProgressUpdateRunnable, 40L)
@@ -54,7 +57,8 @@ class AudioService(
         for (index in tracksByIndex.keys) {
             Thread {
                 try {
-                    tracks[index] = SimpleFileDownloader.getBytesFromUrl(tracksByIndex[index]!!)
+                    val bytes = SimpleFileDownloader.getBytesFromUrl(tracksByIndex[index] as String)
+                    tracks[index] = bytes
                 } catch (_: Exception) {
                 }
             }.start()
@@ -68,9 +72,8 @@ class AudioService(
             val outputStream = FileOutputStream(tempFile)
             outputStream.write(trackData)
             outputStream.close()
-            val player = MediaPlayer()
-            mediaPlayer = player
-            player.setOnCompletionListener { completedPlayer ->
+            mediaPlayer = MediaPlayer()
+            mediaPlayer!!.setOnCompletionListener { completedPlayer ->
                 completedPlayer.seekTo(0)
                 callback.onCompleted()
             }
@@ -79,7 +82,7 @@ class AudioService(
                 AudioAttributes.Builder()
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .build(),
+                    .build()
             )
             mediaPlayer!!.prepare()
         } catch (_: IOException) {
@@ -87,7 +90,10 @@ class AudioService(
     }
 
     override fun play(trackIndex: Int) {
-        val trackData = tracks[trackIndex] ?: return
+        val trackData = tracks[trackIndex]
+        if (trackData == null) {
+            return
+        }
         if (mediaPlayer == null) {
             prepareAudio(trackData)
         }
@@ -108,8 +114,10 @@ class AudioService(
 
     override fun stop() {
         audioProgressUpdateHandler.removeCallbacks(audioProgressUpdateRunnable)
-        val player = mediaPlayer ?: return
-        player.stop()
+        if (mediaPlayer == null) {
+            return
+        }
+        mediaPlayer!!.stop()
         mediaPlayer!!.reset()
         mediaPlayer!!.release()
         mediaPlayer = null
@@ -123,12 +131,18 @@ class AudioService(
     }
 
     override fun drawWave(audioWaveView: AudioWaveView, trackIndex: Int) {
-        val trackData = tracks[trackIndex] ?: return
+        val trackData = tracks[trackIndex]
+        if (trackData == null) {
+            return
+        }
         audioWaveView.setRawData(trackData)
     }
 
     override fun seekToPercent(percent: Float) {
-        val player = mediaPlayer ?: return
-        player.seekTo((player.duration * percent).toInt() / 100)
+        val player = mediaPlayer
+        if (player == null) {
+            return
+        }
+        player.seekTo((player.duration.toFloat() * percent).toInt() / 100)
     }
 }

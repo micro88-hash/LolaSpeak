@@ -1,13 +1,14 @@
 package com.lolaspeak.lolaspeak.modules.practice.services
 
 import com.lolaspeak.lolaspeak.modules.practice.model.PracticeMode
+import java.util.Arrays
 import java.util.concurrent.ThreadLocalRandom
 
 class ShuffleRandomizer {
-    private val modes: List<PracticeMode> = listOf(
+    private val modes: List<PracticeMode> = Arrays.asList(
         PracticeMode.READ_SPEAK,
         PracticeMode.HIDDEN_WORDS,
-        PracticeMode.LISTEN_SPEAK,
+        PracticeMode.LISTEN_SPEAK
     )
     private val arr: MutableList<PracticeMode> = ArrayList()
 
