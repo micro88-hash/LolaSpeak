@@ -8,12 +8,13 @@ import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyPhraseStati
 import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyVoiceOversResponse
 
 class StudyBuddyNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: NetworkApiService
 ) : StudyBuddyNetworkingInput {
 
     override suspend fun getStudyBuddyData(collaborative: Boolean): StudyBuddyDataResponse? {
         return try {
-            apiService.getStudyBuddyData(if (collaborative) 1 else 0)
+            val collaborativeInt = if (collaborative) 1 else 0
+            apiService.getStudyBuddyData(collaborativeInt)
         } catch (e: Exception) {
             null
         }
@@ -31,16 +32,16 @@ class StudyBuddyNetworking(
         phraseId: Int,
         skipped: Boolean,
         correct: Boolean,
-        attempts: Int?,
+        attempts: Int?
     ) {
         try {
             apiService.saveStudyBuddyPhraseStatistics(
                 StudyBuddyPhraseStatisticsRequest(
-                    action = if (skipped) "skip" else "practice",
-                    attempts = attempts ?: 0,
-                    correct = if (correct) 1 else 0,
                     phraseId = phraseId,
-                ),
+                    action = if (skipped) "skip" else "practice",
+                    correct = if (correct) 1 else 0,
+                    attempts = attempts
+                )
             )
         } catch (_: Exception) {
         }
