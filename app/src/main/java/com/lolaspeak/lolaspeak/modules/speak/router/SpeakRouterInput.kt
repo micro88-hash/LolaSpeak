@@ -8,25 +8,29 @@ import com.lolaspeak.lolaspeak.networking.model.streak.StreakProgress
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 
 interface SpeakRouterInput {
-
-    fun openAchievement(achievement: AchievementItem): Unit
-    fun openChatPractice(chatId: Int, chatDifficulty: String, isFreeSpeaking: Boolean, isUserGenerated: Boolean): Unit
-    fun openCourse(id: Int): Unit
-    fun openCourseList(): Unit
-    fun openFreeSpeakingList(): Unit
-    fun openGiftPurchaseScreen(): Unit
-    fun openGrammarExercise(launcher: ActivityResultLauncher<Intent>, aiContentId: Int): Unit
-    fun openGrammarSpeaking(aiContentId: Int): Unit
-    fun openLanguagesScreen(launcher: ActivityResultLauncher<Intent>): Unit
-    fun openLeaderboardResult(data: LeaderboardResultData): Unit
-    fun openPaywall(source: Source): Unit
-    fun openPhrasePack(packId: Int, isAiContent: Boolean): Unit
-    fun openPhrasePackList(): Unit
-    fun openProfile(): Unit
-    fun openReadingChats(): Unit
-    fun openSearchHistory(searchText: String, selectedTab: Int): Unit
-    fun openStreakDayCompleted(streakProgress: StreakProgress): Unit
-    fun openStudyBuddy(): Unit
-    fun openWordsPractice(selectedWords: List<Int>): Unit
-    fun openWordsToLearn(launcher: ActivityResultLauncher<Intent>, aiContentId: Int): Unit
+    fun openCourse(id: Int)
+    fun openPaywall(source: Source)
+    fun openPhrasePack(packId: Int, isAiContent: Boolean)
+    fun openAchievement(achievement: AchievementItem)
+    fun openStreakDayCompleted(streakProgress: StreakProgress)
+    fun openProfile()
+    fun openCourseList()
+    fun openPhrasePackList()
+    fun openFreeSpeakingList()
+    fun openReadingChats()
+    fun openChatPractice(
+        chatId: Int,
+        chatDifficulty: String,
+        isFreeSpeaking: Boolean,
+        isUserGenerated: Boolean
+    )
+    fun openLeaderboardResult(data: LeaderboardResultData)
+    fun openLanguagesScreen(launcher: ActivityResultLauncher<Intent>)
+    fun openStudyBuddy()
+    fun openWordsToLearn(launcher: ActivityResultLauncher<Intent>, aiContentId: Int)
+    fun openWordsPractice(selectedWords: List<Int>)
+    fun openGrammarExercise(launcher: ActivityResultLauncher<Intent>, aiContentId: Int)
+    fun openGrammarSpeaking(aiContentId: Int)
+    fun openSearchHistory(searchText: String = "", selectedTab: Int = -1)
+    fun openGiftPurchaseScreen()
 }

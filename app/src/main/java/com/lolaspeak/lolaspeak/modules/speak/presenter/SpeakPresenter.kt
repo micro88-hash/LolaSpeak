@@ -13,7 +13,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class SpeakPresenter(
-    private val fragment: WeakReference<SpeakFragmentInput>,
+    private val fragment: WeakReference<SpeakFragmentInput>
 ) : SpeakPresenterInput {
 
     override fun preloadPreviewImages(urls: List<String>) {
@@ -84,7 +84,12 @@ class SpeakPresenter(
         fragment.get()?.displayPronunciationItems(items)
     }
 
-    override fun presentChatPractice(chatId: Int, chatDifficulty: String, isFreeSpeaking: Boolean, isUserGenerated: Boolean) {
+    override fun presentChatPractice(
+        chatId: Int,
+        chatDifficulty: String,
+        isFreeSpeaking: Boolean,
+        isUserGenerated: Boolean
+    ) {
         fragment.get()?.displayChatPractice(chatId, chatDifficulty, isFreeSpeaking, isUserGenerated)
     }
 
@@ -163,5 +168,4 @@ class SpeakPresenter(
     override fun presentGiftPurchaseScreen() {
         fragment.get()?.displayGiftPurchaseScreen()
     }
-
 }

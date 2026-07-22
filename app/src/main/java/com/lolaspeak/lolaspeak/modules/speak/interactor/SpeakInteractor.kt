@@ -15,6 +15,7 @@ import com.lolaspeak.lolaspeak.modules.speak.model.SpeakPracticeType
 import com.lolaspeak.lolaspeak.modules.speak.networking.SpeakNetworkingInput
 import com.lolaspeak.lolaspeak.modules.speak.presenter.SpeakPresenterInput
 import com.lolaspeak.lolaspeak.modules.studybuddy.networking.StudyBuddyNetworkingInput
+import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarNextPractice
 import com.lolaspeak.lolaspeak.networking.model.languages.SupportedLanguagesResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.GeneratedAiContent
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInput
@@ -42,7 +43,7 @@ class SpeakInteractor(
     private val studyBuddyNetworking: StudyBuddyNetworkingInput,
     private val leaderboardNetworking: LeaderboardNetworkingInput,
     private val leaderboardMyXpService: LeaderboardMyXpServiceInput,
-    private val localStorage: LocalStorageInput,
+    private val localStorage: LocalStorageInput
 ) : SpeakInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
@@ -64,10 +65,11 @@ class SpeakInteractor(
         }
         initializationJob?.cancel()
         initializationJob = launch(Dispatchers.IO) {
-            val updateSpeakDataJob = launch { updateSpeakData() }
-            val updateHeaderDataJob = launch { updateHeaderData() }
-            val updateStudyBuddyDataJob = launch { updateStudyBuddyData() }
-            joinAll(updateSpeakDataJob, updateHeaderDataJob, updateStudyBuddyDataJob)
+            listOf(
+                launch { updateSpeakData() },
+                launch { updateHeaderData() },
+                launch { updateStudyBuddyData() }
+            ).joinAll()
             withContext(Dispatchers.Main) {
                 presenter.presentLoaderState(false)
                 checkFirstLoadTooltip()
@@ -94,31 +96,118 @@ class SpeakInteractor(
             customPracticeNetworking.getAiContentSearchPrompts()
         }
         val lastGeneratedAiContentData = lastGeneratedAiContentDeferred.await()
-        searchPromptsData = searchPromptsDeferred.await()?.data ?: emptyList()
         lastGeneratedAiContentType = AiContentType.parse(lastGeneratedAiContentData?.contentType)
         selectedTabItem = AiTabLayoutItemType.fromAiContentType(lastGeneratedAiContentType)
         lastGeneratedAiContent = lastGeneratedAiContentData?.content
         lastGeneratedAiContentAvailable = lastGeneratedAiContentData?.available ?: false
         generationLimitExceeded = lastGeneratedAiContentData?.exceededLimit ?: false
+        searchPromptsData = searchPromptsDeferred.await()?.data ?: emptyList()
         withContext(Dispatchers.Main) {
             presenter.presentSkeletonVisibility(false)
             presenter.presentAiContentTypeIcon(selectedTabItem)
-            val displayData = buildAiContentDisplayData()
+            val displayData: AiContentDisplayData? = when (lastGeneratedAiContentType) {
+                AiContentType.AI_CHAT -> {
+                    val item = lastGeneratedAiContent?.aiChatItem
+                    if (item != null) {
+                        AiContentDisplayData(
+                            image = lastGeneratedAiContent?.aiChatItem?.image ?: "",
+                            title = lastGeneratedAiContent?.title ?: "",
+                            type = lastGeneratedAiContentType,
+                            started = lastGeneratedAiContent?.aiChatItem?.progress != null,
+                            total = lastGeneratedAiContent?.aiChatItem?.goalsCount ?: 0,
+                            completed = lastGeneratedAiContent?.aiChatItem?.progress?.goalsPassed ?: 0
+                        )
+                    } else {
+                        null
+                    }
+                }
+                AiContentType.PHRASES -> {
+                    val item = lastGeneratedAiContent?.aiPronunciationItem
+                    if (item != null) {
+                        AiContentDisplayData(
+                            image = "",
+                            title = lastGeneratedAiContent?.title ?: "",
+                            type = lastGeneratedAiContentType,
+                            started = lastGeneratedAiContent?.aiPronunciationItem?.started ?: false,
+                            total = lastGeneratedAiContent?.aiPronunciationItem?.progress?.total ?: 0,
+                            completed = lastGeneratedAiContent?.aiPronunciationItem?.progress?.completed ?: 0
+                        )
+                    } else {
+                        null
+                    }
+                }
+                AiContentType.GRAMMAR_EXERCISE -> {
+                    val item = lastGeneratedAiContent?.aiGrammarExerciseItem
+                    if (item != null) {
+                        AiContentDisplayData(
+                            image = "",
+                            title = lastGeneratedAiContent?.title ?: "",
+                            type = lastGeneratedAiContentType,
+                            started = lastGeneratedAiContent?.aiGrammarExerciseItem?.started ?: false,
+                            total = 1,
+                            completed = if (lastGeneratedAiContent?.aiGrammarExerciseItem?.started == true) {
+                                lastGeneratedAiContent?.aiGrammarExerciseItem?.progress?.completed ?: 0
+                            } else {
+                                0
+                            }
+                        )
+                    } else {
+                        null
+                    }
+                }
+                AiContentType.GRAMMAR_SPEAKING -> {
+                    val item = lastGeneratedAiContent?.aiGrammarSpeakingItem
+                    if (item != null) {
+                        AiContentDisplayData(
+                            image = "",
+                            title = lastGeneratedAiContent?.title ?: "",
+                            type = lastGeneratedAiContentType,
+                            started = lastGeneratedAiContent?.aiGrammarSpeakingItem?.started ?: false,
+                            total = lastGeneratedAiContent?.aiGrammarSpeakingItem?.progress?.total ?: 0,
+                            completed = lastGeneratedAiContent?.aiGrammarSpeakingItem?.progress?.completed ?: 0
+                        )
+                    } else {
+                        null
+                    }
+                }
+                AiContentType.WORDS -> {
+                    val item = lastGeneratedAiContent?.aiWordsItem
+                    if (item != null) {
+                        AiContentDisplayData(
+                            image = "",
+                            title = lastGeneratedAiContent?.title ?: "",
+                            type = lastGeneratedAiContentType,
+                            started = lastGeneratedAiContent?.aiWordsItem?.started ?: false,
+                            total = 1,
+                            completed = if (lastGeneratedAiContent?.aiWordsItem?.started == true) {
+                                lastGeneratedAiContent?.aiWordsItem?.progress?.completed ?: 0
+                            } else {
+                                0
+                            }
+                        )
+                    } else {
+                        null
+                    }
+                }
+                AiContentType.UNKNOWN -> null
+            }
             if (displayData != null) {
-                if (trackSearchResult && displayData.completed > 0) {
+                if (trackSearchResult) {
                     mixpanelAnalytics.SPEAK_SEARCH_RETURN_RESULT(
                         displayData.title,
-                        lastGeneratedAiContentType.typeForAnalytics,
+                        lastGeneratedAiContentType.typeForAnalytics
                     )
                 }
                 presenter.presentGeneratedAiContentData(displayData, lastGeneratedAiContentAvailable)
-                presenter.presentHeaderPromptItems(getSearchPromptItems(withContentItem = true))
-                presenter.presentGeneratedAiContentVisibility(
-                    displayData.completed == 0,
-                    true,
-                )
+                if (displayData.completed == 0) {
+                    presenter.presentHeaderPromptItems(getSearchPromptItems(false))
+                    presenter.presentGeneratedAiContentVisibility(true, true)
+                } else {
+                    presenter.presentHeaderPromptItems(getSearchPromptItems(true))
+                    presenter.presentGeneratedAiContentVisibility(false, true)
+                }
             } else {
-                presenter.presentHeaderPromptItems(getSearchPromptItems(withContentItem = false))
+                presenter.presentHeaderPromptItems(getSearchPromptItems(false))
                 presenter.presentGeneratedAiContentVisibility(false, true)
             }
             presenter.presentSearchHistoryButton(displayData != null)
@@ -129,50 +218,48 @@ class SpeakInteractor(
     private fun getSearchPromptItems(withContentItem: Boolean): List<SearchPromptItem> {
         if (lastGeneratedAiContent != null && withContentItem) {
             val image = if (lastGeneratedAiContentType == AiContentType.AI_CHAT) {
-                lastGeneratedAiContent?.aiChatItem?.image.orEmpty()
+                lastGeneratedAiContent?.aiChatItem?.image ?: ""
             } else {
                 ""
             }
             val contentItem = SearchPromptItem(
+                promptText = "",
+                isContentItem = true,
                 contentDisplayData = AiContentDisplayData(
                     image = image,
-                    title = lastGeneratedAiContent?.title.orEmpty(),
-                    type = lastGeneratedAiContentType,
-                ),
-                isContentItem = true,
-                promptText = "",
+                    title = lastGeneratedAiContent?.title ?: "",
+                    type = lastGeneratedAiContentType
+                )
             )
-            val promptItems = searchPromptsData.map { prompt ->
+            return listOf(contentItem) + searchPromptsData.map { prompt ->
                 SearchPromptItem(
-                    contentDisplayData = null,
-                    isContentItem = false,
                     promptText = prompt,
+                    isContentItem = false,
+                    contentDisplayData = null
                 )
             }
-            return listOf(contentItem) + promptItems
         }
         return searchPromptsData.map { prompt ->
             SearchPromptItem(
-                contentDisplayData = null,
-                isContentItem = false,
                 promptText = prompt,
+                isContentItem = false,
+                contentDisplayData = null
             )
         }
     }
 
     private suspend fun updateSpeakData() {
         val speakData = speakNetworking.getSpeakData() ?: return
-        val freeSpeakingAvailable = speakData.freeSpeaking.available
         val freeSpeakingItems = speakData.freeSpeaking.data.mapIndexed { index, item ->
-            SpeakListItem(item, freeSpeakingAvailable, index)
+            SpeakListItem(item, speakData.freeSpeaking.available, index)
         }
-        val readingChatItems = speakData.chats.mapIndexed { index, chat ->
+        val readingChatItems = speakData.chats.map { chat ->
             SpeakListItem(chat)
         }
-        val courseItems = speakData.courses.mapIndexed { index, course ->
+        val courseItems = speakData.courses.map { course ->
             SpeakListItem(course)
         }
-        val pronunciationItems = speakData.pronunciation.mapIndexed { index, pack ->
+        val pronunciationItems = speakData.pronunciation.map { pack ->
             SpeakListItem(pack)
         }
         withContext(Dispatchers.Main) {
@@ -199,9 +286,7 @@ class SpeakInteractor(
                 imagesToPreload.addAll(covers + previewFrames)
             }
             if (imagesToPreload.isNotEmpty()) {
-                withContext(Dispatchers.Main) {
-                    presenter.preloadPreviewImages(imagesToPreload)
-                }
+                presenter.preloadPreviewImages(imagesToPreload)
             }
         }
     }
@@ -214,20 +299,26 @@ class SpeakInteractor(
 
     private fun checkNewAchievements() {
         launch(Dispatchers.IO) {
-            val achievementsProgressDeferred = async { profileNetworking.getAchievementsProgress() }
-            val leaderboardResultDeferred = async { leaderboardNetworking.checkLeaderboardResult() }
+            val achievementsProgressDeferred = async {
+                profileNetworking.getAchievementsProgress()
+            }
+            val leaderboardResultDeferred = async {
+                leaderboardNetworking.checkLeaderboardResult()
+            }
             val achievementsProgress = achievementsProgressDeferred.await()
             val leaderboardResult = leaderboardResultDeferred.await()
             if (achievementsProgress != null) {
                 val earnedAwards = achievementsProgress.completed.map { AchievementItem(it) }
                 withContext(Dispatchers.Main) {
-                    achievementsProgress.currentStreak?.let { presenter.presentStreakDayCompleted(it) }
+                    achievementsProgress.currentStreak?.let {
+                        presenter.presentStreakDayCompleted(it)
+                    }
                     for (achievementItem in earnedAwards) {
                         presenter.presentAchievement(achievementItem)
                         mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
                             Source.SPEAK,
                             achievementItem.kind,
-                            achievementItem.level,
+                            achievementItem.level
                         )
                     }
                 }
@@ -245,12 +336,8 @@ class SpeakInteractor(
 
     override fun requestFreeSpeaking(item: SpeakListItem) {
         if (item.available) {
-            presenter.presentChatPractice(
-                item.id,
-                localStorage.selectedChatDifficulty.toString(),
-                true,
-                false,
-            )
+            val difficulty = localStorage.selectedChatDifficulty.toString()
+            presenter.presentChatPractice(item.id, difficulty, true, false)
         } else {
             presenter.presentPaywall(Source.SPEAK)
         }
@@ -293,64 +380,78 @@ class SpeakInteractor(
     }
 
     override fun requestLastGeneratedAiContent() {
-        if (!lastGeneratedAiContentAvailable) {
-            presenter.presentPaywall(Source.SPEAK)
-            return
-        }
-        mixpanelAnalytics.SPEAK_SEARCH_START_PRACTICE(lastGeneratedAiContentType.typeForAnalytics)
-        when (lastGeneratedAiContentType) {
-            AiContentType.AI_CHAT -> {
-                val aiChatItem = lastGeneratedAiContent?.aiChatItem ?: return
-                presenter.presentChatPractice(
-                    aiChatItem.id,
-                    localStorage.selectedChatDifficulty.toString(),
-                    true,
-                    true,
-                )
-            }
-            AiContentType.PHRASES -> {
-                val item = lastGeneratedAiContent?.aiPronunciationItem ?: return
-                presenter.presentPhrasePack(item.id, true)
-            }
-            AiContentType.GRAMMAR_EXERCISE -> {
-                val item = lastGeneratedAiContent?.aiGrammarExerciseItem ?: return
-                presenter.presentGrammarExercise(item.id)
-            }
-            AiContentType.GRAMMAR_SPEAKING -> {
-                val item = lastGeneratedAiContent?.aiGrammarSpeakingItem ?: return
-                presenter.presentGrammarSpeaking(item.id)
-            }
-            AiContentType.WORDS -> {
-                val item = lastGeneratedAiContent?.aiWordsItem ?: return
-                if (item.started && item.ids != null) {
-                    presenter.presentWordsPractice(item.ids)
-                } else {
-                    presenter.presentWordsToLearn(item.id)
+        if (lastGeneratedAiContentAvailable) {
+            mixpanelAnalytics.SPEAK_SEARCH_START_PRACTICE(lastGeneratedAiContentType.typeForAnalytics)
+            when (lastGeneratedAiContentType) {
+                AiContentType.AI_CHAT -> {
+                    val difficulty = localStorage.selectedChatDifficulty.toString()
+                    val aiChatItem = lastGeneratedAiContent?.aiChatItem
+                    if (aiChatItem != null) {
+                        presenter.presentChatPractice(
+                            aiChatItem.id,
+                            difficulty,
+                            true,
+                            true
+                        )
+                    }
                 }
+                AiContentType.PHRASES -> {
+                    val item = lastGeneratedAiContent?.aiPronunciationItem
+                    if (item != null) {
+                        presenter.presentPhrasePack(item.id, true)
+                    }
+                }
+                AiContentType.GRAMMAR_EXERCISE -> {
+                    val item = lastGeneratedAiContent?.aiGrammarExerciseItem
+                    if (item != null) {
+                        presenter.presentGrammarExercise(item.id)
+                    }
+                }
+                AiContentType.GRAMMAR_SPEAKING -> {
+                    val item = lastGeneratedAiContent?.aiGrammarSpeakingItem
+                    if (item != null) {
+                        presenter.presentGrammarSpeaking(item.id)
+                    }
+                }
+                AiContentType.WORDS -> {
+                    val item = lastGeneratedAiContent?.aiWordsItem
+                    if (item != null) {
+                        if (item.started && item.ids != null) {
+                            presenter.presentWordsPractice(item.ids)
+                        } else {
+                            presenter.presentWordsToLearn(item.id)
+                        }
+                    }
+                }
+                AiContentType.UNKNOWN -> Unit
             }
-            AiContentType.UNKNOWN -> Unit
+        } else {
+            presenter.presentPaywall(Source.SPEAK)
         }
     }
 
     override fun requestSelectedWordsPractice(wordsToLearnList: List<Int>) {
-        if (wordsToLearnList.isEmpty()) return
-        presenter.presentWordsPractice(wordsToLearnList)
+        if (wordsToLearnList.isNotEmpty()) {
+            presenter.presentWordsPractice(wordsToLearnList)
+        }
     }
 
-    override fun requestGrammarNextPractice(nextPractice: com.lolaspeak.lolaspeak.networking.model.grammar.GrammarNextPractice) {
+    override fun requestGrammarNextPractice(nextPractice: GrammarNextPractice) {
         presenter.presentGrammarSpeaking(nextPractice.id)
     }
 
     override fun onPromptItemClickedFromHeader(item: SearchPromptItem) {
         if (item.isContentItem) {
-            presenter.presentHeaderPromptItems(getSearchPromptItems(withContentItem = false))
+            presenter.presentHeaderPromptItems(getSearchPromptItems(false))
             presenter.presentGeneratedAiContentVisibility(true, true)
-        } else if (generationLimitExceeded) {
-            presenter.presentLimitExceededMessage()
-        } else {
-            mixpanelAnalytics.SPEAK_SEARCH_PRESS_SUGGESTION(item.promptText)
-            presenter.presentSearchHistory(item.promptText, selectedTabItem.tabPosition)
+            return
         }
+        if (generationLimitExceeded) {
+            presenter.presentLimitExceededMessage()
+            return
+        }
+        mixpanelAnalytics.SPEAK_SEARCH_PRESS_SUGGESTION(item.promptText)
+        presenter.presentSearchHistory(item.promptText, selectedTabItem.tabPosition)
     }
 
     private suspend fun updateStudyBuddyData() {
@@ -360,37 +461,47 @@ class SpeakInteractor(
     }
 
     override fun requestStudyBuddy() {
-        val languages = studyBuddyLanguages?.data.orEmpty()
-        if (languages.any {
-                it.iso == localStorage.currentLanguage || it.iso == localStorage.secondLanguage
+        val languages = studyBuddyLanguages?.data
+        if (languages != null) {
+            if (languages.isNotEmpty()) {
+                for (language in languages) {
+                    if (language.iso == localStorage.currentLanguage ||
+                        language.iso == localStorage.secondLanguage
+                    ) {
+                        openStudyBuddy()
+                        return
+                    }
+                }
             }
-        ) {
-            openStudyBuddy()
-        } else {
-            presenter.presentLanguagesForStudyBuddy()
         }
+        presenter.presentLanguagesForStudyBuddy()
     }
 
     override fun onStudyBuddyLanguageSelected() {
-        val languages = studyBuddyLanguages?.data.orEmpty()
-        if (languages.any {
-                it.iso == localStorage.currentLanguage || it.iso == localStorage.secondLanguage
+        val languages = studyBuddyLanguages?.data ?: return
+        if (languages.isEmpty()) {
+            return
+        }
+        for (language in languages) {
+            if (language.iso == localStorage.currentLanguage ||
+                language.iso == localStorage.secondLanguage
+            ) {
+                openStudyBuddy()
+                return
             }
-        ) {
-            openStudyBuddy()
         }
     }
 
     private fun openStudyBuddy() {
         if (studyBuddyIsAvailable) {
             presenter.presentStudyBuddy()
-        } else {
-            presenter.presentPaywall(Source.BUDDY)
+            return
         }
+        presenter.presentPaywall(Source.BUDDY)
     }
 
     override fun requestSearchHistory() {
-        presenter.presentSearchHistory("", selectedTabItem.tabPosition)
+        presenter.presentSearchHistory(selectedTab = selectedTabItem.tabPosition)
     }
 
     override fun requestPaywallFromBadge() {
@@ -400,67 +511,4 @@ class SpeakInteractor(
     override fun requestGiftPurchaseScreen() {
         presenter.presentGiftPurchaseScreen()
     }
-
-    private fun buildAiContentDisplayData(): AiContentDisplayData? {
-        val content = lastGeneratedAiContent ?: return null
-        return when (lastGeneratedAiContentType) {
-            AiContentType.AI_CHAT -> {
-                val item = content.aiChatItem ?: return null
-                AiContentDisplayData(
-                    completed = item.progress?.goalsPassed ?: 0,
-                    image = item.image.orEmpty(),
-                    started = item.progress != null,
-                    title = content.title,
-                    total = item.goalsCount,
-                    type = lastGeneratedAiContentType,
-                )
-            }
-            AiContentType.PHRASES -> {
-                val item = content.aiPronunciationItem ?: return null
-                AiContentDisplayData(
-                    completed = item.progress?.completed ?: 0,
-                    image = "",
-                    started = item.started,
-                    title = content.title,
-                    total = item.progress?.total ?: 0,
-                    type = lastGeneratedAiContentType,
-                )
-            }
-            AiContentType.GRAMMAR_EXERCISE -> {
-                val item = content.aiGrammarExerciseItem ?: return null
-                AiContentDisplayData(
-                    completed = if (item.started) item.progress?.completed ?: 0 else 0,
-                    image = "",
-                    started = item.started,
-                    title = content.title,
-                    total = item.progress?.total ?: 1,
-                    type = lastGeneratedAiContentType,
-                )
-            }
-            AiContentType.GRAMMAR_SPEAKING -> {
-                val item = content.aiGrammarSpeakingItem ?: return null
-                AiContentDisplayData(
-                    completed = item.progress?.completed ?: 0,
-                    image = "",
-                    started = item.started,
-                    title = content.title,
-                    total = item.progress?.total ?: 0,
-                    type = lastGeneratedAiContentType,
-                )
-            }
-            AiContentType.WORDS -> {
-                val item = content.aiWordsItem ?: return null
-                AiContentDisplayData(
-                    completed = if (item.started) item.progress?.completed ?: 0 else 0,
-                    image = "",
-                    started = item.started,
-                    title = content.title,
-                    total = item.progress?.total ?: 1,
-                    type = lastGeneratedAiContentType,
-                )
-            }
-            AiContentType.UNKNOWN -> null
-        }
-    }
-
 }

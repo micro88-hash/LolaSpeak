@@ -17,6 +17,7 @@ import com.lolaspeak.lolaspeak.services.leaderboard.LeaderboardMyXpService
 import java.lang.ref.WeakReference
 
 object SpeakConfigurator {
+
     fun configure(fragment: SpeakFragment) {
         val localizedActivity = fragment.activity as? LocalizedActivity ?: return
         val speakRouter = SpeakRouter(WeakReference(fragment))
@@ -34,9 +35,9 @@ object SpeakConfigurator {
                 StudyBuddyNetworking(NetworkApi.INSTANCE.service),
                 leaderboardNetworking,
                 LeaderboardMyXpService(WeakReference(localizedActivity), leaderboardNetworking),
-                application.localStorage,
+                application.localStorage
             ),
-            speakRouter,
+            speakRouter
         )
     }
 }

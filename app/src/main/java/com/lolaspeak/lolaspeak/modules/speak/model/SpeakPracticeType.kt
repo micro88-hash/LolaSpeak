@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.R
 
 enum class SpeakPracticeType(
     @DrawableRes val iconRes: Int,
-    @StringRes val titleRes: Int,
+    @StringRes val titleRes: Int
 ) {
     FREE_SPEAKING(R.drawable.ic_speak_free_speaking_glassy, R.string.screen_speak_practice_ai_speaking),
     READING_CHATS(R.drawable.ic_speak_chats_glassy, R.string.screen_speak_practice_reading_chats),
@@ -14,12 +14,14 @@ enum class SpeakPracticeType(
     PRONUNCIATION(R.drawable.ic_speak_pronunciation_glassy, R.string.screen_speak_practice_pronunciation);
 
     companion object {
-        fun parse(value: String): SpeakPracticeType? = when (value) {
-            "pronunciation" -> PRONUNCIATION
-            "chats" -> READING_CHATS
-            "free_speaking" -> FREE_SPEAKING
-            "courses" -> EXPERIENCES
-            else -> null
+        fun parse(value: String): SpeakPracticeType? {
+            return when (value) {
+                "courses" -> EXPERIENCES
+                "free_speaking" -> FREE_SPEAKING
+                "chats" -> READING_CHATS
+                "pronunciation" -> PRONUNCIATION
+                else -> null
+            }
         }
     }
 }

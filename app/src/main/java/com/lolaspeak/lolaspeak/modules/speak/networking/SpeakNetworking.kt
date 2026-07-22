@@ -4,15 +4,14 @@ import com.lolaspeak.lolaspeak.networking.NetworkApiService
 import com.lolaspeak.lolaspeak.networking.model.speak.SpeakResponse
 
 class SpeakNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: NetworkApiService
 ) : SpeakNetworkingInput {
 
     override suspend fun getSpeakData(): SpeakResponse? {
-        return (try {
+        return try {
             apiService.getSpeakData()
         } catch (e: Exception) {
             null
-        })
+        }
     }
-
 }

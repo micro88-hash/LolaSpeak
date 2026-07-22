@@ -11,42 +11,46 @@ import com.lolaspeak.lolaspeak.networking.model.streak.StreakProgress
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 
 interface SpeakPresenterInput {
-
-    fun preloadPreviewImages(urls: List<String>): Unit
-    fun presentAchievement(achievement: AchievementItem): Unit
-    fun presentAiContentTypeIcon(aiTabLayoutItemType: AiTabLayoutItemType): Unit
-    fun presentChatPractice(chatId: Int, chatDifficulty: String, isFreeSpeaking: Boolean, isUserGenerated: Boolean): Unit
-    fun presentCourse(id: Int): Unit
-    fun presentCourseItems(items: List<SpeakListItem>): Unit
-    fun presentCourseList(): Unit
-    fun presentFreeSpeakingItems(items: List<SpeakListItem>): Unit
-    fun presentFreeSpeakingList(): Unit
-    fun presentGenerateCustomPracticeTooltip(): Unit
-    fun presentGeneratedAiContentData(aiContent: AiContentDisplayData, available: Boolean): Unit
-    fun presentGeneratedAiContentVisibility(visible: Boolean, animate: Boolean): Unit
-    fun presentGiftPurchaseScreen(): Unit
-    fun presentGrammarExercise(aiContentId: Int): Unit
-    fun presentGrammarSpeaking(aiContentId: Int): Unit
-    fun presentHeaderPromptItems(items: List<SearchPromptItem>): Unit
-    fun presentHeaderPromptsVisibility(visible: Boolean): Unit
-    fun presentHeaderSearchText(text: String): Unit
-    fun presentLanguagesForStudyBuddy(): Unit
-    fun presentLeaderboardResult(data: LeaderboardResultData): Unit
-    fun presentLimitExceededMessage(): Unit
-    fun presentLoaderState(visible: Boolean): Unit
-    fun presentPaywall(source: Source): Unit
-    fun presentPhrasePack(packId: Int, isAiContent: Boolean): Unit
-    fun presentPhrasePackList(): Unit
-    fun presentProfile(): Unit
-    fun presentPronunciationItems(items: List<SpeakListItem>): Unit
-    fun presentReadingChatItems(items: List<SpeakListItem>): Unit
-    fun presentReadingChats(): Unit
-    fun presentSearchHistory(searchText: String, selectedTab: Int): Unit
-    fun presentSearchHistoryButton(visible: Boolean): Unit
-    fun presentSectionsOrder(sectionPositions: List<SpeakPracticeType>): Unit
-    fun presentSkeletonVisibility(visible: Boolean): Unit
-    fun presentStreakDayCompleted(streakProgress: StreakProgress): Unit
-    fun presentStudyBuddy(): Unit
-    fun presentWordsPractice(selectedWords: List<Int>): Unit
-    fun presentWordsToLearn(aiContentId: Int): Unit
+    fun preloadPreviewImages(urls: List<String>)
+    fun presentCourse(id: Int)
+    fun presentPaywall(source: Source)
+    fun presentPhrasePack(packId: Int, isAiContent: Boolean)
+    fun presentAchievement(achievement: AchievementItem)
+    fun presentStreakDayCompleted(streakProgress: StreakProgress)
+    fun presentProfile()
+    fun presentCourseList()
+    fun presentPhrasePackList()
+    fun presentFreeSpeakingList()
+    fun presentLoaderState(visible: Boolean)
+    fun presentReadingChats()
+    fun presentSectionsOrder(sectionPositions: List<SpeakPracticeType>)
+    fun presentFreeSpeakingItems(items: List<SpeakListItem>)
+    fun presentReadingChatItems(items: List<SpeakListItem>)
+    fun presentCourseItems(items: List<SpeakListItem>)
+    fun presentPronunciationItems(items: List<SpeakListItem>)
+    fun presentChatPractice(
+        chatId: Int,
+        chatDifficulty: String,
+        isFreeSpeaking: Boolean,
+        isUserGenerated: Boolean
+    )
+    fun presentLeaderboardResult(data: LeaderboardResultData)
+    fun presentGeneratedAiContentData(aiContent: AiContentDisplayData, available: Boolean)
+    fun presentHeaderPromptItems(items: List<SearchPromptItem>)
+    fun presentGeneratedAiContentVisibility(visible: Boolean, animate: Boolean)
+    fun presentHeaderPromptsVisibility(visible: Boolean)
+    fun presentSkeletonVisibility(visible: Boolean)
+    fun presentHeaderSearchText(text: String)
+    fun presentLanguagesForStudyBuddy()
+    fun presentStudyBuddy()
+    fun presentLimitExceededMessage()
+    fun presentAiContentTypeIcon(aiTabLayoutItemType: AiTabLayoutItemType)
+    fun presentWordsToLearn(aiContentId: Int)
+    fun presentWordsPractice(selectedWords: List<Int>)
+    fun presentGenerateCustomPracticeTooltip()
+    fun presentGrammarExercise(aiContentId: Int)
+    fun presentGrammarSpeaking(aiContentId: Int)
+    fun presentSearchHistory(searchText: String = "", selectedTab: Int = -1)
+    fun presentSearchHistoryButton(visible: Boolean)
+    fun presentGiftPurchaseScreen()
 }

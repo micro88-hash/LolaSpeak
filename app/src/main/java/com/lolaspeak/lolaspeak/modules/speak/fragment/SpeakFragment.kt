@@ -2,14 +2,11 @@ package com.lolaspeak.lolaspeak.modules.speak.fragment
 
 import android.animation.ValueAnimator
 import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
@@ -20,8 +17,6 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.lolaspeak.lolaspeak.R
-import com.lolaspeak.lolaspeak.components.DashedCircularProgressView
-import com.lolaspeak.lolaspeak.components.GradientBorderView
 import com.lolaspeak.lolaspeak.components.InnerNotificationBanner
 import com.lolaspeak.lolaspeak.components.ModalTextTooltip
 import com.lolaspeak.lolaspeak.components.RecyclerViewSpacerItemDecoration
@@ -37,15 +32,16 @@ import com.lolaspeak.lolaspeak.modules.custompractice.model.AiContentDisplayData
 import com.lolaspeak.lolaspeak.modules.custompractice.model.AiContentType
 import com.lolaspeak.lolaspeak.modules.custompractice.model.AiTabLayoutItemType
 import com.lolaspeak.lolaspeak.modules.custompractice.model.SearchPromptItem
+import com.lolaspeak.lolaspeak.modules.grammar.fragment.GrammarFragment
 import com.lolaspeak.lolaspeak.modules.leaderboardresult.model.LeaderboardResultData
 import com.lolaspeak.lolaspeak.modules.main.components.BadgesAwareComponent
-import com.lolaspeak.lolaspeak.modules.main.components.PaywallBadge
 import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
 import com.lolaspeak.lolaspeak.modules.speak.SpeakConfigurator
 import com.lolaspeak.lolaspeak.modules.speak.interactor.SpeakInteractorInput
 import com.lolaspeak.lolaspeak.modules.speak.model.SpeakListItem
 import com.lolaspeak.lolaspeak.modules.speak.model.SpeakPracticeType
 import com.lolaspeak.lolaspeak.modules.speak.router.SpeakRouterInput
+import com.lolaspeak.lolaspeak.modules.wordstolearn.activity.WordsToLearnActivity
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarNextPractice
 import com.lolaspeak.lolaspeak.networking.model.streak.StreakProgress
@@ -69,23 +65,26 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
     private val wordsToLearnResultLauncher: ActivityResultLauncher<Intent> =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode != Activity.RESULT_OK || result.data == null) return@registerForActivityResult
-            val words = result.data!!.getIntArrayExtra("WORDS_TO_LEARN_EXTRA") ?: return@registerForActivityResult
-            if (words.isEmpty()) return@registerForActivityResult
-            interactor.requestSelectedWordsPractice(words.toList())
+            val words = result.data!!.getIntArrayExtra(WordsToLearnActivity.WORDS_TO_LEARN_EXTRA)
+            if (words != null) {
+                if (words.isEmpty()) return@registerForActivityResult
+                interactor.requestSelectedWordsPractice(words.toList())
+            }
         }
 
     private val grammarExerciseResultLauncher: ActivityResultLauncher<Intent> =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode != Activity.RESULT_OK || result.data == null) return@registerForActivityResult
-            val nextPractice = result.data!!.getParcelableExtra<GrammarNextPractice>("NEXT_PRACTICE_EXTRA")
-                ?: return@registerForActivityResult
-            interactor.requestGrammarNextPractice(nextPractice)
+            val nextPractice = result.data!!.getParcelableExtra(GrammarFragment.NEXT_PRACTICE_EXTRA) as? GrammarNextPractice
+            if (nextPractice != null) {
+                interactor.requestGrammarNextPractice(nextPractice)
+            }
         }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
         binding = FragmentSpeakBinding.inflate(inflater, container, false)
         return binding!!.root
@@ -98,65 +97,76 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
         interactor.requestPreviewImages()
     }
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        binding = null
-    }
-
     fun configure(interactor: SpeakInteractorInput, router: SpeakRouterInput) {
         this.interactor = interactor
         this.router = router
     }
 
     private fun configureView() {
-        val b = binding ?: return
         val context = context ?: return
-        ViewCompat.setOnApplyWindowInsetsListener(b.root) { _, insets ->
+        val fragmentBinding = binding ?: return
+        ViewCompat.setOnApplyWindowInsetsListener(fragmentBinding.root) { _, insets ->
+            insets.isVisible(WindowInsetsCompat.Type.ime())
+            insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            (b.headerContainer.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
-                params.topMargin = systemBars.top
-                b.headerContainer.layoutParams = params
-            }
+            val headerParams = fragmentBinding.headerContainer.layoutParams as ViewGroup.MarginLayoutParams
+            headerParams.topMargin = systemBars.top
+            fragmentBinding.headerContainer.layoutParams = headerParams
             val studyBuddyBottom = UIHelper.dip2px(context, 92f)
-            (b.studyBuddyButton.root.layoutParams as? ViewGroup.MarginLayoutParams)?.let { params ->
-                params.bottomMargin = systemBars.bottom + studyBuddyBottom
-                b.studyBuddyButton.root.layoutParams = params
-            }
+            val studyBuddyParams = fragmentBinding.studyBuddyButton.root.layoutParams as ViewGroup.MarginLayoutParams
+            studyBuddyParams.bottomMargin = systemBars.bottom + studyBuddyBottom
+            fragmentBinding.studyBuddyButton.root.layoutParams = studyBuddyParams
             insets
         }
-        b.paywallBadge.setOnClickListener {
+        fragmentBinding.paywallBadge.setOnClickListener {
             it.performHapticFeedback()
             interactor.requestPaywallFromBadge()
         }
-        b.giftBadge.setOnClickListener {
+        fragmentBinding.giftBadge.setOnClickListener {
             it.performHapticFeedback()
             interactor.requestGiftPurchaseScreen()
         }
-        b.profileButton.setOnClickListener {
+        fragmentBinding.profileButton.setOnClickListener {
             it.performHapticFeedback()
             interactor.requestProfile()
         }
-        b.freeSpeakingSection.setOnAllClickListener { interactor.requestFreeSpeakingList() }
-        b.freeSpeakingSection.setOnItemClickListener { interactor.requestFreeSpeaking(it) }
-        b.readingChatsSection.setOnAllClickListener { interactor.requestReadingChats() }
-        b.readingChatsSection.setOnItemClickListener { interactor.requestReadingChat(it) }
-        b.experiencesSection.setOnAllClickListener { interactor.requestCourseList() }
-        b.experiencesSection.setOnItemClickListener { interactor.requestCourse(it) }
-        b.pronunciationSection.setOnAllClickListener { interactor.requestPhrasePackList() }
-        b.pronunciationSection.setOnItemClickListener { interactor.requestPhrasePack(it) }
-        b.headerSearchContainer.startGeneratedAiContentButton.background =
+        fragmentBinding.freeSpeakingSection.setOnAllClickListener {
+            interactor.requestFreeSpeakingList()
+        }
+        fragmentBinding.freeSpeakingSection.setOnItemClickListener {
+            interactor.requestFreeSpeaking(it)
+        }
+        fragmentBinding.readingChatsSection.setOnAllClickListener {
+            interactor.requestReadingChats()
+        }
+        fragmentBinding.readingChatsSection.setOnItemClickListener {
+            interactor.requestReadingChat(it)
+        }
+        fragmentBinding.experiencesSection.setOnAllClickListener {
+            interactor.requestCourseList()
+        }
+        fragmentBinding.experiencesSection.setOnItemClickListener {
+            interactor.requestCourse(it)
+        }
+        fragmentBinding.pronunciationSection.setOnAllClickListener {
+            interactor.requestPhrasePackList()
+        }
+        fragmentBinding.pronunciationSection.setOnItemClickListener {
+            interactor.requestPhrasePack(it)
+        }
+        fragmentBinding.headerSearchContainer.startGeneratedAiContentButton.background =
             BackgroundFactory.primaryButton(context)
-        b.headerSearchContainer.generatedAiContentClickableArea.setOnClickListener {
+        fragmentBinding.headerSearchContainer.generatedAiContentClickableArea.setOnClickListener {
             it.performHapticFeedback()
             interactor.requestLastGeneratedAiContent()
         }
         headerPromptsItemAdapter = SearchPromptItemAdapter { item ->
-            b.headerSearchContainer.promptsRecyclerView.performHapticFeedback()
+            fragmentBinding.headerSearchContainer.promptsRecyclerView.performHapticFeedback()
             interactor.onPromptItemClickedFromHeader(item)
         }
-        b.headerSearchContainer.promptsRecyclerView.apply {
+        fragmentBinding.headerSearchContainer.promptsRecyclerView.apply {
             itemAnimator = DefaultItemAnimator().apply {
                 addDuration = 250L
                 removeDuration = 250L
@@ -165,28 +175,29 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
             addItemDecoration(RecyclerViewSpacerItemDecoration(0, UIHelper.dip2px(context, 12f), false))
             adapter = headerPromptsItemAdapter
         }
-        b.headerSearchContainer.searchTypeIcon.setOnClickListener {
+        fragmentBinding.headerSearchContainer.searchTypeIcon.setOnClickListener {
             it.performHapticFeedback()
             interactor.requestSearchHistory()
         }
-        b.headerSearchContainer.searchTextView.setOnClickListener {
+        fragmentBinding.headerSearchContainer.searchTextView.setOnClickListener {
             it.performHapticFeedback()
             interactor.requestSearchHistory()
         }
-        b.headerSearchContainer.clearTextButton.setOnClickListener {
+        fragmentBinding.headerSearchContainer.clearTextButton.setOnClickListener {
             it.performHapticFeedback()
             interactor.requestSearchHistory()
         }
-        b.studyBuddyButton.root.setOnClickListener {
+        fragmentBinding.studyBuddyButton.root.setOnClickListener {
             it.performHapticFeedback()
             interactor.requestStudyBuddy()
         }
     }
 
     override fun preloadPreviewImages(urls: List<String>) {
-        val context = context ?: return
-        urls.forEach { url ->
-            DownloadImageTask.preload(context, url)
+        for (url in urls) {
+            if (context != null) {
+                DownloadImageTask.preload(requireContext(), url)
+            }
         }
     }
 
@@ -228,21 +239,29 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
     }
 
     override fun displaySectionsOrder(sectionPositions: List<SpeakPracticeType>) {
-        val b = binding ?: return
-        sectionPositions.forEach { type ->
+        val fragmentBinding = binding ?: return
+        for (type in sectionPositions) {
             when (type) {
-                SpeakPracticeType.FREE_SPEAKING -> b.sectionsContainer.removeView(b.freeSpeakingSection)
-                SpeakPracticeType.READING_CHATS -> b.sectionsContainer.removeView(b.readingChatsSection)
-                SpeakPracticeType.EXPERIENCES -> b.sectionsContainer.removeView(b.experiencesSection)
-                SpeakPracticeType.PRONUNCIATION -> b.sectionsContainer.removeView(b.pronunciationSection)
+                SpeakPracticeType.FREE_SPEAKING ->
+                    fragmentBinding.sectionsContainer.removeView(fragmentBinding.freeSpeakingSection)
+                SpeakPracticeType.READING_CHATS ->
+                    fragmentBinding.sectionsContainer.removeView(fragmentBinding.readingChatsSection)
+                SpeakPracticeType.EXPERIENCES ->
+                    fragmentBinding.sectionsContainer.removeView(fragmentBinding.experiencesSection)
+                SpeakPracticeType.PRONUNCIATION ->
+                    fragmentBinding.sectionsContainer.removeView(fragmentBinding.pronunciationSection)
             }
         }
-        sectionPositions.forEach { type ->
+        for (type in sectionPositions) {
             when (type) {
-                SpeakPracticeType.FREE_SPEAKING -> b.sectionsContainer.addView(b.freeSpeakingSection)
-                SpeakPracticeType.READING_CHATS -> b.sectionsContainer.addView(b.readingChatsSection)
-                SpeakPracticeType.EXPERIENCES -> b.sectionsContainer.addView(b.experiencesSection)
-                SpeakPracticeType.PRONUNCIATION -> b.sectionsContainer.addView(b.pronunciationSection)
+                SpeakPracticeType.FREE_SPEAKING ->
+                    fragmentBinding.sectionsContainer.addView(fragmentBinding.freeSpeakingSection)
+                SpeakPracticeType.READING_CHATS ->
+                    fragmentBinding.sectionsContainer.addView(fragmentBinding.readingChatsSection)
+                SpeakPracticeType.EXPERIENCES ->
+                    fragmentBinding.sectionsContainer.addView(fragmentBinding.experiencesSection)
+                SpeakPracticeType.PRONUNCIATION ->
+                    fragmentBinding.sectionsContainer.addView(fragmentBinding.pronunciationSection)
             }
         }
     }
@@ -267,7 +286,7 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
         chatId: Int,
         chatDifficulty: String,
         isFreeSpeaking: Boolean,
-        isUserGenerated: Boolean,
+        isUserGenerated: Boolean
     ) {
         router.openChatPractice(chatId, chatDifficulty, isFreeSpeaking, isUserGenerated)
     }
@@ -280,44 +299,56 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
         val context = context ?: return
         val logoHeight = UIHelper.dip2px(context, 132f)
         val chatLogoSize = UIHelper.dip2px(context, 200f)
-        binding?.headerSearchContainer?.apply {
-            if (aiContent.type == AiContentType.AI_CHAT) {
-                generatedAiContentLogo.layoutParams = generatedAiContentLogo.layoutParams.apply {
-                    height = chatLogoSize
-                    width = chatLogoSize
-                }
-                DownloadImageTask(generatedAiContentLogo).execute(aiContent.image, null)
-            } else {
-                generatedAiContentLogo.layoutParams = generatedAiContentLogo.layoutParams.apply {
-                    height = logoHeight
-                    width = logoHeight
-                }
-                generatedAiContentLogo.setImageResource(aiContent.type.coverImage)
-            }
-            generatedAiContentTypeIcon.setImageResource(aiContent.type.inactiveIcon)
-            generatedAiContentTypeText.setText(aiContent.type.titleRes)
-            generatedAiContentTitle.text = aiContent.title
-            generatedAiContentProgress.setDashCount(aiContent.total)
+        val fragmentBinding = binding ?: return
+        if (aiContent.type == AiContentType.AI_CHAT) {
+            val logo = fragmentBinding.headerSearchContainer.generatedAiContentLogo
+            val layoutParams = logo.layoutParams
+                ?: throw NullPointerException("null cannot be cast to non-null type android.view.ViewGroup.LayoutParams")
+            layoutParams.height = chatLogoSize
+            layoutParams.width = chatLogoSize
+            logo.layoutParams = layoutParams
+            DownloadImageTask(fragmentBinding.headerSearchContainer.generatedAiContentLogo)
+                .execute(aiContent.image, null)
+        } else {
+            val logo = fragmentBinding.headerSearchContainer.generatedAiContentLogo
+            val layoutParams = logo.layoutParams
+                ?: throw NullPointerException("null cannot be cast to non-null type android.view.ViewGroup.LayoutParams")
+            layoutParams.height = logoHeight
+            layoutParams.width = logoHeight
+            logo.layoutParams = layoutParams
+            fragmentBinding.headerSearchContainer.generatedAiContentLogo
+                .setImageResource(aiContent.type.coverImage)
+        }
+        fragmentBinding.headerSearchContainer.generatedAiContentTypeIcon
+            .setImageResource(aiContent.type.inactiveIcon)
+        fragmentBinding.headerSearchContainer.generatedAiContentTypeText
+            .setText(aiContent.type.titleRes)
+        fragmentBinding.headerSearchContainer.generatedAiContentTitle.text = aiContent.title
+        fragmentBinding.headerSearchContainer.generatedAiContentProgress.setDashCount(aiContent.total)
+        if (aiContent.started) {
+            fragmentBinding.headerSearchContainer.generatedAiContentProgress.visibility = View.VISIBLE
+            fragmentBinding.headerSearchContainer.generatedAiContentGoalsStar.visibility = View.VISIBLE
+            fragmentBinding.headerSearchContainer.generatedAiContentProgress.setProgress(aiContent.completed)
+            fragmentBinding.headerSearchContainer.generatedAiContentGoalsStar.setImageResource(
+                if (aiContent.completed > 0) R.drawable.ic_star_24_yellow else R.drawable.ic_star_24_label03_70
+            )
+        } else {
+            fragmentBinding.headerSearchContainer.generatedAiContentProgress.visibility = View.GONE
+            fragmentBinding.headerSearchContainer.generatedAiContentGoalsStar.visibility = View.GONE
+        }
+        if (available) {
+            fragmentBinding.headerSearchContainer.startGeneratedAiContentButtonLockIcon.visibility = View.GONE
             if (aiContent.started) {
-                generatedAiContentProgress.visibility = View.VISIBLE
-                generatedAiContentGoalsStar.visibility = View.VISIBLE
-                generatedAiContentProgress.setProgress(aiContent.completed)
-                generatedAiContentGoalsStar.setImageResource(
-                    if (aiContent.completed > 0) R.drawable.ic_star_24_yellow else R.drawable.ic_star_24_label03_70,
-                )
+                fragmentBinding.headerSearchContainer.startGeneratedAiContentButtonText
+                    .setText(R.string.common_continue)
             } else {
-                generatedAiContentProgress.visibility = View.GONE
-                generatedAiContentGoalsStar.visibility = View.GONE
+                fragmentBinding.headerSearchContainer.startGeneratedAiContentButtonText
+                    .setText(R.string.personalizing_button_start)
             }
-            if (available) {
-                startGeneratedAiContentButtonLockIcon.visibility = View.GONE
-                startGeneratedAiContentButtonText.setText(
-                    if (aiContent.started) R.string.common_continue else R.string.personalizing_button_start,
-                )
-            } else {
-                startGeneratedAiContentButtonLockIcon.visibility = View.VISIBLE
-                startGeneratedAiContentButtonText.setText(R.string.screen_journey_unlock)
-            }
+        } else {
+            fragmentBinding.headerSearchContainer.startGeneratedAiContentButtonLockIcon.visibility = View.VISIBLE
+            fragmentBinding.headerSearchContainer.startGeneratedAiContentButtonText
+                .setText(R.string.screen_journey_unlock)
         }
     }
 
@@ -343,7 +374,11 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
     private fun animateContainerHeight(container: View, toHeightPx: Int) {
         ValueAnimator.ofInt(container.height, toHeightPx).apply {
             addUpdateListener { animation ->
-                setContainerHeight(container, animation.animatedValue as Int)
+                val heightPx = animation.animatedValue as Int
+                val layoutParams = container.layoutParams
+                    ?: throw NullPointerException("null cannot be cast to non-null type android.view.ViewGroup.LayoutParams")
+                layoutParams.height = heightPx
+                container.layoutParams = layoutParams
             }
             duration = 250L
             start()
@@ -351,7 +386,10 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
     }
 
     private fun setContainerHeight(container: View, heightPx: Int) {
-        container.layoutParams = container.layoutParams.apply { height = heightPx }
+        val layoutParams = container.layoutParams
+            ?: throw NullPointerException("null cannot be cast to non-null type android.view.ViewGroup.LayoutParams")
+        layoutParams.height = heightPx
+        container.layoutParams = layoutParams
     }
 
     override fun displayHeaderPromptsVisibility(visible: Boolean) {
@@ -365,38 +403,38 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
     }
 
     override fun displayHeaderSearchText(text: String) {
-        val b = binding ?: return
         if (context == null) return
+        val fragmentBinding = binding ?: return
         if (text.isEmpty()) {
-            b.headerSearchContainer.searchTextView.setText(R.string.screen_speak_search_placeholder)
+            fragmentBinding.headerSearchContainer.searchTextView.setText(R.string.screen_speak_search_placeholder)
         } else {
-            b.headerSearchContainer.searchTextView.text = text
+            fragmentBinding.headerSearchContainer.searchTextView.text = text
         }
-        b.headerSearchContainer.clearTextButton.visibility =
+        fragmentBinding.headerSearchContainer.clearTextButton.visibility =
             if (text.isNotEmpty()) View.VISIBLE else View.GONE
-        b.headerSearchContainer.textGradientView.visibility = View.GONE
-        val fitsInView = b.headerSearchContainer.searchTextView.paint.measureText(text) <
-            b.headerSearchContainer.searchTextView.width.toFloat()
+        fragmentBinding.headerSearchContainer.textGradientView.visibility = View.GONE
+        val fitsInView = fragmentBinding.headerSearchContainer.searchTextView.paint.measureText(text) <
+            fragmentBinding.headerSearchContainer.searchTextView.width.toFloat()
         if (resources.isRtl) {
             if (text.isRtlText) {
-                b.headerSearchContainer.textGradientView.visibility =
+                fragmentBinding.headerSearchContainer.textGradientView.visibility =
                     if (text.isNotEmpty()) View.VISIBLE else View.GONE
-                b.headerSearchContainer.searchTextView.textAlignment = View.TEXT_ALIGNMENT_CENTER
+                fragmentBinding.headerSearchContainer.searchTextView.textAlignment = View.TEXT_ALIGNMENT_CENTER
             } else if (fitsInView) {
-                b.headerSearchContainer.searchTextView.textAlignment = View.TEXT_ALIGNMENT_CENTER
+                fragmentBinding.headerSearchContainer.searchTextView.textAlignment = View.TEXT_ALIGNMENT_CENTER
             } else {
-                b.headerSearchContainer.searchTextView.textAlignment = View.TEXT_ALIGNMENT_VIEW_END
+                fragmentBinding.headerSearchContainer.searchTextView.textAlignment = View.TEXT_ALIGNMENT_VIEW_END
             }
         } else if (text.isRtlText) {
             if (fitsInView) {
-                b.headerSearchContainer.searchTextView.textAlignment = View.TEXT_ALIGNMENT_CENTER
+                fragmentBinding.headerSearchContainer.searchTextView.textAlignment = View.TEXT_ALIGNMENT_CENTER
             } else {
-                b.headerSearchContainer.searchTextView.textAlignment = View.TEXT_ALIGNMENT_VIEW_END
+                fragmentBinding.headerSearchContainer.searchTextView.textAlignment = View.TEXT_ALIGNMENT_VIEW_END
             }
         } else {
-            b.headerSearchContainer.textGradientView.visibility =
+            fragmentBinding.headerSearchContainer.textGradientView.visibility =
                 if (text.isNotEmpty()) View.VISIBLE else View.GONE
-            b.headerSearchContainer.searchTextView.textAlignment = View.TEXT_ALIGNMENT_CENTER
+            fragmentBinding.headerSearchContainer.searchTextView.textAlignment = View.TEXT_ALIGNMENT_CENTER
         }
     }
 
@@ -432,7 +470,7 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
 
     override fun displayAiContentTypeIcon(aiTabLayoutItemType: AiTabLayoutItemType) {
         binding?.headerSearchContainer?.searchTypeIcon?.setImageResource(
-            aiTabLayoutItemType.aiContentType.activeIcon,
+            aiTabLayoutItemType.aiContentType.activeIcon
         )
     }
 
@@ -445,8 +483,8 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
     }
 
     override fun displayGenerateCustomPracticeTooltip() {
-        val header = binding?.headerSearchContainer ?: return
         if (context == null) return
+        val header = binding?.headerSearchContainer ?: return
         ModalTextTooltip(
             requireContext(),
             this,
@@ -455,10 +493,10 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
             -2,
             ModalTextTooltip.HighlightShape.ROUND_RECT,
             ModalTextTooltip.AnchorActionType.CLICK,
-            R.string.screen_speak_tooltip_generate_custom_practice,
+            R.string.screen_speak_tooltip_generate_custom_practice
         )
             .setClickableViews(
-                listOf(header.searchTypeIcon, header.searchTextView, header.clearTextButton),
+                listOf(header.searchTypeIcon, header.searchTextView, header.clearTextButton)
             )
             .show()
     }
@@ -485,7 +523,7 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
         currentPaywallType: PaywallType,
         trialAvailable: Boolean,
         expirationMillis: Long,
-        discount: Int,
+        discount: Int
     ) {
         binding?.paywallBadge?.apply {
             visibility = View.VISIBLE
@@ -513,10 +551,5 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
 
     override fun hideGiftBadge() {
         binding?.giftBadge?.visibility = View.GONE
-    }
-
-    companion object {
-        @JvmStatic
-        fun newInstance(): SpeakFragment = SpeakFragment()
     }
 }
