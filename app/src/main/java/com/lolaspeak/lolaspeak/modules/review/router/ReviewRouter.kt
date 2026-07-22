@@ -7,7 +7,7 @@ import com.lolaspeak.lolaspeak.modules.review.activity.ReviewActivity
 import java.lang.ref.WeakReference
 
 class ReviewRouter(
-    private val activity: WeakReference<ReviewActivity>,
+    private val activity: WeakReference<ReviewActivity>
 ) : ReviewRouterInput {
 
     override fun close() {
@@ -15,21 +15,20 @@ class ReviewRouter(
     }
 
     override fun openIssueReportModal(episodeId: Int) {
-        activity.get()?.let { reviewActivity ->
-            FeedbackFragment.newInstance(
-                FeedbackDialogKind.REPORT,
-                null,
-                null,
-                null,
-                IssueReportSource.EPISODES,
-                episodeId,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-            ).show(reviewActivity.supportFragmentManager, FeedbackFragment.TAG)
-        }
+        val reviewActivity = activity.get() ?: return
+        FeedbackFragment.newInstance(
+            FeedbackDialogKind.REPORT,
+            null,
+            null,
+            null,
+            IssueReportSource.EPISODES,
+            episodeId,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+        ).show(reviewActivity.supportFragmentManager, FeedbackFragment.TAG)
     }
 }

@@ -1,21 +1,19 @@
 package com.lolaspeak.lolaspeak.modules.review.activity
 
-import android.content.DialogInterface
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.Spannable
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
-import android.view.Window
+import android.view.ViewGroup
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.material.tabs.TabLayout
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
@@ -56,7 +54,7 @@ class ReviewActivity :
         setContentView(binding.root)
         configureView()
         ReviewConfiguration.configure(this)
-        reviewOutputFile = File("${filesDir.absolutePath}/review_output.mp4")
+        reviewOutputFile = File(filesDir.absolutePath + "/review_output.mp4")
         interactor.initialize(reviewOutputFile.absolutePath)
     }
 
@@ -90,27 +88,27 @@ class ReviewActivity :
         binding.playButton.setOnClickListener { interactor.requestPlay() }
         binding.playAgainButton.setOnClickListener { interactor.requestWatchAgain() }
         binding.forward.setOnClickListener {
-            mediaPlayer?.let { player ->
-                interactor.requestSeekOn(10000, player.currentPosition, player.duration)
-            }
+            val player = mediaPlayer ?: return@setOnClickListener
+            interactor.requestSeekOn(10000, player.currentPosition, player.duration)
         }
         binding.backward.setOnClickListener {
-            mediaPlayer?.let { player ->
-                interactor.requestSeekOn(-10000, player.currentPosition, player.duration)
-            }
+            val player = mediaPlayer ?: return@setOnClickListener
+            interactor.requestSeekOn(-10000, player.currentPosition, player.duration)
         }
         progressUpdateRunnable = Runnable {
-            try {
-                if (mediaPlayer?.isPlaying != true) {
-                    progressUpdateRunnable?.let { progressUpdateHandler.removeCallbacks(it) }
-                    return@Runnable
-                }
-                val currentPosition = mediaPlayer?.currentPosition ?: 0
-                val duration = mediaPlayer?.duration ?: -1
-                interactor.notifyProgressWasUpdated(currentPosition, duration)
-                progressUpdateRunnable?.let { progressUpdateHandler.postDelayed(it, 40) }
+            val isPlaying = try {
+                mediaPlayer?.isPlaying == true
             } catch (_: Exception) {
+                false
             }
+            if (!isPlaying) {
+                progressUpdateHandler.removeCallbacks(progressUpdateRunnable!!)
+                return@Runnable
+            }
+            val currentPosition = mediaPlayer?.currentPosition ?: 0
+            val duration = mediaPlayer?.duration ?: -1
+            interactor.notifyProgressWasUpdated(currentPosition, duration)
+            progressUpdateHandler.postDelayed(progressUpdateRunnable!!, 40)
         }
     }
 
@@ -173,7 +171,7 @@ class ReviewActivity :
         active: Boolean,
         translation: Boolean,
         parentPhrases: Boolean,
-        translationIsNeeded: Boolean,
+        translationIsNeeded: Boolean
     ) {
         if (active) {
             showSettingDialog(translation, parentPhrases, translationIsNeeded)
@@ -186,9 +184,16 @@ class ReviewActivity :
     override fun displaySubtitles(subtitles: SubtitlesService.Subtitles) {
         binding.subtitle.text = subtitles.original
         binding.subtitleTranslation.text = subtitles.translation
-        binding.subtitle.visibility = if (subtitles.original.isEmpty()) View.GONE else View.VISIBLE
-        binding.subtitleTranslation.visibility =
-            if (subtitles.translation.isEmpty()) View.GONE else View.VISIBLE
+        if (subtitles.original.isEmpty()) {
+            binding.subtitle.visibility = View.GONE
+        } else {
+            binding.subtitle.visibility = View.VISIBLE
+        }
+        if (subtitles.translation.isEmpty()) {
+            binding.subtitleTranslation.visibility = View.GONE
+        } else {
+            binding.subtitleTranslation.visibility = View.VISIBLE
+        }
     }
 
     override fun displayRecognitionPhrase(spannable: Spannable) {
@@ -200,15 +205,17 @@ class ReviewActivity :
     }
 
     override fun onPrepared(mp: MediaPlayer?) {
-        if (mp == null) return
+        if (mp == null) {
+            return
+        }
         mediaPlayer = mp
         mp.setOnSeekCompleteListener(this)
         val videoWidth = mediaPlayer!!.videoWidth.toFloat()
         val videoHeight = mediaPlayer!!.videoHeight.toFloat()
-        val aspectRatio = videoWidth / videoHeight
+        val videoAspect = videoWidth / videoHeight
         val viewWidth = binding.videoView.width.toFloat()
         val viewHeight = binding.videoView.height.toFloat()
-        val scale = aspectRatio / (viewWidth / viewHeight)
+        val scale = videoAspect / (viewWidth / viewHeight)
         if (scale >= 1.0f) {
             binding.videoView.scaleX = scale
         } else {
@@ -231,11 +238,14 @@ class ReviewActivity :
         interactor.requestToChangeVideo(isNativeTab)
     }
 
-    override fun onTabUnselected(tab: TabLayout.Tab?) = Unit
+    override fun onTabUnselected(tab: TabLayout.Tab?) {
+    }
 
-    override fun onTabReselected(tab: TabLayout.Tab?) = Unit
+    override fun onTabReselected(tab: TabLayout.Tab?) {
+    }
 
-    override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) = Unit
+    override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+    }
 
     override fun onStartTrackingTouch(seekBar: SeekBar?) {
         interactor.requestPause()
@@ -265,31 +275,29 @@ class ReviewActivity :
     }
 
     private fun setActiveTabItem(isNativeSpeaker: Boolean, needInitializeText: Boolean) {
-        val leftTab = binding.tabLayout.getTabAt(0)!!
-        val leftBinding = TabLayoutBinding.bind(leftTab.customView!!)
-        val rightTab = binding.tabLayout.getTabAt(1)!!
-        val rightBinding = TabLayoutBinding.bind(rightTab.customView!!)
+        val leftBinding = TabLayoutBinding.bind(binding.tabLayout.getTabAt(0)!!.customView!!)
+        val rightBinding = TabLayoutBinding.bind(binding.tabLayout.getTabAt(1)!!.customView!!)
         if (needInitializeText) {
-            leftBinding.label.text = getString(R.string.screen_practice_review_voice_my)
-            rightBinding.label.text = getString(R.string.screen_practice_review_voice_actor)
+            rightBinding.label.text = resources.getString(R.string.screen_practice_review_voice_actor)
+            leftBinding.label.text = resources.getString(R.string.screen_practice_review_voice_my)
         }
         if (isNativeSpeaker) {
             leftBinding.container.setBackgroundResource(R.drawable.change_speeker_left)
             rightBinding.container.setBackgroundResource(R.drawable.change_speeker_right_active)
-            leftBinding.label.setTextColor(getColor(R.color.text_label01))
-            rightBinding.label.setTextColor(getColor(R.color.text_label07))
+            leftBinding.label.setTextColor(resources.getColor(R.color.text_label01))
+            rightBinding.label.setTextColor(resources.getColor(R.color.text_label07))
         } else {
             leftBinding.container.setBackgroundResource(R.drawable.change_speeker_left_active)
             rightBinding.container.setBackgroundResource(R.drawable.change_speeker_right)
-            leftBinding.label.setTextColor(getColor(R.color.text_label07))
-            rightBinding.label.setTextColor(getColor(R.color.text_label01))
+            leftBinding.label.setTextColor(resources.getColor(R.color.text_label07))
+            rightBinding.label.setTextColor(resources.getColor(R.color.text_label01))
         }
     }
 
     private fun showSettingDialog(
         translation: Boolean,
         parentPhrases: Boolean,
-        translationIsNeeded: Boolean,
+        translationIsNeeded: Boolean
     ) {
         val builder = AlertDialog.Builder(this, R.style.SettingAlertDialog)
         val menuBinding = MenuEpisodeSettingBinding.inflate(LayoutInflater.from(this), null, false)
@@ -298,7 +306,7 @@ class ReviewActivity :
             menuBinding.root.paddingLeft,
             menuBinding.root.paddingTop,
             menuBinding.root.paddingRight,
-            getSystemInsets().bottom,
+            getSystemInsets().bottom
         )
         menuBinding.switchParentPhrases.isChecked = parentPhrases
         menuBinding.switchTranslations.isChecked = translation
@@ -325,12 +333,10 @@ class ReviewActivity :
         }
         dialog.setOnDismissListener { interactor.notifySettingMenuDismissed() }
         dialog.show()
-        dialog.window?.attributes = dialog.window?.attributes?.apply {
-            gravity = android.view.Gravity.BOTTOM
-        }
+        dialog.window?.setGravity(Gravity.BOTTOM)
         dialog.window?.setLayout(
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
         )
     }
 
