@@ -108,8 +108,8 @@ class WinbackOfferInteractor(
     override fun reasonSelected(model: UserComplaintReasonItem) {
         cancellationReasons = cancellationReasons.map { item ->
             when {
-                item.reason == model.reason -> item.copy(selected = !model.selected)
-                else -> item.copy(selected = false)
+                item.reason == model.reason -> item.copy(isSelected = !model.isSelected)
+                else -> item.copy(isSelected = false)
             }
         }
         presenter.presentCancellationReasons(cancellationReasons)
@@ -119,7 +119,7 @@ class WinbackOfferInteractor(
     override fun requestSubscriptionScreen() {
         launch(Dispatchers.IO) {
             val selectedReasons = cancellationReasons
-                .filter { it.selected }
+                .filter { it.isSelected }
                 .map { it.reason.toString() }
             val deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}"
             val feedbackData = CancelSubscriptionFeedbackData(
@@ -197,7 +197,7 @@ class WinbackOfferInteractor(
 
     private fun checkContinueButton() {
         val enabled = reasonText.trim().isNotEmpty() ||
-            cancellationReasons.any { it.selected }
+            cancellationReasons.any { it.isSelected }
         presenter.presentFeedbackNextButtonState(enabled)
     }
 

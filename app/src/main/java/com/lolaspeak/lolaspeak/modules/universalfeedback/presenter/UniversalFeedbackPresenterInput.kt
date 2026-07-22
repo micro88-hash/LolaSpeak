@@ -4,9 +4,9 @@ import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReas
 
 interface UniversalFeedbackPresenterInput {
 
-    fun close(): Unit
-    fun presentActivityResult(): Unit
-    fun presentContinueButtonState(enabled: Boolean): Unit
-    fun presentNoComplaintReasons(): Unit
-    fun presentUserComplaintReasons(reasons: List<UserComplaintReasonItem>): Unit
+    fun close()
+    fun presentUserComplaintReasons(reasons: List<UserComplaintReasonItem>)
+    fun presentNoComplaintReasons()
+    fun presentContinueButtonState(enabled: Boolean)
+    fun presentActivityResult()
 }

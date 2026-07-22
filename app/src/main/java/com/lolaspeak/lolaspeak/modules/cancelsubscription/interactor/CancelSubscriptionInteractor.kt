@@ -41,8 +41,8 @@ class CancelSubscriptionInteractor(
     override fun reasonSelected(model: UserComplaintReasonItem) {
         cancellationReasons = cancellationReasons.map { item ->
             when {
-                item.reason == model.reason -> item.copy(selected = !model.selected)
-                else -> item.copy(selected = false)
+                item.reason == model.reason -> item.copy(isSelected = !model.isSelected)
+                else -> item.copy(isSelected = false)
             }
         }
         presenter.presentCancellationReasons(cancellationReasons)
@@ -61,7 +61,7 @@ class CancelSubscriptionInteractor(
     override fun continueCancellation() {
         launch(Dispatchers.IO) {
             val selectedReasons = cancellationReasons
-                .filter { it.selected }
+                .filter { it.isSelected }
                 .map { it.reason.toString() }
             val feedback = CancelSubscriptionFeedbackData(
                 appVersion = "12.12.1",
@@ -94,7 +94,7 @@ class CancelSubscriptionInteractor(
 
     private fun checkContinueButton() {
         val enabled = reasonText.trim().isNotEmpty() ||
-            cancellationReasons.any { it.selected }
+            cancellationReasons.any { it.isSelected }
         presenter.presentContinueButtonState(enabled)
     }
 

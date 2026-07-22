@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.universalfeedback.activity.UniversalFeedb
 import java.lang.ref.WeakReference
 
 class UniversalFeedbackRouter(
-    private val activity: WeakReference<UniversalFeedbackActivity>,
+    private val activity: WeakReference<UniversalFeedbackActivity>
 ) : UniversalFeedbackRouterInput {
 
     override fun close() {

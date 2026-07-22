@@ -4,9 +4,9 @@ import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReas
 
 interface UniversalFeedbackInteractorInput {
 
-    fun close(): Unit
-    fun initialize(): Unit
-    fun reasonSelected(model: UserComplaintReasonItem): Unit
-    fun reasonTextChanged(text: String): Unit
-    fun sendFeedback(): Unit
+    fun close()
+    fun initialize()
+    fun reasonSelected(model: UserComplaintReasonItem)
+    fun reasonTextChanged(text: String)
+    fun sendFeedback()
 }

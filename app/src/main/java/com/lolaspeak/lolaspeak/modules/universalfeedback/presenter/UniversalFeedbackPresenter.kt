@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReas
 import java.lang.ref.WeakReference
 
 class UniversalFeedbackPresenter(
-    private val activity: WeakReference<UniversalFeedbackActivityInput>,
+    private val activity: WeakReference<UniversalFeedbackActivityInput>
 ) : UniversalFeedbackPresenterInput {
 
     override fun close() {

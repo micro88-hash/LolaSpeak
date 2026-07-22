@@ -11,19 +11,20 @@ import com.lolaspeak.lolaspeak.networking.NetworkApi
 import java.lang.ref.WeakReference
 
 object UniversalFeedbackConfigurator {
+
     fun configure(activity: UniversalFeedbackActivity) {
-        activity.configure(
-            UniversalFeedbackInteractor(
-                UniversalFeedbackPresenter(WeakReference(activity)),
-                UniversalFeedbackNetworking(NetworkApi.INSTANCE.service),
-                getRate(activity),
-                getItemId(activity),
-                getContainerId(activity),
-                getFeedbackKind(activity),
-                getReasons(activity),
-            ),
-            UniversalFeedbackRouter(WeakReference(activity)),
+        val router = UniversalFeedbackRouter(WeakReference(activity))
+        val presenter = UniversalFeedbackPresenter(WeakReference(activity))
+        val interactor = UniversalFeedbackInteractor(
+            presenter,
+            UniversalFeedbackNetworking(NetworkApi.INSTANCE.service),
+            getRate(activity),
+            getItemId(activity),
+            getContainerId(activity),
+            getFeedbackKind(activity),
+            getReasons(activity)
         )
+        activity.configure(interactor, router)
     }
 
     private fun getRate(activity: UniversalFeedbackActivity): Int {
@@ -35,10 +36,10 @@ object UniversalFeedbackConfigurator {
     }
 
     private fun getContainerId(activity: UniversalFeedbackActivity): Int? {
-        if (!activity.intent.hasExtra(UniversalFeedbackActivity.CONTAINER_ID_EXTRA)) {
-            return null
+        if (activity.intent.hasExtra(UniversalFeedbackActivity.CONTAINER_ID_EXTRA)) {
+            return activity.intent.getIntExtra(UniversalFeedbackActivity.CONTAINER_ID_EXTRA, 0)
         }
-        return activity.intent.getIntExtra(UniversalFeedbackActivity.CONTAINER_ID_EXTRA, 0)
+        return null
     }
 
     private fun getFeedbackKind(activity: UniversalFeedbackActivity): FeedbackKind {
@@ -46,12 +47,11 @@ object UniversalFeedbackConfigurator {
     }
 
     private fun getReasons(activity: UniversalFeedbackActivity): List<UserComplaintReason> {
-        return try {
-            val reasons = activity.intent.getSerializableExtra(UniversalFeedbackActivity.REASONS_EXTRA)
-                as? Array<UserComplaintReason>
-            reasons?.toList() ?: emptyList()
+        val reasons = try {
+            activity.intent.getSerializableExtra(UniversalFeedbackActivity.REASONS_EXTRA) as Array<UserComplaintReason>
         } catch (_: Exception) {
-            emptyList()
+            emptyArray()
         }
+        return reasons.toList()
     }
 }
