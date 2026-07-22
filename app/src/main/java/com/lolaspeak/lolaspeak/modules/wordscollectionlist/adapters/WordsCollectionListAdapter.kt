@@ -2,7 +2,6 @@ package com.lolaspeak.lolaspeak.modules.wordscollectionlist.adapters
 
 import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -14,49 +13,50 @@ import com.lolaspeak.lolaspeak.helpers.UIHelper
 import com.lolaspeak.lolaspeak.modules.wordscollectionlist.model.WordsCollectionListItem
 
 class WordsCollectionListAdapter(
-    private val onItemClicked: (WordsCollectionListItem) -> Unit,
+    private val onItemClicked: (WordsCollectionListItem) -> Unit
 ) : ListAdapter<WordsCollectionListItem, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = WordsCollectionListItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return ViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        (holder as ViewHolder).bind(getItem(position))
+        val item = getItem(position)
+        (holder as ViewHolder).bind(item)
     }
 
     private inner class ViewHolder(
-        private val binding: WordsCollectionListItemBinding,
+        private val binding: WordsCollectionListItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        private val normalBackground: Drawable
-        private val newItemBackground: Drawable
-
-        init {
-            val context = itemView.context
-            normalBackground = BackgroundFactory.secondaryButton(context)
-            newItemBackground = BackgroundFactory.highlightedButton(context)
-        }
+        private val normalBackground: Drawable =
+            BackgroundFactory.secondaryButton(itemView.context)
+        private val newItemBackground: Drawable =
+            BackgroundFactory.highlightedButton(itemView.context)
 
         fun bind(item: WordsCollectionListItem) {
-            itemView.setOnClickListener { onItemClicked(item) }
+            itemView.setOnClickListener {
+                onItemClicked(item)
+            }
 
-            itemView.context?.let { context ->
-                val margin = UIHelper.dip2px(context, 16f)
-                val params = itemView.layoutParams as ViewGroup.MarginLayoutParams
+            if (itemView.context != null) {
+                val margin = UIHelper.dip2px(itemView.context, 16f)
                 if (bindingAdapterPosition % 2 == 0) {
+                    val params = itemView.layoutParams as ViewGroup.MarginLayoutParams
                     params.marginStart = margin
                     params.marginEnd = 0
+                    itemView.layoutParams = params
                 } else {
+                    val params = itemView.layoutParams as ViewGroup.MarginLayoutParams
                     params.marginEnd = margin
                     params.marginStart = 0
+                    itemView.layoutParams = params
                 }
-                itemView.layoutParams = params
             }
 
             when (item.type) {
@@ -83,11 +83,17 @@ class WordsCollectionListAdapter(
     }
 
     private class ItemDiffCallBack : DiffUtil.ItemCallback<WordsCollectionListItem>() {
-        override fun areItemsTheSame(oldItem: WordsCollectionListItem, newItem: WordsCollectionListItem): Boolean {
+        override fun areItemsTheSame(
+            oldItem: WordsCollectionListItem,
+            newItem: WordsCollectionListItem
+        ): Boolean {
             return oldItem.id == newItem.id
         }
 
-        override fun areContentsTheSame(oldItem: WordsCollectionListItem, newItem: WordsCollectionListItem): Boolean {
+        override fun areContentsTheSame(
+            oldItem: WordsCollectionListItem,
+            newItem: WordsCollectionListItem
+        ): Boolean {
             return oldItem == newItem
         }
     }

@@ -7,14 +7,14 @@ data class WordsCollectionListItem(
     val title: String,
     val emoji: String,
     val type: Type,
-    val position: Int,
+    val position: Int
 ) {
     constructor(model: WordsUserPack, position: Int) : this(
-        id = model.id,
-        title = model.title,
-        emoji = model.emoji.orEmpty(),
-        type = Type.USER_PACK,
-        position = position,
+        model.id,
+        model.title,
+        model.emoji ?: "",
+        Type.USER_PACK,
+        position
     )
 
     enum class Type {

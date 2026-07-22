@@ -4,11 +4,18 @@ import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 import com.lolaspeak.lolaspeak.modules.wordscollectionlist.model.WordsCollectionListItem
 
 interface WordsCollectionListActivityInput {
-
-    fun close(): Unit
-    fun displayActivityResult(wordsCollectionKind: WordsCollectionKind, packId: Int): Unit
-    fun displayLoaderState(visible: Boolean): Unit
-    fun displayWordsCollectionAdd(): Unit
-    fun displayWordsCollectionsList(items: List<WordsCollectionListItem>): Unit
-    fun displayWordsList(wordsCollectionKind: WordsCollectionKind, packId: Int, packTitle: String, packCover: String, packEmoji: String, difficulty: String, wordsCount: Int): Unit
+    fun close()
+    fun displayLoaderState(visible: Boolean)
+    fun displayWordsCollectionsList(items: List<WordsCollectionListItem>)
+    fun displayWordsCollectionAdd()
+    fun displayWordsList(
+        wordsCollectionKind: WordsCollectionKind,
+        packId: Int,
+        packTitle: String,
+        packCover: String,
+        packEmoji: String,
+        difficulty: String,
+        wordsCount: Int
+    )
+    fun displayActivityResult(wordsCollectionKind: WordsCollectionKind, packId: Int)
 }
