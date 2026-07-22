@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.pronunciationdetails.activity
 
+import android.content.res.Resources
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -13,7 +14,6 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.get
-import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
@@ -38,9 +38,12 @@ import com.lolaspeak.lolaspeak.modules.pronunciationdetails.model.PronunciationD
 import com.lolaspeak.lolaspeak.modules.pronunciationdetails.model.TranscriptionElementItem
 import com.lolaspeak.lolaspeak.modules.pronunciationdetails.router.PronunciationDetailsRouterInput
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
+import com.lolaspeak.lolaspeak.modules.wordscollectionlist.activity.WordsCollectionListActivity
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 import java.util.Locale
 import java.util.UUID
+import kotlin.math.abs
+import kotlin.math.min
 
 class PronunciationDetailsActivity : LocalizedActivity(), PronunciationDetailsActivityInput {
 
@@ -51,19 +54,25 @@ class PronunciationDetailsActivity : LocalizedActivity(), PronunciationDetailsAc
     private lateinit var symbolsAdapter: PronunciationSymbolsAdapter
 
     private var textToSpeech: TextToSpeech? = null
-    private val mainHandler = Handler(Looper.getMainLooper())
+    private var mainHandler = Handler(Looper.getMainLooper())
     private var symbolAudioPlayer: ExoPlayer? = null
     private var symbolWatchCoverPlayer: ExoPlayer? = null
 
-    private val wordsCollectionSelectorLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode != RESULT_OK || result.data == null) return@registerForActivityResult
-        val packId = result.data!!.getIntExtra("WORDS_USER_PACK_ID_EXTRA", 0)
-        val kind = result.data!!.getSerializableExtra("WORDS_COLLECTION_KIND_EXTRA")
-        val collectionKind = kind as? WordsCollectionKind ?: return@registerForActivityResult
-        interactor.addToFavorites(collectionKind, packId)
-    }
+    private val wordsCollectionSelectorLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK && result.data != null) {
+                val packId = result.data!!.getIntExtra(
+                    WordsCollectionListActivity.WORDS_USER_PACK_ID_EXTRA,
+                    0
+                )
+                val collectionKind = result.data!!.getSerializableExtra(
+                    WordsCollectionListActivity.WORDS_COLLECTION_KIND_EXTRA
+                ) as? WordsCollectionKind
+                if (collectionKind != null) {
+                    interactor.addToFavorites(collectionKind, packId)
+                }
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -74,7 +83,10 @@ class PronunciationDetailsActivity : LocalizedActivity(), PronunciationDetailsAc
         interactor.initialize()
     }
 
-    fun configure(interactor: PronunciationDetailsInteractorInput, router: PronunciationDetailsRouterInput) {
+    fun configure(
+        interactor: PronunciationDetailsInteractorInput,
+        router: PronunciationDetailsRouterInput
+    ) {
         this.interactor = interactor
         this.router = router
     }
@@ -86,36 +98,44 @@ class PronunciationDetailsActivity : LocalizedActivity(), PronunciationDetailsAc
             }
         }
         textToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(utteranceId: String?) = showStopButton()
-            override fun onDone(utteranceId: String?) = showPlayButton()
-            override fun onError(utteranceId: String?) = showPlayButton()
+            override fun onStart(utteranceId: String?) {
+                showStopButton()
+            }
+
+            override fun onDone(utteranceId: String?) {
+                showPlayButton()
+            }
+
+            override fun onError(utteranceId: String?) {
+                showPlayButton()
+            }
+
             override fun onStop(utteranceId: String?, interrupted: Boolean) {
                 super.onStop(utteranceId, interrupted)
                 showPlayButton()
             }
         })
 
-        binding.segmentedProgressBar.setNormalBackground(
-            BackgroundFactory.segmentedProgressNormal(this),
-        )
-        binding.segmentedProgressBar.setCurrentBackground(
-            BackgroundFactory.segmentedProgressCurrent(this),
-        )
-        binding.segmentedProgressBar.setPassedBackground(
-            BackgroundFactory.segmentedProgressCurrent(this),
-        )
+        val normalBackground = BackgroundFactory.segmentedProgressNormal(this)
+        val currentBackground = BackgroundFactory.segmentedProgressCurrent(this)
+        binding.segmentedProgressBar.setNormalBackground(normalBackground)
+        binding.segmentedProgressBar.setCurrentBackground(currentBackground)
+        binding.segmentedProgressBar.setPassedBackground(currentBackground)
 
-        binding.closeButton.setOnClickListener { interactor.close() }
+        binding.closeButton.setOnClickListener {
+            interactor.close()
+        }
         binding.phraseTextView.setWordClickListener { _, index ->
             interactor.setCurrentWordByTextClick(index)
         }
 
-        (binding.wordsPager.getChildAt(0) as? RecyclerView)?.overScrollMode = View.OVER_SCROLL_NEVER
-        val pageTransformer = CompositePageTransformer().apply {
-            addTransformer(MarginPageTransformer((16 * resources.displayMetrics.density).toInt()))
-            addTransformer { page, position ->
-                page.alpha = 1f - (minOf(1f, kotlin.math.abs(position)) * 0.7f)
-            }
+        (binding.wordsPager.getChildAt(0) as RecyclerView).overScrollMode = View.OVER_SCROLL_NEVER
+        val pageTransformer = CompositePageTransformer()
+        pageTransformer.addTransformer(
+            MarginPageTransformer((16 * Resources.getSystem().displayMetrics.density).toInt())
+        )
+        pageTransformer.addTransformer { page, position ->
+            page.alpha = 1f - (min(1f, abs(position)) * 0.7f)
         }
         binding.wordsPager.setPageTransformer(pageTransformer)
         binding.wordsPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
@@ -146,33 +166,39 @@ class PronunciationDetailsActivity : LocalizedActivity(), PronunciationDetailsAc
         binding.symbolsRecyclerView.adapter = symbolsAdapter
         symbolsAdapter.setData(ArrayList())
 
-        binding.nextButton.setOnClickListener { interactor.requestNextWord() }
-        binding.symbolSoundButtonPlay.setOnClickListener { interactor.playSymbolAudio() }
-        binding.symbolSoundButtonStop.setOnClickListener { interactor.stopSymbolAudio() }
-
-        symbolAudioPlayer = ExoPlayer.Builder(this).build().also { player ->
-            player.addListener(object : Player.Listener {
-                override fun onPlaybackStateChanged(playbackState: Int) {
-                    if (playbackState == Player.STATE_ENDED) {
-                        displaySymbolSoundButtonPlay()
-                    }
-                }
-            })
+        binding.nextButton.setOnClickListener {
+            interactor.requestNextWord()
+        }
+        binding.symbolSoundButtonPlay.setOnClickListener {
+            interactor.playSymbolAudio()
+        }
+        binding.symbolSoundButtonStop.setOnClickListener {
+            interactor.stopSymbolAudio()
         }
 
-        binding.symbolWatchButtonContainer.setOnClickListener { interactor.openSymbolWatchVideo() }
-        symbolWatchCoverPlayer = ExoPlayer.Builder(this).build().also { player ->
-            player.setVideoTextureView(binding.symbolWatchTextureView)
-            player.repeatMode = Player.REPEAT_MODE_ONE
-            player.volume = 0f
-            player.addListener(object : Player.Listener {
-                override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    if (isPlaying) {
-                        binding.symbolWatchButtonCover.visibility = View.GONE
-                    }
+        symbolAudioPlayer = ExoPlayer.Builder(this).build()
+        symbolAudioPlayer!!.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_ENDED) {
+                    displaySymbolSoundButtonPlay()
                 }
-            })
+            }
+        })
+
+        binding.symbolWatchButtonContainer.setOnClickListener {
+            interactor.openSymbolWatchVideo()
         }
+        symbolWatchCoverPlayer = ExoPlayer.Builder(this).build()
+        symbolWatchCoverPlayer?.setVideoTextureView(binding.symbolWatchTextureView)
+        symbolWatchCoverPlayer?.repeatMode = Player.REPEAT_MODE_ONE
+        symbolWatchCoverPlayer?.volume = 0f
+        symbolWatchCoverPlayer?.addListener(object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (isPlaying) {
+                    binding.symbolWatchButtonCover.visibility = View.GONE
+                }
+            }
+        })
     }
 
     private fun showPlayButton() {
@@ -190,7 +216,7 @@ class PronunciationDetailsActivity : LocalizedActivity(), PronunciationDetailsAc
     }
 
     private fun getWordViewHolder(position: Int): PronunciationWordsAdapter.ViewHolder? {
-        val recyclerView = binding.wordsPager.get(0) as RecyclerView
+        val recyclerView = binding.wordsPager[0] as RecyclerView
         val holder = recyclerView.findViewHolderForAdapterPosition(position)
         return holder as? PronunciationWordsAdapter.ViewHolder
     }
@@ -209,7 +235,9 @@ class PronunciationDetailsActivity : LocalizedActivity(), PronunciationDetailsAc
         symbolWatchCoverPlayer = null
     }
 
-    override fun close() = router.close()
+    override fun close() {
+        router.close()
+    }
 
     override fun displayScrollProgress(progress: Int) {
         binding.segmentedProgressBar.performHapticFeedback()
@@ -242,10 +270,10 @@ class PronunciationDetailsActivity : LocalizedActivity(), PronunciationDetailsAc
             words,
             { interactor.playCurrentWordSound() },
             { interactor.stopCurrentWordSound() },
-            { interactor.requestWordsCollectionSelector() },
+            { interactor.requestWordsCollectionSelector() }
         )
         binding.wordsPager.adapter = wordsAdapter
-        binding.segmentedProgressBar.initialize(words.size, 0)
+        binding.segmentedProgressBar.initialize(words.size)
     }
 
     override fun displayPhraseTextSelectedWord(startIndex: Int, endIndex: Int) {
@@ -254,7 +282,7 @@ class PronunciationDetailsActivity : LocalizedActivity(), PronunciationDetailsAc
             ForegroundColorSpan(ContextCompat.getColor(this, R.color.text_label01)),
             startIndex,
             endIndex,
-            SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
+            SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE
         )
         binding.phraseTextView.setText(spannable, TextView.BufferType.SPANNABLE)
     }
@@ -323,17 +351,17 @@ class PronunciationDetailsActivity : LocalizedActivity(), PronunciationDetailsAc
     override fun displayWordAddedNotification(word: String) {
         InnerNotificationBanner.Builder(this)
             .type(InnerNotificationBanner.NotificationType.SUCCESS)
-            .duration(C.DEFAULT_MAX_SEEK_TO_PREVIOUS_POSITION_MS)
+            .duration(3000L)
             .title(getString(R.string.words_collections_adding_word_success, word))
             .show()
     }
 
     companion object {
-        const val PHRASE_ID_EXTRA = "PHRASE_ID_EXTRA"
         const val PHRASE_TEXT_EXTRA = "PHRASE_TEXT_EXTRA"
+        const val PHRASE_ID_EXTRA = "PHRASE_ID_EXTRA"
+        const val TRANSCRIPTION_EXTRA = "TRANSCRIPTION_EXTRA"
         const val PRONUNCIATION_RESULTS_EXTRA = "PRONUNCIATION_RESULTS_EXTRA"
         const val SENSITIVITY_EXTRA = "SENSITIVITY_EXTRA"
         const val TRANSCRIPTION_ELEMENTS_EXTRA = "TRANSCRIPTION_ELEMENTS_EXTRA"
-        const val TRANSCRIPTION_EXTRA = "TRANSCRIPTION_EXTRA"
     }
 }

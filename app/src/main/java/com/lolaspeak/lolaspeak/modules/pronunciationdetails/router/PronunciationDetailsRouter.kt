@@ -10,7 +10,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class PronunciationDetailsRouter(
-    private val activity: WeakReference<PronunciationDetailsActivity>,
+    private val activity: WeakReference<PronunciationDetailsActivity>
 ) : PronunciationDetailsRouterInput {
 
     override fun close() {
@@ -18,22 +18,18 @@ class PronunciationDetailsRouter(
     }
 
     override fun openSymbolWatchVideo(watchVideoId: Int) {
-        activity.get()?.let { pronunciationDetailsActivity ->
-            val intent = Intent(pronunciationDetailsActivity, TipsActivity::class.java).apply {
-                putExtra("TIP_ID_EXTRA", watchVideoId)
-                putExtra("ACTIVITY_SOURCE_EXTRA", Source.PRONUNCIATION_DETAILS)
-                putExtra(TipsActivity.TIPS_SOURCE_EXTRA, TipsSource.WATCH_VIDEO)
-            }
-            pronunciationDetailsActivity.startActivity(intent)
-        }
+        val pronunciationDetailsActivity = activity.get() ?: return
+        val intent = Intent(pronunciationDetailsActivity, TipsActivity::class.java)
+        intent.putExtra(TipsActivity.TIP_ID_EXTRA, watchVideoId)
+        intent.putExtra(TipsActivity.ACTIVITY_SOURCE_EXTRA, Source.PRONUNCIATION_DETAILS)
+        intent.putExtra(TipsActivity.TIPS_SOURCE_EXTRA, TipsSource.WATCH_VIDEO)
+        pronunciationDetailsActivity.startActivity(intent)
     }
 
     override fun openWordsCollectionSelector(launcher: ActivityResultLauncher<Intent>) {
-        activity.get()?.let { pronunciationDetailsActivity ->
-            val intent = Intent(pronunciationDetailsActivity, WordsCollectionListActivity::class.java).apply {
-                putExtra("ACTIVITY_SOURCE_EXTRA", Source.PRONUNCIATION_DETAILS)
-            }
-            launcher.launch(intent)
-        }
+        val pronunciationDetailsActivity = activity.get() ?: return
+        val intent = Intent(pronunciationDetailsActivity, WordsCollectionListActivity::class.java)
+        intent.putExtra(WordsCollectionListActivity.ACTIVITY_SOURCE_EXTRA, Source.PRONUNCIATION_DETAILS)
+        launcher.launch(intent)
     }
 }

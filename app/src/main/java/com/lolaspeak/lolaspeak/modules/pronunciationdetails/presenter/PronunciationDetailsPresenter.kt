@@ -3,11 +3,10 @@ package com.lolaspeak.lolaspeak.modules.pronunciationdetails.presenter
 import com.lolaspeak.lolaspeak.modules.pronunciationdetails.activity.PronunciationDetailsActivityInput
 import com.lolaspeak.lolaspeak.modules.pronunciationdetails.model.PronunciationDetailsItem
 import com.lolaspeak.lolaspeak.modules.pronunciationdetails.model.TranscriptionElementItem
-import androidx.media3.common.MimeTypes
 import java.lang.ref.WeakReference
 
 class PronunciationDetailsPresenter(
-    private val activity: WeakReference<PronunciationDetailsActivityInput>,
+    private val activity: WeakReference<PronunciationDetailsActivityInput>
 ) : PronunciationDetailsPresenterInput {
 
     override fun close() {
@@ -38,7 +37,7 @@ class PronunciationDetailsPresenter(
         activity.get()?.displayPhraseText(phraseText)
     }
 
-    override fun presentWords(words: List<PronunciationDetailsItem>) {
+    override fun presentWords(words: MutableList<PronunciationDetailsItem>) {
         activity.get()?.displayWords(words)
     }
 
@@ -89,5 +88,4 @@ class PronunciationDetailsPresenter(
     override fun presentWordAddedNotification(word: String) {
         activity.get()?.displayWordAddedNotification(word)
     }
-
 }

@@ -1,6 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.pronunciationdetails.adapters
 
 import android.text.SpannableString
+import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
 import android.view.View
@@ -17,14 +18,14 @@ class PronunciationWordsAdapter(
     private val items: List<PronunciationDetailsItem>,
     private val onPlayClicked: () -> Unit,
     private val onStopClicked: () -> Unit,
-    private val onAddClicked: () -> Unit,
+    private val onAddClicked: () -> Unit
 ) : RecyclerView.Adapter<PronunciationWordsAdapter.ViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = PronunciationWordCardBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return ViewHolder(binding)
     }
@@ -33,10 +34,12 @@ class PronunciationWordsAdapter(
         holder.bind(items[position])
     }
 
-    override fun getItemCount(): Int = items.size
+    override fun getItemCount(): Int {
+        return items.size
+    }
 
     inner class ViewHolder(
-        private val binding: PronunciationWordCardBinding,
+        private val binding: PronunciationWordCardBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: PronunciationDetailsItem) {
@@ -69,9 +72,10 @@ class PronunciationWordsAdapter(
                         ForegroundColorSpan(color),
                         element.startIndex - item.transcriptionStartIndex,
                         element.endIndex - item.transcriptionStartIndex,
-                        SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                     )
-                } catch (_: Exception) {
+                } catch (e: Exception) {
+                    e.printStackTrace()
                 }
             }
             binding.transcriptionTextView.setText(spannable, TextView.BufferType.SPANNABLE)
