@@ -10,31 +10,36 @@ import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.databinding.HallOfFameAchievementsContainerBinding
 import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
 
-class HallOfFameAchievementsContainer: FrameLayout {
-
-    @JvmOverloads constructor(
-        context: Context,
-        attrs: AttributeSet? = null,
-        defStyleAttr: Int = 0,
-    ) : super(context, attrs, defStyleAttr) {
-        initView(context, attrs, defStyleAttr)
-    }
+class HallOfFameAchievementsContainer @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyleAttr: Int = 0
+) : FrameLayout(context, attrs, defStyleAttr) {
 
     private lateinit var binding: HallOfFameAchievementsContainerBinding
-
     private var headerClickListener: (() -> Unit)? = null
 
-    private fun initView(context: Context, attrs: AttributeSet?, defStyleAttr: Int) {
-        binding = HallOfFameAchievementsContainerBinding.inflate(LayoutInflater.from(context), this, true)
+    init {
+        binding = HallOfFameAchievementsContainerBinding.inflate(
+            LayoutInflater.from(context),
+            this,
+            true
+        )
         background = BackgroundFactory.cardViewNormal(context)
         binding.headerContainer.setOnClickListener {
             headerClickListener?.invoke()
         }
-        context.obtainStyledAttributes(attrs, R.styleable.HallOfFameAchievementsContainer, defStyleAttr, 0).apply {
-            binding.headerTextView.text = getString(R.styleable.HallOfFameAchievementsContainer_headerText)
-            binding.descriptionTextView.text = getString(R.styleable.HallOfFameAchievementsContainer_descriptionText)
-            recycle()
-        }
+        val typedArray = context.obtainStyledAttributes(
+            attrs,
+            R.styleable.HallOfFameAchievementsContainer,
+            defStyleAttr,
+            0
+        )
+        binding.headerTextView.text =
+            typedArray.getString(R.styleable.HallOfFameAchievementsContainer_headerText)
+        binding.descriptionTextView.text =
+            typedArray.getString(R.styleable.HallOfFameAchievementsContainer_descriptionText)
+        typedArray.recycle()
     }
 
     var headerText: CharSequence
@@ -56,8 +61,8 @@ class HallOfFameAchievementsContainer: FrameLayout {
     override fun addView(child: View?, index: Int, params: ViewGroup.LayoutParams?) {
         if (!::binding.isInitialized) {
             super.addView(child, index, params)
-        } else {
-            binding.contentContainer.addView(child, index, params)
+            return
         }
+        binding.contentContainer.addView(child, index, params)
     }
 }

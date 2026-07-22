@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.modules.halloffame.activity.HallOfFameActivityInp
 import java.lang.ref.WeakReference
 
 class HallOfFamePresenter(
-    private val activity: WeakReference<HallOfFameActivityInput>,
+    private val activity: WeakReference<HallOfFameActivityInput>
 ) : HallOfFamePresenterInput {
 
     override fun close() {

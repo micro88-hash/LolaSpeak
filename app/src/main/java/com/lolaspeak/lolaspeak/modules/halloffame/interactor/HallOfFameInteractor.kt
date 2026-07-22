@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
 class HallOfFameInteractor(
     private val presenter: HallOfFamePresenterInput,
     private val profileNetworking: ProfileNetworkingInput,
-    private val mixpanelAnalytics: MixpanelAnalyticsInput,
+    private val mixpanelAnalytics: MixpanelAnalyticsInput
 ) : HallOfFameInteractorInput, CoroutineScope by MainScope() {
 
     private var loscarAwardsItems: List<AchievementItem> = emptyList()
@@ -41,61 +41,78 @@ class HallOfFameInteractor(
         }
         initializationJob?.cancel()
         initializationJob = launch(Dispatchers.IO) {
-            val progressData = async { profileNetworking.getProgressData() }.await()
+            val progressDataDeferred = async {
+                profileNetworking.getProgressData()
+            }
+            val progressData = progressDataDeferred.await()
             if (progressData != null) {
                 isInitialized = true
-                val achievements = progressData.achievements
-                loscarAwardsItems = getLoscarAwardsItems(achievements.loscarAward)
-                lordOfTimeItems = getAchievementItems(AchievementKind.LORD_OF_TIME, achievements.lordOfTime)
+                loscarAwardsItems = getLoscarAwardsItems(progressData.achievements.loscarAward)
+                lordOfTimeItems = getAchievementItems(
+                    AchievementKind.LORD_OF_TIME,
+                    progressData.achievements.lordOfTime
+                )
                 pronunciationGuruItems = getAchievementItems(
                     AchievementKind.PRONUNCIATION_GURU,
-                    achievements.pronunciationGuru,
+                    progressData.achievements.pronunciationGuru
                 )
                 speakingMasterItems = getAchievementItems(
                     AchievementKind.SPEAKING_MASTER,
-                    achievements.speakingMaster,
+                    progressData.achievements.speakingMaster
                 )
                 streakPowerItems = getAchievementItems(
                     AchievementKind.STREAKS_POWER,
-                    achievements.streakPower,
+                    progressData.achievements.streakPower
                 )
                 withContext(Dispatchers.Main) {
-                    presenter.presentLoscarAwards(addSeeMoreItem(loscarAwardsItems))
-                    presenter.presentLordOfTime(addSeeMoreItem(lordOfTimeItems))
-                    presenter.presentPronunciationGuru(addSeeMoreItem(pronunciationGuruItems))
-                    presenter.presentSpeakingMaster(addSeeMoreItem(speakingMasterItems))
-                    presenter.presentStreakPower(addSeeMoreItem(streakPowerItems))
+                    val loscarAwards = addSeeMoreItem(loscarAwardsItems)
+                    val lordOfTime = addSeeMoreItem(lordOfTimeItems)
+                    val pronunciationGuru = addSeeMoreItem(pronunciationGuruItems)
+                    val speakingMaster = addSeeMoreItem(speakingMasterItems)
+                    val streakPower = addSeeMoreItem(streakPowerItems)
+                    presenter.presentLoscarAwards(loscarAwards)
+                    presenter.presentLordOfTime(lordOfTime)
+                    presenter.presentPronunciationGuru(pronunciationGuru)
+                    presenter.presentSpeakingMaster(speakingMaster)
+                    presenter.presentStreakPower(streakPower)
                     presenter.presentLoaderState(false)
                 }
             }
         }
     }
 
-    private fun getAchievementItems(kind: AchievementKind, achievements: List<Achievement>): List<AchievementItem> {
+    private fun getAchievementItems(
+        kind: AchievementKind,
+        achievements: List<Achievement>
+    ): List<AchievementItem> {
         return achievements.mapIndexed { index, achievement ->
             AchievementItem(
                 kind = kind,
                 state = AchievementState.parse(achievement.state),
-                image = achievement.image.orEmpty(),
-                bigImage = achievement.bigImage.orEmpty(),
-                shareImage = achievement.shareImage.orEmpty(),
+                image = achievement.image ?: "",
+                bigImage = achievement.bigImage ?: "",
+                shareImage = achievement.shareImage ?: "",
                 currentAmount = achievement.amount,
                 totalAmount = achievement.totalAmount,
-                level = index + 1,
+                level = index + 1
             )
         }
     }
 
-    private fun addSeeMoreItem(items: List<AchievementItem>): List<AchievementItem> = items.toList()
+    private fun addSeeMoreItem(items: List<AchievementItem>): List<AchievementItem> {
+        return items.toList()
+    }
 
-    private fun getLoscarAwardsItems(loscarAwardItems: List<LoscarAwardItem>): List<AchievementItem> {
+    private fun getLoscarAwardsItems(
+        loscarAwardItems: List<LoscarAwardItem>
+    ): List<AchievementItem> {
         return loscarAwardItems.map { loscarAwardItem ->
             AchievementItem(
                 kind = AchievementKind.LOSCAR_AWARDS,
-                image = loscarAwardItem.titleImage.orEmpty(),
+                image = loscarAwardItem.titleImage ?: "",
                 currentAmount = loscarAwardItem.completedEpisodesCount,
                 totalAmount = loscarAwardItem.episodesCount,
-                courseId = loscarAwardItem.courseId,
+                courseId = loscarAwardItem.courseId
             )
         }
     }
@@ -103,14 +120,20 @@ class HallOfFameInteractor(
     override fun openAchievement(item: AchievementItem) {
         if (item.kind == AchievementKind.LOSCAR_AWARDS) {
             presenter.presentCourse(item.courseId)
-        } else if (item.state == AchievementState.COMPLETED) {
+            return
+        }
+        if (item.state == AchievementState.COMPLETED) {
             presenter.presentAchievement(item, false)
-            mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(Source.HALL_OF_FAME, item.kind, item.level)
+            mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
+                Source.HALL_OF_FAME,
+                item.kind,
+                item.level
+            )
         }
     }
 
     override fun openAchievementList(kind: AchievementKind) {
-        val list = when (kind) {
+        val items = when (kind) {
             AchievementKind.LOSCAR_AWARDS -> loscarAwardsItems
             AchievementKind.LORD_OF_TIME -> lordOfTimeItems
             AchievementKind.PRONUNCIATION_GURU -> pronunciationGuruItems
@@ -118,7 +141,7 @@ class HallOfFameInteractor(
             AchievementKind.STREAKS_POWER -> streakPowerItems
             AchievementKind.UNSPEAKABLE -> return
         }
-        presenter.presentAchievementsList(list)
+        presenter.presentAchievementsList(items)
     }
 
     override fun close() {
