@@ -36,7 +36,10 @@ class LeaderboardResultActivity : LocalizedActivity(), LeaderboardResultActivity
         interactor.initialize()
     }
 
-    fun configure(interactor: LeaderboardResultInteractorInput, router: LeaderboardResultRouterInput) {
+    fun configure(
+        interactor: LeaderboardResultInteractorInput,
+        router: LeaderboardResultRouterInput
+    ) {
         this.interactor = interactor
         this.router = router
     }
@@ -61,32 +64,30 @@ class LeaderboardResultActivity : LocalizedActivity(), LeaderboardResultActivity
         val contentBinding = LeaderboardResultMiddleOrDemotionBinding.inflate(
             LayoutInflater.from(this),
             binding.contentContainer,
-            false,
+            false
         )
         binding.contentContainer.removeAllViews()
         binding.contentContainer.addView(contentBinding.root)
-        when (data.zone) {
-            LeaderboardZone.MIDDLE -> {
-                contentBinding.titleTextView.setText(R.string.screen_leaderboard_result_neutral_title)
-                contentBinding.descriptionTextView.setText(R.string.screen_leaderboard_result_neutral_description)
-                contentBinding.wishTextView.setText(R.string.screen_leaderboard_result_neutral_wish)
-                contentBinding.redArrowIcon.visibility = View.GONE
-            }
-            LeaderboardZone.DEMOTION -> {
-                contentBinding.titleTextView.setText(R.string.screen_leaderboard_result_demotion_title)
-                contentBinding.descriptionTextView.setText(R.string.screen_leaderboard_result_demotion_description)
-                contentBinding.wishTextView.setText(R.string.screen_leaderboard_result_demotion_wish)
-                contentBinding.redArrowIcon.visibility = View.VISIBLE
-            }
-            else -> Unit
+        if (data.zone == LeaderboardZone.MIDDLE) {
+            contentBinding.titleTextView.setText(R.string.screen_leaderboard_result_neutral_title)
+            contentBinding.descriptionTextView.setText(R.string.screen_leaderboard_result_neutral_description)
+            contentBinding.wishTextView.setText(R.string.screen_leaderboard_result_neutral_wish)
+            contentBinding.redArrowIcon.visibility = View.GONE
+        } else if (data.zone == LeaderboardZone.DEMOTION) {
+            contentBinding.titleTextView.setText(R.string.screen_leaderboard_result_demotion_title)
+            contentBinding.descriptionTextView.setText(R.string.screen_leaderboard_result_demotion_description)
+            contentBinding.wishTextView.setText(R.string.screen_leaderboard_result_demotion_wish)
+            contentBinding.redArrowIcon.visibility = View.VISIBLE
         }
-        data.lowerLeague?.let { league ->
-            DownloadImageTask(contentBinding.lowerLeagueImage).execute(league.image) { }
+        val lowerLeague = data.lowerLeague
+        if (lowerLeague != null) {
+            DownloadImageTask(contentBinding.lowerLeagueImage).execute(lowerLeague.image)
         }
-        data.upperLeague?.let { league ->
-            DownloadImageTask(contentBinding.upperLeagueImage).execute(league.image) { }
+        val upperLeague = data.upperLeague
+        if (upperLeague != null) {
+            DownloadImageTask(contentBinding.upperLeagueImage).execute(upperLeague.image)
         }
-        DownloadImageTask(contentBinding.newLeagueImage).execute(data.newLeague.image) { }
+        DownloadImageTask(contentBinding.newLeagueImage).execute(data.newLeague.image)
         contentBinding.leagueNameTextView.text = data.newLeague.name
     }
 
@@ -94,17 +95,17 @@ class LeaderboardResultActivity : LocalizedActivity(), LeaderboardResultActivity
         val contentBinding = LeaderboardResultTopThreeBinding.inflate(
             LayoutInflater.from(this),
             binding.contentContainer,
-            false,
+            false
         )
         binding.contentContainer.removeAllViews()
         binding.contentContainer.addView(contentBinding.root)
         starImageAnimator = ObjectAnimator.ofFloat(contentBinding.starImage, View.ROTATION, 0f, 360f).apply {
-            duration = 30_000L
+            duration = 30000L
             repeatCount = ObjectAnimator.INFINITE
             interpolator = LinearInterpolator()
             start()
         }
-        DownloadImageTask(contentBinding.avatarImage).execute(data.user.avatar) { }
+        DownloadImageTask(contentBinding.avatarImage).execute(data.user.avatar)
         contentBinding.placeTextView.text = data.position.toString()
         when (data.position) {
             1 -> {
@@ -126,22 +127,22 @@ class LeaderboardResultActivity : LocalizedActivity(), LeaderboardResultActivity
         val contentBinding = LeaderboardResultPromotionBinding.inflate(
             LayoutInflater.from(this),
             binding.contentContainer,
-            false,
+            false
         )
         binding.contentContainer.removeAllViews()
         binding.contentContainer.addView(contentBinding.root)
         starImageAnimator = ObjectAnimator.ofFloat(contentBinding.starImage, View.ROTATION, 0f, 360f).apply {
-            duration = 30_000L
+            duration = 30000L
             repeatCount = ObjectAnimator.INFINITE
             interpolator = LinearInterpolator()
             start()
         }
         contentBinding.descriptionTextView.text = getString(
             R.string.screen_leaderboard_result_promotion_description,
-            data.newLeague.name,
+            data.newLeague.name
         )
-        DownloadImageTask(contentBinding.newLeagueImage).execute(data.newLeague.image) { }
-        DownloadImageTask(contentBinding.avatarImage).execute(data.user.avatar) { }
+        DownloadImageTask(contentBinding.newLeagueImage).execute(data.newLeague.image)
+        DownloadImageTask(contentBinding.avatarImage).execute(data.user.avatar)
         contentBinding.placeTextView.text = data.position.toString()
     }
 

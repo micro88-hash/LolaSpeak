@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.leaderboardresult.activity.LeaderboardRes
 import java.lang.ref.WeakReference
 
 class LeaderboardResultRouter(
-    private val activity: WeakReference<LeaderboardResultActivity>,
+    private val activity: WeakReference<LeaderboardResultActivity>
 ) : LeaderboardResultRouterInput {
 
     override fun close() {
