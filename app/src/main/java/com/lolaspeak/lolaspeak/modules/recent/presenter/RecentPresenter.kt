@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.modules.tips.model.TipsSource
 import java.lang.ref.WeakReference
 
 class RecentPresenter(
-    private val activity: WeakReference<RecentActivityInput>,
+    private val activity: WeakReference<RecentActivityInput>
 ) : RecentPresenterInput {
 
     override fun close() {
@@ -40,5 +40,4 @@ class RecentPresenter(
     override fun presentEpisodeInfo(episodeId: Int) {
         activity.get()?.displayEpisodeInfo(episodeId)
     }
-
 }

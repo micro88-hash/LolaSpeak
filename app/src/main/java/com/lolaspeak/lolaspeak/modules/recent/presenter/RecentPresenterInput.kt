@@ -5,12 +5,19 @@ import com.lolaspeak.lolaspeak.modules.tips.model.TipsSource
 
 interface RecentPresenterInput {
 
-    fun close(): Unit
-    fun hideLoader(): Unit
-    fun presentEpisodeInfo(episodeId: Int): Unit
-    fun presentPaywall(): Unit
-    fun presentPronunciation(packId: Int): Unit
-    fun presentRecentItems(items: List<RecentActivityItem>): Unit
-    fun presentTip(tipId: Int, tipsSource: TipsSource): Unit
-    fun presentWinbackOffer(): Unit
+    fun close()
+
+    fun hideLoader()
+
+    fun presentRecentItems(items: List<RecentActivityItem>)
+
+    fun presentEpisodeInfo(episodeId: Int)
+
+    fun presentTip(tipId: Int, tipsSource: TipsSource)
+
+    fun presentPronunciation(packId: Int)
+
+    fun presentPaywall()
+
+    fun presentWinbackOffer()
 }

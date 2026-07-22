@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.recent.model
 
-import androidx.annotation.StringRes
 import com.lolaspeak.lolaspeak.R
 
 enum class RecentPeriodKind(val dbName: String) {
@@ -8,7 +7,6 @@ enum class RecentPeriodKind(val dbName: String) {
     YESTERDAY("YESTERDAY"),
     EARLIER("EARLIER");
 
-    @get:StringRes
     val labelResId: Int
         get() = when (this) {
             TODAY -> R.string.screen_recent_section_today_label
@@ -17,7 +15,8 @@ enum class RecentPeriodKind(val dbName: String) {
         }
 
     companion object {
-        fun fromDbName(dbName: String): RecentPeriodKind =
-            entries.find { it.dbName == dbName } ?: EARLIER
+        fun fromDbName(dbName: String): RecentPeriodKind {
+            return values().find { it.dbName == dbName } ?: EARLIER
+        }
     }
 }

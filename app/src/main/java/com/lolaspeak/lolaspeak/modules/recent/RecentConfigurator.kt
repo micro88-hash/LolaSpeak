@@ -11,6 +11,7 @@ import com.lolaspeak.lolaspeak.services.paywall.PaywallService
 import java.lang.ref.WeakReference
 
 object RecentConfigurator {
+
     fun configure(activity: RecentActivity) {
         val recentRouter = RecentRouter(WeakReference(activity))
         val recentPresenter = RecentPresenter(WeakReference(activity))
@@ -21,9 +22,9 @@ object RecentConfigurator {
                 RecentNetworking(NetworkApi.INSTANCE.service),
                 application.localStorage,
                 application.mixpanelAnalytics,
-                PaywallService(NetworkApi.INSTANCE.service),
+                PaywallService(NetworkApi.INSTANCE.service)
             ),
-            recentRouter,
+            recentRouter
         )
     }
 }

@@ -24,7 +24,7 @@ class RecentInteractor(
     private val recentNetworking: RecentNetworkingInput,
     private val localStorage: LocalStorageInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
-    private val paywallService: PaywallServiceInput,
+    private val paywallService: PaywallServiceInput
 ) : RecentInteractorInput, CoroutineScope by MainScope() {
 
     private var initializationJob: Job? = null
@@ -54,21 +54,21 @@ class RecentInteractor(
                 RecentActivityKind.JOURNEY_VIDEO -> openTip(item, TipsSource.JOURNEY_VIDEO)
                 RecentActivityKind.INBOX_VIDEO -> openTip(item, TipsSource.INBOX_VIDEO)
                 RecentActivityKind.EPISODE -> openEpisodeInfo(item)
-                RecentActivityKind.SPEAK_PRONUNCIATION_PACK,
-                RecentActivityKind.JOURNEY_PRONUNCIATION_PACK,
-                -> openPronunciation(item)
+                RecentActivityKind.SPEAK_PRONUNCIATION_PACK -> openPronunciation(item)
+                RecentActivityKind.JOURNEY_PRONUNCIATION_PACK -> openPronunciation(item)
                 else -> Unit
             }
-            return
-        }
-        val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
-        if (paywallType == null || paywallType == PaywallType.NONE) {
-            return
-        }
-        if (paywallType == PaywallType.WINBACK_OFFER) {
-            presenter.presentWinbackOffer()
         } else {
-            presenter.presentPaywall()
+            val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
+            if (paywallType != null) {
+                if (paywallType != PaywallType.NONE) {
+                    if (paywallType == PaywallType.WINBACK_OFFER) {
+                        presenter.presentWinbackOffer()
+                    } else {
+                        presenter.presentPaywall()
+                    }
+                }
+            }
         }
     }
 
@@ -85,27 +85,25 @@ class RecentInteractor(
     }
 
     private fun getRecentActivityItems(recentData: RecentData): List<RecentActivityItem> {
-        val items = mutableListOf<RecentActivityItem>()
+        val items = ArrayList<RecentActivityItem>()
         for (recentPeriod in recentData.data) {
             items.add(
                 RecentActivityItem(
-                    id = 0,
                     isDateItem = true,
-                    dateGroup = RecentPeriodKind.fromDbName(recentPeriod.type),
-                ),
+                    dateGroup = RecentPeriodKind.fromDbName(recentPeriod.type)
+                )
             )
             for (recentItem in recentPeriod.data) {
                 val activityItem = RecentActivityItem(
                     id = recentItem.itemId,
                     kind = RecentActivityKind.fromDbName(recentItem.kindOfRecent),
-                    available = recentItem.available,
+                    available = recentItem.available
                 )
                 when (activityItem.kind) {
                     RecentActivityKind.TIP,
                     RecentActivityKind.WATCH_VIDEO,
                     RecentActivityKind.INBOX_VIDEO,
-                    RecentActivityKind.EPISODE,
-                    -> {
+                    RecentActivityKind.EPISODE -> {
                         activityItem.name = recentItem.title
                         activityItem.header = recentItem.secondaryTitle
                         activityItem.imageUrl = recentItem.cover
