@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.inbox.model.InboxItem
 import java.lang.ref.WeakReference
 
 class InboxPresenter(
-    private val activity: WeakReference<InboxActivityInput>,
+    private val activity: WeakReference<InboxActivityInput>
 ) : InboxPresenterInput {
 
     override fun close() {

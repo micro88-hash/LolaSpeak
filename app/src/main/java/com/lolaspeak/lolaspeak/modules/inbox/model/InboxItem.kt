@@ -5,5 +5,5 @@ data class InboxItem(
     var title: String = "",
     var description: String = "",
     var imageUrl: String = "",
-    val isViewed: Boolean = false,
+    var isViewed: Boolean = false
 )

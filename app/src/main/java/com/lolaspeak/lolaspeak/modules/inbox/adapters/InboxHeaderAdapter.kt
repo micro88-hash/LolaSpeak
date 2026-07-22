@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.lolaspeak.lolaspeak.databinding.InboxRecyclerHeaderBinding
 
 class InboxHeaderAdapter(
-    private val onCloseClickListener: () -> Unit,
+    private val onCloseClickListener: () -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     override fun getItemCount(): Int = 1
@@ -15,19 +15,22 @@ class InboxHeaderAdapter(
         val binding = InboxRecyclerHeaderBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return RecentHeaderViewHolder(binding)
     }
 
-    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = Unit
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+    }
 
     private inner class RecentHeaderViewHolder(
-        binding: InboxRecyclerHeaderBinding,
+        binding: InboxRecyclerHeaderBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
-            binding.closeButton.setOnClickListener { onCloseClickListener() }
+            binding.closeButton.setOnClickListener {
+                onCloseClickListener()
+            }
         }
     }
 }

@@ -3,7 +3,6 @@ package com.lolaspeak.lolaspeak.modules.inbox.interactor
 import com.lolaspeak.lolaspeak.modules.inbox.model.InboxItem
 import com.lolaspeak.lolaspeak.modules.inbox.networking.InboxNetworkingInput
 import com.lolaspeak.lolaspeak.modules.inbox.presenter.InboxPresenterInput
-import com.lolaspeak.lolaspeak.networking.model.inbox.InboxResponseData
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInput
 import com.lolaspeak.lolaspeak.services.localstorage.LocalStorageInput
 import kotlinx.coroutines.CoroutineScope
@@ -17,7 +16,7 @@ class InboxInteractor(
     private val presenter: InboxPresenterInput,
     private val inboxNetworking: InboxNetworkingInput,
     private val localStorage: LocalStorageInput,
-    private val mixpanelAnalytics: MixpanelAnalyticsInput,
+    private val mixpanelAnalytics: MixpanelAnalyticsInput
 ) : InboxInteractorInput, CoroutineScope by MainScope() {
 
     private var initializationJob: Job? = null
@@ -33,15 +32,15 @@ class InboxInteractor(
                         title = preview.name,
                         description = preview.description ?: "",
                         imageUrl = preview.cover ?: "",
-                        isViewed = preview.viewed,
+                        isViewed = preview.viewed
                     )
                 }
                 withContext(Dispatchers.Main) {
                     presenter.presentInboxItems(inboxItems)
                 }
-                withContext(Dispatchers.Main) {
-                    presenter.hideLoader()
-                }
+            }
+            withContext(Dispatchers.Main) {
+                presenter.hideLoader()
             }
         }
     }

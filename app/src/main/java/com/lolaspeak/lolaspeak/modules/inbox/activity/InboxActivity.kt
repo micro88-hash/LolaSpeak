@@ -43,18 +43,20 @@ class InboxActivity : LocalizedActivity(), InboxActivityInput {
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.inboxRecyclerView) { v, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             v.setPadding(v.paddingLeft, systemBars.top, v.paddingRight, systemBars.bottom)
             insets
         }
         binding.inboxRecyclerView.layoutManager = LinearLayoutManager(this)
-        inboxItemAdapter = InboxItemAdapter { item ->
-            interactor.requestInboxTip(item)
+        inboxItemAdapter = InboxItemAdapter {
+            interactor.requestInboxTip(it)
         }
         binding.inboxRecyclerView.adapter = ConcatAdapter(
-            InboxHeaderAdapter { interactor.close() },
-            inboxItemAdapter,
+            InboxHeaderAdapter {
+                interactor.close()
+            },
+            inboxItemAdapter
         )
     }
 

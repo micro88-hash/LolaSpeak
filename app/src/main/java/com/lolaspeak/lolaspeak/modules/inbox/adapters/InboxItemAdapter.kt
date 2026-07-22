@@ -11,32 +11,36 @@ import com.lolaspeak.lolaspeak.modules.inbox.model.InboxItem
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 
 class InboxItemAdapter(
-    private val onItemClicked: (InboxItem) -> Unit,
+    private val onItemClicked: (InboxItem) -> Unit
 ) : ListAdapter<InboxItem, RecyclerView.ViewHolder>(InboxItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = InboxItemViewBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return InboxActivityItemViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        (holder as InboxActivityItemViewHolder).bind(getItem(position))
+        val item = getItem(position)
+        (holder as InboxActivityItemViewHolder).bind(item)
     }
 
     private inner class InboxActivityItemViewHolder(
-        private val binding: InboxItemViewBinding,
+        private val binding: InboxItemViewBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: InboxItem) {
-            itemView.setOnClickListener { onItemClicked(item) }
-            DownloadImageTask(binding.itemImageView).execute(item.imageUrl, null)
+            itemView.setOnClickListener {
+                onItemClicked(item)
+            }
+            DownloadImageTask(binding.itemImageView).execute(item.imageUrl)
             binding.topLine.visibility =
                 if (bindingAdapterPosition == 0) View.VISIBLE else View.GONE
-            binding.redDotIcon.visibility = if (item.isViewed) View.GONE else View.VISIBLE
+            binding.redDotIcon.visibility =
+                if (item.isViewed) View.GONE else View.VISIBLE
             if (item.title.isNotEmpty()) {
                 binding.titleView.text = item.title
                 binding.titleView.visibility = View.VISIBLE

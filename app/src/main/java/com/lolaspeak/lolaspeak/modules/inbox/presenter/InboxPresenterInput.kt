@@ -4,9 +4,9 @@ import com.lolaspeak.lolaspeak.modules.inbox.model.InboxItem
 
 interface InboxPresenterInput {
 
-    fun close(): Unit
-    fun hideLoader(): Unit
-    fun presentInboxItems(items: List<InboxItem>): Unit
-    fun presentInboxTip(tipId: Int): Unit
-    fun updateInboxItemsAt(index: Int): Unit
+    fun close()
+    fun hideLoader()
+    fun presentInboxItems(items: List<InboxItem>)
+    fun presentInboxTip(tipId: Int)
+    fun updateInboxItemsAt(index: Int)
 }
