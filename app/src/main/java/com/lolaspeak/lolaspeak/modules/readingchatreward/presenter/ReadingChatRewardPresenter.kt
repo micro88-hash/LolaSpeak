@@ -1,22 +1,27 @@
 package com.lolaspeak.lolaspeak.modules.readingchatreward.presenter
 
+import android.app.Activity
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.helpers.StringRandomizer
 import com.lolaspeak.lolaspeak.modules.readingchatreward.activity.ReadingChatRewardActivityInput
 import com.lolaspeak.lolaspeak.modules.universalfeedback.model.FeedbackKind
 import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReason
-import android.app.Activity
 import java.lang.ref.WeakReference
 
 class ReadingChatRewardPresenter(
-    private val activity: WeakReference<ReadingChatRewardActivityInput>,
+    private val activity: WeakReference<ReadingChatRewardActivityInput>
 ) : ReadingChatRewardPresenterInput {
 
     override fun presentTitle(quality: Int) {
-        val input = activity.get() as? Activity ?: return
-        val arrayRes = if (quality >= 80) R.array.episode_info_practice_success else R.array.episode_info_practice_failure
-        val title = StringRandomizer.getRandom(input.resources.getStringArray(arrayRes))
-        activity.get()?.displayTitle(title)
+        val activityInput = activity.get() ?: return
+        val resources = (activityInput as Activity).resources
+        val stringArrayRes = if (quality >= 80) {
+            R.array.episode_info_practice_success
+        } else {
+            R.array.episode_info_practice_failure
+        }
+        val title = StringRandomizer.getRandom(resources.getStringArray(stringArrayRes))
+        activityInput.displayTitle(title)
     }
 
     override fun presentQuality(quality: Int) {
@@ -43,9 +48,14 @@ class ReadingChatRewardPresenter(
         activity.get()?.displayFiveStarRateModal()
     }
 
-    override fun presentFeedbackScreen(rate: Int, itemId: Int, containerId: Int?, feedbackKind: FeedbackKind, reasons: Array<UserComplaintReason>) {
-        val boxedContainerId = containerId?.let { java.lang.Integer(it) }
-        activity.get()?.displayFeedbackScreen(rate, itemId, boxedContainerId as java.lang.Integer, feedbackKind, reasons)
+    override fun presentFeedbackScreen(
+        rate: Int,
+        itemId: Int,
+        containerId: Int?,
+        feedbackKind: FeedbackKind,
+        reasons: Array<UserComplaintReason>
+    ) {
+        activity.get()?.displayFeedbackScreen(rate, itemId, containerId, feedbackKind, reasons)
     }
 
     override fun presentGratitudeBanner() {
@@ -63,5 +73,4 @@ class ReadingChatRewardPresenter(
     override fun presentGuidedSpeakingButtons() {
         activity.get()?.displayGuidedSpeakingButtons()
     }
-
 }

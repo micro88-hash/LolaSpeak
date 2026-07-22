@@ -7,8 +7,15 @@ import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReas
 
 interface ReadingChatRewardRouterInput {
 
-    fun close(): Unit
-    fun closeAndTryAgain(): Unit
-    fun closeRepeatWithGuidedSpeaking(): Unit
-    fun openFeedbackScreen(launcher: ActivityResultLauncher<Intent>, rate: Int, itemId: Int, containerId: Integer, feedbackKind: FeedbackKind, reasons: Array<UserComplaintReason>): Unit
+    fun close()
+    fun closeAndTryAgain()
+    fun closeRepeatWithGuidedSpeaking()
+    fun openFeedbackScreen(
+        launcher: ActivityResultLauncher<Intent>,
+        rate: Int,
+        itemId: Int,
+        containerId: Int?,
+        feedbackKind: FeedbackKind,
+        reasons: Array<UserComplaintReason>
+    )
 }
