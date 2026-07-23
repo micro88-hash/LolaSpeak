@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.BlurMaskFilter
 import android.media.MediaPlayer
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -516,7 +517,9 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
             val insetsController = WindowCompat.getInsetsController(window, window.decorView)
             insetsController.isAppearanceLightStatusBars = false
             insetsController.isAppearanceLightNavigationBars = false
-            window.isNavigationBarContrastEnforced = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = false
+            }
         }
         try {
             closeAlertDialog!!.show()
@@ -563,7 +566,9 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
             val insetsController = WindowCompat.getInsetsController(window, window.decorView)
             insetsController.isAppearanceLightStatusBars = false
             insetsController.isAppearanceLightNavigationBars = false
-            window.isNavigationBarContrastEnforced = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = false
+            }
         }
         settingAlertDialog!!.setOnDismissListener {
             interactor!!.notifySettingMenuDismissed()

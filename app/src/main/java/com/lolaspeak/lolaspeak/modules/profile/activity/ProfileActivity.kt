@@ -2,6 +2,7 @@ package com.lolaspeak.lolaspeak.modules.profile.activity
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -338,7 +339,9 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
             val insetsController = WindowCompat.getInsetsController(window, window.decorView)
             insetsController.isAppearanceLightStatusBars = false
             insetsController.isAppearanceLightNavigationBars = false
-            window.isNavigationBarContrastEnforced = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = false
+            }
         }
         alertDialog.show()
         dialogBinding.closeDialog.setOnClickListener {

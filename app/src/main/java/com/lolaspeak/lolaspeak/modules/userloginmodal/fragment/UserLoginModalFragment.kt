@@ -3,6 +3,7 @@ package com.lolaspeak.lolaspeak.modules.userloginmodal.fragment
 import android.app.Dialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -219,7 +220,9 @@ class UserLoginModalFragment : KeyboardAwareBottomSheetDialogFragment(), UserLog
             val controller = WindowCompat.getInsetsController(window, window.decorView)
             controller.isAppearanceLightStatusBars = false
             controller.isAppearanceLightNavigationBars = false
-            window.isNavigationBarContrastEnforced = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = false
+            }
         }
         alertDialog.show()
         dialogBinding.emailLabel.text = email

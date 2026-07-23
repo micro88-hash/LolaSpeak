@@ -2,6 +2,7 @@ package com.lolaspeak.lolaspeak.modules.review.activity
 
 import android.media.MediaPlayer
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -329,7 +330,9 @@ class ReviewActivity :
             val controller = WindowCompat.getInsetsController(window, window.decorView)
             controller.isAppearanceLightStatusBars = false
             controller.isAppearanceLightNavigationBars = false
-            window.isNavigationBarContrastEnforced = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = false
+            }
         }
         dialog.setOnDismissListener { interactor.notifySettingMenuDismissed() }
         dialog.show()

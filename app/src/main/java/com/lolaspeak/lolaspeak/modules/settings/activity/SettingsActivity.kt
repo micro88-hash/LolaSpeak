@@ -154,7 +154,9 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
             val controller = WindowCompat.getInsetsController(window, window.decorView)
             controller.isAppearanceLightStatusBars = false
             controller.isAppearanceLightNavigationBars = false
-            window.isNavigationBarContrastEnforced = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = false
+            }
         }
         dialog.show()
         dialogBinding.closeDialog.setOnClickListener {
