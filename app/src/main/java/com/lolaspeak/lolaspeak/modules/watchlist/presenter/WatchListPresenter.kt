@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.watchlist.activity.WatchListActivityInput
 import java.lang.ref.WeakReference
 
 class WatchListPresenter(
-    private val activity: WeakReference<WatchListActivityInput>,
+    private val activity: WeakReference<WatchListActivityInput>
 ) : WatchListPresenterInput {
 
     override fun close() {

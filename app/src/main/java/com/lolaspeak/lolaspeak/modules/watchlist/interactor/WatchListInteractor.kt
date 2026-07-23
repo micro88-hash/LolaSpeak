@@ -7,7 +7,6 @@ import com.lolaspeak.lolaspeak.modules.watch.model.WatchPackItemType
 import com.lolaspeak.lolaspeak.modules.watch.model.WatchPackItemVideo
 import com.lolaspeak.lolaspeak.modules.watchlist.networking.WatchListNetworkingInput
 import com.lolaspeak.lolaspeak.modules.watchlist.presenter.WatchListPresenterInput
-import com.lolaspeak.lolaspeak.networking.model.youtubevideo.YoutubeVideo
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInput
 import com.lolaspeak.lolaspeak.services.leaderboard.LeaderboardMyXpServiceInput
 import com.lolaspeak.lolaspeak.services.localstorage.LocalStorageInput
@@ -27,7 +26,7 @@ class WatchListInteractor(
     private val localStorage: LocalStorageInput,
     private val paywallService: PaywallServiceInput,
     private val leaderboardMyXpService: LeaderboardMyXpServiceInput,
-    private val watchPackId: Int,
+    private val watchPackId: Int
 ) : WatchListInteractorInput, CoroutineScope by MainScope() {
 
     private var initializationJob: Job? = null
@@ -36,40 +35,39 @@ class WatchListInteractor(
         initializationJob?.cancel()
         initializationJob = launch(Dispatchers.IO) {
             val watchPackData = watchListNetworking.getWatchPack(watchPackId)
-            if (watchPackData == null) {
-                close()
-                return@launch
-            }
-            val coverShape = WatchPackItem.parseItemCoverShape(watchPackData.coverShape)
-            val itemType = WatchPackItem.parseItemType(watchPackData.meta.toString())
-            val videos = watchPackData.items.map { preview ->
-                WatchPackItemVideo(
-                    tipId = preview.id,
-                    packId = watchPackData.id,
-                    name = preview.name,
-                    coverImage = preview.coverImage ?: "",
+            if (watchPackData != null) {
+                val coverShape = WatchPackItem.parseItemCoverShape(watchPackData.coverShape)
+                val itemType = WatchPackItem.parseItemType(watchPackData.meta.toString())
+                val videos = watchPackData.items.map { preview ->
+                    WatchPackItemVideo(
+                        tipId = preview.id,
+                        packId = watchPackData.id,
+                        name = preview.name,
+                        coverImage = preview.coverImage ?: "",
+                        coverShape = coverShape,
+                        duration = UIHelper.formatSecondsTo_mm_ss(preview.duration.roundToInt()),
+                        isCompleted = preview.status == "COMPLETED",
+                        isViewed = preview.status == "VIEWED" || preview.status == "COMPLETED",
+                        isAvailable = preview.available,
+                        type = itemType
+                    )
+                }
+                val watchPackItem = WatchPackItem(
+                    id = watchPackData.id,
+                    name = watchPackData.title,
                     coverShape = coverShape,
-                    duration = UIHelper.formatSecondsTo_mm_ss(preview.duration.roundToInt()),
-                    isCompleted = preview.status == "COMPLETED",
-                    isViewed = preview.status == "VIEWED" || preview.status == "COMPLETED",
-                    isAvailable = preview.available,
-                    isSeeMoreItem = false,
-                    type = itemType,
+                    isWholeCollection = watchPackData.isWholeCollection,
+                    videos = videos,
+                    completedCount = watchPackData.completedCount,
+                    totalCount = watchPackData.totalCount,
+                    type = itemType
                 )
-            }
-            val watchPackItem = WatchPackItem(
-                completedCount = watchPackData.completedCount,
-                coverShape = coverShape,
-                id = watchPackData.id,
-                isWholeCollection = watchPackData.isWholeCollection,
-                name = watchPackData.title,
-                totalCount = watchPackData.totalCount,
-                type = itemType,
-                videos = videos,
-            )
-            withContext(Dispatchers.Main) {
-                presenter.presentVideoList(watchPackItem)
-                presenter.presentLoaderState(false)
+                withContext(Dispatchers.Main) {
+                    presenter.presentVideoList(watchPackItem)
+                    presenter.presentLoaderState(false)
+                }
+            } else {
+                close()
             }
         }
     }
@@ -99,12 +97,11 @@ class WatchListInteractor(
             return
         }
         val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
-        if (paywallType == null || paywallType == PaywallType.NONE) {
-            return
-        }
-        if (paywallType == PaywallType.WINBACK_OFFER) {
-            presenter.presentWinbackOffer()
-        } else {
+        if (paywallType != null && paywallType != PaywallType.NONE) {
+            if (paywallType == PaywallType.WINBACK_OFFER) {
+                presenter.presentWinbackOffer()
+                return
+            }
             presenter.presentPaywall()
         }
     }
