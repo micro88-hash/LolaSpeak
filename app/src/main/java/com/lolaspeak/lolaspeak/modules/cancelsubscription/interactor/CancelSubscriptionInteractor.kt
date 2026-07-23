@@ -19,7 +19,7 @@ class CancelSubscriptionInteractor(
     private val presenter: CancelSubscriptionPresenterInput,
     private val networking: CancelSubscriptionNetworkingInput,
     private val paywallService: PaywallServiceInput,
-    private val internalAnalytics: InternalAnalyticsInput,
+    private val internalAnalytics: InternalAnalyticsInput
 ) : CancelSubscriptionInteractorInput, CoroutineScope by MainScope() {
 
     private var cancellationReasons: List<UserComplaintReasonItem> = listOf(
@@ -29,7 +29,7 @@ class CancelSubscriptionInteractor(
         UserComplaintReason.SUBSCRIBED_ACCIDENTALLY,
         UserComplaintReason.TOO_EXPENSIVE,
         UserComplaintReason.NOT_VALUABLE,
-        UserComplaintReason.FOUND_BETTER,
+        UserComplaintReason.FOUND_BETTER
     ).map { UserComplaintReasonItem(it, false) }
 
     private var reasonText: String = ""
@@ -39,12 +39,8 @@ class CancelSubscriptionInteractor(
     }
 
     override fun reasonSelected(model: UserComplaintReasonItem) {
-        cancellationReasons = cancellationReasons.map { item ->
-            when {
-                item.reason == model.reason -> item.copy(isSelected = !model.isSelected)
-                else -> item.copy(isSelected = false)
-            }
-        }
+        cancellationReasons = cancellationReasons.toList().map { it.copy() }
+        cancellationReasons.firstOrNull { it.reason == model.reason }?.isSelected = !model.isSelected
         presenter.presentCancellationReasons(cancellationReasons)
         checkContinueButton()
     }
@@ -60,28 +56,25 @@ class CancelSubscriptionInteractor(
 
     override fun continueCancellation() {
         launch(Dispatchers.IO) {
-            val selectedReasons = cancellationReasons
-                .filter { it.isSelected }
-                .map { it.reason.toString() }
-            val feedback = CancelSubscriptionFeedbackData(
+            val cancellationFeedback = CancelSubscriptionFeedbackData(
+                reasons = cancellationReasons.filter { it.isSelected }.map { it.reason.toString() },
+                text = reasonText,
+                osVersion = Build.VERSION.RELEASE,
                 appVersion = "12.12.1",
                 deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}",
-                osVersion = Build.VERSION.RELEASE,
-                platform = "Lola Speak",
-                reasons = selectedReasons,
-                source = Source.SETTINGS.toString(),
-                text = reasonText,
+                source = Source.SETTINGS.toString()
             )
-            networking.sendSubscriptionCancellationFeedback(feedback)
+            networking.sendSubscriptionCancellationFeedback(cancellationFeedback)
             internalAnalytics.eventCancelSubscriptionView(1)
         }
-        val subscriptionSource = paywallService.getCurrentPaywallInfo()?.subscriptionSource
-        if (subscriptionSource == SubscriptionSource.STRIPE ||
-            subscriptionSource == SubscriptionSource.FAMILY_ATTACHMENT
-        ) {
-            presenter.presentWebInstructions()
+        if (paywallService.getCurrentPaywallInfo()?.subscriptionSource != SubscriptionSource.STRIPE) {
+            if (paywallService.getCurrentPaywallInfo()?.subscriptionSource == SubscriptionSource.FAMILY_ATTACHMENT) {
+                presenter.presentWebInstructions()
+            } else {
+                presenter.presentStoreInstructions()
+            }
         } else {
-            presenter.presentStoreInstructions()
+            presenter.presentWebInstructions()
         }
     }
 

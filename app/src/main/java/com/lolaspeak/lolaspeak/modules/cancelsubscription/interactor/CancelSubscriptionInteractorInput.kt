@@ -5,10 +5,10 @@ import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReas
 interface CancelSubscriptionInteractorInput {
 
     fun close(): Unit
-    fun continueCancellation(): Unit
     fun initialize(): Unit
     fun reasonSelected(model: UserComplaintReasonItem): Unit
     fun reasonTextChanged(text: String): Unit
     fun requestContinue(): Unit
+    fun continueCancellation(): Unit
     fun requestGooglePlayStartScreen(): Unit
 }
