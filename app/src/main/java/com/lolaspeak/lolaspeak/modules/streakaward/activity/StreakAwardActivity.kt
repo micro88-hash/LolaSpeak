@@ -99,8 +99,8 @@ class StreakAwardActivity : LocalizedActivity(), StreakAwardActivityInput {
                 binding.giftImageView.layoutParams = layoutParams
             }
             StreaksReachedGoalType.ICONS -> {
-                val iconResource = if (AppIconSelectorHelper.INSTANCE.hasIcon(iconId)) {
-                    AppIconSelectorHelper.INSTANCE.getIconData(iconId).iconResource
+                val iconResource = if (AppIconSelectorHelper.hasIcon(iconId)) {
+                    AppIconSelectorHelper.getIconData(iconId).iconResource
                 } else {
                     R.drawable.icon_lola_unknown
                 }

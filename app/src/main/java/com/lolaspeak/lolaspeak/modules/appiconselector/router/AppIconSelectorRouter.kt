@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.appiconselector.fragment.AppIconSelectorF
 import java.lang.ref.WeakReference
 
 class AppIconSelectorRouter(
-    private val fragment: WeakReference<AppIconSelectorFragment>,
+    private val fragment: WeakReference<AppIconSelectorFragment>
 ) : AppIconSelectorRouterInput {
 
     override fun close() {

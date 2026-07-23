@@ -138,7 +138,7 @@ class ProfileInteractor(
         )
         presenter.presentActivityTime(progressData.activityTime)
         presenter.presentWordsSpoken(progressData.totalWords)
-        if (AppIconSelectorHelper.INSTANCE.getAvailableIcons(lastAvailableIconNumber).isEmpty()) {
+        if (AppIconSelectorHelper.getAvailableIcons(lastAvailableIconNumber).isEmpty()) {
             presenter.presentUserStreakIconButtonHide()
         } else {
             requestCurrentIconUpdate()
@@ -191,7 +191,7 @@ class ProfileInteractor(
 
     override fun requestCurrentIconUpdate() {
         presenter.presentUserStreakIconButtonShow(
-            AppIconSelectorHelper.INSTANCE.getIconData(localStorage.currentIconId).iconResource,
+            AppIconSelectorHelper.getIconData(localStorage.currentIconId).iconResource,
         )
     }
 

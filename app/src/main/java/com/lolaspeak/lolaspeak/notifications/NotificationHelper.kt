@@ -43,7 +43,7 @@ object NotificationHelper {
         channelId: String,
     ): Notification {
         val localStorage = LocalStorage.createInstance(context)
-        val iconData = AppIconSelectorHelper.INSTANCE.getIconData(localStorage.currentIconId)
+        val iconData = AppIconSelectorHelper.getIconData(localStorage.currentIconId)
         return NotificationCompat.Builder(context, channelId)
             .setContentIntent(pendingIntent)
             .setContentTitle(title)

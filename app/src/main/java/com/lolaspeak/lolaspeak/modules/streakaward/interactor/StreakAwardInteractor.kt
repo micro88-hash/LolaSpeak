@@ -37,7 +37,7 @@ class StreakAwardInteractor(
     override fun requestContinue() {
         if (streaksReachedGoalType == StreaksReachedGoalType.ICONS) {
             val iconId = streaksReachedGoal?.id ?: -1
-            if (!AppIconSelectorHelper.INSTANCE.hasIcon(iconId)) {
+            if (!AppIconSelectorHelper.hasIcon(iconId)) {
                 presenter.presentUpdateModal()
                 return
             }
