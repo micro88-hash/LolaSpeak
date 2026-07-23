@@ -6,25 +6,16 @@ import com.lolaspeak.lolaspeak.modules.settings.model.SettingsMenuType
 import com.lolaspeak.lolaspeak.services.localstorage.model.DailyNotificationTime
 
 interface SettingsPresenterInput {
-
-    fun close()
-    fun disableNotification()
-    fun presentAuthorizedUser(userEmail: String)
+    fun presentRecordingSwitch(enabled: Boolean)
     fun presentButtonLoader(loading: Boolean)
-    fun presentCancelSubscription()
-    fun presentChangeLanguageScreen()
-    fun presentDailyWordsWidgetModal()
-    fun presentEnglishLevelActivity(currentEnglishLevel: EnglishLevel)
-    fun presentFamilyPlanListScreen()
-    fun presentFaqList()
-    fun presentGiftActivationScreen()
-    fun presentGiftPurchaseList()
-    fun presentGiftPurchaseScreen()
-    fun presentIssueReportModal()
-    fun presentJourneySettingsActivity()
-    fun presentLanguagesScreen(screenType: LanguagesScreenType)
+    fun presentSuccessEmailSent(email: String)
+    fun presentAuthorizedUser(userEmail: String)
     fun presentLoaderState(showLoader: Boolean)
     fun presentMainActivity(fromLogout: Boolean)
+    fun presentEnglishLevelActivity(currentEnglishLevel: EnglishLevel)
+    fun presentLanguagesScreen(screenType: LanguagesScreenType)
+    fun presentChangeLanguageScreen()
+    fun presentJourneySettingsActivity()
     fun presentMenu(
         menuType: SettingsMenuType,
         isAuthorized: Boolean,
@@ -37,12 +28,20 @@ interface SettingsPresenterInput {
         isSubscribed: Boolean,
         hasGiftPurchases: Boolean,
         newJourneyFlow: Boolean,
-        hasFamilyPlan: Boolean,
+        hasFamilyPlan: Boolean
     )
-    fun presentPaywall()
-    fun presentRecordingSwitch(enabled: Boolean)
-    fun presentSharePopup()
-    fun presentSuccessEmailSent(email: String)
-    fun presentWinbackOffer()
     fun requestNotification()
+    fun disableNotification()
+    fun presentSharePopup()
+    fun close()
+    fun presentIssueReportModal()
+    fun presentCancelSubscription()
+    fun presentFaqList()
+    fun presentDailyWordsWidgetModal()
+    fun presentGiftPurchaseScreen()
+    fun presentGiftPurchaseList()
+    fun presentGiftActivationScreen()
+    fun presentFamilyPlanListScreen()
+    fun presentPaywall()
+    fun presentWinbackOffer()
 }

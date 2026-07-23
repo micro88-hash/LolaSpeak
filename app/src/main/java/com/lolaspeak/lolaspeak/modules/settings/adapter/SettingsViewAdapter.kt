@@ -5,12 +5,10 @@ import android.content.res.Resources
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.CompoundButton
+import android.view.inputmethod.EditorInfo
 import android.widget.NumberPicker
-import android.widget.TextView
 import android.widget.TimePicker
 import androidx.recyclerview.widget.RecyclerView
-import com.facebook.appevents.AppEventsConstants
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.databinding.SettingCellAuthorizationBinding
 import com.lolaspeak.lolaspeak.databinding.SettingCellButtonBinding
@@ -26,7 +24,7 @@ import com.lolaspeak.lolaspeak.services.localstorage.model.DailyNotificationTime
 class SettingsViewAdapter(
     private val data: List<SettingsItem>,
     private val packageName: String,
-    private val listener: Listener,
+    private val listener: Listener
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private var authorizationButtonIsLoading = false
@@ -84,76 +82,75 @@ class SettingsViewAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val settingsItem = data[position]
-        when {
-            holder is AuthorizationViewHolder && settingsItem is SettingsItem.Authorization ->
-                holder.bind(
-                    settingsItem,
-                    authorizationButtonIsLoading,
-                    object : AuthorizationListener {
-                        override fun onSubmit(email: String) {
-                            listener.onAuthorizeButtonClicked(email, packageName)
-                        }
+        if (holder is AuthorizationViewHolder && settingsItem is SettingsItem.Authorization) {
+            holder.bind(
+                settingsItem,
+                authorizationButtonIsLoading,
+                object : AuthorizationListener {
+                    override fun onSubmit(email: String) {
+                        listener.onAuthorizeButtonClicked(email, packageName)
+                    }
 
-                        override fun onLogout() {
-                            listener.onLogoutButtonClicked()
-                        }
-                    },
-                )
-            holder is ButtonViewHolder && settingsItem is SettingsItem.Button ->
-                holder.bind(settingsItem) { action -> handleButtonAction(action) }
-            holder is ToggleButtonViewHolder && settingsItem is SettingsItem.ToggleButton ->
-                holder.bind(settingsItem) { action, _ -> handleToggleAction(action) }
-            holder is PushNotificationHolder && settingsItem is SettingsItem.PushNotification ->
-                holder.bind(
-                    settingsItem,
-                    object : NotificationListener {
-                        override fun onNotificationToggleChanged(value: Boolean) {
-                            listener.onNotificationToggleChanged(value)
-                        }
-
-                        override fun onNotificationTimeChanged(time: DailyNotificationTime) {
-                            listener.onNotificationTimeChanged(time)
-                        }
-                    },
-                )
-            holder is VersionViewHolder && settingsItem is SettingsItem.Version ->
-                holder.bind(
-                    settingsItem.versionCode,
-                    settingsItem.versionName,
-                    settingsItem.userID,
-                ) {
-                    listener.onVersionClicked(
-                        "Application version: ${settingsItem.versionName}. \n" +
-                            "Version code: ${settingsItem.versionCode} \n" +
-                            "User ID: ${settingsItem.userID}",
-                    )
+                    override fun onLogout() {
+                        listener.onLogoutButtonClicked()
+                    }
                 }
+            )
         }
-    }
-
-    private fun handleButtonAction(action: SettingsItem.ButtonAction) {
-        when (action) {
-            SettingsItem.ButtonAction.FAMILY_PLAN -> listener.onFamilyPlanButtonClicked()
-            SettingsItem.ButtonAction.GIVE_A_GIFT -> listener.onGiveAGiftButtonClicked()
-            SettingsItem.ButtonAction.PURCHASED_GIFTS -> listener.onPurchasedGiftsButtonClicked()
-            SettingsItem.ButtonAction.GIFT_ACTIVATION -> listener.onGiftActivationButtonClicked()
-            SettingsItem.ButtonAction.DIFFICULTY -> listener.onChangeDifficultyButtonClicked()
-            SettingsItem.ButtonAction.LANGUAGE -> listener.onChangeLanguageButtonClicked()
-            SettingsItem.ButtonAction.JOURNEY_SETTINGS -> listener.onJourneySettingsButtonClicked()
-            SettingsItem.ButtonAction.WIDGET -> listener.onAddWidgetButtonClicked()
-            SettingsItem.ButtonAction.FAQ -> listener.onFaqButtonClicked()
-            SettingsItem.ButtonAction.TERMS -> listener.onTermsButtonClicked()
-            SettingsItem.ButtonAction.ISSUE -> listener.onIssueButtonClicked()
-            SettingsItem.ButtonAction.INVITE -> listener.onInviteFriendButtonClicked()
-            SettingsItem.ButtonAction.LEAVE_REVIEW -> listener.onLeaveReviewButtonClicked()
-            SettingsItem.ButtonAction.CANCEL_SUBSCRIPTION -> listener.onCancelSubscriptionButtonClicked()
-            SettingsItem.ButtonAction.DELETE_ACCOUNT -> listener.onDeleteAccountButtonClicked()
+        if (holder is ButtonViewHolder && settingsItem is SettingsItem.Button) {
+            holder.bind(settingsItem) { action ->
+                when (action) {
+                    SettingsItem.ButtonAction.FAMILY_PLAN -> listener.onFamilyPlanButtonClicked()
+                    SettingsItem.ButtonAction.GIVE_A_GIFT -> listener.onGiveAGiftButtonClicked()
+                    SettingsItem.ButtonAction.PURCHASED_GIFTS -> listener.onPurchasedGiftsButtonClicked()
+                    SettingsItem.ButtonAction.GIFT_ACTIVATION -> listener.onGiftActivationButtonClicked()
+                    SettingsItem.ButtonAction.DIFFICULTY -> listener.onChangeDifficultyButtonClicked()
+                    SettingsItem.ButtonAction.LANGUAGE -> listener.onChangeLanguageButtonClicked()
+                    SettingsItem.ButtonAction.JOURNEY_SETTINGS -> listener.onJourneySettingsButtonClicked()
+                    SettingsItem.ButtonAction.WIDGET -> listener.onAddWidgetButtonClicked()
+                    SettingsItem.ButtonAction.FAQ -> listener.onFaqButtonClicked()
+                    SettingsItem.ButtonAction.TERMS -> listener.onTermsButtonClicked()
+                    SettingsItem.ButtonAction.ISSUE -> listener.onIssueButtonClicked()
+                    SettingsItem.ButtonAction.INVITE -> listener.onInviteFriendButtonClicked()
+                    SettingsItem.ButtonAction.LEAVE_REVIEW -> listener.onLeaveReviewButtonClicked()
+                    SettingsItem.ButtonAction.CANCEL_SUBSCRIPTION -> listener.onCancelSubscriptionButtonClicked()
+                    SettingsItem.ButtonAction.DELETE_ACCOUNT -> listener.onDeleteAccountButtonClicked()
+                }
+            }
         }
-    }
+        if (holder is ToggleButtonViewHolder && settingsItem is SettingsItem.ToggleButton) {
+            holder.bind(settingsItem) { action, _ ->
+                when (action) {
+                    SettingsItem.ToggleButtonAction.FAMILY_PLAN -> listener.onFamilyPlanToggleButtonClicked()
+                }
+            }
+        }
+        if (holder is PushNotificationHolder && settingsItem is SettingsItem.PushNotification) {
+            holder.bind(
+                settingsItem,
+                object : NotificationListener {
+                    override fun onNotificationToggleChanged(value: Boolean) {
+                        listener.onNotificationToggleChanged(value)
+                    }
 
-    private fun handleToggleAction(action: SettingsItem.ToggleButtonAction) {
-        when (action) {
-            SettingsItem.ToggleButtonAction.FAMILY_PLAN -> listener.onFamilyPlanToggleButtonClicked()
+                    override fun onNotificationTimeChanged(time: DailyNotificationTime) {
+                        listener.onNotificationTimeChanged(time)
+                    }
+                }
+            )
+        }
+        if (holder is VersionViewHolder && settingsItem is SettingsItem.Version) {
+            holder.bind(
+                settingsItem.versionCode,
+                settingsItem.versionName,
+                settingsItem.userID
+            ) {
+                listener.onVersionClicked(
+                    "Application version: ${settingsItem.versionName}. \n" +
+                        "Version code: ${settingsItem.versionCode} \n" +
+                        "User ID: ${settingsItem.userID}"
+                )
+            }
         }
     }
 
@@ -168,26 +165,28 @@ class SettingsViewAdapter(
     }
 
     class VersionViewHolder(
-        private val binding: SettingCellVersionBinding,
+        private val binding: SettingCellVersionBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(versionCode: Int, versionName: String, userId: String, onClick: () -> Unit) {
-            itemView.setOnClickListener { onClick() }
-            binding.userIDLabel.text = "ID $userId"
+        fun bind(versionCode: Int, versionName: String, userID: String, onClick: () -> Unit) {
+            itemView.setOnClickListener {
+                onClick()
+            }
+            binding.userIDLabel.text = "ID $userID"
             binding.versionCodeLabel.text = "Version $versionName ($versionCode)"
         }
     }
 
     class AuthorizationViewHolder(
-        private val binding: SettingCellAuthorizationBinding,
+        private val binding: SettingCellAuthorizationBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         private var logoutOpened = false
 
         init {
-            itemView.context?.let { context ->
-                binding.continueButton.background = BackgroundFactory.primaryButton(context)
-                binding.textEdit.background = BackgroundFactory.textInput(context)
+            if (itemView.context != null) {
+                binding.continueButton.background = BackgroundFactory.primaryButton(itemView.context)
+                binding.textEdit.background = BackgroundFactory.textInput(itemView.context)
             }
         }
 
@@ -195,46 +194,49 @@ class SettingsViewAdapter(
             if (binding.textEdit.isFocused) {
                 binding.textEdit.clearFocus()
             }
-            binding.logoutButton.setOnClickListener { listener.onLogout() }
+            binding.logoutButton.setOnClickListener {
+                listener.onLogout()
+            }
             binding.authorizedButton.setOnClickListener {
-                val sign = itemView.resources.layoutDirectionSign.toFloat()
+                val sign = itemView.resources.layoutDirectionSign
                 if (logoutOpened) {
                     ObjectAnimator.ofFloat(
                         binding.authorizedButton,
                         "translationX",
-                        -binding.logoutButton.width * sign,
-                        0f,
+                        -binding.logoutButton.width * sign.toFloat(),
+                        0f
                     ).start()
                     ObjectAnimator.ofFloat(
                         binding.logoutButton,
                         "translationX",
-                        -binding.logoutButton.width * sign,
-                        0f,
+                        -binding.logoutButton.width * sign.toFloat(),
+                        0f
                     ).start()
                 } else {
                     ObjectAnimator.ofFloat(
                         binding.authorizedButton,
                         "translationX",
                         0f,
-                        -binding.logoutButton.width * sign,
+                        -binding.logoutButton.width * sign.toFloat()
                     ).start()
                     ObjectAnimator.ofFloat(
                         binding.logoutButton,
                         "translationX",
                         0f,
-                        -binding.logoutButton.width * sign,
+                        -binding.logoutButton.width * sign.toFloat()
                     ).start()
                 }
                 logoutOpened = !logoutOpened
             }
-            binding.continueButton.setOnClickListener { onSubmitEmail(listener) }
+            binding.continueButton.setOnClickListener {
+                onSubmitEmail(listener)
+            }
             binding.textEdit.setOnEditorActionListener { _, actionId, _ ->
-                if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_DONE) {
-                    onSubmitEmail(listener)
-                    true
-                } else {
-                    false
+                if (actionId != EditorInfo.IME_ACTION_DONE) {
+                    return@setOnEditorActionListener false
                 }
+                onSubmitEmail(listener)
+                true
             }
             if (data.isAuthorized) {
                 val email = data.email ?: return
@@ -246,20 +248,20 @@ class SettingsViewAdapter(
             binding.authorizationContainer.visibility = View.VISIBLE
             binding.authorizedContainer.visibility = View.GONE
             if (isLoading) {
-                itemView.context?.let { context ->
+                if (itemView.context != null) {
                     binding.continueButton.background =
-                        BackgroundFactory.primaryButtonLoading(context)
+                        BackgroundFactory.primaryButtonLoading(itemView.context)
                 }
                 binding.progressButton.visibility = View.VISIBLE
                 binding.continueButton.isEnabled = false
                 binding.continueButton.text = ""
             } else {
-                itemView.context?.let { context ->
-                    binding.continueButton.background = BackgroundFactory.primaryButton(context)
+                if (itemView.context != null) {
+                    binding.continueButton.background = BackgroundFactory.primaryButton(itemView.context)
                 }
                 binding.progressButton.visibility = View.GONE
                 binding.continueButton.isEnabled = true
-                binding.continueButton.setText(R.string.common_continue)
+                binding.continueButton.text = itemView.resources.getString(R.string.common_continue)
             }
         }
 
@@ -270,7 +272,7 @@ class SettingsViewAdapter(
     }
 
     class ButtonViewHolder(
-        private val binding: SettingCellButtonBinding,
+        private val binding: SettingCellButtonBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(data: SettingsItem.Button, onClick: (SettingsItem.ButtonAction) -> Unit) {
@@ -278,17 +280,19 @@ class SettingsViewAdapter(
             binding.buttonLabelGradient.visibility = if (data.gradient) View.VISIBLE else View.GONE
             binding.buttonLabelWhite.text = data.title
             binding.buttonLabelGradient.text = data.title
-            itemView.setOnClickListener { onClick(data.action) }
+            itemView.setOnClickListener {
+                onClick(data.action)
+            }
         }
     }
 
     class ToggleButtonViewHolder(
-        private val binding: SettingCellToggleButtonBinding,
+        private val binding: SettingCellToggleButtonBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(
             data: SettingsItem.ToggleButton,
-            onToggleButtonChanged: (SettingsItem.ToggleButtonAction, Boolean) -> Unit,
+            onToggleButtonChanged: (SettingsItem.ToggleButtonAction, Boolean) -> Unit
         ) {
             binding.buttonSwitch.text = data.title
             binding.buttonSwitch.isChecked = data.isChecked
@@ -299,7 +303,7 @@ class SettingsViewAdapter(
     }
 
     class PushNotificationHolder(
-        private val binding: SettingCellNotificationBinding,
+        private val binding: SettingCellNotificationBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
@@ -307,26 +311,53 @@ class SettingsViewAdapter(
             setupHoursAndMinutes()
         }
 
+        private fun setupHoursAndMinutes() {
+            val hourView = binding.timePicker.findViewById<View>(
+                Resources.getSystem().getIdentifier("hour", "id", "android")
+            )
+            if (hourView is NumberPicker) {
+                hourView.minValue = 0
+                hourView.maxValue = 23
+                hourView.displayedValues = HOURS.toTypedArray()
+            }
+            val minuteView = binding.timePicker.findViewById<View>(
+                Resources.getSystem().getIdentifier("minute", "id", "android")
+            )
+            if (minuteView is NumberPicker) {
+                minuteView.minValue = 0
+                minuteView.maxValue = 3
+                minuteView.displayedValues = MINUTES.toTypedArray()
+            }
+        }
+
         fun bind(data: SettingsItem.PushNotification, listener: NotificationListener) {
             val hoursText = if (data.time.hours > 9) {
                 data.time.hours.toString()
             } else {
-                AppEventsConstants.EVENT_PARAM_VALUE_NO + data.time.hours
+                "0" + data.time.hours
             }
             val minutesText = if (data.time.minutes > 9) {
                 data.time.minutes.toString()
             } else {
-                AppEventsConstants.EVENT_PARAM_VALUE_NO + data.time.minutes
+                "0" + data.time.minutes
             }
             binding.timeLabel.text = "$hoursText:$minutesText"
             binding.timePicker.hour = data.time.hours
             binding.timePicker.minute = data.time.minutes / MINUTES_INTERVAL
-            binding.timePicker.setOnTimeChangedListener { _, hour, minuteIndex ->
+            binding.timePicker.setOnTimeChangedListener { _, hourOfDay, minuteIndex ->
                 val minutes = minuteIndex * MINUTES_INTERVAL
-                val hourLabel = if (hour > 9) hour.toString() else AppEventsConstants.EVENT_PARAM_VALUE_NO + hour
-                val minuteLabel = if (minutes > 9) minutes.toString() else AppEventsConstants.EVENT_PARAM_VALUE_NO + minutes
+                val hourLabel = if (hourOfDay > 9) {
+                    hourOfDay.toString()
+                } else {
+                    "0$hourOfDay"
+                }
+                val minuteLabel = if (minutes > 9) {
+                    minutes.toString()
+                } else {
+                    "0$minutes"
+                }
                 binding.timeLabel.text = "$hourLabel:$minuteLabel"
-                listener.onNotificationTimeChanged(DailyNotificationTime(hour, minutes))
+                listener.onNotificationTimeChanged(DailyNotificationTime(hourOfDay, minutes))
             }
             binding.notificationSwitch.isChecked = data.isEnabled
             binding.notificationSwitch.setOnCheckedChangeListener { _, isChecked ->
@@ -338,25 +369,6 @@ class SettingsViewAdapter(
                     if (binding.timePicker.visibility == View.GONE) View.VISIBLE else View.GONE
             }
             updatePushTimeSettingVisibility(data.isEnabled)
-        }
-
-        private fun setupHoursAndMinutes() {
-            val hourPicker = binding.timePicker.findViewById<NumberPicker>(
-                Resources.getSystem().getIdentifier("hour", "id", "android"),
-            )
-            hourPicker?.apply {
-                minValue = 0
-                maxValue = 23
-                displayedValues = HOURS.toTypedArray()
-            }
-            val minutePicker = binding.timePicker.findViewById<NumberPicker>(
-                Resources.getSystem().getIdentifier("minute", "id", "android"),
-            )
-            minutePicker?.apply {
-                minValue = 0
-                maxValue = 3
-                displayedValues = MINUTES.toTypedArray()
-            }
         }
 
         private fun updatePushTimeSettingVisibility(isEnabled: Boolean) {
@@ -374,7 +386,7 @@ class SettingsViewAdapter(
             val HOURS = listOf(
                 "00", "01", "02", "03", "04", "05", "06", "07", "08", "09",
                 "10", "11", "12", "13", "14", "15", "16", "17", "18", "19",
-                "20", "21", "22", "23",
+                "20", "21", "22", "23"
             )
         }
     }

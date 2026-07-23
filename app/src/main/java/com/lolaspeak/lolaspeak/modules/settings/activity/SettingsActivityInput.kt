@@ -5,30 +5,29 @@ import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import com.lolaspeak.lolaspeak.modules.settings.model.SettingsItem
 
 interface SettingsActivityInput {
-
-    fun close(): Unit
-    fun disableNotification(): Unit
-    fun displayAuthorizedUser(userEmail: String): Unit
-    fun displayButtonLoader(loading: Boolean): Unit
-    fun displayCancelSubscription(): Unit
-    fun displayChangeLanguageScreen(): Unit
-    fun displayDailyWordsWidgetModal(): Unit
-    fun displayEnglishLevelActivity(currentEnglishLevel: EnglishLevel): Unit
-    fun displayFamilyPlanListScreen(): Unit
-    fun displayFaqList(): Unit
-    fun displayGiftActivationScreen(): Unit
-    fun displayGiftPurchaseList(): Unit
-    fun displayGiftPurchaseScreen(): Unit
-    fun displayIssueReportModal(): Unit
-    fun displayJourneySettingsActivity(): Unit
-    fun displayLanguagesScreen(screenType: LanguagesScreenType): Unit
-    fun displayLoaderState(showLoader: Boolean): Unit
-    fun displayMainActivity(fromLogout: Boolean): Unit
-    fun displayMenu(data: List<SettingsItem>): Unit
-    fun displayPaywall(): Unit
-    fun displayRecordingSwitch(enabled: Boolean): Unit
-    fun displaySharePopup(): Unit
-    fun displaySuccessEmailSent(email: String): Unit
-    fun displayWinbackOffer(): Unit
-    fun requestNotification(): Unit
+    fun displayRecordingSwitch(enabled: Boolean)
+    fun displayButtonLoader(loading: Boolean)
+    fun displaySuccessEmailSent(email: String)
+    fun displayAuthorizedUser(userEmail: String)
+    fun displayLoaderState(showLoader: Boolean)
+    fun displayMainActivity(fromLogout: Boolean)
+    fun displayEnglishLevelActivity(currentEnglishLevel: EnglishLevel)
+    fun displayLanguagesScreen(screenType: LanguagesScreenType)
+    fun displayChangeLanguageScreen()
+    fun displayJourneySettingsActivity()
+    fun displayMenu(data: List<SettingsItem>)
+    fun requestNotification()
+    fun disableNotification()
+    fun displaySharePopup()
+    fun close()
+    fun displayIssueReportModal()
+    fun displayCancelSubscription()
+    fun displayFaqList()
+    fun displayDailyWordsWidgetModal()
+    fun displayGiftPurchaseScreen()
+    fun displayGiftPurchaseList()
+    fun displayGiftActivationScreen()
+    fun displayFamilyPlanListScreen()
+    fun displayPaywall()
+    fun displayWinbackOffer()
 }
