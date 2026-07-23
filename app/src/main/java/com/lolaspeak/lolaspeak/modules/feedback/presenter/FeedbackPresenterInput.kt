@@ -1,22 +1,19 @@
 package com.lolaspeak.lolaspeak.modules.feedback.presenter
 
-
-
 interface FeedbackPresenterInput {
-
-    fun close(): Unit
-    fun presentEmailDialog(): Unit
-    fun presentEmailUI(): Unit
-    fun presentFeedbackChatUI(): Unit
-    fun presentFeedbackCourseUI(): Unit
-    fun presentFeedbackEpisodeUI(): Unit
-    fun presentFeedbackGrammarUI(): Unit
-    fun presentFeedbackNewJourneyUI(): Unit
-    fun presentFeedbackStudyBuddyUI(): Unit
-    fun presentFeedbackWordsUI(): Unit
-    fun presentGratitudeBanner(): Unit
-    fun presentInAppReview(): Unit
-    fun presentIncorrectEmailBanner(): Unit
-    fun presentReportIssueUI(): Unit
-    fun setSkipOnDismiss(skipOnDismiss: Boolean): Unit
+    fun close()
+    fun setSkipOnDismiss(skipOnDismiss: Boolean)
+    fun presentFeedbackEpisodeUI()
+    fun presentFeedbackWordsUI()
+    fun presentFeedbackStudyBuddyUI()
+    fun presentFeedbackGrammarUI()
+    fun presentFeedbackCourseUI()
+    fun presentFeedbackChatUI()
+    fun presentFeedbackNewJourneyUI()
+    fun presentReportIssueUI()
+    fun presentInAppReview()
+    fun presentGratitudeBanner()
+    fun presentIncorrectEmailBanner()
+    fun presentEmailDialog()
+    fun presentEmailUI()
 }

@@ -1,10 +1,10 @@
 package com.lolaspeak.lolaspeak.modules.feedback.presenter
 
-import java.lang.ref.WeakReference
 import com.lolaspeak.lolaspeak.modules.feedback.fragment.FeedbackFragmentInput
+import java.lang.ref.WeakReference
 
 class FeedbackPresenter(
-    private val fragment: WeakReference<FeedbackFragmentInput>,
+    private val fragment: WeakReference<FeedbackFragmentInput>
 ) : FeedbackPresenterInput {
 
     override fun close() {

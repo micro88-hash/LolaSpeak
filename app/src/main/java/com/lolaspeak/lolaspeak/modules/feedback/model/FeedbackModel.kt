@@ -9,5 +9,5 @@ data class FeedbackModel(
     val text: String = "",
     val courseText: String = "",
     val emoji: String = "",
-    val courseEmoji: String = "",
+    val courseEmoji: String = ""
 )
