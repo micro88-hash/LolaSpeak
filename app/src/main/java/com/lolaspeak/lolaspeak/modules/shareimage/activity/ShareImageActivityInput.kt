@@ -5,6 +5,6 @@ import android.net.Uri
 interface ShareImageActivityInput {
 
     fun close(): Unit
-    fun displayImage(imageUri: Uri): Unit
     fun displayShareImage(imageUri: Uri): Unit
+    fun displayImage(imageUri: Uri): Unit
 }

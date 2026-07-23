@@ -22,50 +22,56 @@ import okio.sink
 class ShareImageInteractor(
     private val presenter: ShareImagePresenterInput,
     private val imageUrl: String,
-    private val streakCount: String,
+    private val streakCount: String
 ) : ShareImageInteractorInput, CoroutineScope by MainScope() {
 
     private var imageUri: Uri? = null
 
     override fun initialize(context: Context) {
         launch(Dispatchers.IO) {
-            try {
-                if (imageUrl.isNotEmpty()) {
-                    imageUri = downloadImage(context, imageUrl)
-                    if (imageUri != null) {
-                        withContext(Dispatchers.Main) {
-                            presenter.presentImage(imageUri!!)
-                        }
-                    } else {
-                        close()
+            if (imageUrl.isNotEmpty()) {
+                imageUri = downloadImage(context, imageUrl)
+                val uri = imageUri
+                if (uri != null) {
+                    withContext(Dispatchers.Main) {
+                        presenter.presentImage(uri)
                     }
-                } else if (streakCount.isNotEmpty()) {
-                    val resultFile = File(context.filesDir, "achievement.jpg").apply { deleteOnExit() }
-                    val fontFile = File.createTempFile("sfpro", ".ttf").apply { deleteOnExit() }
-                    val imageFile = File.createTempFile("template_image", ".jpg").apply { deleteOnExit() }
+                } else {
+                    close()
+                }
+            } else if (streakCount.isNotEmpty()) {
+                val resultFile = File(context.filesDir, "achievement.jpg")
+                resultFile.deleteOnExit()
+                val fontFile = File.createTempFile("sfpro", ".ttf")
+                fontFile.deleteOnExit()
+                val imageFile = File.createTempFile("template_image", ".jpg")
+                imageFile.deleteOnExit()
 
-                    val fontFileResult = context.copyRawFileToInternalStorage(
-                        R.raw.sfpro_text_bold,
-                        fontFile.absolutePath,
-                    )
-                    val imageFileResult = context.copyRawFileToInternalStorage(
-                        R.raw.streak_image,
-                        imageFile.absolutePath,
-                    )
+                val fontFileResult = context.copyRawFileToInternalStorage(
+                    R.raw.sfpro_text_bold,
+                    fontFile.absolutePath
+                )
+                val imageFileResult = context.copyRawFileToInternalStorage(
+                    R.raw.streak_image,
+                    imageFile.absolutePath
+                )
 
-                    if (fontFileResult && imageFileResult) {
-                        val command = buildString {
-                            append("-i ${imageFile.absolutePath}")
-                            append(" -vf drawtext=text='$streakCount':fontfile=${fontFile.absolutePath}")
-                            append(":fontcolor=white:fontsize=168:x=72:y=210: -y ${resultFile.absolutePath}")
-                        }
-                        val session = FFmpegKit.execute(command)
-                        if (ReturnCode.isSuccess(session.returnCode)) {
-                            imageUri = FileProvider.getUriForFile(context, context.packageName, resultFile)
+                if (fontFileResult && imageFileResult) {
+                    val exe =
+                        "-i ${imageFile.absolutePath} -vf drawtext=text='$streakCount':fontfile=${fontFile.absolutePath}:fontcolor=white:fontsize=168:x=72:y=210: -y ${resultFile.absolutePath}"
+                    val session = FFmpegKit.execute(exe)
+                    if (ReturnCode.isSuccess(session.returnCode)) {
+                        try {
+                            val uri = FileProvider.getUriForFile(
+                                context,
+                                context.packageName,
+                                resultFile
+                            )
+                            imageUri = uri
                             withContext(Dispatchers.Main) {
-                                presenter.presentImage(imageUri!!)
+                                presenter.presentImage(uri)
                             }
-                        } else {
+                        } catch (_: Exception) {
                             close()
                         }
                     } else {
@@ -74,22 +80,32 @@ class ShareImageInteractor(
                 } else {
                     close()
                 }
-            } catch (_: Exception) {
+            } else {
                 close()
             }
         }
     }
 
     override fun requestShareImage() {
-        imageUri?.let { presenter.presentShareImage(it) }
+        val uri = imageUri
+        if (uri != null) {
+            presenter.presentShareImage(uri)
+        }
     }
 
-    private fun downloadImage(context: Context, url: String): Uri? {
+    private fun downloadImage(context: Context, imageUrl: String): Uri? {
         return try {
-            val file = File(context.filesDir, "achievement.webp").apply { deleteOnExit() }
-            val body = OkHttpClient().newCall(Request.Builder().url(url).build()).execute().body
-            body?.source()?.use { source ->
-                file.sink().buffer().use { sink -> sink.writeAll(source) }
+            val file = File(context.filesDir, "achievement.webp")
+            file.deleteOnExit()
+            val client = OkHttpClient()
+            val request = Request.Builder().url(imageUrl).build()
+            val body = client.newCall(request).execute().body
+            if (body != null) {
+                body.source().use { source ->
+                    file.sink().buffer().use { sink ->
+                        sink.writeAll(source)
+                    }
+                }
             }
             FileProvider.getUriForFile(context, context.packageName, file)
         } catch (_: Exception) {
