@@ -100,11 +100,12 @@ class GiftPurchaseInteractor(
             presenter.presentContinueButtonState(true)
             launch(Dispatchers.IO) {
                 val purchaseResult = paywallService.purchaseConsumable(activity, productPackage)
-                if (purchaseResult.success && purchaseResult.orderId.isNotEmpty()) {
+                val orderId = purchaseResult.orderId
+                if (purchaseResult.success && !orderId.isNullOrEmpty()) {
                     val promoId =
                         paywallService.getCurrentPaywallInfo()?.giftPromoList?.firstOrNull()?.id
                     val giftCodeResponse = networking.generateGiftCode(
-                        purchaseResult.orderId,
+                        orderId,
                         GiftCodeGenerationParams(totalMonths, promoId)
                     )
                     if (giftCodeResponse != null && giftCodeResponse.code.isNotEmpty()) {
