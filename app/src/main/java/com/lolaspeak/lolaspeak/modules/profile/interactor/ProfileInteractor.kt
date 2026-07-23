@@ -39,7 +39,7 @@ class ProfileInteractor(
     private val leaderboardNetworking: LeaderboardNetworkingInput,
     private val scrollToStreak: Boolean,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
-    private val internalAnalyticsV2: InternalAnalyticsV2Input,
+    private val internalAnalyticsV2: InternalAnalyticsV2Input
 ) : ProfileInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
@@ -52,6 +52,32 @@ class ProfileInteractor(
     private val isAnonymousUser: Boolean
         get() = localStorage.reviewAccountEmail.isEmpty() && user.email.isEmpty()
 
+    private fun updateData() {
+        if (!isInitialized) {
+            presenter.presentLoaderState(true)
+        }
+        initializationJob?.cancel()
+        initializationJob = launch(Dispatchers.IO) {
+            trackCurrentActivityTime()
+            val subscriptionDataDeferred = async { paywallService.getSubscriptionData() }
+            val progressDataDeferred = async { profileNetworking.getProgressData() }
+            val leaderboardMyXpDeferred = async { leaderboardNetworking.getLeaderboardMyXp() }
+            val isSubscribed = subscriptionDataDeferred.await().isSubscribed
+            val progressData = progressDataDeferred.await()
+            val leaderboardMyXpData = leaderboardMyXpDeferred.await()
+            if (progressData != null && leaderboardMyXpData != null) {
+                currentStreakCount = progressData.currentStreaksCount
+                lastAvailableIconNumber = progressData.lastAvailableIconNumber ?: -1
+                leaderboardButtonsData = LeaderboardButtonsData(leaderboardMyXpData)
+                withContext(Dispatchers.Main) {
+                    updateProfileUI(progressData, isSubscribed)
+                    presenter.presentLoaderState(false)
+                }
+                isInitialized = true
+            }
+        }
+    }
+
     override fun initialize() {
         mixpanelAnalytics.PROGRESS_VIEW()
         presenter.presentLoginButtons(isAnonymousUser)
@@ -63,32 +89,6 @@ class ProfileInteractor(
     override fun onResume() {
         updateData()
         checkNewAchievements()
-    }
-
-    private fun updateData() {
-        if (!isInitialized) {
-            presenter.presentLoaderState(true)
-        }
-        initializationJob?.cancel()
-        initializationJob = launch(Dispatchers.IO) {
-            trackCurrentActivityTime()
-            val subscriptionDeferred = async { paywallService.getSubscriptionData() }
-            val progressDeferred = async { profileNetworking.getProgressData() }
-            val leaderboardDeferred = async { leaderboardNetworking.getLeaderboardMyXp() }
-            val isSubscribed = subscriptionDeferred.await().isSubscribed
-            val progressData = progressDeferred.await()
-            val leaderboardMyXp = leaderboardDeferred.await()
-            if (progressData != null && leaderboardMyXp != null) {
-                currentStreakCount = progressData.currentStreaksCount
-                lastAvailableIconNumber = progressData.lastAvailableIconNumber ?: -1
-                leaderboardButtonsData = LeaderboardButtonsData(leaderboardMyXp)
-                withContext(Dispatchers.Main) {
-                    updateProfileUI(progressData, isSubscribed)
-                    presenter.presentLoaderState(false)
-                }
-                isInitialized = true
-            }
-        }
     }
 
     private suspend fun trackCurrentActivityTime() {
@@ -105,28 +105,27 @@ class ProfileInteractor(
 
     private fun checkNewAchievements() {
         launch(Dispatchers.IO) {
-            val achievementsProgressData = profileNetworking.getAchievementsProgress() ?: return@launch
-            val earnedAwards = achievementsProgressData.completed.map { AchievementItem(it) }
-            withContext(Dispatchers.Main) {
-                achievementsProgressData.currentStreak?.let { streak ->
-                    presenter.presentStreakDayCompleted(streak)
-                }
-                for (achievementItem in earnedAwards) {
-                    presenter.presentAchievement(achievementItem, true)
-                    mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
-                        Source.PROFILE,
-                        achievementItem.kind,
-                        achievementItem.level,
-                    )
+            val achievementsProgressData = profileNetworking.getAchievementsProgress()
+            if (achievementsProgressData != null) {
+                val earnedAwards = achievementsProgressData.completed.map { AchievementItem(it) }
+                withContext(Dispatchers.Main) {
+                    achievementsProgressData.currentStreak?.let { streakProgress ->
+                        presenter.presentStreakDayCompleted(streakProgress)
+                    }
+                    for (achievementItem in earnedAwards) {
+                        presenter.presentAchievement(achievementItem, true)
+                        mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
+                            Source.PROFILE,
+                            achievementItem.kind,
+                            achievementItem.level
+                        )
+                    }
                 }
             }
         }
     }
 
-    private fun updateProfileUI(
-        progressData: ProgressData,
-        isSubscribed: Boolean,
-    ) {
+    private fun updateProfileUI(progressData: ProgressData, isSubscribed: Boolean) {
         presenter.presentLeaderboardButtons(leaderboardButtonsData)
         presenter.presentLoginButtons(isAnonymousUser)
         presenter.presentUserStreak(
@@ -134,7 +133,7 @@ class ProfileInteractor(
             progressData.numberOfFreezes,
             progressData.streaks,
             progressData.challengeStreaksDays,
-            progressData.challengeStreaksProgress,
+            progressData.challengeStreaksProgress
         )
         presenter.presentActivityTime(progressData.activityTime)
         presenter.presentWordsSpoken(progressData.totalWords)
@@ -145,31 +144,35 @@ class ProfileInteractor(
         }
         if (!isInitialized) {
             val achievements = progressData.achievements
-            val carouselItems = getAchievementItems(AchievementKind.LORD_OF_TIME, achievements.lordOfTime) +
-                getAchievementItems(AchievementKind.PRONUNCIATION_GURU, achievements.pronunciationGuru) +
-                getAchievementItems(AchievementKind.SPEAKING_MASTER, achievements.speakingMaster) +
-                getAchievementItems(AchievementKind.STREAKS_POWER, achievements.streakPower)
             presenter.presentHallOfFameCarousel(
-                carouselItems.sortedBy { item ->
+                (
+                    getAchievementItems(AchievementKind.LORD_OF_TIME, achievements.lordOfTime) +
+                        getAchievementItems(AchievementKind.PRONUNCIATION_GURU, achievements.pronunciationGuru) +
+                        getAchievementItems(AchievementKind.SPEAKING_MASTER, achievements.speakingMaster) +
+                        getAchievementItems(AchievementKind.STREAKS_POWER, achievements.streakPower)
+                    ).sortedBy { item ->
                     when (item.state) {
                         AchievementState.COMPLETED -> 0
                         AchievementState.STARTED -> 1
                         AchievementState.LOCKED -> 2
                     }
-                },
+                }
             )
         }
         presenter.presentYourSubscription(isSubscribed)
     }
 
-    private fun getAchievementItems(kind: AchievementKind, achievements: List<Achievement>): List<AchievementItem> {
+    private fun getAchievementItems(
+        kind: AchievementKind,
+        achievements: List<Achievement>
+    ): List<AchievementItem> {
         return achievements.mapIndexed { index, achievement ->
             AchievementItem(
                 kind = kind,
                 state = AchievementState.parse(achievement.state),
-                image = achievement.image.orEmpty(),
-                bigImage = achievement.bigImage.orEmpty(),
-                shareImage = achievement.shareImage.orEmpty(),
+                image = achievement.image ?: "",
+                bigImage = achievement.bigImage ?: "",
+                shareImage = achievement.shareImage ?: "",
                 currentAmount = achievement.amount,
                 totalAmount = achievement.totalAmount,
                 level = index + 1
@@ -191,7 +194,7 @@ class ProfileInteractor(
 
     override fun requestCurrentIconUpdate() {
         presenter.presentUserStreakIconButtonShow(
-            AppIconSelectorHelper.getIconData(localStorage.currentIconId).iconResource,
+            AppIconSelectorHelper.getIconData(localStorage.currentIconId).iconResource
         )
     }
 
@@ -212,39 +215,40 @@ class ProfileInteractor(
     override fun requestLeaderboardUserEdit() {
         presenter.presentLeaderboardUserEdit(
             leaderboardButtonsData.avatar,
-            leaderboardButtonsData.username,
+            leaderboardButtonsData.username
         )
     }
 
     override fun requestAuthorization(email: String, packageName: String) {
-        if (!ValidationHelper.isValidEmail(email)) return
-        presenter.presentLoginButtonEnabled(false)
-        val reviewAccount = remoteConfigService.getReviewAccounts().firstOrNull { account ->
-            account.email.equals(email.trim(), ignoreCase = true)
-        }
-        if (reviewAccount != null) {
-            localStorage.reviewAccountEmail = reviewAccount.email
-            presenter.presentMainActivity(false)
-            return
-        }
-        user.sendSignInLink(
-            email,
-            packageName,
-            object : UserInput.AuthorizationCallback {
-                override fun success() {
-                    localStorage.emailLinkAuthorization = email
-                    presenter.presentLoginButtonEnabled(true)
-                    presenter.presentSuccessEmailSent(email)
-                    launch(Dispatchers.IO) {
-                        internalAnalyticsV2.signInTry(email)
-                    }
-                }
+        if (ValidationHelper.isValidEmail(email)) {
+            presenter.presentLoginButtonEnabled(false)
+            val reviewAccount = remoteConfigService.getReviewAccounts().firstOrNull { account ->
+                account.email.equals(email.trim(), ignoreCase = true)
+            }
+            if (reviewAccount != null) {
+                localStorage.reviewAccountEmail = reviewAccount.email
+                presenter.presentMainActivity(false)
+            } else {
+                user.sendSignInLink(
+                    email,
+                    packageName,
+                    object : UserInput.AuthorizationCallback {
+                        override fun success() {
+                            localStorage.emailLinkAuthorization = email
+                            presenter.presentLoginButtonEnabled(true)
+                            presenter.presentSuccessEmailSent(email)
+                            launch(Dispatchers.IO) {
+                                internalAnalyticsV2.signInTry(email)
+                            }
+                        }
 
-                override fun failure(e: Exception) {
-                    presenter.presentLoginButtonEnabled(true)
-                }
-            },
-        )
+                        override fun failure(e: Exception) {
+                            presenter.presentLoginButtonEnabled(true)
+                        }
+                    }
+                )
+            }
+        }
     }
 
     override fun requestHallOfFame() {
@@ -254,7 +258,11 @@ class ProfileInteractor(
     override fun requestAchievement(item: AchievementItem) {
         if (item.state == AchievementState.COMPLETED) {
             presenter.presentAchievement(item, false)
-            mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(Source.HALL_OF_FAME, item.kind, item.level)
+            mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
+                Source.HALL_OF_FAME,
+                item.kind,
+                item.level
+            )
         }
     }
 
@@ -275,12 +283,14 @@ class ProfileInteractor(
     }
 
     override fun requestPaywall() {
-        val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType ?: PaywallType.NONE
-//        if (paywallType == PaywallType.NONE) return
-//        if (paywallType == PaywallType.WINBACK_OFFER) {
-//            presenter.presentWinbackOffer()
-//        } else {
+        val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
+        if (paywallType == null || paywallType == PaywallType.NONE) {
+            return
+        }
+        if (paywallType == PaywallType.WINBACK_OFFER) {
+            presenter.presentWinbackOffer()
+        } else {
             presenter.presentPaywall()
-//        }
+        }
     }
 }

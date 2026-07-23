@@ -6,11 +6,13 @@ enum class UserStreakState {
     MISSED;
 
     companion object {
-        fun parse(value: String): UserStreakState = when (value) {
-            "ACTIVE" -> ACTIVE
-            "MISSED" -> MISSED
-            "FUTURE" -> FUTURE
-            else -> FUTURE
+        fun parse(value: String): UserStreakState {
+            return when (value) {
+                "ACTIVE" -> ACTIVE
+                "FUTURE" -> FUTURE
+                "MISSED" -> MISSED
+                else -> FUTURE
+            }
         }
     }
 }

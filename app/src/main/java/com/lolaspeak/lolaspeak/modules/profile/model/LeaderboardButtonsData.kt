@@ -12,7 +12,7 @@ data class LeaderboardButtonsData(
     val avatar: String,
     val leagueName: String,
     val leagueImage: String,
-    val leagueBackground: String,
+    val leagueBackground: String
 ) {
     constructor() : this(
         assigned = false,
@@ -23,7 +23,7 @@ data class LeaderboardButtonsData(
         avatar = "",
         leagueName = "",
         leagueImage = "",
-        leagueBackground = "",
+        leagueBackground = ""
     )
 
     constructor(response: LeaderboardMyXpResponse) : this(
@@ -35,6 +35,6 @@ data class LeaderboardButtonsData(
         avatar = response.data?.avatar ?: "",
         leagueName = response.data?.league?.name ?: "",
         leagueImage = response.data?.league?.image ?: "",
-        leagueBackground = response.data?.league?.background ?: "",
+        leagueBackground = response.data?.league?.background ?: ""
     )
 }

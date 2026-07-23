@@ -10,17 +10,17 @@ import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem
 import com.lolaspeak.lolaspeak.modules.profile.adapters.HallOfFameCarouselAdapter
 
 class HallOfFameCarouselComponent(
-    private val recyclerView: RecyclerView,
+    private val recyclerView: RecyclerView
 ) {
     private val adapter = HallOfFameCarouselAdapter()
     private val scrollListener = CarouselScrollListener()
     private val snapHelper = LinearSnapHelper()
 
-    fun getOnItemClick(): ((AchievementItem) -> Unit)? = adapter.onItemClick
-
-    fun setOnItemClick(listener: (AchievementItem) -> Unit) {
-        adapter.onItemClick = listener
-    }
+    var onItemClick: ((AchievementItem) -> Unit)?
+        get() = adapter.onItemClick
+        set(value) {
+            adapter.onItemClick = value
+        }
 
     init {
         setupRecyclerView()
@@ -29,7 +29,10 @@ class HallOfFameCarouselComponent(
     private fun setupRecyclerView() {
         val context = recyclerView.context
         recyclerView.layoutManager = object : LinearLayoutManager(context, HORIZONTAL, false) {
-            override fun calculateExtraLayoutSpace(state: RecyclerView.State, extraLayoutSpace: IntArray) {
+            override fun calculateExtraLayoutSpace(
+                state: RecyclerView.State,
+                extraLayoutSpace: IntArray
+            ) {
                 super.calculateExtraLayoutSpace(state, extraLayoutSpace)
                 extraLayoutSpace[0] = extraLayoutSpace[0] / 3
                 extraLayoutSpace[1] = extraLayoutSpace[1] / 3
@@ -53,14 +56,17 @@ class HallOfFameCarouselComponent(
 
     fun setItems(items: List<AchievementItem>) {
         adapter.setItems(items)
-        if (items.isEmpty()) return
+        if (items.isEmpty()) {
+            return
+        }
         recyclerView.post {
             recyclerView.scrollToPosition(adapter.getCenterPosition() + 1)
             recyclerView.post {
                 val layoutManager = recyclerView.layoutManager
                 val snapView = snapHelper.findSnapView(layoutManager)
                 if (snapView != null && layoutManager != null) {
-                    snapHelper.calculateDistanceToFinalSnap(layoutManager, snapView)?.let { distance ->
+                    val distance = snapHelper.calculateDistanceToFinalSnap(layoutManager, snapView)
+                    if (distance != null) {
                         recyclerView.scrollBy(distance[0], distance[1])
                     }
                 }
@@ -73,7 +79,9 @@ class HallOfFameCarouselComponent(
         val layoutManager = recyclerView.layoutManager ?: return
         val snapView = snapHelper.findSnapView(layoutManager) ?: return
         val position = layoutManager.getPosition(snapView)
-        if (position == -1) return
+        if (position == -1) {
+            return
+        }
         smoothScrollToPosition(position + 1)
     }
 
@@ -81,7 +89,9 @@ class HallOfFameCarouselComponent(
         val layoutManager = recyclerView.layoutManager ?: return
         val snapView = snapHelper.findSnapView(layoutManager) ?: return
         val position = layoutManager.getPosition(snapView)
-        if (position <= 0) return
+        if (position == -1 || position <= 0) {
+            return
+        }
         smoothScrollToPosition(position - 1)
     }
 

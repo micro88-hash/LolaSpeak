@@ -14,13 +14,14 @@ import com.lolaspeak.lolaspeak.services.remoteconfig.RemoteConfigService
 import java.lang.ref.WeakReference
 
 object ProfileConfigurator {
+
     fun configure(activity: ProfileActivity) {
-        val profileRouter = ProfileRouter(WeakReference(activity))
-        val profilePresenter = ProfilePresenter(WeakReference(activity))
+        val router = ProfileRouter(WeakReference(activity))
+        val presenter = ProfilePresenter(WeakReference(activity))
         val application = activity.application as Application
         activity.configure(
             ProfileInteractor(
-                profilePresenter,
+                presenter,
                 application.localStorage,
                 RemoteConfigService(),
                 PaywallService(NetworkApi.INSTANCE.service),
@@ -28,9 +29,9 @@ object ProfileConfigurator {
                 LeaderboardNetworking(NetworkApi.INSTANCE.service),
                 getScrollToStreak(activity),
                 application.mixpanelAnalytics,
-                InternalAnalyticsV2(WeakReference(activity)),
+                InternalAnalyticsV2(WeakReference(activity))
             ),
-            profileRouter,
+            router
         )
     }
 

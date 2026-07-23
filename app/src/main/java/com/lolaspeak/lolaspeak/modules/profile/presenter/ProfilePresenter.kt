@@ -8,7 +8,7 @@ import com.lolaspeak.lolaspeak.networking.model.streak.StreakProgress
 import java.lang.ref.WeakReference
 
 class ProfilePresenter(
-    private val activity: WeakReference<ProfileActivityInput>,
+    private val activity: WeakReference<ProfileActivityInput>
 ) : ProfilePresenterInput {
 
     override fun presentLoaderState(visible: Boolean) {
@@ -23,8 +23,20 @@ class ProfilePresenter(
         activity.get()?.displayLoginButtons(isAnonymousUser)
     }
 
-    override fun presentUserStreak(streaksCount: Int, freezeCount: Int, streaks: List<StreakData>, challengeStreaksDays: List<Int>, challengeStreaksProgress: Int) {
-        activity.get()?.displayUserStreak(streaksCount, freezeCount, streaks, challengeStreaksDays, challengeStreaksProgress)
+    override fun presentUserStreak(
+        streaksCount: Int,
+        freezeCount: Int,
+        streaks: List<StreakData>,
+        challengeStreaksDays: List<Int>,
+        challengeStreaksProgress: Int
+    ) {
+        activity.get()?.displayUserStreak(
+            streaksCount,
+            freezeCount,
+            streaks,
+            challengeStreaksDays,
+            challengeStreaksProgress
+        )
     }
 
     override fun presentActivityTime(time: Int) {
@@ -130,5 +142,4 @@ class ProfilePresenter(
     override fun presentWinbackOffer() {
         activity.get()?.displayWinbackOffer()
     }
-
 }

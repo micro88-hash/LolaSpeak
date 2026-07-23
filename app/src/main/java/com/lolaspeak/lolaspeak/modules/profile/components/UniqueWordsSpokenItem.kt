@@ -10,20 +10,24 @@ import com.lolaspeak.lolaspeak.databinding.UniqueWordsSpokenItemBinding
 class UniqueWordsSpokenItem @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
+    defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr) {
 
     private val binding: UniqueWordsSpokenItemBinding =
         UniqueWordsSpokenItemBinding.inflate(LayoutInflater.from(context), this, true)
 
     init {
-        context.obtainStyledAttributes(attrs, R.styleable.UniqueWordsSpokenItem, defStyleAttr, 0).apply {
-            binding.itemLabel.text = getString(R.styleable.UniqueWordsSpokenItem_itemLabel)
-            binding.itemProgress.setGradientDrawable(
-                getResourceId(R.styleable.UniqueWordsSpokenItem_itemProgressDrawable, 0),
-            )
-            recycle()
-        }
+        val typedArray = context.obtainStyledAttributes(
+            attrs,
+            R.styleable.UniqueWordsSpokenItem,
+            defStyleAttr,
+            0
+        )
+        binding.itemLabel.text = typedArray.getString(R.styleable.UniqueWordsSpokenItem_itemLabel)
+        binding.itemProgress.setGradientDrawable(
+            typedArray.getResourceId(R.styleable.UniqueWordsSpokenItem_itemProgressDrawable, 0)
+        )
+        typedArray.recycle()
     }
 
     fun setData(value: Int, total: Int) {

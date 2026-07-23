@@ -3,7 +3,6 @@ package com.lolaspeak.lolaspeak.modules.profile.activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
-import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -49,13 +48,10 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
         interactor.initialize()
     }
 
-    fun configure(interactor: ProfileInteractorInput, router: ProfileRouterInput) {
-        this.interactor = interactor
-        this.router = router
-    }
-
     private fun configureView() {
-        binding.closeButton.setOnClickListener { interactor.requestClose() }
+        binding.closeButton.setOnClickListener {
+            interactor.requestClose()
+        }
         binding.settingsButton.setOnClickListener {
             it.performHapticFeedback()
             interactor.openSettings()
@@ -63,11 +59,15 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
         binding.loginButton.root.background = BackgroundFactory.secondaryButton(this)
         binding.loginButton.textEdit.background = BackgroundFactory.textInput(this, 12f, 1f)
         binding.loginButton.textEdit.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId != EditorInfo.IME_ACTION_DONE) return@setOnEditorActionListener false
+            if (actionId != EditorInfo.IME_ACTION_DONE) {
+                return@setOnEditorActionListener false
+            }
             submitEmail()
             true
         }
-        binding.loginButton.arrowIcon.setOnClickListener { submitEmail() }
+        binding.loginButton.arrowIcon.setOnClickListener {
+            submitEmail()
+        }
         binding.leaderboardUserDataContainer.userAvatarView.background =
             BackgroundFactory.secondaryButton(this, 16f, 1f)
         binding.leaderboardUserDataContainer.editUserDataView.background =
@@ -90,13 +90,14 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
             binding.usersStreak.performHapticFeedback()
             interactor.requestChangeIcon()
         }
-        binding.hallOfFameContainer.root.background =
-            BackgroundFactory.cardViewNormal(this)
+        binding.hallOfFameContainer.root.background = BackgroundFactory.cardViewNormal(this)
         binding.hallOfFameContainer.allButton.background =
             BackgroundFactory.secondaryButton(this, 16f, 1f)
-        binding.hallOfFameContainer.allButton.setOnClickListener { interactor.requestHallOfFame() }
+        binding.hallOfFameContainer.allButton.setOnClickListener {
+            interactor.requestHallOfFame()
+        }
         hallOfFameCarousel = HallOfFameCarouselComponent(binding.hallOfFameContainer.itemsRecyclerView)
-        hallOfFameCarousel.setOnItemClick { item ->
+        hallOfFameCarousel.onItemClick = { item ->
             binding.hallOfFameContainer.itemsRecyclerView.performHapticFeedback()
             interactor.requestAchievement(item)
         }
@@ -140,21 +141,15 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
         }
         supportFragmentManager.setFragmentResultListener(
             AppIconSelectorFragment.APP_ICON_SELECTOR_REQUEST_KEY,
-            this,
+            this
         ) { _, _ ->
             interactor.requestCurrentIconUpdate()
         }
     }
 
-    private fun submitEmail() {
-        binding.loginButton.textEdit.performHapticFeedback()
-        binding.loginButton.textEdit.hideKeyboard()
-        interactor.requestAuthorization(binding.loginButton.textEdit.text.toString(), packageName)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        interactor.onResume()
+    fun configure(interactor: ProfileInteractorInput, router: ProfileRouterInput) {
+        this.interactor = interactor
+        this.router = router
     }
 
     override fun displayLoaderState(visible: Boolean) {
@@ -174,14 +169,14 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
         freezeCount: Int,
         streaks: List<StreakData>,
         challengeStreaksDays: List<Int>,
-        challengeStreaksProgress: Int,
+        challengeStreaksProgress: Int
     ) {
         binding.usersStreak.setData(
             streaksCount,
             freezeCount,
             streaks,
             challengeStreaksDays,
-            challengeStreaksProgress,
+            challengeStreaksProgress
         )
     }
 
@@ -203,9 +198,9 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
 
     override fun displayScrollToStreak() {
         binding.contentScrollView.doOnLayout {
-            val top = UIHelper.getRelativeTop(binding.usersStreak, binding.contentScrollView) -
+            val relativeTop = UIHelper.getRelativeTop(binding.usersStreak, binding.contentScrollView) -
                 UIHelper.dip2px(this, 16f)
-            binding.contentScrollView.smoothScrollTo(0, top)
+            binding.contentScrollView.smoothScrollTo(0, relativeTop)
         }
     }
 
@@ -259,17 +254,20 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
             if (leaderboardButtonsData.xp == 0) {
                 container.leaguePlace.text = "--"
                 container.leaguePlace.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                    0, 0, R.drawable.ic_green_dot_8, 0,
+                    0,
+                    0,
+                    R.drawable.ic_green_dot_8,
+                    0
                 )
-            } else {
-                container.leaguePlace.text = leaderboardButtonsData.position.toString()
-                val dotRes = when (leaderboardButtonsData.zone) {
-                    LeaderboardZone.PROMOTION -> R.drawable.ic_green_dot_8
-                    LeaderboardZone.MIDDLE -> R.drawable.ic_grey_dot_8
-                    LeaderboardZone.DEMOTION -> R.drawable.ic_red_dot_8
-                }
-                container.leaguePlace.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, dotRes, 0)
+                return
             }
+            container.leaguePlace.text = leaderboardButtonsData.position.toString()
+            val dotRes = when (leaderboardButtonsData.zone) {
+                LeaderboardZone.PROMOTION -> R.drawable.ic_green_dot_8
+                LeaderboardZone.MIDDLE -> R.drawable.ic_grey_dot_8
+                LeaderboardZone.DEMOTION -> R.drawable.ic_red_dot_8
+            }
+            container.leaguePlace.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, dotRes, 0)
             return
         }
         binding.leaderboardUserDataContainer.root.visibility = View.GONE
@@ -288,10 +286,19 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
         router.openLeaderboardUserEdit(avatar, username)
     }
 
+    private fun submitEmail() {
+        binding.loginButton.textEdit.performHapticFeedback()
+        binding.loginButton.textEdit.hideKeyboard()
+        interactor.requestAuthorization(
+            binding.loginButton.textEdit.text.toString(),
+            packageName
+        )
+    }
+
     override fun displayLoginButtonEnabled(enabled: Boolean) {
         binding.loginButton.arrowIcon.isEnabled = enabled
         binding.loginButton.arrowIcon.isClickable = enabled
-        binding.loginButton.arrowIcon.alpha = if (enabled) 1f else 0.5f
+        binding.loginButton.arrowIcon.alpha = if (enabled) 1.0f else 0.5f
     }
 
     override fun displayMainActivity(fromLogout: Boolean) {
@@ -299,35 +306,44 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
     }
 
     override fun displaySuccessEmailSent(email: String) {
-        val dialogBinding = SuccessSentEmailDialogBinding.inflate(LayoutInflater.from(this), null, false)
+        val builder = AlertDialog.Builder(this, R.style.FullscreenDialogBlack)
+        val dialogBinding = SuccessSentEmailDialogBinding.inflate(
+            LayoutInflater.from(this),
+            null,
+            false
+        )
         dialogBinding.root.minimumWidth = getFullScreenSize().width
         dialogBinding.root.minimumHeight = getFullScreenSize().height
         dialogBinding.root.setPadding(
             dialogBinding.root.paddingLeft,
             getSystemInsets().top,
             dialogBinding.root.paddingRight,
-            getSystemInsets().bottom,
+            getSystemInsets().bottom
         )
         dialogBinding.openEmail.background = BackgroundFactory.primaryButton(this)
         dialogBinding.openEmail.setOnClickListener {
             try {
-                startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_EMAIL))
+                val intent = Intent(Intent.ACTION_MAIN)
+                intent.addCategory(Intent.CATEGORY_APP_EMAIL)
+                startActivity(intent)
             } catch (_: ActivityNotFoundException) {
                 Toast.makeText(this, "There is no email client installed.", Toast.LENGTH_SHORT).show()
             }
         }
-        val dialog = AlertDialog.Builder(this, R.style.FullscreenDialogBlack)
-            .setView(dialogBinding.root)
-            .create()
-        dialog.window?.let { window ->
+        builder.setView(dialogBinding.root)
+        val alertDialog = builder.create()
+        if (alertDialog.window != null) {
+            val window = alertDialog.window!!
             WindowCompat.enableEdgeToEdge(window)
-            val controller = WindowCompat.getInsetsController(window, window.decorView)
-            controller.isAppearanceLightStatusBars = false
-            controller.isAppearanceLightNavigationBars = false
+            val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+            insetsController.isAppearanceLightStatusBars = false
+            insetsController.isAppearanceLightNavigationBars = false
             window.isNavigationBarContrastEnforced = false
         }
-        dialog.show()
-        dialogBinding.closeDialog.setOnClickListener { dialog.dismiss() }
+        alertDialog.show()
+        dialogBinding.closeDialog.setOnClickListener {
+            alertDialog.dismiss()
+        }
         dialogBinding.emailLabel.text = email
     }
 
@@ -356,7 +372,7 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
     }
 
     override fun displayYourSubscription(subscribed: Boolean) {
-        binding.subscriptionContainer.visibility = View.VISIBLE
+        binding.subscriptionContainer.visibility = if (!subscribed) View.VISIBLE else View.GONE
     }
 
     override fun displayPaywall() {
@@ -365,6 +381,11 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
 
     override fun displayWinbackOffer() {
         router.openWinbackOffer()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        interactor.onResume()
     }
 
     companion object {
