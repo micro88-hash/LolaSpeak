@@ -9,8 +9,6 @@ class LanguagesDescriptionAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder
 
     private var descriptionText: String = ""
 
-    override fun getItemCount(): Int = 1
-
     fun setDescription(value: String) {
         descriptionText = value
         notifyItemChanged(0)
@@ -20,7 +18,7 @@ class LanguagesDescriptionAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder
         val binding = LanguagesDescriptionViewBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return ViewHolder(binding)
     }
@@ -29,8 +27,10 @@ class LanguagesDescriptionAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder
         (holder as ViewHolder).bind()
     }
 
+    override fun getItemCount(): Int = 1
+
     private inner class ViewHolder(
-        private val binding: LanguagesDescriptionViewBinding,
+        private val binding: LanguagesDescriptionViewBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind() {

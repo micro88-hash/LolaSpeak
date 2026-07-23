@@ -69,7 +69,7 @@ class ChangeLanguageActivity : LocalizedActivity(), ChangeLanguageActivityInput 
 
     override fun displayInterfaceLanguage(languageCode: String, languageName: String) {
         binding.interfaceLanguageIcon.setImageResource(
-            UserLanguageHelper.INSTANCE.getIconResource(languageCode)
+            UserLanguageHelper.getIconResource(languageCode)
         )
         binding.interfaceLanguageName.text = languageName
     }
@@ -77,7 +77,7 @@ class ChangeLanguageActivity : LocalizedActivity(), ChangeLanguageActivityInput 
     override fun displayNativeLanguage(languageCode: String, languageName: String) {
         if (languageCode.isNotEmpty() && languageName.isNotEmpty()) {
             binding.nativeLanguageIcon.setImageResource(
-                UserLanguageHelper.INSTANCE.getIconResource(languageCode)
+                UserLanguageHelper.getIconResource(languageCode)
             )
             binding.nativeLanguageName.text = languageName
             binding.nativeLanguageDelete.visibility = View.VISIBLE

@@ -5,23 +5,22 @@ import com.lolaspeak.lolaspeak.modules.main.activity.MainActivity
 import java.lang.ref.WeakReference
 
 class LanguagesRouter(
-    private val activity: WeakReference<LanguagesActivity>,
+    private val activity: WeakReference<LanguagesActivity>
 ) : LanguagesRouterInput {
 
     override fun openMainActivity(isFirstStart: Boolean) {
-        activity.get()?.let { languagesActivity ->
-            if (!isFirstStart) {
-                languagesActivity.finishAffinity()
+        val languagesActivity = activity.get() ?: return
+        if (!isFirstStart) {
+            languagesActivity.finishAffinity()
+        }
+        try {
+            val packageManager = languagesActivity.packageManager
+            val launchIntent = packageManager?.getLaunchIntentForPackage(languagesActivity.packageName)
+            if (launchIntent != null) {
+                launchIntent.putExtra(MainActivity.OPENED_FROM_ONBOARDING_LANGUAGES_EXTRA, isFirstStart)
+                languagesActivity.startActivity(launchIntent)
             }
-            try {
-                val launchIntent = languagesActivity.packageManager
-                    ?.getLaunchIntentForPackage(languagesActivity.packageName)
-                if (launchIntent != null) {
-                    launchIntent.putExtra(MainActivity.OPENED_FROM_ONBOARDING_LANGUAGES_EXTRA, isFirstStart)
-                    languagesActivity.startActivity(launchIntent)
-                }
-            } catch (_: Exception) {
-            }
+        } catch (_: Exception) {
         }
     }
 

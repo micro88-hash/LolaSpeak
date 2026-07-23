@@ -5,10 +5,9 @@ import com.lolaspeak.lolaspeak.networking.model.languages.SelectedLanguagesRespo
 import com.lolaspeak.lolaspeak.networking.model.languages.SupportedLanguagesResponse
 
 interface LanguagesNetworkingInput {
-
-    suspend fun deleteSecondLanguage(): OkResponse?
-    suspend fun getSelectedLanguages(): SelectedLanguagesResponse?
     suspend fun getSupportedLanguages(): SupportedLanguagesResponse?
+    suspend fun getSelectedLanguages(): SelectedLanguagesResponse?
     suspend fun saveLanguage(currentLanguageId: Int, isFirstStart: Boolean)
     suspend fun saveSecondLanguage(currentLanguageId: Int)
+    suspend fun deleteSecondLanguage(): OkResponse?
 }

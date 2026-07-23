@@ -80,7 +80,7 @@ class FirstLaunchSummaryViewHolder(
         binding.englishLevelItem.itemLabel.setText(englishLevel.titleResource)
         binding.practiceGoalItem.itemIcon.setImageResource(practiceGoal.iconResource)
         binding.practiceGoalItem.itemLabel.text = practiceGoal.getTitle(context)
-        binding.languageItemIcon.setImageResource(UserLanguageHelper.INSTANCE.getIconResource(currentLanguage))
+        binding.languageItemIcon.setImageResource(UserLanguageHelper.getIconResource(currentLanguage))
         val languageDescription = context.getString(
             R.string.onboarding_summary_language_description,
             currentLanguageName,

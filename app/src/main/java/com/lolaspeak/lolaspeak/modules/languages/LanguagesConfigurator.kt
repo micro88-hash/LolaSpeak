@@ -26,15 +26,17 @@ object LanguagesConfigurator {
                 application.mixpanelAnalytics,
                 application.localStorage,
                 getScreenType(activity),
-                getShowSkip(activity),
+                getShowSkip(activity)
             ),
-            languagesRouter,
+            languagesRouter
         )
     }
 
-    private fun getScreenType(activity: LanguagesActivity): LanguagesScreenType =
-        activity.intent.getSerializableExtra(LanguagesActivity.SCREEN_TYPE_EXTRA) as LanguagesScreenType
+    private fun getScreenType(activity: LanguagesActivity): LanguagesScreenType {
+        return activity.intent.getSerializableExtra(LanguagesActivity.SCREEN_TYPE_EXTRA) as LanguagesScreenType
+    }
 
-    private fun getShowSkip(activity: LanguagesActivity): Boolean =
-        activity.intent.getBooleanExtra(LanguagesActivity.SHOW_SKIP_EXTRA, false)
+    private fun getShowSkip(activity: LanguagesActivity): Boolean {
+        return activity.intent.getBooleanExtra(LanguagesActivity.SHOW_SKIP_EXTRA, false)
+    }
 }
