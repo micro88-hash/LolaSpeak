@@ -13,8 +13,6 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.media3.exoplayer.ExoPlayer
-import com.google.android.gms.common.ConnectionResult
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.components.RewardProgress
@@ -76,36 +74,46 @@ class RewardActivity : LocalizedActivity(), RewardActivityInput {
         fillingProgressAudioPlayer = MediaPlayer.create(this, R.raw.filling_progress)
         fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)
 
-        binding.apply {
-            closeButton.setOnClickListener { interactor.requestToCloseActivity() }
-            tryAgain.setOnClickListener { interactor.requestToRepeat() }
+        binding.closeButton.setOnClickListener { interactor.requestToCloseActivity() }
+        binding.tryAgain.setOnClickListener { interactor.requestToRepeat() }
 
-            correctWordsScreen.apply {
-                negativeVideoView.setVideoURI(
-                    Uri.parse("android.resource://$packageName/${R.raw.smoke_black}")
-                )
-                videoView.setVideoURI(
-                    Uri.parse("android.resource://$packageName/${R.raw.explosion_with_audio}")
-                )
-                oscarProgress.post { calculateVideoBackgroundPosition() }
-                correctWordsContinueArrow.setOnClickListener { interactor.requestSmoothnessIntonationScreen() }
-            }
+        binding.correctWordsScreen.negativeVideoView.setVideoURI(
+            Uri.parse("android.resource://$packageName/${R.raw.smoke_black}")
+        )
+        binding.correctWordsScreen.videoView.setVideoURI(
+            Uri.parse("android.resource://$packageName/${R.raw.explosion_with_audio}")
+        )
+        binding.correctWordsScreen.oscarProgress.post { calculateVideoBackgroundPosition() }
+        binding.correctWordsScreen.correctWordsContinueArrow.setOnClickListener {
+            interactor.requestSmoothnessIntonationScreen()
+        }
 
-            smoothnessIntonationScreen.apply {
-                smoothnessIntonationContinueButton.setOnClickListener { interactor.requestPronunciationScoreScreen() }
-                choppyButton.setOnClickListener { onAudioButtonClick(it, SmoothnessIntonationAudio.CHOPPY) }
-                fluentButton.setOnClickListener { onAudioButtonClick(it, SmoothnessIntonationAudio.FLUENT) }
-                monotoneButton.setOnClickListener { onAudioButtonClick(it, SmoothnessIntonationAudio.MONOTONE) }
-                expressiveButton.setOnClickListener { onAudioButtonClick(it, SmoothnessIntonationAudio.EXPRESSIVE) }
-            }
+        binding.smoothnessIntonationScreen.smoothnessIntonationContinueButton.setOnClickListener {
+            interactor.requestPronunciationScoreScreen()
+        }
+        binding.smoothnessIntonationScreen.choppyButton.setOnClickListener {
+            onAudioButtonClick(it, SmoothnessIntonationAudio.CHOPPY)
+        }
+        binding.smoothnessIntonationScreen.fluentButton.setOnClickListener {
+            onAudioButtonClick(it, SmoothnessIntonationAudio.FLUENT)
+        }
+        binding.smoothnessIntonationScreen.monotoneButton.setOnClickListener {
+            onAudioButtonClick(it, SmoothnessIntonationAudio.MONOTONE)
+        }
+        binding.smoothnessIntonationScreen.expressiveButton.setOnClickListener {
+            onAudioButtonClick(it, SmoothnessIntonationAudio.EXPRESSIVE)
+        }
 
-            pronunciationScoreScreen.apply {
-                skipPronunciationTextView.setOnClickListener { interactor.requestToSkipPronunciation() }
-                improvePronunciationButton.background =
-                    BackgroundFactory.primaryButton(this@RewardActivity, 24f, 1f)
-                improvePronunciationButton.setOnClickListener { interactor.openPronunciation() }
-                pronunciationScoreContinueButton.setOnClickListener { interactor.requestToCloseActivity() }
-            }
+        binding.pronunciationScoreScreen.skipPronunciationTextView.setOnClickListener {
+            interactor.requestToSkipPronunciation()
+        }
+        binding.pronunciationScoreScreen.improvePronunciationButton.background =
+            BackgroundFactory.primaryButton(this, 24f, 1f)
+        binding.pronunciationScoreScreen.improvePronunciationButton.setOnClickListener {
+            interactor.openPronunciation()
+        }
+        binding.pronunciationScoreScreen.pronunciationScoreContinueButton.setOnClickListener {
+            interactor.requestToCloseActivity()
         }
     }
 
@@ -118,106 +126,98 @@ class RewardActivity : LocalizedActivity(), RewardActivityInput {
     }
 
     private fun animateTexts() {
-        binding.correctWordsScreen.apply {
-            description.visibility = View.VISIBLE
-            ObjectAnimator.ofFloat(description, View.ALPHA, 0f, 1f).setDuration(1500L).start()
-            ObjectAnimator.ofFloat(description, View.TRANSLATION_Y, 100f, 0f).setDuration(1500L).start()
-        }
+        val description = binding.correctWordsScreen.description
+        description.visibility = View.VISIBLE
+        ObjectAnimator.ofFloat(description, View.ALPHA, 0f, 1f).setDuration(1500L).start()
+        ObjectAnimator.ofFloat(description, View.TRANSLATION_Y, 100f, 0f).setDuration(1500L).start()
     }
 
     private fun setOscarProgress(percent: Int, withAnimation: Boolean) {
-        binding.correctWordsScreen.apply {
-            if (withAnimation) {
-                oscarProgress.setProgress(percent, ConnectionResult.DRIVE_EXTERNAL_STORAGE_REQUIRED)
-                reflectionProgressComponent.setProgress(percent, ConnectionResult.DRIVE_EXTERNAL_STORAGE_REQUIRED)
-            } else {
-                oscarProgress.setProgress(percent)
-                reflectionProgressComponent.setProgress(percent)
-            }
+        val correctWordsScreen = binding.correctWordsScreen
+        if (withAnimation) {
+            correctWordsScreen.oscarProgress.setProgress(percent, 1500)
+            correctWordsScreen.reflectionProgressComponent.setProgress(percent, 1500)
+        } else {
+            correctWordsScreen.oscarProgress.setProgress(percent)
+            correctWordsScreen.reflectionProgressComponent.setProgress(percent)
         }
     }
 
     private fun calculateVideoBackgroundPosition() {
-        binding.correctWordsScreen.apply {
-            val layoutParams = negativeVideoView.layoutParams
-            val oscarLayoutParams = oscarProgress.layoutParams
-            val marginStart = if (oscarLayoutParams is ViewGroup.MarginLayoutParams) {
-                oscarLayoutParams.marginStart
-            } else {
-                0
-            }
-            val width = windowWidth - (oscarProgress.width / 2 - marginStart)
-            layoutParams.width = width * 2
-            layoutParams.height = width * 20 / 12
-            negativeVideoView.layoutParams = layoutParams
+        val correctWordsScreen = binding.correctWordsScreen
+        val layoutParams = correctWordsScreen.negativeVideoView.layoutParams
+        val oscarLayoutParams = correctWordsScreen.oscarProgress.layoutParams
+        val marginStart = if (oscarLayoutParams is ViewGroup.MarginLayoutParams) {
+            oscarLayoutParams.marginStart
+        } else {
+            0
         }
+        val width = windowWidth - (correctWordsScreen.oscarProgress.width / 2 - marginStart)
+        layoutParams.width = width * 2
+        layoutParams.height = width * 20 / 12
+        correctWordsScreen.negativeVideoView.layoutParams = layoutParams
     }
 
     override fun displayQuality(quality: Int, isOscarMode: Boolean) {
-        binding.correctWordsScreen.apply {
-            progressBar.setListener(progressAnimationListener)
-            progressBar.duration = 2100
-            progressBar.setProgress(quality)
-            if (isOscarMode) {
-                oscarProgressAudioPlayer?.start()
-            } else {
-                fillingProgressAudioPlayer?.start()
-            }
-            if (isOscarMode && quality < 80) {
-                titleLabel.setTextAppearance(R.style.heading01)
-            }
+        val correctWordsScreen = binding.correctWordsScreen
+        correctWordsScreen.progressBar.setListener(progressAnimationListener)
+        correctWordsScreen.progressBar.duration = 2100
+        correctWordsScreen.progressBar.setProgress(quality)
+        if (isOscarMode) {
+            oscarProgressAudioPlayer?.start()
+        } else {
+            fillingProgressAudioPlayer?.start()
+        }
+        if (isOscarMode && quality < 80) {
+            correctWordsScreen.titleLabel.setTextAppearance(R.style.heading01)
         }
     }
 
     override fun displayPronunciationScore(score: Int) {
-        fillingProgressAudioPlayer = MediaPlayer.create(this, R.raw.filling_progress).also { it.start() }
-        binding.pronunciationScoreScreen.apply {
-            pronunciationScore.setListener(pronunciationProgressAnimationListener)
-            pronunciationScore.duration = 2100
-            pronunciationScore.setProgress(score)
-        }
+        fillingProgressAudioPlayer = MediaPlayer.create(this, R.raw.filling_progress)
+        fillingProgressAudioPlayer!!.start()
+        val pronunciationScoreScreen = binding.pronunciationScoreScreen
+        pronunciationScoreScreen.pronunciationScore.setListener(pronunciationProgressAnimationListener)
+        pronunciationScoreScreen.pronunciationScore.duration = 2100
+        pronunciationScoreScreen.pronunciationScore.setProgress(score)
     }
 
     override fun displayNewPronunciationScore(newScore: Int) {
-        binding.pronunciationScoreScreen.apply {
-            val abs = kotlin.math.abs(pronunciationScore.get_progress() - newScore)
-            val max = Integer.max((2000 * (abs / 100)), 1000)
-            if (abs > 0) {
-                fillingProgressAudioPlayer = MediaPlayer.create(this@RewardActivity, R.raw.filling_progress).also {
-                    it.start()
-                }
-                pronunciationScore.duration = max
-                pronunciationScore.setProgress(newScore)
-            }
+        val pronunciationScoreScreen = binding.pronunciationScoreScreen
+        val abs = Math.abs(pronunciationScoreScreen.pronunciationScore.getProgress() - newScore)
+        val duration = Integer.max((2000f * (abs.toFloat() / 100f)).toInt(), 1000)
+        if (abs > 0) {
+            fillingProgressAudioPlayer = MediaPlayer.create(this, R.raw.filling_progress)
+            fillingProgressAudioPlayer!!.start()
+            pronunciationScoreScreen.pronunciationScore.duration = duration
+            pronunciationScoreScreen.pronunciationScore.setProgress(newScore)
         }
     }
 
     override fun displayModuleAsPracticeReward() {
-        binding.correctWordsScreen.apply {
-            root.setBackgroundResource(R.drawable.background_radial_gradient_bottom_right_black)
-            val layoutParams = progressBar.layoutParams as? ConstraintLayout.LayoutParams
-                ?: throw NullPointerException(
-                    "null cannot be cast to non-null type androidx.constraintlayout.widget.ConstraintLayout.LayoutParams"
-                )
-            layoutParams.topMargin = 0
-            layoutParams.bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID
-            videoView.layoutParams = layoutParams
-            progressBar.layoutParams = layoutParams
-            oscarProgress.visibility = View.GONE
-            reflectionProgressComponent.visibility = View.GONE
-            description.visibility = View.GONE
-        }
+        val correctWordsScreen = binding.correctWordsScreen
+        correctWordsScreen.root.setBackgroundResource(R.drawable.background_radial_gradient_bottom_right_black)
+        val layoutParams = correctWordsScreen.progressBar.layoutParams as? ConstraintLayout.LayoutParams
+            ?: throw NullPointerException(
+                "null cannot be cast to non-null type androidx.constraintlayout.widget.ConstraintLayout.LayoutParams"
+            )
+        layoutParams.topMargin = 0
+        layoutParams.bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID
+        correctWordsScreen.videoView.layoutParams = layoutParams
+        correctWordsScreen.progressBar.layoutParams = layoutParams
+        correctWordsScreen.oscarProgress.visibility = View.GONE
+        correctWordsScreen.reflectionProgressComponent.visibility = View.GONE
+        correctWordsScreen.description.visibility = View.GONE
     }
 
     override fun displayTitle(title: String) {
-        binding.correctWordsScreen.titleLabel.apply {
-            text = title
-            visibility = View.VISIBLE
-            ObjectAnimator.ofFloat(this, View.SCALE_X, 0.5f, 1f).setDuration(1000L).start()
-            ObjectAnimator.ofFloat(this, View.SCALE_Y, 0.5f, 1f).setDuration(1000L).start()
-            ObjectAnimator.ofFloat(this, View.ALPHA, 0f, 1f).setDuration(1000L).start()
-            ObjectAnimator.ofFloat(this, View.TRANSLATION_Y, 100f, 0f).setDuration(1000L).start()
-        }
+        val titleLabel = binding.correctWordsScreen.titleLabel
+        titleLabel.text = title
+        titleLabel.visibility = View.VISIBLE
+        ObjectAnimator.ofFloat(titleLabel, View.SCALE_X, 0.5f, 1f).setDuration(1000L).start()
+        ObjectAnimator.ofFloat(titleLabel, View.SCALE_Y, 0.5f, 1f).setDuration(1000L).start()
+        ObjectAnimator.ofFloat(titleLabel, View.ALPHA, 0f, 1f).setDuration(1000L).start()
+        ObjectAnimator.ofFloat(titleLabel, View.TRANSLATION_Y, 100f, 0f).setDuration(1000L).start()
     }
 
     override fun displayOscarProgress(progress: Int, withAnimation: Boolean) {
@@ -225,43 +225,45 @@ class RewardActivity : LocalizedActivity(), RewardActivityInput {
     }
 
     override fun animateNegativeScript(spannable: Spannable) {
-        binding.correctWordsScreen.apply {
-            description.setText(spannable, TextView.BufferType.SPANNABLE)
-            negativeVideoView.visibility = View.VISIBLE
-            videoView.visibility = View.GONE
-            negativeVideoView.start()
-            Handler(Looper.getMainLooper()).postDelayed({
-                oscarProgress.visibility = View.INVISIBLE
-                reflectionProgressComponent.visibility = View.INVISIBLE
-            }, 200L)
-            Handler(Looper.getMainLooper()).postDelayed({
-                ObjectAnimator.ofFloat(oscarProgress, View.ALPHA, 0f, 1f).setDuration(1000L).start()
-                ObjectAnimator.ofFloat(reflectionProgressComponent, View.ALPHA, 0f, 1f).setDuration(1000L).start()
-                oscarProgress.visibility = View.VISIBLE
-                reflectionProgressComponent.visibility = View.VISIBLE
-            }, ExoPlayer.DEFAULT_DETACH_SURFACE_TIMEOUT_MS)
-        }
+        val correctWordsScreen = binding.correctWordsScreen
+        correctWordsScreen.description.setText(spannable, TextView.BufferType.SPANNABLE)
+        correctWordsScreen.negativeVideoView.visibility = View.VISIBLE
+        correctWordsScreen.videoView.visibility = View.GONE
+        correctWordsScreen.negativeVideoView.start()
+        Handler(Looper.getMainLooper()).postDelayed({
+            correctWordsScreen.oscarProgress.visibility = View.INVISIBLE
+            correctWordsScreen.reflectionProgressComponent.visibility = View.INVISIBLE
+        }, 200L)
+        Handler(Looper.getMainLooper()).postDelayed({
+            ObjectAnimator.ofFloat(correctWordsScreen.oscarProgress, View.ALPHA, 0f, 1f)
+                .setDuration(1000L)
+                .start()
+            ObjectAnimator.ofFloat(correctWordsScreen.reflectionProgressComponent, View.ALPHA, 0f, 1f)
+                .setDuration(1000L)
+                .start()
+            correctWordsScreen.oscarProgress.visibility = View.VISIBLE
+            correctWordsScreen.reflectionProgressComponent.visibility = View.VISIBLE
+        }, 2000L)
         animateTexts()
     }
 
     override fun animatePositiveScript(
         spannable: Spannable,
         animationPositionX: Double,
-        animationPositionY: Double,
+        animationPositionY: Double
     ) {
-        binding.correctWordsScreen.apply {
-            description.setText(spannable, TextView.BufferType.SPANNABLE)
-            val marginLayoutParams = videoView.layoutParams as ViewGroup.MarginLayoutParams
-            marginLayoutParams.setMargins(
-                (progressBar.x - videoView.width / 2 + animationPositionX).toInt(),
-                (progressBar.y - videoView.height / 2 + animationPositionY).toInt(),
-                0,
-                0,
-            )
-            videoView.layoutParams = marginLayoutParams
-            videoView.visibility = View.VISIBLE
-            videoView.start()
-        }
+        val correctWordsScreen = binding.correctWordsScreen
+        correctWordsScreen.description.setText(spannable, TextView.BufferType.SPANNABLE)
+        val marginLayoutParams = correctWordsScreen.videoView.layoutParams as ViewGroup.MarginLayoutParams
+        marginLayoutParams.setMargins(
+            (correctWordsScreen.progressBar.x - correctWordsScreen.videoView.width / 2 + animationPositionX).toInt(),
+            (correctWordsScreen.progressBar.y - correctWordsScreen.videoView.height / 2 + animationPositionY).toInt(),
+            0,
+            0
+        )
+        correctWordsScreen.videoView.layoutParams = marginLayoutParams
+        correctWordsScreen.videoView.visibility = View.VISIBLE
+        correctWordsScreen.videoView.start()
         animateTexts()
     }
 
@@ -274,39 +276,39 @@ class RewardActivity : LocalizedActivity(), RewardActivityInput {
     }
 
     override fun displayCongratulationVideo() {
-        binding.correctWordsScreen.apply {
-            progressBar.visibility = View.GONE
-            videoView.visibility = View.GONE
-            negativeVideoView.visibility = View.GONE
-            oscarProgress.visibility = View.GONE
-            reflectionProgressComponent.visibility = View.GONE
-            description.visibility = View.GONE
-            congratulationVideoView.visibility = View.VISIBLE
-            congratulationVideoView.setOnPreparedListener { mediaPlayer ->
-                val videoWidth =
-                    (mediaPlayer.videoWidth.toFloat() / mediaPlayer.videoHeight) /
-                        (congratulationVideoView.width.toFloat() / congratulationVideoView.height)
-                if (videoWidth >= 1.0f) {
-                    congratulationVideoView.scaleX = videoWidth
-                } else {
-                    congratulationVideoView.scaleY = 1.0f / videoWidth
-                }
-                mediaPlayer.start()
+        val correctWordsScreen = binding.correctWordsScreen
+        correctWordsScreen.progressBar.visibility = View.GONE
+        correctWordsScreen.videoView.visibility = View.GONE
+        correctWordsScreen.negativeVideoView.visibility = View.GONE
+        correctWordsScreen.oscarProgress.visibility = View.GONE
+        correctWordsScreen.reflectionProgressComponent.visibility = View.GONE
+        correctWordsScreen.description.visibility = View.GONE
+        correctWordsScreen.congratulationVideoView.visibility = View.VISIBLE
+        correctWordsScreen.congratulationVideoView.setOnPreparedListener { mediaPlayer ->
+            val videoWidth =
+                (mediaPlayer.videoWidth.toFloat() / mediaPlayer.videoHeight) /
+                    (correctWordsScreen.congratulationVideoView.width.toFloat() /
+                        correctWordsScreen.congratulationVideoView.height)
+            if (videoWidth >= 1.0f) {
+                correctWordsScreen.congratulationVideoView.scaleX = videoWidth
+            } else {
+                correctWordsScreen.congratulationVideoView.scaleY = 1.0f / videoWidth
             }
-            congratulationVideoView.setOnCompletionListener { mediaPlayer ->
-                mediaPlayer.setVolume(0f, 0f)
-                mediaPlayer.start()
-            }
-            congratulationVideoView.setVideoURI(
-                Uri.parse("android.resource://$packageName/${R.raw.oscar_congratulation_v1}")
-            )
+            mediaPlayer.start()
         }
+        correctWordsScreen.congratulationVideoView.setOnCompletionListener { mediaPlayer ->
+            mediaPlayer.setVolume(0f, 0f)
+            mediaPlayer.start()
+        }
+        correctWordsScreen.congratulationVideoView.setVideoURI(
+            Uri.parse("android.resource://$packageName/${R.raw.oscar_congratulation_v1}")
+        )
     }
 
     override fun displaySmoothnessIntonationScreen(smoothness: Int, intonation: Int) {
         binding.viewPager.currentItem = RewardScreen.SMOOTHNESS_INTONATION.position
         binding.smoothnessIntonationScreen.smoothnessProgress.setProgress(smoothness) {
-            binding.smoothnessIntonationScreen.intonationProgress.setProgress(intonation, null)
+            binding.smoothnessIntonationScreen.intonationProgress.setProgress(intonation)
         }
     }
 
@@ -315,28 +317,25 @@ class RewardActivity : LocalizedActivity(), RewardActivityInput {
     }
 
     override fun displayUpdatedPronunciationScoreScreen() {
-        binding.pronunciationScoreScreen.apply {
-            skipPronunciationTextView.visibility = View.GONE
-            improvePronunciationButton.visibility = View.GONE
-            pronunciationScoreContinueButton.visibility = View.VISIBLE
-        }
+        val pronunciationScoreScreen = binding.pronunciationScoreScreen
+        pronunciationScoreScreen.skipPronunciationTextView.visibility = View.GONE
+        pronunciationScoreScreen.improvePronunciationButton.visibility = View.GONE
+        pronunciationScoreScreen.pronunciationScoreContinueButton.visibility = View.VISIBLE
     }
 
     override fun displayStopExampleAudio() {
-        binding.smoothnessIntonationScreen.apply {
-            choppyButton.isSelected = false
-            fluentButton.isSelected = false
-            monotoneButton.isSelected = false
-            expressiveButton.isSelected = false
-        }
+        val smoothnessIntonationScreen = binding.smoothnessIntonationScreen
+        smoothnessIntonationScreen.choppyButton.isSelected = false
+        smoothnessIntonationScreen.fluentButton.isSelected = false
+        smoothnessIntonationScreen.monotoneButton.isSelected = false
+        smoothnessIntonationScreen.expressiveButton.isSelected = false
         try {
-            exampleMediaPlayer?.let { player ->
-                if (player.isPlaying) {
-                    player.stop()
-                }
-                player.reset()
-                player.release()
+            val player = exampleMediaPlayer
+            if (player != null && player.isPlaying) {
+                player.stop()
             }
+            exampleMediaPlayer!!.reset()
+            exampleMediaPlayer!!.release()
             exampleMediaPlayer = null
         } catch (_: Exception) {
         }
@@ -363,17 +362,17 @@ class RewardActivity : LocalizedActivity(), RewardActivityInput {
     }
 
     private fun playExampleAudio(audio: SmoothnessIntonationAudio) {
-        exampleMediaPlayer = MediaPlayer.create(this, audio.resId)?.also { player ->
-            player.setOnCompletionListener { displayStopExampleAudio() }
-            player.setOnErrorListener { _, _, _ ->
-                displayStopExampleAudio()
-                false
-            }
-            try {
-                player.start()
-            } catch (_: IOException) {
-                displayStopExampleAudio()
-            }
+        val player = MediaPlayer.create(this, audio.resId)
+        exampleMediaPlayer = player
+        player!!.setOnCompletionListener { displayStopExampleAudio() }
+        player.setOnErrorListener { _, _, _ ->
+            displayStopExampleAudio()
+            false
+        }
+        try {
+            player.start()
+        } catch (_: IOException) {
+            displayStopExampleAudio()
         }
     }
 
@@ -399,7 +398,8 @@ class RewardActivity : LocalizedActivity(), RewardActivityInput {
     }
 
     override fun playProgressCompletedAudio() {
-        fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success).also { it.start() }
+        fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)
+        fillingProgressCompletedAudioPlayer!!.start()
     }
 
     override fun onDestroy() {
@@ -411,22 +411,22 @@ class RewardActivity : LocalizedActivity(), RewardActivityInput {
     enum class RewardScreen(val position: Int) {
         CORRECT_WORDS(0),
         SMOOTHNESS_INTONATION(1),
-        PRONUNCIATION_SCORE(2),
+        PRONUNCIATION_SCORE(2)
     }
 
     companion object {
         const val TAG = "RewardActivity"
+        const val TRY_AGAIN_EXTRA = "TRY_AGAIN_EXTRA"
         const val QUALITY_EXTRA = "QUALITY_EXTRA"
+        const val EPISODE_ID_EXTRA = "EPISODE_ID_EXTRA"
+        const val EPISODE_NAME_EXTRA = "EPISODE_NAME_EXTRA"
+        const val IS_OSCAR_MODE_EXTRA = "IS_OSCAR_MODE_EXTRA"
+        const val IMPROVE_EPISODES_PRONUNCIATION_EXTRA = "IMPROVE_EPISODES_PRONUNCIATION_EXTRA"
+        const val FINISHED_EPISODES_COUNT_EXTRA = "FINISHED_EPISODES_COUNT_EXTRA"
+        const val EPISODES_COUNT_EXTRA = "EPISODES_COUNT_EXTRA"
+        const val COURSE_TITLE_EXTRA = "COURSE_TITLE_EXTRA"
         const val PRONUNCIATION_SCORE_EXTRA = "PRONUNCIATION_SCORE_EXTRA"
         const val SMOOTHNESS_EXTRA = "SMOOTHNESS_EXTRA"
         const val INTONATION_EXTRA = "INTONATION_EXTRA"
-        const val FINISHED_EPISODES_COUNT_EXTRA = "FINISHED_EPISODES_COUNT_EXTRA"
-        const val EPISODES_COUNT_EXTRA = "EPISODES_COUNT_EXTRA"
-        const val IS_OSCAR_MODE_EXTRA = "IS_OSCAR_MODE_EXTRA"
-        const val IMPROVE_EPISODES_PRONUNCIATION_EXTRA = "IMPROVE_EPISODES_PRONUNCIATION_EXTRA"
-        const val EPISODE_ID_EXTRA = "EPISODE_ID_EXTRA"
-        const val EPISODE_NAME_EXTRA = "EPISODE_NAME_EXTRA"
-        const val COURSE_TITLE_EXTRA = "COURSE_TITLE_EXTRA"
-        const val TRY_AGAIN_EXTRA = "TRY_AGAIN_EXTRA"
     }
 }

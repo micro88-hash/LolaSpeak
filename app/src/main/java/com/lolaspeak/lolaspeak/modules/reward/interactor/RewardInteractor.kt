@@ -24,7 +24,7 @@ class RewardInteractor(
     private val episodeId: Int,
     private val episodeName: String,
     private val courseTitle: String,
-    private val proxy: HttpProxyCacheServer,
+    private val proxy: HttpProxyCacheServer
 ) : RewardInteractorInput, CoroutineScope by MainScope() {
 
     private var rewardScreenType: RewardScreenType = RewardScreenType.CORRECT_WORDS_SCORE
@@ -34,9 +34,9 @@ class RewardInteractor(
         presenter.presentTitle(quality, isOscarMode)
         if (isOscarMode) {
             presenter.presentDescription(quality, episodesCount, finishedEpisodesCount, x, y)
-        } else {
-            presenter.presentProgressCompletedAudio()
+            return
         }
+        presenter.presentProgressCompletedAudio()
     }
 
     override fun notifyPronunciationProgressAnimationEnd(x: Double, y: Double) {
@@ -53,9 +53,9 @@ class RewardInteractor(
         presenter.presentQuality(quality, isOscarMode)
         if (isOscarMode) {
             presenter.presentOscarProgress(episodesCount, finishedEpisodesCount)
-        } else {
-            presenter.presentModuleAsPracticeReward()
+            return
         }
+        presenter.presentModuleAsPracticeReward()
     }
 
     override fun requestPlayExampleAudio(audio: SmoothnessIntonationAudio) {
@@ -123,7 +123,12 @@ class RewardInteractor(
             return
         }
         rewardScreenType = RewardScreenType.FLUENCY_INTONATION_SCORE
-        mixpanelAnalytics.PRONUNCIATION_SCORE_VIEW_ADVANCED_METRICS(courseTitle, episodeName, intonation, smoothness)
+        mixpanelAnalytics.PRONUNCIATION_SCORE_VIEW_ADVANCED_METRICS(
+            courseTitle,
+            episodeName,
+            intonation,
+            smoothness
+        )
         presenter.presentSmoothnessIntonationScreen(smoothness, intonation)
     }
 }
