@@ -12,6 +12,7 @@ import com.lolaspeak.lolaspeak.services.analytics.internal_v2.InternalAnalyticsV
 import java.lang.ref.WeakReference
 
 object FaqListConfigurator {
+
     fun configure(activity: FaqListActivity) {
         val faqListRouter = FaqListRouter(WeakReference(activity))
         val faqListPresenter = FaqListPresenter(WeakReference(activity))
@@ -22,9 +23,9 @@ object FaqListConfigurator {
                 FaqListNetworking(NetworkApi.INSTANCE.service),
                 FeedbackNetworking(NetworkApi.INSTANCE.service),
                 application.mixpanelAnalytics,
-                InternalAnalyticsV2(WeakReference(activity)),
+                InternalAnalyticsV2(WeakReference(activity))
             ),
-            faqListRouter,
+            faqListRouter
         )
     }
 }

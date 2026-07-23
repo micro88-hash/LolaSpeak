@@ -4,10 +4,15 @@ import com.lolaspeak.lolaspeak.networking.model.faq.FaqItem
 
 interface FaqListPresenterInput {
 
-    fun close(): Unit
-    fun presentFaqItem(item: FaqItem): Unit
-    fun presentFaqItems(items: List<FaqItem>): Unit
-    fun presentGratitudeBanner(): Unit
-    fun presentLoaderState(visible: Boolean): Unit
-    fun presentSendButtonState(enabled: Boolean): Unit
+    fun close()
+
+    fun presentFaqItems(items: List<FaqItem>)
+
+    fun presentFaqItem(item: FaqItem)
+
+    fun presentLoaderState(visible: Boolean)
+
+    fun presentSendButtonState(enabled: Boolean)
+
+    fun presentGratitudeBanner()
 }

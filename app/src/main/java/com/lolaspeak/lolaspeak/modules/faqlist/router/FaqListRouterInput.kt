@@ -4,6 +4,7 @@ import com.lolaspeak.lolaspeak.networking.model.faq.FaqItem
 
 interface FaqListRouterInput {
 
-    fun close(): Unit
-    fun openFaqItem(item: FaqItem): Unit
+    fun close()
+
+    fun openFaqItem(item: FaqItem)
 }
