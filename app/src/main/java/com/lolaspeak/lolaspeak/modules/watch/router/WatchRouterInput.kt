@@ -7,18 +7,17 @@ import com.lolaspeak.lolaspeak.networking.model.youtubevideo.YoutubeVideo
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 
 interface WatchRouterInput {
-
-    fun openAchievement(achievement: AchievementItem): Unit
-    fun openGiftPurchaseScreen(): Unit
-    fun openInbox(): Unit
-    fun openLeaderboardResult(data: LeaderboardResultData): Unit
-    fun openLockedGiftContentHint(): Unit
-    fun openPaywall(source: Source): Unit
-    fun openProfile(): Unit
-    fun openRecent(): Unit
-    fun openStreakDayCompleted(streakProgress: StreakProgress): Unit
-    fun openWatchPack(watchPackId: Int): Unit
-    fun openWatchVideo(tipId: Int): Unit
-    fun openYoutubePack(): Unit
-    fun openYoutubeVideo(youtubeVideo: YoutubeVideo): Unit
+    fun openPaywall(source: Source)
+    fun openWatchVideo(tipId: Int)
+    fun openWatchPack(watchPackId: Int)
+    fun openYoutubeVideo(youtubeVideo: YoutubeVideo)
+    fun openYoutubePack()
+    fun openRecent()
+    fun openInbox()
+    fun openAchievement(achievement: AchievementItem)
+    fun openStreakDayCompleted(streakProgress: StreakProgress)
+    fun openLockedGiftContentHint()
+    fun openProfile()
+    fun openLeaderboardResult(data: LeaderboardResultData)
+    fun openGiftPurchaseScreen()
 }

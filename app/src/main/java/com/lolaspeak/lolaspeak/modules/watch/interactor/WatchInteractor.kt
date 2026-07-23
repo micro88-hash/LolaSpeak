@@ -1,24 +1,23 @@
 package com.lolaspeak.lolaspeak.modules.watch.interactor
 
 import com.danikula.videocache.HttpProxyCacheServer
+import com.lolaspeak.lolaspeak.helpers.UIHelper
 import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem
 import com.lolaspeak.lolaspeak.modules.leaderboard.networking.LeaderboardNetworkingInput
 import com.lolaspeak.lolaspeak.modules.leaderboardresult.model.LeaderboardResultData
 import com.lolaspeak.lolaspeak.modules.profile.networking.ProfileNetworkingInput
 import com.lolaspeak.lolaspeak.modules.watch.model.WatchPackItem
-import com.lolaspeak.lolaspeak.modules.watch.model.WatchPackItemCoverShape
 import com.lolaspeak.lolaspeak.modules.watch.model.WatchPackItemType
 import com.lolaspeak.lolaspeak.modules.watch.model.WatchPackItemVideo
 import com.lolaspeak.lolaspeak.modules.watch.networking.WatchNetworkingInput
 import com.lolaspeak.lolaspeak.modules.watch.presenter.WatchPresenterInput
-import com.lolaspeak.lolaspeak.networking.model.leaderboard.LeaderboardResultResponse
 import com.lolaspeak.lolaspeak.networking.model.watchpacks.RecommendedWatchVideo
-import com.lolaspeak.lolaspeak.networking.model.watchpacks.WatchPacksData
 import com.lolaspeak.lolaspeak.networking.model.youtubevideo.YoutubeVideo
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInput
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import com.lolaspeak.lolaspeak.services.leaderboard.LeaderboardMyXpServiceInput
 import com.lolaspeak.lolaspeak.services.localstorage.LocalStorageInput
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -35,7 +34,7 @@ class WatchInteractor(
     private val profileNetworking: ProfileNetworkingInput,
     private val leaderboardNetworking: LeaderboardNetworkingInput,
     private val leaderboardMyXpService: LeaderboardMyXpServiceInput,
-    private val mixpanelAnalytics: MixpanelAnalyticsInput,
+    private val mixpanelAnalytics: MixpanelAnalyticsInput
 ) : WatchInteractorInput, CoroutineScope by MainScope() {
 
     private var initializationJob: Job? = null
@@ -56,20 +55,26 @@ class WatchInteractor(
 
     private fun checkNewAchievements() {
         launch(Dispatchers.IO) {
-            val achievementsProgressDeferred = async { profileNetworking.getAchievementsProgress() }
-            val leaderboardResultDeferred = async { leaderboardNetworking.checkLeaderboardResult() }
+            val achievementsProgressDeferred = async {
+                profileNetworking.getAchievementsProgress()
+            }
+            val leaderboardResultDeferred = async {
+                leaderboardNetworking.checkLeaderboardResult()
+            }
             val achievementsProgress = achievementsProgressDeferred.await()
             val leaderboardResult = leaderboardResultDeferred.await()
             if (achievementsProgress != null) {
                 val earnedAwards = achievementsProgress.completed.map { AchievementItem(it) }
                 withContext(Dispatchers.Main) {
-                    achievementsProgress.currentStreak?.let { presenter.presentStreakDayCompleted(it) }
+                    achievementsProgress.currentStreak?.let {
+                        presenter.presentStreakDayCompleted(it)
+                    }
                     for (achievementItem in earnedAwards) {
                         presenter.presentAchievement(achievementItem)
                         mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
                             Source.WATCH,
                             achievementItem.kind,
-                            achievementItem.level,
+                            achievementItem.level
                         )
                     }
                 }
@@ -89,11 +94,50 @@ class WatchInteractor(
         initializationJob = launch(Dispatchers.IO) {
             val watchPacksData = watchNetworking.getWatchPacks() ?: return@launch
             isInitialized = true
-            val watchPackItems = buildWatchPackItems(watchPacksData)
-            watchPacksData.recommendedVideos.forEach { video ->
+            val watchPackItems = mutableListOf<WatchPackItem>()
+            for (watchPackData in watchPacksData.watchPacks) {
+                val coverShape = WatchPackItem.parseItemCoverShape(watchPackData.coverShape)
+                val type = WatchPackItem.parseItemType(watchPackData.meta.toString())
+                val videos = watchPackData.items.map { preview ->
+                    WatchPackItemVideo(
+                        tipId = preview.id,
+                        packId = watchPackData.id,
+                        name = preview.name,
+                        coverImage = preview.coverImage ?: "",
+                        coverShape = coverShape,
+                        duration = UIHelper.formatSecondsTo_mm_ss(preview.duration.roundToInt()),
+                        isCompleted = preview.status == "COMPLETED",
+                        isViewed = preview.status == "VIEWED" || preview.status == "COMPLETED",
+                        isAvailable = preview.available,
+                        type = type
+                    )
+                }
+                watchPackItems.add(
+                    WatchPackItem(
+                        id = watchPackData.id,
+                        name = watchPackData.title,
+                        coverShape = coverShape,
+                        isWholeCollection = watchPackData.isWholeCollection,
+                        videos = videos,
+                        completedCount = watchPackData.completedCount,
+                        totalCount = watchPackData.totalCount,
+                        type = type
+                    )
+                )
+            }
+            for (video in watchPacksData.recommendedVideos) {
                 val coverVideo = video.coverVideo
                 if (!coverVideo.isNullOrEmpty()) {
                     video.coverVideo = proxy.getProxyUrl(coverVideo)
+                }
+            }
+            val youtubeVideo = watchPacksData.youtubeVideos.firstOrNull()
+            if (youtubeVideo != null) {
+                val youtubeItem = WatchPackItem(youtubeVideo, watchPacksData.youtubeVideosCount)
+                if (watchPackItems.size > 1) {
+                    watchPackItems.add(1, youtubeItem)
+                } else {
+                    watchPackItems.add(youtubeItem)
                 }
             }
             withContext(Dispatchers.Main) {
@@ -152,31 +196,5 @@ class WatchInteractor(
 
     override fun requestRecent() {
         presenter.presentRecent()
-    }
-
-    private fun buildWatchPackItems(watchPacksData: WatchPacksData): List<WatchPackItem> {
-        val items = watchPacksData.watchPacks.map { WatchPackItem(it) }.toMutableList()
-        /* // TODO: removed youtube items from Watch screen
-        val youtubeVideo = watchPacksData.youtubeVideos.firstOrNull()
-        if (youtubeVideo != null) {
-            val youtubeItem = WatchPackItem(
-                completedCount = 0,
-                coverShape = WatchPackItemCoverShape.ROUND,
-                id = 0,
-                isWholeCollection = true,
-                name = "",
-                totalCount = watchPacksData.youtubeVideosCount,
-                type = WatchPackItemType.YOUTUBE,
-                videos = emptyList(),
-                youtubeVideo = youtubeVideo,
-            )
-            if (items.size > 1) {
-                items.add(1, youtubeItem)
-            } else {
-                items.add(youtubeItem)
-            }
-        }
-        */
-        return items
     }
 }

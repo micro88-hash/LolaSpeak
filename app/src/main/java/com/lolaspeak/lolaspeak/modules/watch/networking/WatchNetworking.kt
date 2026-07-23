@@ -4,15 +4,14 @@ import com.lolaspeak.lolaspeak.networking.NetworkApiService
 import com.lolaspeak.lolaspeak.networking.model.watchpacks.WatchPacksData
 
 class WatchNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: NetworkApiService
 ) : WatchNetworkingInput {
 
     override suspend fun getWatchPacks(): WatchPacksData? {
-        return (try {
+        return try {
             apiService.getWatchPacks()
         } catch (e: Exception) {
             null
-        })
+        }
     }
-
 }

@@ -9,21 +9,23 @@ import com.lolaspeak.lolaspeak.networking.model.youtubevideo.YoutubeVideo
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 
 interface WatchFragmentInput {
-
-    fun displayAchievement(achievement: AchievementItem): Unit
-    fun displayGiftPurchaseScreen(): Unit
-    fun displayInbox(): Unit
-    fun displayLeaderboardResult(data: LeaderboardResultData): Unit
-    fun displayLoaderState(visible: Boolean): Unit
-    fun displayLockedGiftContentHint(): Unit
-    fun displayPaywall(source: Source): Unit
-    fun displayProfile(): Unit
-    fun displayRecent(): Unit
-    fun displayStreakDayCompleted(streakProgress: StreakProgress): Unit
-    fun displayWatchList(watchPackItems: List<WatchPackItem>, recommendedWatchVideos: List<RecommendedWatchVideo>): Unit
-    fun displayWatchPack(watchPackId: Int): Unit
-    fun displayWatchVideo(tipId: Int): Unit
-    fun displayYoutubePack(): Unit
-    fun displayYoutubeVideo(youtubeVideo: YoutubeVideo): Unit
-    fun scrollToTop(): Unit
+    fun displayLoaderState(visible: Boolean)
+    fun displayWatchList(
+        watchPackItems: List<WatchPackItem>,
+        recommendedWatchVideos: List<RecommendedWatchVideo>
+    )
+    fun displayWatchVideo(tipId: Int)
+    fun displayWatchPack(watchPackId: Int)
+    fun displayYoutubeVideo(youtubeVideo: YoutubeVideo)
+    fun displayYoutubePack()
+    fun displayRecent()
+    fun displayInbox()
+    fun displayAchievement(achievement: AchievementItem)
+    fun displayLockedGiftContentHint()
+    fun displayStreakDayCompleted(streakProgress: StreakProgress)
+    fun scrollToTop()
+    fun displayProfile()
+    fun displayLeaderboardResult(data: LeaderboardResultData)
+    fun displayGiftPurchaseScreen()
+    fun displayPaywall(source: Source)
 }

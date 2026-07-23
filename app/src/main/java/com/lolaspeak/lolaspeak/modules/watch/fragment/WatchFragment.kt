@@ -31,29 +31,28 @@ class WatchFragment : Fragment(), WatchFragmentInput, BadgesAwareComponent {
 
     private lateinit var interactor: WatchInteractorInput
     private lateinit var router: WatchRouterInput
+    private var binding: FragmentWatchBinding? = null
     private lateinit var watchPackItemAdapter: WatchPackItemAdapter
     private var watchPackHeaderAdapter: WatchPackHeaderAdapter? = null
-    private var _binding: FragmentWatchBinding? = null
-    private val binding get() = _binding!!
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
-        _binding = FragmentWatchBinding.inflate(inflater, container, false)
-        return binding.root
+        val fragmentWatchBinding = FragmentWatchBinding.inflate(inflater, container, false)
+        binding = fragmentWatchBinding
+        return fragmentWatchBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         WatchConfigurator.configure(this)
         configureView()
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
     }
 
     fun configure(interactor: WatchInteractorInput, router: WatchRouterInput) {
@@ -63,39 +62,42 @@ class WatchFragment : Fragment(), WatchFragmentInput, BadgesAwareComponent {
 
     private fun configureView() {
         val context = context ?: return
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+        val fragmentWatchBinding = binding ?: return
+        ViewCompat.setOnApplyWindowInsetsListener(fragmentWatchBinding.root) { _, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            binding.watchRecycleView.setPadding(
-                binding.watchRecycleView.paddingLeft,
-                binding.watchRecycleView.paddingTop,
-                binding.watchRecycleView.paddingRight,
-                systemBars.bottom + UIHelper.dip2px(context, 60f),
+            val bottomPadding = UIHelper.dip2px(context, 60f)
+            val watchRecycleView = fragmentWatchBinding.watchRecycleView
+            watchRecycleView.setPadding(
+                watchRecycleView.paddingLeft,
+                watchRecycleView.paddingTop,
+                watchRecycleView.paddingRight,
+                systemBars.bottom + bottomPadding
             )
             insets
         }
-        binding.watchRecycleView.itemAnimator = null
-        binding.watchRecycleView.layoutManager = LinearLayoutManager(context)
+        fragmentWatchBinding.watchRecycleView.itemAnimator = null
+        fragmentWatchBinding.watchRecycleView.layoutManager = LinearLayoutManager(context)
         watchPackItemAdapter = WatchPackItemAdapter(
             { watchPackId, watchPackName ->
-                binding.watchRecycleView.performHapticFeedback()
+                fragmentWatchBinding.watchRecycleView.performHapticFeedback()
                 interactor.requestWatchPack(watchPackId, watchPackName)
             },
             { watchPackItemVideo ->
-                binding.watchRecycleView.performHapticFeedback()
+                fragmentWatchBinding.watchRecycleView.performHapticFeedback()
                 interactor.requestWatchVideo(watchPackItemVideo)
             },
             {
-                binding.watchRecycleView.performHapticFeedback()
+                fragmentWatchBinding.watchRecycleView.performHapticFeedback()
                 interactor.requestYoutubePack()
             },
             { youtubeVideo ->
-                binding.watchRecycleView.performHapticFeedback()
+                fragmentWatchBinding.watchRecycleView.performHapticFeedback()
                 interactor.requestYoutubeVideo(youtubeVideo)
-            },
+            }
         )
-        val headerAdapter = WatchPackHeaderAdapter(
+        watchPackHeaderAdapter = WatchPackHeaderAdapter(
             activity,
             { recommendedVideo ->
                 interactor.requestRecommendedVideo(recommendedVideo)
@@ -108,20 +110,20 @@ class WatchFragment : Fragment(), WatchFragmentInput, BadgesAwareComponent {
             },
             {
                 interactor.requestGiftPurchaseScreen()
-            },
+            }
         )
-        watchPackHeaderAdapter = headerAdapter
-        binding.watchRecycleView.adapter = ConcatAdapter(headerAdapter, watchPackItemAdapter)
+        fragmentWatchBinding.watchRecycleView.adapter =
+            ConcatAdapter(watchPackHeaderAdapter, watchPackItemAdapter)
     }
 
     override fun displayLoaderState(visible: Boolean) {
-        binding.loader.visibility = if (visible) View.VISIBLE else View.GONE
-        binding.loaderProgress.isIndeterminate = visible
+        binding?.loader?.visibility = if (visible) View.VISIBLE else View.GONE
+        binding?.loaderProgress?.isIndeterminate = visible
     }
 
     override fun displayWatchList(
         watchPackItems: List<WatchPackItem>,
-        recommendedWatchVideos: List<RecommendedWatchVideo>,
+        recommendedWatchVideos: List<RecommendedWatchVideo>
     ) {
         watchPackItemAdapter.submitList(watchPackItems)
         watchPackHeaderAdapter?.setRecommendedVideos(recommendedWatchVideos)
@@ -164,7 +166,7 @@ class WatchFragment : Fragment(), WatchFragmentInput, BadgesAwareComponent {
     }
 
     override fun scrollToTop() {
-        _binding?.watchRecycleView?.smoothScrollToPosition(0)
+        binding?.watchRecycleView?.smoothScrollToPosition(0)
     }
 
     override fun displayProfile() {
@@ -203,13 +205,13 @@ class WatchFragment : Fragment(), WatchFragmentInput, BadgesAwareComponent {
         currentPaywallType: PaywallType,
         trialAvailable: Boolean,
         expirationMillis: Long,
-        discount: Int,
+        discount: Int
     ) {
         watchPackHeaderAdapter?.showPaywallBadge(
             currentPaywallType,
             trialAvailable,
             expirationMillis,
-            discount,
+            discount
         )
     }
 
@@ -217,7 +219,7 @@ class WatchFragment : Fragment(), WatchFragmentInput, BadgesAwareComponent {
         hours: String,
         minutes: String,
         seconds: String,
-        warning: Boolean,
+        warning: Boolean
     ) {
         watchPackHeaderAdapter?.updatePaywallBadgeTimer(hours, minutes, seconds, warning)
     }
