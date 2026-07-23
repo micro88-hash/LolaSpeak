@@ -1,6 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.cancelsubscription.interactor
 
 import android.os.Build
+import com.lolaspeak.lolaspeak.BuildConfig
 import com.lolaspeak.lolaspeak.modules.cancelsubscription.networking.CancelSubscriptionNetworkingInput
 import com.lolaspeak.lolaspeak.modules.cancelsubscription.presenter.CancelSubscriptionPresenterInput
 import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReason
@@ -60,7 +61,7 @@ class CancelSubscriptionInteractor(
                 reasons = cancellationReasons.filter { it.isSelected }.map { it.reason.toString() },
                 text = reasonText,
                 osVersion = Build.VERSION.RELEASE,
-                appVersion = "12.12.1",
+                appVersion = BuildConfig.VERSION_NAME,
                 deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}",
                 source = Source.SETTINGS.toString()
             )

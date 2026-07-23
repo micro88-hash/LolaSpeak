@@ -45,12 +45,9 @@ class WatchListVideoAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = getItem(position)
-        if (holder is WatchListVideoRoundViewHolder) {
-            holder.bind(item)
-            return
-        }
-        if (holder is WatchListVideoSquareViewHolder) {
-            holder.bind(item)
+        when (holder) {
+            is WatchListVideoRoundViewHolder -> holder.bind(item)
+            is WatchListVideoSquareViewHolder -> holder.bind(item)
         }
     }
 

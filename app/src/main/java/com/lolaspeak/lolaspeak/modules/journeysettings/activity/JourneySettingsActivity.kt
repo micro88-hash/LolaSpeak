@@ -84,7 +84,7 @@ class JourneySettingsActivity : LocalizedActivity(), JourneySettingsActivityInpu
     }
 
     override fun displayActivityResult() {
-        setResult(-1)
+        setResult(RESULT_OK)
     }
 
     companion object {

@@ -126,11 +126,10 @@ class FreeSpeakingCategoryInteractor(
         }
         val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
         if (paywallType != null && paywallType != PaywallType.NONE) {
-            if (paywallType == PaywallType.WINBACK_OFFER) {
+            if (paywallType == PaywallType.WINBACK_OFFER)
                 presenter.presentWinbackOffer()
-                return
-            }
-            presenter.presentPaywall()
+            else
+                presenter.presentPaywall()
         }
     }
 }

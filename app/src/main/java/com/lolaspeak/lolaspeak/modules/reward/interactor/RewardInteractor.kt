@@ -34,9 +34,9 @@ class RewardInteractor(
         presenter.presentTitle(quality, isOscarMode)
         if (isOscarMode) {
             presenter.presentDescription(quality, episodesCount, finishedEpisodesCount, x, y)
-            return
+        } else {
+            presenter.presentProgressCompletedAudio()
         }
-        presenter.presentProgressCompletedAudio()
     }
 
     override fun notifyPronunciationProgressAnimationEnd(x: Double, y: Double) {
@@ -53,9 +53,9 @@ class RewardInteractor(
         presenter.presentQuality(quality, isOscarMode)
         if (isOscarMode) {
             presenter.presentOscarProgress(episodesCount, finishedEpisodesCount)
-            return
+        } else {
+            presenter.presentModuleAsPracticeReward()
         }
-        presenter.presentModuleAsPracticeReward()
     }
 
     override fun requestPlayExampleAudio(audio: SmoothnessIntonationAudio) {

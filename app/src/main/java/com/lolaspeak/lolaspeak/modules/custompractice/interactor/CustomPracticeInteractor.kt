@@ -176,11 +176,11 @@ class CustomPracticeInteractor(
 
     private fun showPaywall() {
         val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
-        if (paywallType == null || paywallType == PaywallType.NONE) return
-        if (paywallType == PaywallType.WINBACK_OFFER) {
-            presenter.presentWinbackOffer()
-        } else {
-            presenter.presentPaywall()
+        if (paywallType != null && paywallType != PaywallType.NONE) {
+            if (paywallType == PaywallType.WINBACK_OFFER)
+                presenter.presentWinbackOffer()
+            else
+                presenter.presentPaywall()
         }
     }
 

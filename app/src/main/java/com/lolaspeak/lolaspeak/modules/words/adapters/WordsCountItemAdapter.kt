@@ -3,6 +3,7 @@ package com.lolaspeak.lolaspeak.modules.words.adapters
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isGone
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -37,17 +38,16 @@ class WordsCountItemAdapter(
                 view.performHapticFeedback()
                 onWordsCountSelected(item)
             }
-            binding.bottomLineView.visibility =
-                if (bindingAdapterPosition == itemCount - 1) View.GONE else View.VISIBLE
+            binding.bottomLineView.isGone = (bindingAdapterPosition == itemCount - 1)
             binding.wordsCountTextView.text = itemView.resources.getQuantityString(
                 R.plurals.common_plural_words,
                 item.count,
                 item.count
             )
-            val iconRes = if (item.available) {
-                if (item.selected) R.drawable.list_icon_selected_24 else 0
-            } else {
-                R.drawable.ic_lock_glassy_24
+            val iconRes = when {
+                !item.available -> R.drawable.ic_lock_glassy_24
+                item.selected -> R.drawable.list_icon_selected_24
+                else -> 0
             }
             binding.wordsCountStateIcon.setImageResource(iconRes)
         }

@@ -232,11 +232,10 @@ class SettingsViewAdapter(
                 onSubmitEmail(listener)
             }
             binding.textEdit.setOnEditorActionListener { _, actionId, _ ->
-                if (actionId != EditorInfo.IME_ACTION_DONE) {
-                    return@setOnEditorActionListener false
-                }
-                onSubmitEmail(listener)
-                true
+                if (actionId == EditorInfo.IME_ACTION_DONE) {
+                    onSubmitEmail(listener)
+                    true
+                } else false
             }
             if (data.isAuthorized) {
                 val email = data.email ?: return

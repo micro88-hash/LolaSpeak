@@ -117,14 +117,13 @@ class AppIconSelectorFragment : EdgeToEdgeBottomSheetDialogFragment(), AppIconSe
                 binding.iconsRecyclerView.layoutManager =
                     LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
                 binding.iconsRecyclerView.addItemDecoration(
-                    RecyclerViewSpacerItemDecoration(0, UIHelper.dip2px(context, 32f), false)
+                    RecyclerViewSpacerItemDecoration(0, UIHelper.dip2px(context, 32f), false),
                 )
             }
         }
         appIconsAdapter.submitList(models)
         binding.iconsRecyclerView.post {
-            val selectedIndex = models.indexOfFirst { it.isSelected }
-            binding.iconsRecyclerView.smoothScrollToPosition(selectedIndex)
+            binding.iconsRecyclerView.smoothScrollToPosition(models.indexOfFirst { it.isSelected })
         }
     }
 
@@ -133,12 +132,8 @@ class AppIconSelectorFragment : EdgeToEdgeBottomSheetDialogFragment(), AppIconSe
         const val LAST_AVAILABLE_ICON_NUMBER_PARAM = "LAST_AVAILABLE_ICON_NUMBER_PARAM"
         const val APP_ICON_SELECTOR_REQUEST_KEY = "APP_ICON_SELECTOR_REQUEST_KEY"
 
-        fun newInstance(lastAvailableIconNumber: Int): AppIconSelectorFragment {
-            val fragment = AppIconSelectorFragment()
-            val args = Bundle()
-            args.putInt(LAST_AVAILABLE_ICON_NUMBER_PARAM, lastAvailableIconNumber)
-            fragment.arguments = args
-            return fragment
+        fun newInstance(lastAvailableIconNumber: Int) = AppIconSelectorFragment().apply {
+            arguments = bundleOf(LAST_AVAILABLE_ICON_NUMBER_PARAM to lastAvailableIconNumber)
         }
     }
 }

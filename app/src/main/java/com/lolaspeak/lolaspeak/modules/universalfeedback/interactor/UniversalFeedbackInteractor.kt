@@ -1,6 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.universalfeedback.interactor
 
 import android.os.Build
+import com.lolaspeak.lolaspeak.BuildConfig
 import com.lolaspeak.lolaspeak.modules.universalfeedback.model.FeedbackKind
 import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReason
 import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReasonItem
@@ -58,7 +59,7 @@ class UniversalFeedbackInteractor(
                 itemId = itemId,
                 containerId = containerId,
                 osVersion = Build.VERSION.RELEASE,
-                appVersion = "12.12.1",
+                appVersion = BuildConfig.VERSION_NAME,
                 deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}",
                 kind = feedbackKind.toString()
             )

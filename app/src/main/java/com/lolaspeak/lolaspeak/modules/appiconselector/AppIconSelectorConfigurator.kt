@@ -24,11 +24,6 @@ object AppIconSelectorConfigurator {
     }
 
     private fun getLastAvailableIconNumber(fragment: AppIconSelectorFragment): Int {
-        val arguments = fragment.arguments
-        return if (arguments != null) {
-            arguments.getInt(AppIconSelectorFragment.LAST_AVAILABLE_ICON_NUMBER_PARAM)
-        } else {
-            -1
-        }
+        return fragment.arguments?.getInt(AppIconSelectorFragment.LAST_AVAILABLE_ICON_NUMBER_PARAM) ?: -1
     }
 }

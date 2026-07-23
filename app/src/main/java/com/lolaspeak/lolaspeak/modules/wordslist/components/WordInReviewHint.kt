@@ -28,8 +28,6 @@ class WordInReviewHint : EdgeToEdgeBottomSheetDialogFragment() {
     companion object {
         const val TAG = "WordInReviewHint"
 
-        fun newInstance(): WordInReviewHint {
-            return WordInReviewHint()
-        }
+        fun newInstance() = WordInReviewHint()
     }
 }

@@ -202,9 +202,9 @@ class SpeakRouter(
                     "search_text_container_transition"
                 )
                 speakFragment.activity?.startActivity(intent, options.toBundle())
-                return
+            } else {
+                speakFragment.activity?.startActivity(intent)
             }
-            speakFragment.activity?.startActivity(intent)
         }
     }
 

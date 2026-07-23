@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.wordsreward.interactor
 
+import com.lolaspeak.lolaspeak.modules.languages.helpers.UserLanguageHelper
 import com.lolaspeak.lolaspeak.modules.wordsreward.networking.WordsRewardNetworkingInput
 import com.lolaspeak.lolaspeak.modules.wordsreward.presenter.WordsRewardPresenterInput
 import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeStatisticsRequest
@@ -25,7 +26,7 @@ class WordsRewardInteractor(
 ) : WordsRewardInteractorInput, CoroutineScope by MainScope() {
 
     override fun initialize() {
-        presenter.presentShowTranslations(localStorage.currentLanguage != "en")
+        presenter.presentShowTranslations(localStorage.currentLanguage != UserLanguageHelper.ENG_LANG_CODE)
         val score = ((correctAmount.toFloat() / exercisesAmount.toFloat()) * 100f).roundToInt()
         presenter.presentScore(score)
         launch(Dispatchers.IO) {

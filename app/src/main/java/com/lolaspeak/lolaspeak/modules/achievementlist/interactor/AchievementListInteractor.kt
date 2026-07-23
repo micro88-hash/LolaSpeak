@@ -15,7 +15,7 @@ class AchievementListInteractor(
     private val presenter: AchievementListPresenterInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val localStorage: LocalStorageInput,
-    private val items: List<Parcelable>
+    private val items: List<AchievementItem>
 ) : AchievementListInteractorInput, CoroutineScope by MainScope() {
 
     override fun initialize() {
@@ -23,10 +23,8 @@ class AchievementListInteractor(
             close()
             return
         }
-        presenter.presentAchievements(
-            items.map { it as AchievementItem }
-        )
-        val first = items.first() as AchievementItem
+        presenter.presentAchievements(items)
+        val first = items.first()
         if (first.kind == AchievementKind.LOSCAR_AWARDS) {
             mixpanelAnalytics.ACHIEVEMENTS_VIEW_PROGRESS_NESTED_LOSCAR_LIST()
         } else {

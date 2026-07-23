@@ -17,7 +17,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.view.WindowCompat
 import androidx.core.widget.doOnTextChanged
-import androidx.media3.common.C
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.lolaspeak.lolaspeak.BuildConfig
 import com.lolaspeak.lolaspeak.R
@@ -81,7 +80,7 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
             if (result.resultCode == RESULT_OK) {
                 InnerNotificationBanner.Builder(this)
                     .type(InnerNotificationBanner.NotificationType.SUCCESS)
-                    .duration(C.DEFAULT_MAX_SEEK_TO_PREVIOUS_POSITION_MS)
+                    .duration(3_000)
                     .title(getString(R.string.screen_journey_settings_changes_saved))
                     .show()
             }
@@ -105,9 +104,7 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
     }
 
     private fun configureView() {
-        binding.closeButton.setOnClickListener {
-            interactor.close()
-        }
+        binding.closeButton.setOnClickListener { interactor.close() }
         supportFragmentManager.setFragmentResultListener(
             DailyWordsWidgetModal.DAILY_WORDS_WIDGET_MODAL_REQUEST_KEY,
             this
@@ -152,8 +149,7 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
         }
         builder.setView(dialogBinding.root)
         val dialog = builder.create()
-        if (dialog.window != null) {
-            val window = dialog.window!!
+        dialog.window?.let { window ->
             WindowCompat.enableEdgeToEdge(window)
             val controller = WindowCompat.getInsetsController(window, window.decorView)
             controller.isAppearanceLightStatusBars = false

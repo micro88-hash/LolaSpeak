@@ -2,6 +2,7 @@ package com.lolaspeak.lolaspeak.modules.winbackoffer.interactor
 
 import android.app.Activity
 import android.os.Build
+import com.lolaspeak.lolaspeak.BuildConfig
 import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
 import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReason
 import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReasonItem
@@ -119,7 +120,7 @@ class WinbackOfferInteractor(
                 reasons = cancellationReasons.filter { it.isSelected }.map { it.reason.toString() },
                 text = reasonText,
                 osVersion = Build.VERSION.RELEASE,
-                appVersion = "12.12.1",
+                appVersion = BuildConfig.VERSION_NAME,
                 deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}",
                 source = Source.WINBACK.toString()
             )
@@ -130,7 +131,7 @@ class WinbackOfferInteractor(
         }
         startTimeMillis = System.currentTimeMillis()
         trackPaywallOpenEvent()
-        presenter.presentOfferTimer(System.currentTimeMillis() + 0xdbba00)
+        presenter.presentOfferTimer(System.currentTimeMillis() + 14_400_000)
         presenter.presentSubscriptionScreen()
         presenter.presentDiscountImageAnimation()
         presenter.presentGratitudeBanner()

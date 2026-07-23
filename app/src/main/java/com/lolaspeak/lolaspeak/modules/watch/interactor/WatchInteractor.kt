@@ -55,20 +55,14 @@ class WatchInteractor(
 
     private fun checkNewAchievements() {
         launch(Dispatchers.IO) {
-            val achievementsProgressDeferred = async {
-                profileNetworking.getAchievementsProgress()
-            }
-            val leaderboardResultDeferred = async {
-                leaderboardNetworking.checkLeaderboardResult()
-            }
+            val achievementsProgressDeferred = async { profileNetworking.getAchievementsProgress() }
+            val leaderboardResultDeferred = async { leaderboardNetworking.checkLeaderboardResult() }
             val achievementsProgress = achievementsProgressDeferred.await()
             val leaderboardResult = leaderboardResultDeferred.await()
             if (achievementsProgress != null) {
                 val earnedAwards = achievementsProgress.completed.map { AchievementItem(it) }
                 withContext(Dispatchers.Main) {
-                    achievementsProgress.currentStreak?.let {
-                        presenter.presentStreakDayCompleted(it)
-                    }
+                    achievementsProgress.currentStreak?.let { presenter.presentStreakDayCompleted(it) }
                     for (achievementItem in earnedAwards) {
                         presenter.presentAchievement(achievementItem)
                         mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(

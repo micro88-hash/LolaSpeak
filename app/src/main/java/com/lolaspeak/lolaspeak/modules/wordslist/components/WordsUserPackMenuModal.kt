@@ -62,8 +62,6 @@ class WordsUserPackMenuModal : EdgeToEdgeBottomSheetDialogFragment() {
         const val RENAME_RESULT_KEY = "RENAME_RESULT_KEY"
         const val DELETE_RESULT_KEY = "DELETE_RESULT_KEY"
 
-        fun newInstance(): WordsUserPackMenuModal {
-            return WordsUserPackMenuModal()
-        }
+        fun newInstance() = WordsUserPackMenuModal()
     }
 }

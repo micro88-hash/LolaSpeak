@@ -1,7 +1,8 @@
 package com.lolaspeak.lolaspeak.modules.achievementlist
 
-import android.os.Parcelable
+import android.os.Build
 import com.lolaspeak.lolaspeak.Application
+import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem
 import com.lolaspeak.lolaspeak.modules.achievementlist.activity.AchievementListActivity
 import com.lolaspeak.lolaspeak.modules.achievementlist.interactor.AchievementListInteractor
 import com.lolaspeak.lolaspeak.modules.achievementlist.presenter.AchievementListPresenter
@@ -24,9 +25,14 @@ object AchievementListConfigurator {
         )
     }
 
-    private fun getAchievements(activity: AchievementListActivity): List<Parcelable> {
-        return activity.intent.getParcelableArrayExtra(AchievementListActivity.ACHIEVEMENTS_LIST_EXTRA)
-            ?.toList()
-            ?: emptyList()
+    private fun getAchievements(activity: AchievementListActivity): List<AchievementItem> {
+        val achievements = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            activity.intent.getParcelableArrayExtra(AchievementListActivity.ACHIEVEMENTS_LIST_EXTRA,AchievementItem::class.java)
+        } else {
+            activity.intent.getParcelableArrayExtra(AchievementListActivity.ACHIEVEMENTS_LIST_EXTRA)
+                ?.filterIsInstance<AchievementItem>()
+                ?.toTypedArray()
+        }
+        return achievements?.toList() ?: emptyList()
     }
 }

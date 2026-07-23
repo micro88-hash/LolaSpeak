@@ -121,14 +121,11 @@ class PhrasePackListInteractor(
 
     private fun showPaywall() {
         val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
-        if (paywallType != null) {
-            if (paywallType != PaywallType.NONE) {
-                if (paywallType == PaywallType.WINBACK_OFFER) {
-                    presenter.presentWinbackOffer()
-                } else {
-                    presenter.presentPaywall()
-                }
-            }
+        if (paywallType != null && paywallType != PaywallType.NONE) {
+            if (paywallType == PaywallType.WINBACK_OFFER)
+                presenter.presentWinbackOffer()
+            else
+                presenter.presentPaywall()
         }
     }
 

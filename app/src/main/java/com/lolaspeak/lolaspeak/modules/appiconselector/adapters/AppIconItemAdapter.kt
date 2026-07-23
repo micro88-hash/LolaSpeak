@@ -25,8 +25,7 @@ class AppIconItemAdapter(
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val item = getItem(position)
-        (holder as AppIconViewHolder).bind(item)
+        (holder as AppIconViewHolder).bind(getItem(position))
     }
 
     private inner class AppIconViewHolder(

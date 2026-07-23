@@ -44,9 +44,9 @@ class WatchFragment : Fragment(), WatchFragmentInput, BadgesAwareComponent {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val fragmentWatchBinding = FragmentWatchBinding.inflate(inflater, container, false)
-        binding = fragmentWatchBinding
-        return fragmentWatchBinding.root
+        return FragmentWatchBinding.inflate(inflater, container, false)
+            .also { binding = it }
+            .root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

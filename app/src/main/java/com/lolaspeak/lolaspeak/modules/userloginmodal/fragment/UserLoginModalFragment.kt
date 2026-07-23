@@ -237,11 +237,7 @@ class UserLoginModalFragment : KeyboardAwareBottomSheetDialogFragment(), UserLog
     }
 
     private fun submitEmail() {
-        val email = if (binding?.textEdit != null) {
-            binding!!.textEdit.text.toString()
-        } else {
-            ""
-        }
+        val email = binding?.textEdit?.text?.toString() ?: ""
         val packageName = activity?.packageName ?: ""
         interactor.requestAuthorization(email, packageName)
     }

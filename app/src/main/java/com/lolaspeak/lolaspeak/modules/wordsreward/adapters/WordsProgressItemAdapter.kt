@@ -3,6 +3,8 @@ package com.lolaspeak.lolaspeak.modules.wordsreward.adapters
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isInvisible
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -34,51 +36,26 @@ class WordsProgressItemAdapter :
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: WordsProgressPackItem) {
-            binding.topLineView.visibility =
-                if (bindingAdapterPosition == 0) View.INVISIBLE else View.VISIBLE
+            binding.topLineView.isInvisible = (bindingAdapterPosition == 0)
             binding.textView.text = item.word
             binding.translationView.text = item.translation
-            binding.translationView.visibility =
-                if (showTranslations) View.VISIBLE else View.GONE
+            binding.translationView.isVisible = showTranslations
 
             val progress = item.trainTotal - item.mistakeTotal
-            if (item.completed) {
-                binding.progressIcon.setImageResource(R.drawable.list_icon_selected_24)
-                return
-            }
-            if (progress >= 8) {
-                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_8_glassy)
-                return
-            }
-            if (progress == 7) {
-                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_7_glassy)
-                return
-            }
-            if (progress == 6) {
-                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_6_glassy)
-                return
-            }
-            if (progress == 5) {
-                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_5_glassy)
-                return
-            }
-            if (progress == 4) {
-                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_4_glassy)
-                return
-            }
-            if (progress == 3) {
-                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_3_glassy)
-                return
-            }
-            if (progress == 2) {
-                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_2_glassy)
-                return
-            }
-            if (progress == 1) {
-                binding.progressIcon.setImageResource(R.drawable.ic_in_progress_1_glassy)
-                return
-            }
-            binding.progressIcon.setImageResource(R.color.transparent)
+            binding.progressIcon.setImageResource(
+                when {
+                    item.completed -> R.drawable.list_icon_selected_24
+                    progress >= 8 -> R.drawable.ic_in_progress_8_glassy
+                    progress == 7 -> R.drawable.ic_in_progress_7_glassy
+                    progress == 6 -> R.drawable.ic_in_progress_6_glassy
+                    progress == 5 -> R.drawable.ic_in_progress_5_glassy
+                    progress == 4 -> R.drawable.ic_in_progress_4_glassy
+                    progress == 3 -> R.drawable.ic_in_progress_3_glassy
+                    progress == 2 -> R.drawable.ic_in_progress_2_glassy
+                    progress == 1 -> R.drawable.ic_in_progress_1_glassy
+                    else -> R.color.transparent
+                }
+            )
         }
     }
 

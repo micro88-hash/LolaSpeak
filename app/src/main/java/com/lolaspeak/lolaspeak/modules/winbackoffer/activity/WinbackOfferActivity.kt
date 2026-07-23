@@ -258,7 +258,7 @@ class WinbackOfferActivity : LocalizedActivity(), WinbackOfferActivityInput {
                 TextView.BufferType.SPANNABLE
             )
         }
-        offerTimer.start(expiresMillis - System.currentTimeMillis(), 0x1b7740)
+        offerTimer.start(expiresMillis - System.currentTimeMillis(), 1_800_000L)
     }
 
     override fun displayGratitudeBanner() {

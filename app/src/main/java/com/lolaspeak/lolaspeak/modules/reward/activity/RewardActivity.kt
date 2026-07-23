@@ -13,6 +13,7 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.view.updateLayoutParams
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.components.RewardProgress
@@ -197,14 +198,11 @@ class RewardActivity : LocalizedActivity(), RewardActivityInput {
     override fun displayModuleAsPracticeReward() {
         val correctWordsScreen = binding.correctWordsScreen
         correctWordsScreen.root.setBackgroundResource(R.drawable.background_radial_gradient_bottom_right_black)
-        val layoutParams = correctWordsScreen.progressBar.layoutParams as? ConstraintLayout.LayoutParams
-            ?: throw NullPointerException(
-                "null cannot be cast to non-null type androidx.constraintlayout.widget.ConstraintLayout.LayoutParams"
-            )
-        layoutParams.topMargin = 0
-        layoutParams.bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID
-        correctWordsScreen.videoView.layoutParams = layoutParams
-        correctWordsScreen.progressBar.layoutParams = layoutParams
+        correctWordsScreen.progressBar.updateLayoutParams<ConstraintLayout.LayoutParams> {
+            topMargin = 0
+            bottomToBottom = ConstraintLayout.LayoutParams.PARENT_ID
+            correctWordsScreen.videoView.layoutParams = this
+        }
         correctWordsScreen.oscarProgress.visibility = View.GONE
         correctWordsScreen.reflectionProgressComponent.visibility = View.GONE
         correctWordsScreen.description.visibility = View.GONE
@@ -399,7 +397,7 @@ class RewardActivity : LocalizedActivity(), RewardActivityInput {
 
     override fun playProgressCompletedAudio() {
         fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)
-        fillingProgressCompletedAudioPlayer!!.start()
+            .apply { start() }
     }
 
     override fun onDestroy() {

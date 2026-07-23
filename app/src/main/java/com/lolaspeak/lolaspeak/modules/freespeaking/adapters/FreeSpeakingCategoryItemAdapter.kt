@@ -36,10 +36,9 @@ class FreeSpeakingCategoryItemAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = getItem(position)
-        if (holder is FreeSpeakingMyTopicsItemViewHolder) {
-            holder.bind(item)
-        } else if (holder is FreeSpeakingCategoryItemViewHolder) {
-            holder.bind(item)
+        when (holder) {
+            is FreeSpeakingMyTopicsItemViewHolder -> holder.bind(item)
+            is FreeSpeakingCategoryItemViewHolder -> holder.bind(item)
         }
     }
 

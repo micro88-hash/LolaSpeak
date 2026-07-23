@@ -1,7 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.watch.adapters
 
 import android.content.Context
-import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -26,6 +25,7 @@ import com.lolaspeak.lolaspeak.modules.main.components.BadgesAwareComponent
 import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
 import com.lolaspeak.lolaspeak.networking.model.watchpacks.RecommendedWatchVideo
 import kotlin.math.roundToInt
+import androidx.core.net.toUri
 
 class WatchPackHeaderAdapter(
     private val context: Context?,
@@ -41,29 +41,31 @@ class WatchPackHeaderAdapter(
 
     init {
         if (context != null) {
-            val exoPlayer = ExoPlayer.Builder(context).build()
-            player = exoPlayer
-            exoPlayer.repeatMode = Player.REPEAT_MODE_ONE
-            exoPlayer.volume = 0f
-            exoPlayer.addListener(object : Player.Listener {
-                override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    if (!isPlaying) return
-                    val pager = headerBinding?.recommendedVideosPager ?: return
-                    val view = pager.children
-                        .sortedBy { it.x }
-                        .toList()
-                        .getOrNull(pager.currentItem) ?: return
-                    RecommendedWatchVideoItemBinding.bind(view).videoTexture.visibility =
-                        View.VISIBLE
-                }
-            })
+            player = ExoPlayer.Builder(context).build().apply {
+                repeatMode = Player.REPEAT_MODE_ONE
+                volume = 0f
+                addListener(object : Player.Listener {
+                    override fun onIsPlayingChanged(isPlaying: Boolean) {
+                        if (!isPlaying) return
+                        val pager = headerBinding?.recommendedVideosPager ?: return
+                        val view = pager.children
+                            .sortedBy { it.x }
+                            .toList()
+                            .getOrNull(pager.currentItem) ?: return
+                        RecommendedWatchVideoItemBinding.bind(view).videoTexture.visibility =
+                            View.VISIBLE
+                    }
+                })
+            }
         }
     }
 
     fun setRecommendedVideos(recommendedVideos: List<RecommendedWatchVideo>) {
         if (recommendedVideosAdapter?.itemList == recommendedVideos) return
+
         headerBinding?.recommendedVideosPager?.offscreenPageLimit = recommendedVideos.size + 1
         recommendedVideosAdapter?.itemList = recommendedVideos
+
         val pager = headerBinding?.recommendedVideosPager
         if (pager != null && pager.currentItem == 0) {
             pager.currentItem = 1
@@ -131,7 +133,7 @@ class WatchPackHeaderAdapter(
             return
         }
         player?.setVideoTextureView(RecommendedWatchVideoItemBinding.bind(view).videoTexture)
-        player?.setMediaItem(MediaItem.fromUri(Uri.parse(coverVideo)))
+        player?.setMediaItem(MediaItem.fromUri(coverVideo.toUri()))
         player?.prepare()
         player?.play()
     }

@@ -6,6 +6,8 @@ import android.util.DisplayMetrics
 import android.view.View
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isGone
+import androidx.core.view.isInvisible
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -100,37 +102,24 @@ class FreeSpeakingActivity : LocalizedActivity(), FreeSpeakingActivityInput {
                     } else {
                         binding.freeSpeakingSelectedTopicItemPager.performHapticFeedback()
                     }
-                    binding.freeSpeakingTopicItemPrev.visibility =
-                        if (position == 0) View.INVISIBLE else View.VISIBLE
-                    val itemCount =
-                        binding.freeSpeakingSelectedTopicItemPager.adapter?.itemCount ?: 0
-                    binding.freeSpeakingTopicItemNext.visibility =
-                        if (position == itemCount - 1) View.INVISIBLE else View.VISIBLE
+                    binding.freeSpeakingTopicItemPrev.isInvisible = position == 0
+                    val itemCount = binding.freeSpeakingSelectedTopicItemPager.adapter?.itemCount ?: 0
+                    binding.freeSpeakingTopicItemNext.isInvisible = position == itemCount - 1
                 }
             }
         )
         binding.freeSpeakingTopicItemPrev.setOnTouchListener(
             TouchClickListener(
                 this,
-                { motionEvent ->
-                    binding.freeSpeakingSelectedTopicItemPager.dispatchTouchEvent(motionEvent)
-                },
-                {
-                    binding.freeSpeakingSelectedTopicItemPager.currentItem =
-                        binding.freeSpeakingSelectedTopicItemPager.currentItem - 1
-                }
+                { binding.freeSpeakingSelectedTopicItemPager.dispatchTouchEvent(it) },
+                { binding.freeSpeakingSelectedTopicItemPager.currentItem -= 1 }
             )
         )
         binding.freeSpeakingTopicItemNext.setOnTouchListener(
             TouchClickListener(
                 this,
-                { motionEvent ->
-                    binding.freeSpeakingSelectedTopicItemPager.dispatchTouchEvent(motionEvent)
-                },
-                {
-                    binding.freeSpeakingSelectedTopicItemPager.currentItem =
-                        binding.freeSpeakingSelectedTopicItemPager.currentItem + 1
-                }
+                { binding.freeSpeakingSelectedTopicItemPager.dispatchTouchEvent(it) },
+                { binding.freeSpeakingSelectedTopicItemPager.currentItem += 1 }
             )
         )
         freeSpeakingSelectedTopicItemAdapter = FreeSpeakingSelectedTopicItemAdapter { position ->
@@ -200,26 +189,18 @@ class FreeSpeakingActivity : LocalizedActivity(), FreeSpeakingActivityInput {
 
     override fun displayStartTopicItemButton(buttonTextKey: Int, available: Boolean) {
         binding.startTopicItemButtonText.setText(buttonTextKey)
-        binding.startTopicItemButtonLockIcon.visibility =
-            if (!available) View.VISIBLE else View.GONE
+        binding.startTopicItemButtonLockIcon.isGone = available
     }
 
     override fun displayChatPractice(chatId: Int, chatDifficulty: String) {
         router.openChatPractice(chatId, chatDifficulty)
     }
 
-    override fun displayPaywall() {
-        router.openPaywall()
-    }
+    override fun displayPaywall() = router.openPaywall()
 
-    override fun displayWinbackOffer() {
-        router.openWinbackOffer()
-    }
+    override fun displayWinbackOffer() = router.openWinbackOffer()
 
-    override fun displaySelectedTopicItems(
-        topics: List<FreeSpeakingSelectedTopicItem>,
-        currentPosition: Int
-    ) {
+    override fun displaySelectedTopicItems(topics: List<FreeSpeakingSelectedTopicItem>, currentPosition: Int) {
         freeSpeakingSelectedTopicItemAdapter.submitList(topics) {
             binding.freeSpeakingSelectedTopicItemPager.post {
                 binding.freeSpeakingSelectedTopicItemPager.currentItem = currentPosition
@@ -296,7 +277,5 @@ class FreeSpeakingActivity : LocalizedActivity(), FreeSpeakingActivityInput {
         }
     }
 
-    override fun displayLockedContentHint() {
-        router.openLockedContentHint()
-    }
+    override fun displayLockedContentHint() = router.openLockedContentHint()
 }

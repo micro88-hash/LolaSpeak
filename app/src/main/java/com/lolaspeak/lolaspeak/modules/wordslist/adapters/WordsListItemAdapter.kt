@@ -88,31 +88,25 @@ class WordsListItemAdapter(
                     item.description
                 }
 
-                val trainTotal = item.trainTotal - item.mistakeTotal
-                if (item.completed) {
-                    binding.progressIcon.setImageResource(R.drawable.list_icon_selected_32)
-                } else if (item.trainTotal == 0) {
+                if (item.trainTotal == 0) {
                     binding.progressIcon.visibility = View.INVISIBLE
                     binding.newIcon.visibility = View.VISIBLE
-                } else if (trainTotal >= 8) {
-                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_8_glassy)
-                } else if (trainTotal == 7) {
-                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_7_glassy)
-                } else if (trainTotal == 6) {
-                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_6_glassy)
-                } else if (trainTotal == 5) {
-                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_5_glassy)
-                } else if (trainTotal == 4) {
-                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_4_glassy)
-                } else if (trainTotal == 3) {
-                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_3_glassy)
-                } else if (trainTotal == 2) {
-                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_2_glassy)
-                } else if (trainTotal == 1) {
-                    binding.progressIcon.setImageResource(R.drawable.ic_in_progress_1_glassy)
-                } else {
-                    binding.progressIcon.setImageResource(R.color.transparent)
                 }
+                val progress = item.trainTotal - item.mistakeTotal
+                binding.progressIcon.setImageResource(
+                    when {
+                        item.completed -> R.drawable.list_icon_selected_32
+                        progress >= 8 -> R.drawable.ic_in_progress_8_glassy
+                        progress == 7 -> R.drawable.ic_in_progress_7_glassy
+                        progress == 6 -> R.drawable.ic_in_progress_6_glassy
+                        progress == 5 -> R.drawable.ic_in_progress_5_glassy
+                        progress == 4 -> R.drawable.ic_in_progress_4_glassy
+                        progress == 3 -> R.drawable.ic_in_progress_3_glassy
+                        progress == 2 -> R.drawable.ic_in_progress_2_glassy
+                        progress == 1 -> R.drawable.ic_in_progress_1_glassy
+                        else -> R.color.transparent
+                    }
+                )
             } else {
                 binding.textView.setTextColor(context.getColor(R.color.text_label03))
                 itemView.setBackgroundResource(R.drawable.words_list_disabled_bg)

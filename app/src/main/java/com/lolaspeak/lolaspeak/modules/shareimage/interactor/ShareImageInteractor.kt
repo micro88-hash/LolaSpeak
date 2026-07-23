@@ -87,10 +87,7 @@ class ShareImageInteractor(
     }
 
     override fun requestShareImage() {
-        val uri = imageUri
-        if (uri != null) {
-            presenter.presentShareImage(uri)
-        }
+        imageUri?.let { presenter.presentShareImage(it) }
     }
 
     private fun downloadImage(context: Context, imageUrl: String): Uri? {
