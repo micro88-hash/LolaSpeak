@@ -23,15 +23,15 @@ class GiftForYouModal : EdgeToEdgeBottomSheetDialogFragment() {
     private var starImageAnimator: ObjectAnimator? = null
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return super.onCreateDialog(savedInstanceState).apply {
-            context.setTheme(R.style.BottomSheetDialogTheme)
-        }
+        val dialog = super.onCreateDialog(savedInstanceState)
+        dialog.context.setTheme(R.style.BottomSheetDialogTheme)
+        return dialog
     }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
         _binding = GiftForYouModalBinding.inflate(inflater, container, false)
         return binding.root
@@ -43,20 +43,21 @@ class GiftForYouModal : EdgeToEdgeBottomSheetDialogFragment() {
     }
 
     private fun configureView() {
-        val source = arguments?.getSerializable(ACTIVITY_SOURCE_PARAM) as? Source ?: Source.UNKNOWN
-        starImageAnimator = ObjectAnimator.ofFloat(binding.starImage, View.ROTATION, 0f, 360f).apply {
-            duration = 30000L
-            repeatCount = ObjectAnimator.INFINITE
-            interpolator = LinearInterpolator()
-            start()
-        }
-        context?.let {
-            binding.continueButton.background = BackgroundFactory.primaryButton(it, 16f, 1f)
+        val source = (arguments?.getSerializable(ACTIVITY_SOURCE_PARAM) as? Source) ?: Source.UNKNOWN
+        val animator = ObjectAnimator.ofFloat(binding.starImage, View.ROTATION, 0f, 360f)
+        animator.duration = 30000L
+        animator.repeatCount = ObjectAnimator.INFINITE
+        animator.interpolator = LinearInterpolator()
+        animator.start()
+        starImageAnimator = animator
+        if (context != null) {
+            binding.continueButton.background =
+                BackgroundFactory.primaryButton(requireContext(), 16f, 1f)
         }
         binding.continueButton.setOnClickListener {
             setFragmentResult(
                 CONTINUE_RESULT_KEY,
-                bundleOf(ACTIVITY_SOURCE_PARAM to source),
+                bundleOf(ACTIVITY_SOURCE_PARAM to source)
             )
             dismiss()
         }
@@ -74,9 +75,11 @@ class GiftForYouModal : EdgeToEdgeBottomSheetDialogFragment() {
         const val ACTIVITY_SOURCE_PARAM = "ACTIVITY_SOURCE_PARAM"
 
         fun newInstance(source: Source): GiftForYouModal {
-            return GiftForYouModal().apply {
-                arguments = bundleOf(ACTIVITY_SOURCE_PARAM to source)
-            }
+            val modal = GiftForYouModal()
+            val bundle = Bundle()
+            bundle.putSerializable(ACTIVITY_SOURCE_PARAM, source)
+            modal.arguments = bundle
+            return modal
         }
     }
 }

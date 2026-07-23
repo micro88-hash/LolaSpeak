@@ -1,6 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.main.interactor
 
 import android.net.Uri
+import android.util.Log
 import com.lolaspeak.lolaspeak.BuildConfig
 import com.lolaspeak.lolaspeak.modules.dailywords.widget.DailyWordsWidget
 import com.lolaspeak.lolaspeak.modules.languages.networking.LanguagesNetworkingInput
@@ -9,7 +10,6 @@ import com.lolaspeak.lolaspeak.modules.main.model.TabItemState
 import com.lolaspeak.lolaspeak.modules.main.networking.MainNetworkingInput
 import com.lolaspeak.lolaspeak.modules.main.presenter.MainPresenterInput
 import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
-import com.lolaspeak.lolaspeak.networking.model.gift.GiftPromo
 import com.lolaspeak.lolaspeak.networking.model.main.HealthCheckResponse
 import com.lolaspeak.lolaspeak.services.analytics.internal.InternalAnalyticsInput
 import com.lolaspeak.lolaspeak.services.analytics.internal_v2.InternalAnalyticsV2Input
@@ -23,14 +23,14 @@ import com.lolaspeak.lolaspeak.services.remoteconfig.RemoteConfigServiceInput
 import com.lolaspeak.lolaspeak.services.remoteconfig.model.UpdateStatus
 import com.lolaspeak.lolaspeak.services.user.User
 import com.lolaspeak.lolaspeak.services.user.UserInput
-import kotlinx.coroutines.CancellationException
+import java.util.LinkedHashSet
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -48,13 +48,13 @@ class MainInteractor(
     private var openedFromOnboardingLanguages: Boolean,
     private val openedFromLogout: Boolean,
     private var openJourneyTab: Boolean,
-    private var openWordsToLearn: Boolean,
+    private var openWordsToLearn: Boolean
 ) : MainInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
     private var loaderMessageJob: Job? = null
-    private var initializationComplete: Boolean = false
-    private var lastShownPaywall: MutableSet<PaywallType> = linkedSetOf()
+    private var initializationComplete = false
+    private var lastShownPaywall: MutableSet<PaywallType> = LinkedHashSet()
     private var navigationState: TabItemState = TabItemState.JOURNEY
     private var healthCheckResponse: HealthCheckResponse? = null
 
@@ -109,7 +109,7 @@ class MainInteractor(
         mixpanelAnalytics.setMixpanelEnabled(remoteConfigService.isMixpanelEnabled())
         withContext(Dispatchers.Main) {
             val updateStatus = remoteConfigService.getUpdateStatus()
-            val currentVersion = UpdateStatus.INSTANCE.getAppVersionFromString(BuildConfig.VERSION_NAME)
+            val currentVersion = UpdateStatus.getAppVersionFromString(BuildConfig.VERSION_NAME)
             when {
                 updateStatus.minimalVersion > currentVersion -> {
                     presenter.presentMinimalVersionAlert()
@@ -123,7 +123,9 @@ class MainInteractor(
     }
 
     override fun requestContinueWithoutUpdate() {
-        launch(Dispatchers.IO) { updateStatusChecked() }
+        launch(Dispatchers.IO) {
+            updateStatusChecked()
+        }
     }
 
     private suspend fun updateStatusChecked() {
@@ -144,14 +146,14 @@ class MainInteractor(
         if (openedFromOnboardingLanguages) {
             openedFromOnboardingLanguages = false
             coroutineScope {
-                async { networking.prepareUnspeakable() }
-                async { paywallService.fetchCurrentPaywallInfo() }
+                val job1 = launch { networking.prepareUnspeakable() }
+                val job2 = launch { paywallService.fetchCurrentPaywallInfo() }
+                joinAll(job1, job2)
             }
             paywallService.getCurrentPaywallInfo()?.paywallType?.let { lastShownPaywall.add(it) }
             val paywallInfo = paywallService.getCurrentPaywallInfo()
-            val isSubscribed = paywallInfo?.isSubscribed == true
-            val isFamilyMember = isSubscribed &&
-                paywallInfo?.subscriptionSource == SubscriptionSource.FAMILY_ATTACHMENT
+            val isFamilyMember = paywallInfo?.isSubscribed == true &&
+                paywallInfo.subscriptionSource == SubscriptionSource.FAMILY_ATTACHMENT
             withContext(Dispatchers.Main) {
                 initializeTabsUI()
                 if (isFamilyMember) {
@@ -164,9 +166,10 @@ class MainInteractor(
         }
         if (healthCheckResponse?.onboardingFinished == true) {
             coroutineScope {
-                async { networking.prepareUnspeakable() }
-                async { paywallService.fetchCurrentPaywallInfo() }
-                async { updateSelectedLanguages() }
+                val job1 = launch { networking.prepareUnspeakable() }
+                val job2 = launch { paywallService.fetchCurrentPaywallInfo() }
+                val job3 = launch { updateSelectedLanguages() }
+                joinAll(job1, job2, job3)
             }
             withContext(Dispatchers.Main) {
                 initializeTabsUI()
@@ -186,14 +189,14 @@ class MainInteractor(
         val response = languagesNetworking.getSelectedLanguages() ?: return
         response.language?.let { language ->
             localStorage.currentLanguage = language.iso
-            localStorage.currentLanguageName = language.name.orEmpty()
+            localStorage.currentLanguageName = language.name ?: ""
         }
-        localStorage.secondLanguage = response.secondLanguage?.iso.orEmpty()
-        localStorage.secondLanguageName = response.secondLanguage?.name.orEmpty()
+        localStorage.secondLanguage = response.secondLanguage?.iso ?: ""
+        localStorage.secondLanguageName = response.secondLanguage?.name ?: ""
     }
 
     private fun playLoaderMessageAnimation() {
-        loaderMessageJob?.cancel(CancellationException())
+        loaderMessageJob?.cancel()
         loaderMessageJob = launch(Dispatchers.Main) {
             delay(500)
             for (message in loaderMessages) {
@@ -205,30 +208,33 @@ class MainInteractor(
     }
 
     override fun requestAuthorizeByEmailLink(emailLink: Uri) {
-        launch(Dispatchers.IO) { authorizeByEmailLink(emailLink) }
+        launch(Dispatchers.IO) {
+            authorizeByEmailLink(emailLink)
+        }
     }
 
     private suspend fun authorizeByEmailLink(emailLink: Uri) {
-        val email = localStorage.emailLinkAuthorization
-        val tokenForUserIdChanging = localStorage.tokenForUserIdChanging
-        val authResult = user.authorize(emailLink, email)
-        if (authResult.success) {
-            if (tokenForUserIdChanging.isNotEmpty()) {
-                internalAnalytics.changeUserId(tokenForUserIdChanging)
-                localStorage.tokenForUserIdChanging = ""
+        if (localStorage.emailLinkAuthorization.isNotEmpty()) {
+            val token = internalAnalytics.getTokenForUserIdChanging()
+            localStorage.tokenForUserIdChanging = token ?: ""
+            val authResult = user.authorize(emailLink, localStorage.emailLinkAuthorization)
+            if (authResult.success) {
+                changeUserIdForAnalytics()
+                emailLinkAuthorizationComplete(true)
+                internalAnalyticsV2.signIn(localStorage.emailLinkAuthorization)
+            } else {
+                val message = authResult.error?.message ?: ""
+                Log.e("user.authorize", message)
+                emailLinkAuthorizationComplete(false)
             }
-            user.revenueCatLogIn()
-            healthCheckResponse = networking.healthCheck()
-            emailLinkAuthorizationComplete(true)
         } else {
             emailLinkAuthorizationComplete(false)
         }
     }
 
     private suspend fun changeUserIdForAnalytics() {
-        val token = localStorage.tokenForUserIdChanging
-        if (token.isNotEmpty()) {
-            internalAnalytics.changeUserId(token)
+        if (localStorage.tokenForUserIdChanging.isNotEmpty()) {
+            internalAnalytics.changeUserId(localStorage.tokenForUserIdChanging)
             localStorage.tokenForUserIdChanging = ""
         }
     }
@@ -242,29 +248,35 @@ class MainInteractor(
     }
 
     private suspend fun emailLinkAuthorizationComplete(success: Boolean) {
-        if (!success) {
+        if (success) {
             withContext(Dispatchers.Main) {
-                stopLoaderAnimation()
-                presenter.presentGetStartedActivity()
+                presenter.presentAuthorizedWithLink(localStorage.emailLinkAuthorization)
             }
-            return
-        }
-        withContext(Dispatchers.Main) {
-            presenter.presentAuthorizedWithLink(localStorage.emailLinkAuthorization)
-        }
-        val subscriptionData = paywallService.getSubscriptionData()
-        val isWebOrFamily = subscriptionData?.subscriptionSource == SubscriptionSource.STRIPE ||
-            subscriptionData?.subscriptionSource == SubscriptionSource.FAMILY_ATTACHMENT
-        val webOrFamilyCongratulationShown = localStorage.getWebOrFamilyCongratulationShown(user.id)
-        if (isWebOrFamily && subscriptionData?.isSubscribed == true && !webOrFamilyCongratulationShown) {
-            localStorage.setWebOrFamilyCongratulationShown(user.id, true)
-            val successVideoUrl = remoteConfigService.paywallCongratulationUrl
-            withContext(Dispatchers.Main) {
-                stopLoaderAnimation()
-                presenter.presentSuccessScreen(successVideoUrl)
+            if (!user.userHasAuthorized()) {
+                user.authorize()
+            }
+            user.revenueCatLogIn()
+            healthCheckResponse = networking.healthCheck()
+            val subscriptionData = paywallService.getSubscriptionData()
+            val isWebOrFamily =
+                subscriptionData.subscriptionSource == SubscriptionSource.FAMILY_ATTACHMENT ||
+                    subscriptionData.subscriptionSource == SubscriptionSource.STRIPE
+            val webOrFamilyCongratulationShown =
+                localStorage.getWebOrFamilyCongratulationShown(user.id)
+            if (isWebOrFamily && !webOrFamilyCongratulationShown) {
+                localStorage.setWebOrFamilyCongratulationShown(user.id, true)
+                val successVideoUrl = remoteConfigService.paywallCongratulationUrl
+                withContext(Dispatchers.Main) {
+                    stopLoaderAnimation()
+                    presenter.presentSuccessScreen(successVideoUrl)
+                }
+            } else {
+                checkOnboardingFlow(OnboardingStartScreen.LANGUAGES)
             }
         } else {
-            checkOnboardingFlow(OnboardingStartScreen.LANGUAGES)
+            withContext(Dispatchers.Main) {
+                presenter.presentGetStartedActivity()
+            }
         }
     }
 
@@ -276,27 +288,29 @@ class MainInteractor(
     }
 
     private suspend fun checkAndShowPaywall(source: Source) {
-        val showWinbackOffer = networking.getShowWinbackOffer()?.state ?: false
-        val currentPaywallInfo = paywallService.getCurrentPaywallInfo() ?: return
-        val paywallType = currentPaywallInfo.paywallType
-        if (paywallType == PaywallType.WINBACK_OFFER && showWinbackOffer && paywallType !in lastShownPaywall) {
-            lastShownPaywall.add(paywallType)
+        val showWinbackOffer = networking.getShowWinbackOffer()
+        if (showWinbackOffer) {
             withContext(Dispatchers.Main) {
                 presenter.presentWinbackOffer(source, true)
             }
             return
         }
-        if (currentPaywallInfo.isSubscribed && currentPaywallInfo.giftPromoList.isNotEmpty()) {
-            val giftPromo = currentPaywallInfo.giftPromoList.first()
-            if (!localStorage.getGiftPromoViewed(user.id, giftPromo.id)) {
+        val currentPaywallInfo = paywallService.getCurrentPaywallInfo()
+        val paywallType = currentPaywallInfo?.paywallType
+        if (paywallType != null &&
+            currentPaywallInfo.paywallType != PaywallType.NONE &&
+            !currentPaywallInfo.isSubscribed &&
+            currentPaywallInfo.paywallType !in lastShownPaywall
+        ) {
+            if (currentPaywallInfo.paywallType == PaywallType.BEST_OFFER) {
+                lastShownPaywall.add(PaywallType.BEST_OFFER)
+                lastShownPaywall.add(PaywallType.SPECIAL_OFFER)
                 withContext(Dispatchers.Main) {
                     presenter.presentGiftForYouModal(source)
                 }
                 return
             }
-        }
-        if (paywallType != PaywallType.NONE && paywallType !in lastShownPaywall) {
-            lastShownPaywall.add(paywallType)
+            lastShownPaywall.add(currentPaywallInfo.paywallType)
             withContext(Dispatchers.Main) {
                 requestPaywall(source)
             }
@@ -312,7 +326,7 @@ class MainInteractor(
     }
 
     override fun stopLoaderAnimation() {
-        loaderMessageJob?.cancel(CancellationException())
+        loaderMessageJob?.cancel()
         presenter.presentLoaderTitle("", false)
         presenter.presentLoaderMessage("")
     }
@@ -344,13 +358,13 @@ class MainInteractor(
                 currentPaywallInfo.paywallType,
                 currentPaywallInfo.annualFreeTrial.isAvailable,
                 currentPaywallInfo.offerExpiresMillis,
-                currentPaywallInfo.currentDiscount,
+                currentPaywallInfo.currentDiscount
             )
         }
         if (currentPaywallInfo.isSubscribed && currentPaywallInfo.giftPromoList.isNotEmpty()) {
-            val giftPromo: GiftPromo = currentPaywallInfo.giftPromoList.first()
+            val giftPromo = currentPaywallInfo.giftPromoList.first()
             if (!localStorage.getGiftPromoViewed(user.id, giftPromo.id)) {
-                presenter.showGiftBadge(giftPromo.image.orEmpty(), giftPromo.title)
+                presenter.showGiftBadge(giftPromo.image ?: "", giftPromo.title)
                 return
             }
             presenter.hideGiftBadge()
@@ -387,7 +401,9 @@ class MainInteractor(
             if (openWordsToLearn) {
                 openWordsToLearn = false
                 paywallService.getCurrentPaywallInfo()?.paywallType?.let { lastShownPaywall.add(it) }
-                withContext(Dispatchers.Main) { requestWordsToLearn() }
+                withContext(Dispatchers.Main) {
+                    requestWordsToLearn()
+                }
                 trackWidgetAppOpenedEvent(WidgetAppOpenedSource.PRACTICE)
             } else if (openJourneyTab) {
                 openJourneyTab = false
@@ -470,7 +486,7 @@ class MainInteractor(
             "I would close the app by now...",
             "Patience truly is a virtue!",
             "Perhaps download the",
-            "latest update instead?",
+            "latest update instead?"
         )
     }
 }

@@ -34,9 +34,9 @@ object MainConfigurator {
                 getOpenedFromOnboardingLanguages(activity),
                 getOpenedFromLogout(activity),
                 getOpenJourneyTab(activity),
-                getOpenWordsToLearn(activity),
+                getOpenWordsToLearn(activity)
             ),
-            mainRouter,
+            mainRouter
         )
     }
 

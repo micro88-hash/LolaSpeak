@@ -5,7 +5,6 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.FrameLayout
-import androidx.core.view.isVisible
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.databinding.PaywallBadgeBinding
 import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
@@ -14,7 +13,7 @@ import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
 class PaywallBadge @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
+    defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr) {
 
     private val binding: PaywallBadgeBinding =
@@ -29,53 +28,50 @@ class PaywallBadge @JvmOverloads constructor(
         paywallType: PaywallType,
         trialAvailable: Boolean = false,
         expiresMillis: Long = 0,
-        discount: Int = 0,
+        discount: Int = 0
     ) {
-        when (paywallType) {
-            PaywallType.SPECIAL_OFFER, PaywallType.WINBACK_OFFER -> {
-                binding.giftForYouImage.isVisible = false
-                binding.giftForYouText.isVisible = false
-                val text = when (paywallType) {
-                    PaywallType.WINBACK_OFFER -> resources.getString(R.string.common_special_offer)
-                    else -> resources.getString(R.string.banner_paywall_discount_offer, discount)
-                }
-                if (expiresMillis != 0L) {
-                    binding.badgeTextLeft.isVisible = true
-                    binding.timerTextView.isVisible = true
-                    binding.iconView.isVisible = false
-                    binding.badgeTextCenter.isVisible = false
-                    binding.badgeTextLeft.text = text
-                } else {
-                    binding.timerTextView.isVisible = false
-                    binding.badgeTextLeft.isVisible = false
-                    binding.iconView.isVisible = true
-                    binding.badgeTextCenter.isVisible = true
-                    binding.iconView.setBackgroundResource(R.drawable.ic_crown)
-                    binding.badgeTextCenter.text = text
-                }
+        if (paywallType == PaywallType.SPECIAL_OFFER || paywallType == PaywallType.WINBACK_OFFER) {
+            binding.giftForYouImage.visibility = View.GONE
+            binding.giftForYouText.visibility = View.GONE
+            val text = if (paywallType == PaywallType.WINBACK_OFFER) {
+                resources.getString(R.string.common_special_offer)
+            } else {
+                resources.getString(R.string.banner_paywall_discount_offer, discount)
             }
-            PaywallType.BEST_OFFER -> {
-                binding.timerTextView.isVisible = false
-                binding.badgeTextCenter.isVisible = false
-                binding.badgeTextLeft.isVisible = false
-                binding.iconView.isVisible = false
-                binding.giftForYouImage.isVisible = true
-                binding.giftForYouText.isVisible = true
+            if (expiresMillis != 0L) {
+                binding.badgeTextLeft.visibility = View.VISIBLE
+                binding.timerTextView.visibility = View.VISIBLE
+                binding.iconView.visibility = View.GONE
+                binding.badgeTextCenter.visibility = View.GONE
+                binding.badgeTextLeft.text = text
+            } else {
+                binding.timerTextView.visibility = View.GONE
+                binding.badgeTextLeft.visibility = View.GONE
+                binding.iconView.visibility = View.VISIBLE
+                binding.badgeTextCenter.visibility = View.VISIBLE
+                binding.iconView.setBackgroundResource(R.drawable.ic_crown)
+                binding.badgeTextCenter.text = text
             }
-            else -> {
-                binding.timerTextView.isVisible = false
-                binding.giftForYouImage.isVisible = false
-                binding.giftForYouText.isVisible = false
-                binding.badgeTextLeft.isVisible = false
-                binding.iconView.isVisible = true
-                binding.badgeTextCenter.isVisible = true
-                if (trialAvailable) {
-                    binding.iconView.setBackgroundResource(R.drawable.ic_rocket)
-                    binding.badgeTextCenter.setText(R.string.banner_paywall_free_trial)
-                } else {
-                    binding.iconView.setBackgroundResource(R.drawable.ic_crown)
-                    binding.badgeTextCenter.setText(R.string.banner_paywall_unlimited_access)
-                }
+        } else if (paywallType == PaywallType.BEST_OFFER) {
+            binding.timerTextView.visibility = View.GONE
+            binding.badgeTextCenter.visibility = View.GONE
+            binding.badgeTextLeft.visibility = View.GONE
+            binding.iconView.visibility = View.GONE
+            binding.giftForYouImage.visibility = View.VISIBLE
+            binding.giftForYouText.visibility = View.VISIBLE
+        } else {
+            binding.timerTextView.visibility = View.GONE
+            binding.giftForYouImage.visibility = View.GONE
+            binding.giftForYouText.visibility = View.GONE
+            binding.badgeTextLeft.visibility = View.GONE
+            binding.iconView.visibility = View.VISIBLE
+            binding.badgeTextCenter.visibility = View.VISIBLE
+            if (trialAvailable) {
+                binding.iconView.setBackgroundResource(R.drawable.ic_rocket)
+                binding.badgeTextCenter.setText(R.string.banner_paywall_free_trial)
+            } else {
+                binding.iconView.setBackgroundResource(R.drawable.ic_crown)
+                binding.badgeTextCenter.setText(R.string.banner_paywall_unlimited_access)
             }
         }
     }

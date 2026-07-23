@@ -16,95 +16,81 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class MainRouter(
-    private val activity: WeakReference<MainActivity>,
+    private val activity: WeakReference<MainActivity>
 ) : MainRouterInput {
 
     override fun openLanguageActivity() {
-        activity.get()?.let { mainActivity ->
-            mainActivity.finishAffinity()
-            val intent = Intent(mainActivity, LanguagesActivity::class.java).apply {
-                putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, LanguagesScreenType.FIRST_LAUNCH)
-            }
-            mainActivity.startActivity(intent)
-            mainActivity.overridePendingTransition(0, 0)
-        }
+        val mainActivity = activity.get() ?: return
+        mainActivity.finishAffinity()
+        val intent = Intent(mainActivity, LanguagesActivity::class.java)
+        intent.putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, LanguagesScreenType.FIRST_LAUNCH)
+        mainActivity.startActivity(intent)
+        mainActivity.overridePendingTransition(0, 0)
     }
 
     override fun openGetStartedActivity() {
-        activity.get()?.let { mainActivity ->
-            mainActivity.finishAffinity()
-            mainActivity.startActivity(Intent(mainActivity, GetStartedActivity::class.java))
-            mainActivity.overridePendingTransition(0, 0)
-        }
+        val mainActivity = activity.get() ?: return
+        mainActivity.finishAffinity()
+        mainActivity.startActivity(Intent(mainActivity, GetStartedActivity::class.java))
+        mainActivity.overridePendingTransition(0, 0)
     }
 
     override fun openOnboardingActivity() {
-        activity.get()?.let { mainActivity ->
-            mainActivity.startActivity(Intent(mainActivity, OnboardingActivity::class.java))
-            mainActivity.overridePendingTransition(0, 0)
-        }
+        val mainActivity = activity.get() ?: return
+        mainActivity.startActivity(Intent(mainActivity, OnboardingActivity::class.java))
+        mainActivity.overridePendingTransition(0, 0)
     }
 
     override fun openFirstLaunchActivity() {
-        activity.get()?.let { mainActivity ->
-            mainActivity.startActivity(Intent(mainActivity, FirstLaunchActivity::class.java))
-            mainActivity.overridePendingTransition(0, 0)
-        }
+        val mainActivity = activity.get() ?: return
+        mainActivity.startActivity(Intent(mainActivity, FirstLaunchActivity::class.java))
+        mainActivity.overridePendingTransition(0, 0)
     }
 
     override fun openPaywall(source: Source) {
-        activity.get()?.let { mainActivity ->
-            val intent = Intent(mainActivity, PaywallActivity::class.java).apply {
-                putExtra("ACTIVITY_SOURCE_EXTRA", source)
-            }
-            mainActivity.startActivity(intent)
-        }
+        val mainActivity = activity.get() ?: return
+        val intent = Intent(mainActivity, PaywallActivity::class.java)
+        intent.putExtra(PaywallActivity.ACTIVITY_SOURCE_EXTRA, source)
+        mainActivity.startActivity(intent)
     }
 
     override fun openWinbackOffer(source: Source, isFirstOffer: Boolean) {
-        activity.get()?.let { mainActivity ->
-            val intent = Intent(mainActivity, WinbackOfferActivity::class.java).apply {
-                putExtra("ACTIVITY_SOURCE_EXTRA", source)
-                putExtra(WinbackOfferActivity.IS_FIRST_OFFER_EXTRA, isFirstOffer)
-            }
-            mainActivity.startActivity(intent)
-        }
+        val mainActivity = activity.get() ?: return
+        val intent = Intent(mainActivity, WinbackOfferActivity::class.java)
+        intent.putExtra(WinbackOfferActivity.ACTIVITY_SOURCE_EXTRA, source)
+        intent.putExtra(WinbackOfferActivity.IS_FIRST_OFFER_EXTRA, isFirstOffer)
+        mainActivity.startActivity(intent)
     }
 
     override fun openGiftForYouModal(source: Source) {
-        activity.get()?.let { mainActivity ->
-            GiftForYouModal.newInstance(source)
-                .show(mainActivity.supportFragmentManager, GiftForYouModal.TAG)
-        }
+        val mainActivity = activity.get() ?: return
+        GiftForYouModal.newInstance(source)
+            .show(mainActivity.supportFragmentManager, GiftForYouModal.TAG)
     }
 
     override fun openProfileStreak() {
-        activity.get()?.let { mainActivity ->
-            val intent = Intent(mainActivity, ProfileActivity::class.java).apply {
-                putExtra(ProfileActivity.SCROLL_TO_STREAK_EXTRA, true)
-            }
-            mainActivity.startActivity(intent)
-        }
+        val mainActivity = activity.get() ?: return
+        val intent = Intent(mainActivity, ProfileActivity::class.java)
+        intent.putExtra(ProfileActivity.SCROLL_TO_STREAK_EXTRA, true)
+        mainActivity.startActivity(intent)
     }
 
     override fun restartMainActivity() {
-        activity.get()?.let { mainActivity ->
-            mainActivity.finishAffinity()
-            try {
-                val launchIntent = mainActivity.packageManager
-                    ?.getLaunchIntentForPackage(mainActivity.packageName)
-                if (launchIntent != null) {
-                    mainActivity.startActivity(launchIntent)
-                }
-            } catch (_: Exception) {
+        val mainActivity = activity.get() ?: return
+        mainActivity.finishAffinity()
+        try {
+            val launchIntent = mainActivity.packageManager
+                ?.getLaunchIntentForPackage(mainActivity.packageName)
+            if (launchIntent != null) {
+                mainActivity.startActivity(launchIntent)
             }
+        } catch (_: Exception) {
         }
     }
 
     override fun openGiftPurchaseScreen() {
-        val intent = Intent(activity.get(), GiftPurchaseActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.GIFT_BADGE)
-        }
+        val intent = Intent(activity.get(), GiftPurchaseActivity::class.java)
+        intent.putExtra(GiftPurchaseActivity.ACTIVITY_SOURCE_EXTRA, Source.GIFT_BADGE)
         activity.get()?.startActivity(intent)
     }
 }

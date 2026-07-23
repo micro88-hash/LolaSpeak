@@ -1,34 +1,34 @@
 package com.lolaspeak.lolaspeak.modules.main.networking
 
 import com.lolaspeak.lolaspeak.networking.NetworkApiService
-import com.lolaspeak.lolaspeak.networking.model.cancelsubscription.SubscriptionCancellationState
 import com.lolaspeak.lolaspeak.networking.model.main.HealthCheckResponse
 import java.time.ZonedDateTime
 
 class MainNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: NetworkApiService
 ) : MainNetworkingInput {
 
-    override suspend fun getShowWinbackOffer(): SubscriptionCancellationState? {
-        return (try {
-            apiService.getSubscriptionCancellationState()
-        } catch (_: Exception) {
-            null
-        })
-    }
-
     override suspend fun healthCheck(): HealthCheckResponse? {
-        return (try {
-            apiService.healthCheck(ZonedDateTime.now().offset.totalSeconds)
+        return try {
+            val secsFromGmt = ZonedDateTime.now().offset.totalSeconds
+            apiService.healthCheck(secsFromGmt)
         } catch (_: Exception) {
             null
-        })
+        }
     }
 
     override suspend fun prepareUnspeakable() {
         try {
             apiService.prepareUnspeakable()
         } catch (_: Exception) {
+        }
+    }
+
+    override suspend fun getShowWinbackOffer(): Boolean {
+        return try {
+            apiService.getSubscriptionCancellationState().state
+        } catch (_: Exception) {
+            false
         }
     }
 }
