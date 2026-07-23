@@ -1,7 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.achievementlist.activity
 
 import android.os.Bundle
-import android.view.View
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.ConcatAdapter
@@ -46,17 +45,21 @@ class AchievementListActivity : LocalizedActivity(), AchievementListActivityInpu
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.awardsRecyclerView) { v, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             v.setPadding(v.paddingLeft, systemBars.top, v.paddingRight, systemBars.bottom)
             insets
         }
         val gridLayoutManager = GridLayoutManager(this, 3, GridLayoutManager.VERTICAL, false)
         gridLayoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-            override fun getSpanSize(position: Int): Int = if (position == 0) 3 else 1
+            override fun getSpanSize(position: Int): Int {
+                return if (position == 0) 3 else 1
+            }
         }
         binding.awardsRecyclerView.layoutManager = gridLayoutManager
-        achievementsHeaderAdapter = GenericListHeaderAdapter { interactor.close() }
+        achievementsHeaderAdapter = GenericListHeaderAdapter {
+            interactor.close()
+        }
     }
 
     override fun close() {
@@ -65,19 +68,23 @@ class AchievementListActivity : LocalizedActivity(), AchievementListActivityInpu
 
     override fun displayAchievements(items: List<AchievementItem>) {
         val kind = items.firstOrNull()?.kind ?: AchievementKind.LOSCAR_AWARDS
-        val titleRes = when (kind) {
-            AchievementKind.LOSCAR_AWARDS -> R.string.screen_profile_progress_hall_of_fame_loscar_awards
-            AchievementKind.LORD_OF_TIME -> R.string.achievements_lord_of_time_title
-            AchievementKind.PRONUNCIATION_GURU -> R.string.achievements_pronunciation_guru_title
-            AchievementKind.SPEAKING_MASTER -> R.string.achievements_speaking_master_title
-            AchievementKind.STREAKS_POWER -> R.string.achievements_streak_power_title
-            AchievementKind.UNSPEAKABLE -> R.string.achievements_word_wizard_title
-        }
-        achievementsHeaderAdapter.setTitleText(getString(titleRes))
+        achievementsHeaderAdapter.setTitleText(
+            resources.getString(
+                when (kind) {
+                    AchievementKind.LOSCAR_AWARDS -> R.string.screen_profile_progress_hall_of_fame_loscar_awards
+                    AchievementKind.LORD_OF_TIME -> R.string.achievements_lord_of_time_title
+                    AchievementKind.PRONUNCIATION_GURU -> R.string.achievements_pronunciation_guru_title
+                    AchievementKind.SPEAKING_MASTER -> R.string.achievements_speaking_master_title
+                    AchievementKind.STREAKS_POWER -> R.string.achievements_streak_power_title
+                    AchievementKind.UNSPEAKABLE -> R.string.achievements_word_wizard_title
+                }
+            )
+        )
         val achievementListAdapter = AchievementListAdapter(
-            { },
-            { item -> interactor.openAchievement(item) },
-            true,
+            onItemClicked = { item ->
+                interactor.openAchievement(item)
+            },
+            centerItems = true
         )
         binding.awardsRecyclerView.adapter = ConcatAdapter(achievementsHeaderAdapter, achievementListAdapter)
         achievementListAdapter.submitList(items)

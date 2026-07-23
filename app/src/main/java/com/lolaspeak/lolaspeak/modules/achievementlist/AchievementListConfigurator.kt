@@ -1,6 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.achievementlist
 
-import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem
+import android.os.Parcelable
 import com.lolaspeak.lolaspeak.Application
 import com.lolaspeak.lolaspeak.modules.achievementlist.activity.AchievementListActivity
 import com.lolaspeak.lolaspeak.modules.achievementlist.interactor.AchievementListInteractor
@@ -18,15 +18,15 @@ object AchievementListConfigurator {
                 achievementListPresenter,
                 application.mixpanelAnalytics,
                 application.localStorage,
-                getAchievements(activity),
+                getAchievements(activity)
             ),
-            achievementListRouter,
+            achievementListRouter
         )
     }
 
-    private fun getAchievements(activity: AchievementListActivity): List<AchievementItem> {
+    private fun getAchievements(activity: AchievementListActivity): List<Parcelable> {
         return activity.intent.getParcelableArrayExtra(AchievementListActivity.ACHIEVEMENTS_LIST_EXTRA)
-            ?.filterIsInstance<AchievementItem>()
+            ?.toList()
             ?: emptyList()
     }
 }
