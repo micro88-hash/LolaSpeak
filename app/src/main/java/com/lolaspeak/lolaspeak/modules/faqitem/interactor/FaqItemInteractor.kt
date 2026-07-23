@@ -13,19 +13,19 @@ class FaqItemInteractor(
     private val presenter: FaqItemPresenterInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val internalAnalyticsV2: InternalAnalyticsV2Input,
-    private val faqItem: FaqItem?,
+    private val faqItem: FaqItem?
 ) : FaqItemInteractorInput, CoroutineScope by MainScope() {
 
     override fun initialize() {
-        val item = faqItem ?: run {
+        if (faqItem != null) {
+            launch(Dispatchers.IO) {
+                mixpanelAnalytics.FAQ_TOPIC(faqItem.id)
+                internalAnalyticsV2.faqTopicOpen(faqItem.id)
+            }
+            presenter.presentFaqItem(faqItem)
+        } else {
             close()
-            return
         }
-        launch(Dispatchers.IO) {
-            mixpanelAnalytics.FAQ_TOPIC(item.id)
-            internalAnalyticsV2.faqTopicOpen(item.id)
-        }
-        presenter.presentFaqItem(item)
     }
 
     override fun close() {
