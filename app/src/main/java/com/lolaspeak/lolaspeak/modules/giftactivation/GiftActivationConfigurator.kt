@@ -11,18 +11,17 @@ import com.lolaspeak.lolaspeak.services.remoteconfig.RemoteConfigService
 import java.lang.ref.WeakReference
 
 object GiftActivationConfigurator {
+
     fun configure(activity: GiftActivationActivity) {
-        val giftActivationRouter = GiftActivationRouter(WeakReference(activity))
-        val giftActivationPresenter = GiftActivationPresenter(WeakReference(activity))
+        val router = GiftActivationRouter(WeakReference(activity))
+        val presenter = GiftActivationPresenter(WeakReference(activity))
         val application = activity.application as Application
-        activity.configure(
-            GiftActivationInteractor(
-                giftActivationPresenter,
-                GiftActivationNetworking(NetworkApi.INSTANCE.service),
-                RemoteConfigService(),
-                application.mixpanelAnalytics,
-            ),
-            giftActivationRouter,
+        val interactor = GiftActivationInteractor(
+            presenter,
+            GiftActivationNetworking(NetworkApi.INSTANCE.service),
+            RemoteConfigService(),
+            application.mixpanelAnalytics
         )
+        activity.configure(interactor, router)
     }
 }

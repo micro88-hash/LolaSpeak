@@ -1,13 +1,10 @@
 package com.lolaspeak.lolaspeak.modules.giftactivation.activity
 
-
-
 interface GiftActivationActivityInput {
-
-    fun close(): Unit
-    fun displayApplyButtonState(loading: Boolean): Unit
-    fun displayFailedDialog(): Unit
-    fun displayJourneyScreen(): Unit
-    fun displaySuccessDialog(totalMonths: Int): Unit
-    fun displaySuccessScreen(successVideoUrl: String): Unit
+    fun close()
+    fun displayApplyButtonState(loading: Boolean)
+    fun displaySuccessDialog(totalMonths: Int)
+    fun displayFailedDialog()
+    fun displaySuccessScreen(successVideoUrl: String)
+    fun displayJourneyScreen()
 }

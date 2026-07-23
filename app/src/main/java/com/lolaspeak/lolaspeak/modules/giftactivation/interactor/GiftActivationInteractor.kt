@@ -4,18 +4,18 @@ import com.lolaspeak.lolaspeak.modules.giftactivation.networking.GiftActivationN
 import com.lolaspeak.lolaspeak.modules.giftactivation.presenter.GiftActivationPresenterInput
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInput
 import com.lolaspeak.lolaspeak.services.remoteconfig.RemoteConfigServiceInput
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.concurrent.atomic.AtomicBoolean
 
 class GiftActivationInteractor(
     private val presenter: GiftActivationPresenterInput,
     private val networking: GiftActivationNetworkingInput,
     private val remoteConfigService: RemoteConfigServiceInput,
-    private val mixpanelAnalytics: MixpanelAnalyticsInput,
+    private val mixpanelAnalytics: MixpanelAnalyticsInput
 ) : GiftActivationInteractorInput, CoroutineScope by MainScope() {
 
     private var isLoading = AtomicBoolean(false)
@@ -25,16 +25,22 @@ class GiftActivationInteractor(
     }
 
     override fun requestCodeActivation(code: String) {
-        if (isLoading.get()) return
+        if (isLoading.get()) {
+            return
+        }
         isLoading.set(true)
         presenter.presentApplyButtonState(true)
         launch(Dispatchers.IO) {
             val response = networking.activateGiftCode(code)
             withContext(Dispatchers.Main) {
-                when {
-                    response == null -> presenter.presentFailedDialog()
-                    response.result -> presenter.presentSuccessDialog(response.totalMonths)
-                    else -> presenter.presentFailedDialog()
+                if (response != null) {
+                    if (response.result) {
+                        presenter.presentSuccessDialog(response.totalMonths)
+                    } else {
+                        presenter.presentFailedDialog()
+                    }
+                } else {
+                    presenter.presentFailedDialog()
                 }
                 presenter.presentApplyButtonState(false)
             }
@@ -43,7 +49,8 @@ class GiftActivationInteractor(
     }
 
     override fun requestSuccessScreen() {
-        presenter.presentSuccessScreen(remoteConfigService.paywallCongratulationUrl)
+        val successVideoUrl = remoteConfigService.paywallCongratulationUrl
+        presenter.presentSuccessScreen(successVideoUrl)
     }
 
     override fun requestJourneyScreen() {

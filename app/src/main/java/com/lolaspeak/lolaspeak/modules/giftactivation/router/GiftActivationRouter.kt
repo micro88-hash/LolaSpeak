@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.giftactivation.activity.GiftActivationAct
 import java.lang.ref.WeakReference
 
 class GiftActivationRouter(
-    private val activity: WeakReference<GiftActivationActivity>,
+    private val activity: WeakReference<GiftActivationActivity>
 ) : GiftActivationRouterInput {
 
     override fun close() {
@@ -12,16 +12,15 @@ class GiftActivationRouter(
     }
 
     override fun openMainActivity() {
-        activity.get()?.let { giftActivationActivity ->
-            giftActivationActivity.finishAffinity()
-            try {
-                val launchIntent = giftActivationActivity.packageManager
-                    ?.getLaunchIntentForPackage(giftActivationActivity.packageName)
-                if (launchIntent != null) {
-                    giftActivationActivity.startActivity(launchIntent)
-                }
-            } catch (_: Exception) {
+        val giftActivationActivity = activity.get() ?: return
+        giftActivationActivity.finishAffinity()
+        try {
+            val packageManager = giftActivationActivity.packageManager
+            val launchIntent = packageManager?.getLaunchIntentForPackage(giftActivationActivity.packageName)
+            if (launchIntent != null) {
+                giftActivationActivity.startActivity(launchIntent)
             }
+        } catch (_: Exception) {
         }
     }
 }
