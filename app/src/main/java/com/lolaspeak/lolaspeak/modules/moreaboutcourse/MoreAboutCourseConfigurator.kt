@@ -9,18 +9,17 @@ import com.lolaspeak.lolaspeak.networking.model.episodes.CourseData
 import java.lang.ref.WeakReference
 
 object MoreAboutCourseConfigurator {
+
     fun configure(activity: MoreAboutCourseActivity) {
-        val moreAboutCourseRouter = MoreAboutCourseRouter(WeakReference(activity))
-        val moreAboutCoursePresenter = MoreAboutCoursePresenter(WeakReference(activity))
+        val router = MoreAboutCourseRouter(WeakReference(activity))
+        val presenter = MoreAboutCoursePresenter(WeakReference(activity))
         val application = activity.application as Application
-        activity.configure(
-            MoreAboutCourseInteractor(
-                moreAboutCoursePresenter,
-                getCourseData(activity),
-                application.mixpanelAnalytics,
-            ),
-            moreAboutCourseRouter,
+        val interactor = MoreAboutCourseInteractor(
+            presenter,
+            getCourseData(activity),
+            application.mixpanelAnalytics
         )
+        activity.configure(interactor, router)
     }
 
     private fun getCourseData(activity: MoreAboutCourseActivity): CourseData? {

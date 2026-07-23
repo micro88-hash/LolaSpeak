@@ -1,8 +1,11 @@
 package com.lolaspeak.lolaspeak.modules.moreaboutcourse.model
 
-data class StatsItem(
-    val labelId: Int,
-    val gradientId: Int,
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+
+class StatsItem(
+    @StringRes val labelId: Int,
+    @DrawableRes val gradientId: Int,
     val value: Int,
-    val percentage: Int,
+    val percentage: Int
 )

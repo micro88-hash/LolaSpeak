@@ -8,7 +8,7 @@ import com.lolaspeak.lolaspeak.networking.model.episodes.Benefit
 import java.lang.ref.WeakReference
 
 class MoreAboutCoursePresenter(
-    private val activity: WeakReference<MoreAboutCourseActivityInput>,
+    private val activity: WeakReference<MoreAboutCourseActivityInput>
 ) : MoreAboutCoursePresenterInput {
 
     override fun close() {
@@ -31,41 +31,44 @@ class MoreAboutCoursePresenter(
         activity.get()?.setEnglishLevel(englishLevel)
     }
 
-    override fun presentStatistics(courseStatsPhrasalVerbs: Int, courseStatsAdvancedVocabulary: Int, courseStatsSlang: Int, courseStatsIdioms: Int) {
-        val maxValue = maxOf(
+    override fun presentStatistics(
+        courseStatsPhrasalVerbs: Int,
+        courseStatsAdvancedVocabulary: Int,
+        courseStatsSlang: Int,
+        courseStatsIdioms: Int
+    ) {
+        val maxValue = arrayOf(
             courseStatsPhrasalVerbs,
             courseStatsAdvancedVocabulary,
             courseStatsSlang,
-            courseStatsIdioms,
-        ).toFloat()
-        val scale = 100f
-        val stats = listOf(
+            courseStatsIdioms
+        ).max()
+        val statsItems = listOf(
             StatsItem(
                 R.string.screen_course_about_phrasal_verbs,
                 R.drawable.background_progress_gradient_orange,
                 courseStatsPhrasalVerbs,
-                (courseStatsPhrasalVerbs / maxValue * scale).toInt(),
+                ((courseStatsPhrasalVerbs.toFloat() / maxValue.toFloat()) * 100f).toInt()
             ),
             StatsItem(
                 R.string.screen_course_about_advanced_vocabulary,
                 R.drawable.background_progress_gradient_blue,
                 courseStatsAdvancedVocabulary,
-                (courseStatsAdvancedVocabulary / maxValue * scale).toInt(),
+                ((courseStatsAdvancedVocabulary.toFloat() / maxValue.toFloat()) * 100f).toInt()
             ),
             StatsItem(
                 R.string.screen_course_about_slang,
                 R.drawable.background_progress_gradient_green,
                 courseStatsSlang,
-                (courseStatsSlang / maxValue * scale).toInt(),
+                ((courseStatsSlang.toFloat() / maxValue.toFloat()) * 100f).toInt()
             ),
             StatsItem(
                 R.string.screen_course_about_idioms,
                 R.drawable.background_progress_gradient_pink,
                 courseStatsIdioms,
-                (courseStatsIdioms / maxValue * scale).toInt(),
-            ),
+                ((courseStatsIdioms.toFloat() / maxValue.toFloat()) * 100f).toInt()
+            )
         )
-        activity.get()?.showCourseStats(stats)
+        activity.get()?.showCourseStats(statsItems)
     }
-
 }

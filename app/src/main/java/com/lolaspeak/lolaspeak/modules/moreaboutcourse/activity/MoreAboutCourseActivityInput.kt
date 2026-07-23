@@ -7,9 +7,9 @@ import com.lolaspeak.lolaspeak.networking.model.episodes.Benefit
 interface MoreAboutCourseActivityInput {
 
     fun close(): Unit
-    fun setBenefitsData(benefits: List<Benefit>): Unit
-    fun setCourseDescription(description: String): Unit
-    fun setEnglishLevel(englishLevel: EnglishLevel): Unit
     fun setTitleImage(courseTitleImageUrl: String): Unit
+    fun setCourseDescription(description: String): Unit
+    fun setBenefitsData(benefits: List<Benefit>): Unit
+    fun setEnglishLevel(englishLevel: EnglishLevel): Unit
     fun showCourseStats(statsItems: List<StatsItem>): Unit
 }

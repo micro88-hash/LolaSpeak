@@ -8,23 +8,24 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInpu
 class MoreAboutCourseInteractor(
     private val presenter: MoreAboutCoursePresenterInput,
     private val courseData: CourseData?,
-    private val mixpanelAnalytics: MixpanelAnalyticsInput,
+    private val mixpanelAnalytics: MixpanelAnalyticsInput
 ) : MoreAboutCourseInteractorInput {
 
     override fun initialize() {
-        val data = courseData ?: return
-        val englishLevel = EnglishLevel.parse(data.englishLevel)
-        mixpanelAnalytics.SPEAK_EXPERIENCES_COURSE_DETAILS(data.id)
-        presenter.presentTitleImage(data.courseTitleImage_190_80.orEmpty())
-        presenter.presentCourseDescription(data.description)
-        presenter.presentBenefitsList(data.benefits)
-        presenter.presentEnglishLevel(englishLevel)
-        presenter.presentStatistics(
-            data.courseStatsPhrasalVerbs,
-            data.courseStatsAdvancedVocabulary,
-            data.courseStatsSlang,
-            data.courseStatsIdioms,
-        )
+        if (courseData != null) {
+            val englishLevel = EnglishLevel.parse(courseData.englishLevel)
+            mixpanelAnalytics.SPEAK_EXPERIENCES_COURSE_DETAILS(courseData.id)
+            presenter.presentTitleImage(courseData.courseTitleImage_190_80 ?: "")
+            presenter.presentCourseDescription(courseData.description)
+            presenter.presentBenefitsList(courseData.benefits)
+            presenter.presentEnglishLevel(englishLevel)
+            presenter.presentStatistics(
+                courseData.courseStatsPhrasalVerbs,
+                courseData.courseStatsAdvancedVocabulary,
+                courseData.courseStatsSlang,
+                courseData.courseStatsIdioms
+            )
+        }
     }
 
     override fun close() {
