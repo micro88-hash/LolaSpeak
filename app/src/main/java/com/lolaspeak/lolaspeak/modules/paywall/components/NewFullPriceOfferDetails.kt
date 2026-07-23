@@ -7,8 +7,8 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.isVisible
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.databinding.PaywallNewFullPriceOfferDetailsBinding
-import com.lolaspeak.lolaspeak.extensions.toLocalizedFullDateString
 import com.lolaspeak.lolaspeak.extensions.plusDays
+import com.lolaspeak.lolaspeak.extensions.toLocalizedFullDateString
 import com.lolaspeak.lolaspeak.modules.paywall.model.OfferDuration
 import java.util.Date
 import java.util.Locale
@@ -16,7 +16,7 @@ import java.util.Locale
 class NewFullPriceOfferDetails @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
+    defStyleAttr: Int = 0
 ) : ConstraintLayout(context, attrs, defStyleAttr) {
 
     private val binding: PaywallNewFullPriceOfferDetailsBinding =
@@ -28,20 +28,20 @@ class NewFullPriceOfferDetails @JvmOverloads constructor(
         zeroPriceStr: String,
         shortOfferTrialPeriod: Int,
         offerDuration: OfferDuration,
-        language: String,
+        language: String
     ) {
         when (offerDuration) {
             OfferDuration.WEEKLY -> {
                 binding.dueOnDateText.text = context.getString(
                     R.string.screen_paywall_due_date,
-                    Date().plusDays(shortOfferTrialPeriod).toLocalizedFullDateString(Locale(language)),
+                    Date().plusDays(shortOfferTrialPeriod).toLocalizedFullDateString(Locale(language))
                 )
                 binding.priceThenText.text = shortOfferPriceStr
                 binding.priceThenText.setTextColor(context.getColor(R.color.text_label01))
                 val daysText = resources.getQuantityString(
                     R.plurals.common_plural_days,
                     shortOfferTrialPeriod,
-                    shortOfferTrialPeriod,
+                    shortOfferTrialPeriod
                 )
                 binding.daysFreeText.text = resources.getString(R.string.paywall_some_days_free, daysText)
                 binding.daysFreeText.isVisible = true

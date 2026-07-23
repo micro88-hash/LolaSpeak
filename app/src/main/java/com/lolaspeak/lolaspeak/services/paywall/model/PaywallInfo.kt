@@ -13,28 +13,31 @@ class PaywallInfo(
     val annualFreeTrial: FreeTrialData,
     val prices: PriceData,
     private val discounts: DiscountData,
-    val giftPromoList: List<GiftPromo>,
+    val giftPromoList: List<GiftPromo>
 ) {
+    val offerExpiresMillis: Long = (offer.expirationAt ?: 0L) * 1000
     val isSubscribed: Boolean = offer.isSubscribed
     val subscriptionSource: SubscriptionSource = SubscriptionSource.parse(offer.subscriptionSource)
-    val offerExpiresMillis: Long = (offer.expirationAt ?: 0L) * 1000
-    val paywallType: PaywallType = when {
-        isSubscribed -> PaywallType.NONE
-        !products.isNotEmpty() -> PaywallType.NONE
-        else -> when (offer.state) {
+    val paywallType: PaywallType = if (isSubscribed) {
+        PaywallType.NONE
+    } else if (products.isNotEmpty()) {
+        when (offer.state) {
             "WINBACK" -> PaywallType.WINBACK_OFFER
             "OFFER_50" -> PaywallType.BEST_OFFER
             "OFFER_30" -> PaywallType.SPECIAL_OFFER
             else -> PaywallType.FREE_TRIAL
         }
+    } else {
+        PaywallType.NONE
     }
 
     val currentDiscount: Int
         get() = when (paywallType) {
-            PaywallType.FREE_TRIAL, PaywallType.NONE -> 0
+            PaywallType.FREE_TRIAL -> 0
             PaywallType.SPECIAL_OFFER -> discounts.specialOfferDiscount
             PaywallType.BEST_OFFER -> discounts.bestOfferDiscount
             PaywallType.WINBACK_OFFER -> discounts.winbackOfferDiscount
+            PaywallType.NONE -> 0
         }
 
     data class ProductPackageData(
@@ -46,7 +49,7 @@ class PaywallInfo(
         val bestOfferPackage: Package? = null,
         val winbackOfferPackage: Package? = null,
         val giftAnnualPackage: Package? = null,
-        val giftThreeMonthPackage: Package? = null,
+        val giftThreeMonthPackage: Package? = null
     ) {
         fun isNotEmpty(): Boolean {
             return baseWeeklyPackage != null &&
@@ -61,7 +64,7 @@ class PaywallInfo(
 
     data class FreeTrialData(
         val isAvailable: Boolean,
-        val days: Int,
+        val days: Int
     )
 
     data class PriceData(
@@ -74,12 +77,12 @@ class PaywallInfo(
         val winbackOfferPrice: Float,
         val giftAnnualPrice: Float,
         val giftThreeMonthPrice: Float,
-        val currencyCode: String,
+        val currencyCode: String
     )
 
     data class DiscountData(
         val specialOfferDiscount: Int,
         val bestOfferDiscount: Int,
-        val winbackOfferDiscount: Int,
+        val winbackOfferDiscount: Int
     )
 }

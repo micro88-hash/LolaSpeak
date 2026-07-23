@@ -11,7 +11,7 @@ import java.time.temporal.ChronoUnit
 class PaywallTrialOptionsComponentItem @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
+    defStyleAttr: Int = 0
 ) : ConstraintLayout(context, attrs, defStyleAttr) {
 
     private val binding: PaywallTrialOptionsComponentItemBinding =

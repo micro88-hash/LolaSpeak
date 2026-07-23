@@ -9,7 +9,7 @@ import com.lolaspeak.lolaspeak.modules.paywall.activity.PaywallActivity
 import java.lang.ref.WeakReference
 
 class PaywallRouter(
-    private val activity: WeakReference<PaywallActivity>,
+    private val activity: WeakReference<PaywallActivity>
 ) : PaywallRouterInput {
 
     override fun closeActivity() {
@@ -17,29 +17,25 @@ class PaywallRouter(
     }
 
     override fun openTermsAndConditions() {
-        activity.get()?.let { paywallActivity ->
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.TERMS_LINK))
-            if (intent.resolveActivity(paywallActivity.packageManager) != null) {
-                paywallActivity.startActivity(intent)
-            }
+        val paywallActivity = activity.get() ?: return
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(BuildConfig.TERMS_LINK))
+        if (intent.resolveActivity(paywallActivity.packageManager) != null) {
+            paywallActivity.startActivity(intent)
         }
     }
 
     override fun openPrivacyPolicy() {
-        activity.get()?.let { paywallActivity ->
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://lolaspeak.com/privacy"))
-            if (intent.resolveActivity(paywallActivity.packageManager) != null) {
-                paywallActivity.startActivity(intent)
-            }
+        val paywallActivity = activity.get() ?: return
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://lolaspeak.com/privacy"))
+        if (intent.resolveActivity(paywallActivity.packageManager) != null) {
+            paywallActivity.startActivity(intent)
         }
     }
 
     override fun openLanguagesActivity() {
-        activity.get()?.let { paywallActivity ->
-            val intent = Intent(paywallActivity, LanguagesActivity::class.java).apply {
-                putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, LanguagesScreenType.FIRST_LAUNCH)
-            }
-            paywallActivity.startActivity(intent)
-        }
+        val paywallActivity = activity.get() ?: return
+        val intent = Intent(paywallActivity, LanguagesActivity::class.java)
+        intent.putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, LanguagesScreenType.FIRST_LAUNCH)
+        paywallActivity.startActivity(intent)
     }
 }

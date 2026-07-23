@@ -20,19 +20,17 @@ import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
 import kotlin.math.roundToInt
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
 class PaywallService(
-    private val apiService: NetworkApiService,
-) : PaywallServiceInput, CoroutineScope by MainScope() {
+    private val apiService: NetworkApiService
+) : PaywallServiceInput {
+
+    override fun getCurrentPaywallInfo(): PaywallInfo? = Companion.currentPaywallInfo
 
     override fun getCountryCode(): String =
         Purchases.sharedInstance.storefrontCountryCode ?: ""
-
-    override fun getCurrentPaywallInfo(): PaywallInfo? = storedCurrentPaywallInfo
 
     override suspend fun fetchCurrentPaywallInfo() {
         coroutineScope {
@@ -44,7 +42,7 @@ class PaywallService(
                 val products = productsDeferred.await()
                 val giftPromoList = giftPromoListDeferred.await()
                 val prices = getPriceData(products)
-                storedCurrentPaywallInfo = PaywallInfo(
+                Companion.currentPaywallInfo = PaywallInfo(
                     offer = currentOffer,
                     products = products,
                     weeklyFreeTrial = getFreeTrialData(products.baseWeeklyPackage),
@@ -52,7 +50,7 @@ class PaywallService(
                     annualFreeTrial = getFreeTrialData(products.baseAnnualPackage),
                     prices = prices,
                     discounts = getDiscountData(prices),
-                    giftPromoList = giftPromoList,
+                    giftPromoList = giftPromoList
                 )
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -89,7 +87,7 @@ class PaywallService(
                 bestOfferPackage = getPackage(allPackages, BEST_OFFERING_TAG, PackageType.ANNUAL),
                 winbackOfferPackage = getPackage(allPackages, WINBACK_OFFER_TAG, PackageType.THREE_MONTH),
                 giftAnnualPackage = getPackage(allPackages, GIFT_OFFERING_TAG, PackageType.ANNUAL),
-                giftThreeMonthPackage = getPackage(allPackages, GIFT_OFFERING_TAG, PackageType.THREE_MONTH),
+                giftThreeMonthPackage = getPackage(allPackages, GIFT_OFFERING_TAG, PackageType.THREE_MONTH)
             )
         } catch (_: Exception) {
             PaywallInfo.ProductPackageData()
@@ -99,7 +97,7 @@ class PaywallService(
     private fun getPackage(
         packages: List<Package>,
         offeringIdentifier: String,
-        packageType: PackageType,
+        packageType: PackageType
     ): Package? {
         return packages
             .filter { it.presentedOfferingContext.offeringIdentifier == offeringIdentifier }
@@ -107,20 +105,23 @@ class PaywallService(
     }
 
     private fun getFreeTrialData(productPackage: Package?): PaywallInfo.FreeTrialData {
-        if (productPackage == null) {
-            return PaywallInfo.FreeTrialData(isAvailable = false, days = 0)
+        var isAvailable = false
+        var days = 0
+        if (productPackage != null) {
+            val currencyCode = productPackage.product.price.currencyCode
+            val freeTrial = productPackage.product.subscriptionOptions?.freeTrial
+            if (freeTrial != null && currencyCode != "INR") {
+                days = freeTrial.freePhase?.billingPeriod?.days ?: 0
+                if (days > 0) {
+                    isAvailable = true
+                }
+            }
         }
-        val currencyCode = productPackage.product.price.currencyCode
-        val freeTrial = productPackage.product.subscriptionOptions?.freeTrial
-        if (freeTrial == null || currencyCode == "INR") {
-            return PaywallInfo.FreeTrialData(isAvailable = false, days = 0)
-        }
-        val days = freeTrial.freePhase?.billingPeriod?.days ?: 0
-        return PaywallInfo.FreeTrialData(isAvailable = days > 0, days = days)
+        return PaywallInfo.FreeTrialData(isAvailable, days)
     }
 
     private fun getPriceData(products: PaywallInfo.ProductPackageData): PaywallInfo.PriceData {
-        val currencyCode = products.baseAnnualPackage?.product?.price?.currencyCode.orEmpty()
+        val currencyCode = products.baseAnnualPackage?.product?.price?.currencyCode ?: ""
         return PaywallInfo.PriceData(
             baseWeeklyPrice = getPrice(products.baseWeeklyPackage),
             baseMonthlyPrice = getPrice(products.baseMonthlyPackage),
@@ -131,7 +132,7 @@ class PaywallService(
             winbackOfferPrice = getPrice(products.winbackOfferPackage),
             giftAnnualPrice = getPrice(products.giftAnnualPackage),
             giftThreeMonthPrice = getPrice(products.giftThreeMonthPackage),
-            currencyCode = currencyCode,
+            currencyCode = currencyCode
         )
     }
 
@@ -155,7 +156,7 @@ class PaywallService(
                 0
             } else {
                 roundDiscount((1 - (priceData.winbackOfferPrice / priceData.baseMonthlyPrice) / 3.0f) * 100)
-            },
+            }
         )
     }
 
@@ -194,9 +195,10 @@ class PaywallService(
     override suspend fun getSubscriptionData(): SubscriptionData {
         return try {
             val data = apiService.isSubscribed()
-            //SubscriptionData(data.isSubscribed, SubscriptionSource.parse(data.subscriptionSource))
-            // TODO: make subscribed flag manually
-            SubscriptionData(true, SubscriptionSource.STRIPE)
+            SubscriptionData(
+                data.isSubscribed,
+                SubscriptionSource.parse(data.subscriptionSource)
+            )
         } catch (_: Exception) {
             SubscriptionData()
         }
@@ -214,46 +216,42 @@ class PaywallService(
         activity: Activity,
         aPackage: Package,
         notificationRequired: Boolean,
-        paywallSessionId: String,
+        paywallSessionId: String
     ): SubscriptionPurchaseResult {
         return try {
             Purchases.sharedInstance.setAttributes(
                 mapOf(
                     "notification_required" to if (notificationRequired) "1" else "0",
-                    "paywall_session_id" to paywallSessionId,
-                ),
+                    "paywall_session_id" to paywallSessionId
+                )
             )
             val purchaseResult = Purchases.sharedInstance.awaitPurchase(
-                PurchaseParams.Builder(activity, aPackage).build(),
+                PurchaseParams.Builder(activity, aPackage).build()
             )
             val hasActiveEntitlement = purchaseResult.customerInfo.entitlements.active.isNotEmpty()
-            SubscriptionPurchaseResult(success = hasActiveEntitlement, userCancelled = false)
+            SubscriptionPurchaseResult(hasActiveEntitlement, false)
         } catch (e: PurchasesTransactionException) {
-            SubscriptionPurchaseResult(success = false, userCancelled = e.userCancelled)
+            SubscriptionPurchaseResult(false, e.userCancelled)
         } catch (_: Exception) {
-            SubscriptionPurchaseResult(success = false, userCancelled = false)
+            SubscriptionPurchaseResult(false, false)
         }
     }
 
     override suspend fun purchaseConsumable(
         activity: Activity,
-        aPackage: Package,
+        aPackage: Package
     ): ConsumablePurchaseResult {
         return try {
             val purchaseResult = Purchases.sharedInstance.awaitPurchase(
-                PurchaseParams.Builder(activity, aPackage).build(),
+                PurchaseParams.Builder(activity, aPackage).build()
             )
             val orderId = purchaseResult.storeTransaction.orderId
             val success = !orderId.isNullOrEmpty()
-            ConsumablePurchaseResult(
-                orderId = orderId.orEmpty(),
-                success = success,
-                userCancelled = false,
-            )
+            ConsumablePurchaseResult(success, orderId, false)
         } catch (e: PurchasesTransactionException) {
-            ConsumablePurchaseResult(orderId = "", success = false, userCancelled = e.userCancelled)
+            ConsumablePurchaseResult(false, null, e.userCancelled)
         } catch (_: Exception) {
-            ConsumablePurchaseResult(orderId = "", success = false, userCancelled = false)
+            ConsumablePurchaseResult(false, null, false)
         }
     }
 
@@ -266,21 +264,22 @@ class PaywallService(
         formatter.minimumFractionDigits = 2
         formatter.maximumFractionDigits = 2
         try {
-            getCurrentPaywallInfo()?.prices?.currencyCode?.let { code ->
-                formatter.currency = Currency.getInstance(code)
+            val info = getCurrentPaywallInfo()
+            if (info != null) {
+                formatter.currency = Currency.getInstance(info.prices.currencyCode)
             }
         } catch (_: Exception) {
         }
         return formatter
     }
 
-    private companion object {
+    companion object {
         private const val FREE_TRIAL_OFFERING_TAG = "android-20-dec-2023"
         private const val SPECIAL_OFFERING_TAG = "android-25-dec-2023-special"
         private const val BEST_OFFERING_TAG = "android-28-mar-2024-best"
         private const val WINBACK_OFFER_TAG = "winback_offer"
         private const val GIFT_OFFERING_TAG = "gift_offering_feb_2025"
 
-        private var storedCurrentPaywallInfo: PaywallInfo? = null
+        private var currentPaywallInfo: PaywallInfo? = null
     }
 }
