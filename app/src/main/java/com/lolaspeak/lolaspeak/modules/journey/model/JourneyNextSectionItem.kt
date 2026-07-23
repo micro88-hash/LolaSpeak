@@ -15,7 +15,7 @@ data class JourneyNextSectionItem(
     constructor(
         model: JourneyNextSection,
         allItemsCompleted: Boolean,
-        showViewAllButton: Boolean,
+        showViewAllButton: Boolean
     ) : this(
         available = allItemsCompleted,
         description = model.description.orEmpty(),
@@ -24,6 +24,6 @@ data class JourneyNextSectionItem(
         name = model.name,
         position = model.position,
         showViewAllButton = showViewAllButton,
-        totalLessons = model.numberOfItems,
+        totalLessons = model.numberOfItems
     )
 }

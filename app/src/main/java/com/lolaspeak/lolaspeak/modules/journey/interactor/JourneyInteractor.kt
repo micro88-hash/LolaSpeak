@@ -60,7 +60,7 @@ class JourneyInteractor(
     private val leaderboardMyXpService: LeaderboardMyXpServiceInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val internalAnalytics: InternalAnalyticsInput,
-    private val internalAnalyticsV2: InternalAnalyticsV2Input,
+    private val internalAnalyticsV2: InternalAnalyticsV2Input
 ) : JourneyInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
@@ -151,7 +151,7 @@ class JourneyInteractor(
                     prevSectionNumber,
                     prevSectionName,
                     prevSectionImage,
-                    prevSectionLessons,
+                    prevSectionLessons
                 )
             }
 
@@ -206,7 +206,7 @@ class JourneyInteractor(
         val updates = journeyNetworking.checkJourneyUpdates(
             item.unitId,
             item.type.name,
-            item.state.name,
+            item.state.name
         )
 
         if (updates == null || !updates.modified) {
@@ -224,9 +224,9 @@ class JourneyInteractor(
             return@coroutineScope
         }
 
-//        launch {
-//            internalAnalytics.eventJourneysItemFinished(item.type.name)
-//        }
+        launch {
+            internalAnalytics.eventJourneysItemFinished(item.type.name)
+        }
 
         item.state = JourneyItemState.COMPLETED
         lastOpenedJourneyItem = highlightedItem
@@ -313,14 +313,14 @@ class JourneyInteractor(
                     JourneyItem(
                         type = if (newJourney) JourneyItemType.UNIT_NEW else JourneyItemType.UNIT,
                         state = JourneyItemState.parse(
-                            unit.items.firstOrNull()?.state.orEmpty(),
+                            unit.items.firstOrNull()?.state.orEmpty()
                         ),
                         unitNumber = unitNumber,
                         unitName = unitName,
                         sectionNumber = sectionNumber,
                         sectionName = section.name,
-                        showChangeFilter = unit.items.isEmpty(),
-                    ),
+                        showChangeFilter = unit.items.isEmpty()
+                    )
                 )
                 for (unitItem in unit.items) {
                     val isGuidedSpeaking = unitItem.isGuidedSpeaking == true
@@ -329,7 +329,7 @@ class JourneyInteractor(
                             type = JourneyItemType.parseFromJourney(
                                 unitItem.type,
                                 isGuidedSpeaking,
-                                newJourney,
+                                newJourney
                             ),
                             state = JourneyItemState.parse(unitItem.state),
                             coverImage = unitItem.coverImage.orEmpty(),
@@ -351,8 +351,8 @@ class JourneyInteractor(
                             started = unitItem.started == true,
                             useReadAndSpeakMode = unitItem.useReadAndSpeakMode == true,
                             improveEpisodesPronunciation =
-                                unitItem.improveEpisodesPronunciation == true,
-                        ),
+                                unitItem.improveEpisodesPronunciation == true
+                        )
                     )
                 }
             }
@@ -429,7 +429,7 @@ class JourneyInteractor(
                     0,
                     "",
                     "",
-                    0,
+                    0
                 )
             } else if (isJourneyScreenVisible) {
                 checkNewAchievements()
@@ -492,7 +492,7 @@ class JourneyInteractor(
         sectionNumber: Int,
         sectionName: String,
         sectionImage: String,
-        sectionLessons: Int,
+        sectionLessons: Int
     ) {
         mixpanelAnalytics.JOURNEY_UNIT_COMPLETED()
         if (showSectionCompleted) {
@@ -504,7 +504,7 @@ class JourneyInteractor(
             sectionNumber,
             sectionName,
             sectionImage,
-            sectionLessons,
+            sectionLessons
         )
     }
 
@@ -543,7 +543,7 @@ class JourneyInteractor(
                 presenter.presentFeedbackModal(
                     FeedbackDialogKind.FEEDBACK_EPISODE,
                     nextItem?.id ?: 0,
-                    nextItem?.courseId ?: 0,
+                    nextItem?.courseId ?: 0
                 )
                 return
             }
@@ -560,7 +560,7 @@ class JourneyInteractor(
                             presenter.presentFeedbackModal(
                                 FeedbackDialogKind.FEEDBACK_COURSE,
                                 lastEpisodeId!!,
-                                lastCourseId!!,
+                                lastCourseId!!
                             )
                         }
                     } else {
@@ -591,8 +591,8 @@ class JourneyInteractor(
                                 platform = "ANDROID",
                                 rate = result,
                                 type = lastItem.type.analyticsValue,
-                                unitId = lastItem.unitId,
-                            ),
+                                unitId = lastItem.unitId
+                            )
                         )
                     }
                 }
@@ -608,8 +608,8 @@ class JourneyInteractor(
                                 episodeTips = lastItem.type == JourneyItemType.TIPS,
                                 skipped = false,
                                 appVersion = BuildConfig.VERSION_NAME,
-                                appName = "Lola Speak",
-                            ),
+                                appName = "Lola Speak"
+                            )
                         )
                     }
                     if (requestJourneySettings) requestJourneySettingsActivity()
@@ -621,16 +621,16 @@ class JourneyInteractor(
                             itemId = lastItem.itemId,
                             rate = result,
                             currentGlobalPosition = -1,
-                            episodeTips = lastItem.type == JourneyItemType.TIPS,
-                        ),
+                            episodeTips = lastItem.type == JourneyItemType.TIPS
+                        )
                     )
                     if (requestToDisableItemType) {
                         launch(Dispatchers.IO) {
                             journeyNetworking.saveJourneyItemType(
                                 JourneyItemTypeData(
                                     itemType = lastItem.type.settingsValue,
-                                    disabled = true,
-                                ),
+                                    disabled = true
+                                )
                             )
                             updateAllJourneyItems(isFirstLoad = false)
                         }
@@ -659,8 +659,8 @@ class JourneyInteractor(
                         episodeTips = lastItem.type == JourneyItemType.TIPS,
                         skipped = true,
                         appVersion = BuildConfig.VERSION_NAME,
-                        appName = "Lola Speak",
-                    ),
+                        appName = "Lola Speak"
+                    )
                 )
             }
         }
@@ -674,7 +674,7 @@ class JourneyInteractor(
                 PracticeRateSource.JOURNEY,
                 rate,
                 item.itemId,
-                item.type.name,
+                item.type.name
             )
         }
     }
@@ -736,7 +736,7 @@ class JourneyInteractor(
     override fun showFiveStarRateFeedback() {
         presenter.presentFiveStarRateModal(
             journeyItemTypeSettingsMode,
-            lastOpenedJourneyItem?.type,
+            lastOpenedJourneyItem?.type
         )
     }
 
@@ -759,7 +759,7 @@ class JourneyInteractor(
                         mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
                             Source.JOURNEY,
                             achievementItem.kind,
-                            achievementItem.level,
+                            achievementItem.level
                         )
                     }
                 }
@@ -857,7 +857,7 @@ class JourneyInteractor(
             unitId,
             journeyItem.isLoscarMode,
             journeyItem.useReadAndSpeakMode,
-            journeyItem.improveEpisodesPronunciation,
+            journeyItem.improveEpisodesPronunciation
         )
     }
 
@@ -903,7 +903,7 @@ class JourneyInteractor(
         presenter.presentChatPractice(
             journeyItem.id,
             difficulty,
-            journeyItem.type == JourneyItemType.FREE_SPEAKING,
+            journeyItem.type == JourneyItemType.FREE_SPEAKING
         )
     }
 }

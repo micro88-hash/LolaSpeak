@@ -13,16 +13,23 @@ import com.lolaspeak.lolaspeak.networking.model.progress.CourseCompletedInfo
 
 interface JourneyNetworkingInput {
 
-    suspend fun checkCourseIsCompleted(courseId: Int): CourseCompletedInfo?
-    suspend fun checkJourneyUpdates(unitId: Int, type: String, state: String): JourneyUpdates?
-    suspend fun getJourneyFlowVersion(): JourneyFlowData?
-    suspend fun getJourneysNewFlow(sectionId: Int): JourneyResponseV4?
-    suspend fun getJourneysNewFlow(): JourneyResponseV4?
+    suspend fun getJourneyFlowVersion(): JourneyFlowData
     suspend fun getJourneysOldFlow(): JourneyResponse?
-    suspend fun saveJourneyItemType(data: JourneyItemTypeData): OkResponse?
+    suspend fun getJourneysNewFlow(): JourneyResponseV4?
+    suspend fun getJourneysNewFlow(sectionId: Int): JourneyResponseV4?
+    suspend fun startStreakChallenge()
+    suspend fun checkCourseIsCompleted(courseId: Int): CourseCompletedInfo?
+    suspend fun checkJourneyUpdates(
+        unitId: Int,
+        currentItemType: String,
+        currentItemState: String
+    ): JourneyUpdates?
+    suspend fun sendJourneyItemFeedback(data: JourneyItemFeedbackRequestData)
+    suspend fun sendNewJourneyItemFeedback(data: NewJourneyItemFeedbackRequestData)
+    suspend fun saveJourneyWordsState(
+        itemId: Int,
+        request: JourneyWordsProgressRequest
+    ): OkResponse?
     suspend fun saveJourneyV3ItemProgress(itemId: Int, includeTips: Boolean): OkResponse?
-    suspend fun saveJourneyWordsState(itemId: Int, request: JourneyWordsProgressRequest): OkResponse?
-    suspend fun sendJourneyItemFeedback(request: JourneyItemFeedbackRequestData)
-    suspend fun sendNewJourneyItemFeedback(request: NewJourneyItemFeedbackRequestData)
-    suspend fun startStreakChallenge(): OkResponse?
+    suspend fun saveJourneyItemType(data: JourneyItemTypeData): OkResponse?
 }

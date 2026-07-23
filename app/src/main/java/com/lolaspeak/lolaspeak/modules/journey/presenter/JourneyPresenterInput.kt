@@ -29,7 +29,7 @@ interface JourneyPresenterInput {
         unitId: Int?,
         nonPauseMode: Boolean,
         useReadAndSpeakMode: Boolean,
-        improveEpisodesPronunciation: Boolean,
+        improveEpisodesPronunciation: Boolean
     )
     fun presentEpisodeTips(episodeId: Int, unitId: Int?)
     fun presentFeedbackModal(dialogKind: FeedbackDialogKind, episodeId: Int, courseId: Int)
@@ -62,7 +62,7 @@ interface JourneyPresenterInput {
         sectionNumber: Int,
         sectionName: String,
         sectionImage: String,
-        sectionLessons: Int,
+        sectionLessons: Int
     )
     fun presentWatchVideo(videoId: Int, unitId: Int?)
     fun presentWordsPractice(journeyItemId: Int, journeyWordsType: String)

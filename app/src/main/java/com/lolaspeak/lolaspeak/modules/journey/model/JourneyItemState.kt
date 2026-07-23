@@ -17,10 +17,10 @@ enum class JourneyItemState {
 
         fun parse(itemState: String): JourneyItemState = when (itemState) {
             ITEM_STATE_COMPLETED -> COMPLETED
-            ITEM_STATE_COMPLETED_LOCKED -> COMPLETED
+            ITEM_STATE_COMPLETED_LOCKED -> COMPLETED_LOCKED
             ITEM_STATE_CURRENT -> CURRENT
-            ITEM_STATE_LOCKED -> COMPLETED
-            ITEM_STATE_FUTURE -> COMPLETED
+            ITEM_STATE_LOCKED -> LOCKED
+            ITEM_STATE_FUTURE -> FUTURE
             else -> UNDEFINED
         }
     }

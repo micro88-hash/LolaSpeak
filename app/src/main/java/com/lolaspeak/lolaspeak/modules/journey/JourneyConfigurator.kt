@@ -34,13 +34,13 @@ object JourneyConfigurator {
                 RemoteConfigService(),
                 LeaderboardMyXpService(
                     WeakReference(localizedActivity),
-                    LeaderboardNetworking(NetworkApi.INSTANCE.service),
+                    LeaderboardNetworking(NetworkApi.INSTANCE.service)
                 ),
                 application.mixpanelAnalytics,
                 InternalAnalytics(WeakReference(localizedActivity)),
-                InternalAnalyticsV2(WeakReference(localizedActivity)),
+                InternalAnalyticsV2(WeakReference(localizedActivity))
             ),
-            journeyRouter,
+            journeyRouter
         )
     }
 }

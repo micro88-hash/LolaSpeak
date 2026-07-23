@@ -23,5 +23,5 @@ data class JourneyItem(
     var started: Boolean = false,
     val useReadAndSpeakMode: Boolean = false,
     val improveEpisodesPronunciation: Boolean = false,
-    var showChangeFilter: Boolean = false,
+    var showChangeFilter: Boolean = false
 )

@@ -15,14 +15,14 @@ import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 
 class JourneyNextSectionAdapter(
     private val onItemClicked: (JourneyNextSectionItem) -> Unit,
-    private val onViewAllClicked: () -> Unit,
+    private val onViewAllClicked: () -> Unit
 ) : ListAdapter<JourneyNextSectionItem, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = JourneyNextSectionItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return ViewHolder(binding)
     }
@@ -32,7 +32,7 @@ class JourneyNextSectionAdapter(
     }
 
     private inner class ViewHolder(
-        private val binding: JourneyNextSectionItemBinding,
+        private val binding: JourneyNextSectionItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: JourneyNextSectionItem) {
@@ -44,7 +44,7 @@ class JourneyNextSectionAdapter(
             binding.lessonsCountView.text = itemView.resources.getQuantityString(
                 R.plurals.common_plural_lessons,
                 item.totalLessons,
-                item.totalLessons,
+                item.totalLessons
             )
             binding.sectionDescriptionView.text = item.description
             binding.viewAllButton.visibility =
@@ -53,10 +53,10 @@ class JourneyNextSectionAdapter(
             val context = itemView.context ?: return
             if (item.available) {
                 binding.sectionDataContainer.setBackgroundResource(
-                    JourneySectionResourcesHelper.getSectionBackgroundResource(item.position),
+                    JourneySectionResourcesHelper.getSectionBackgroundResource(item.position)
                 )
                 binding.sectionGlowView.setImageResource(
-                    JourneySectionResourcesHelper.getSectionGlowResource(item.position),
+                    JourneySectionResourcesHelper.getSectionGlowResource(item.position)
                 )
                 binding.sectionImageView.grayScale(false)
                 binding.sectionNameView.setTextColor(context.getColor(R.color.text_label01))

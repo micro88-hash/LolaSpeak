@@ -9,6 +9,7 @@ import android.widget.ImageView
 import androidx.core.net.toUri
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.recyclerview.widget.DiffUtil
@@ -35,7 +36,7 @@ import java.util.Date
 class JourneyItemsAdapter(
     private val player: ExoPlayer?,
     private val onItemClick: (JourneyItem) -> Unit,
-    private val onFilterClick: () -> Unit,
+    private val onFilterClick: () -> Unit
 ) : ListAdapter<JourneyItem, RecyclerView.ViewHolder>(JourneyItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -45,17 +46,14 @@ class JourneyItemsAdapter(
                 val binding = JourneyUnitViewBinding.inflate(inflater, parent, false)
                 JourneyUnitViewHolder(binding)
             }
-
             TYPE_UNIT_NEW -> {
                 val binding = JourneyUnitNewViewBinding.inflate(inflater, parent, false)
                 JourneyNewUnitViewHolder(binding)
             }
-
             TYPE_LARGE_ITEM -> {
                 val binding = JourneyLargeItemViewBinding.inflate(inflater, parent, false)
                 JourneyLargeItemViewHolder(binding)
             }
-
             else -> {
                 val binding = JourneyNormalItemViewBinding.inflate(inflater, parent, false)
                 JourneyNormalItemViewHolder(binding)
@@ -73,11 +71,10 @@ class JourneyItemsAdapter(
         }
         if (journeyItem.state == JourneyItemState.CURRENT
             || journeyItem.state == JourneyItemState.LOCKED) {
-
             if (journeyItem.largePreviewVideo.isNotEmpty()
-                && journeyItem.largePreviewImage.isNotEmpty())
+                && journeyItem.largePreviewImage.isNotEmpty()) {
                 return TYPE_LARGE_ITEM
-
+            }
             if (journeyItem.type == JourneyItemType.PHRASES
                 || journeyItem.type == JourneyItemType.FREE_SPEAKING
                 || journeyItem.type == JourneyItemType.WORDS
@@ -119,7 +116,7 @@ class JourneyItemsAdapter(
     }
 
     private inner class JourneyUnitViewHolder(
-        private val binding: JourneyUnitViewBinding,
+        private val binding: JourneyUnitViewBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: JourneyItem) {
@@ -129,12 +126,17 @@ class JourneyItemsAdapter(
                 binding.trailImageView.visibility = View.GONE
             } else {
                 binding.lineView.visibility = View.VISIBLE
-                binding.lineView.applyParams(h = UIHelper.dip2px(context, if (item.trailType == JourneyItemTrailType.TO_RIGHT) 65f else 88f))
+                binding.lineView.updateLayoutParams {
+                    height = UIHelper.dip2px(
+                        context,
+                        if (item.trailType == JourneyItemTrailType.TO_RIGHT) 65f else 88f
+                    )
+                }
                 binding.trailImageView.isVisible = (item.trailType == JourneyItemTrailType.TO_RIGHT)
             }
             binding.unitTextView.text = "Unit ${item.unitNumber}"
             binding.unitTextView.setTextColor(
-                context.getColor(JourneySectionResourcesHelper.getColorResource(item.sectionNumber)),
+                context.getColor(JourneySectionResourcesHelper.getColorResource(item.sectionNumber))
             )
             if (item.state == JourneyItemState.FUTURE) {
                 binding.lineView.setImageResource(R.drawable.journey_unit_line_locked)
@@ -145,7 +147,7 @@ class JourneyItemsAdapter(
     }
 
     private inner class JourneyNewUnitViewHolder(
-        private val binding: JourneyUnitNewViewBinding,
+        private val binding: JourneyUnitNewViewBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: JourneyItem) {
@@ -167,35 +169,41 @@ class JourneyItemsAdapter(
                     binding.trailImageView.setImageResource(R.drawable.journey_item_line_available)
                 }
                 binding.topLineView.setImageResource(
-                    JourneySectionResourcesHelper.getTopLineResource(item.sectionNumber),
+                    JourneySectionResourcesHelper.getTopLineResource(item.sectionNumber)
                 )
                 binding.bottomLineView.setImageResource(
-                    JourneySectionResourcesHelper.getBottomLineResource(item.sectionNumber),
+                    JourneySectionResourcesHelper.getBottomLineResource(item.sectionNumber)
                 )
                 binding.unitNumberTextView.setTextColor(context.getColor(R.color.text_label01))
                 binding.unitNumberTextView.setBackgroundResource(
-                    JourneySectionResourcesHelper.getUnitRingResource(item.sectionNumber),
+                    JourneySectionResourcesHelper.getUnitRingResource(item.sectionNumber)
                 )
                 binding.unitNameTextView.setTextColor(
-                    context.getColor(JourneySectionResourcesHelper.getColorResource(item.sectionNumber)),
+                    context.getColor(JourneySectionResourcesHelper.getColorResource(item.sectionNumber))
                 )
             }
             binding.changeFilterButton.setOnClickListener { onFilterClick() }
             if (item.showChangeFilter) {
                 binding.noLessonsTextView.visibility = View.VISIBLE
                 binding.changeFilterButton.visibility = View.VISIBLE
-                binding.trailImageView.applyParams(w =  UIHelper.dip2px(context, 2f), h = UIHelper.dip2px(context, 48f))
+                binding.trailImageView.updateLayoutParams {
+                    width = UIHelper.dip2px(context, 2f)
+                    height = UIHelper.dip2px(context, 48f)
+                }
             } else {
                 binding.noLessonsTextView.visibility = View.GONE
                 binding.changeFilterButton.visibility = View.GONE
-                binding.trailImageView.applyParams(w =  ViewGroup.LayoutParams.WRAP_CONTENT, h = ViewGroup.LayoutParams.WRAP_CONTENT)
+                binding.trailImageView.updateLayoutParams {
+                    width = ViewGroup.LayoutParams.WRAP_CONTENT
+                    height = ViewGroup.LayoutParams.WRAP_CONTENT
+                }
             }
             binding.trailImageView.isGone = (item.trailType == JourneyItemTrailType.TO_RIGHT)
         }
     }
 
     private inner class JourneyNormalItemViewHolder(
-        private val binding: JourneyNormalItemViewBinding,
+        private val binding: JourneyNormalItemViewBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: JourneyItem) {
@@ -210,7 +218,7 @@ class JourneyItemsAdapter(
                             R.drawable.journey_item_line_locked
                         } else {
                             R.drawable.journey_item_line_available
-                        },
+                        }
                     )
                 }
                 JourneyItemTrailType.TO_LEFT -> {
@@ -232,8 +240,14 @@ class JourneyItemsAdapter(
                 binding.itemBorder.visibility = View.VISIBLE
 
                 val size = UIHelper.dip2px(context, 100f)
-                binding.typeContainer.applyParams(start = UIHelper.dip2px(context, 16f))
-                binding.itemImageContainer.applyParams(w = size, h = size, start = UIHelper.dip2px(context, 48f))
+                binding.typeContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    marginStart = UIHelper.dip2px(context, 16f)
+                }
+                binding.itemImageContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    width = size
+                    height = size
+                    marginStart = UIHelper.dip2px(context, 48f)
+                }
                 binding.itemImageContainer.radius = UIHelper.dip2px(context, 50f).toFloat()
 
                 if (item.state == JourneyItemState.LOCKED) {
@@ -249,8 +263,14 @@ class JourneyItemsAdapter(
                 binding.itemBorder.visibility = View.GONE
 
                 val size = UIHelper.dip2px(context, 64f)
-                binding.typeContainer.applyParams(start = UIHelper.dip2px(context, 26f))
-                binding.itemImageContainer.applyParams(w = size, h = size, start = UIHelper.dip2px(context, 40f))
+                binding.typeContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    marginStart = UIHelper.dip2px(context, 26f)
+                }
+                binding.itemImageContainer.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                    width = size
+                    height = size
+                    marginStart = UIHelper.dip2px(context, 40f)
+                }
                 binding.itemImageContainer.radius = UIHelper.dip2px(context, 32f).toFloat()
 
                 binding.startButton.visibility = View.GONE
@@ -277,7 +297,7 @@ class JourneyItemsAdapter(
     }
 
     private inner class JourneyLargeItemViewHolder(
-        private val binding: JourneyLargeItemViewBinding,
+        private val binding: JourneyLargeItemViewBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         private val timer = CountDownTimerHelper()
@@ -292,14 +312,21 @@ class JourneyItemsAdapter(
             itemView.setOnClickListener { onItemClick(item) }
             val context = itemView.context ?: return
             val margin = UIHelper.dip2px(context, 14f)
-            val topMargin = UIHelper.dip2px(context, 75f)
+            val imageTopMargin = UIHelper.dip2px(context, 75f)
             binding.trailImageView.isGone = (item.trailType == JourneyItemTrailType.NONE)
             binding.itemImageView.scaleType = ImageView.ScaleType.CENTER_CROP
-            binding.itemImageView.applyParams(top = 0)
+            binding.itemImageView.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = 0
+            }
 
             when (item.type) {
                 JourneyItemType.PHRASES -> {
-                    binding.videoTexture.applyMargins(margin)
+                    binding.videoTexture.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                        marginStart = margin
+                        marginEnd = margin
+                        topMargin = margin
+                        bottomMargin = margin
+                    }
                     binding.itemImageView.setImageResource(R.color.transparent)
                     val uri = Uri.Builder()
                         .scheme("android.resource")
@@ -307,9 +334,13 @@ class JourneyItemsAdapter(
                         .build()
                     playCoverVideo(binding.videoTexture, uri)
                 }
-
                 JourneyItemType.WORDS, JourneyItemType.WORDS_IN_PROGRESS -> {
-                    binding.videoTexture.applyMargins(margin)
+                    binding.videoTexture.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                        marginStart = margin
+                        marginEnd = margin
+                        topMargin = margin
+                        bottomMargin = margin
+                    }
                     binding.itemImageView.setImageResource(R.color.transparent)
                     val uri = Uri.Builder()
                         .scheme("android.resource")
@@ -317,22 +348,31 @@ class JourneyItemsAdapter(
                         .build()
                     playCoverVideo(binding.videoTexture, uri)
                 }
-
                 JourneyItemType.FREE_SPEAKING -> {
                     binding.itemImageView.scaleType = ImageView.ScaleType.FIT_CENTER
-                    binding.itemImageView.applyParams(top = topMargin)
-                    binding.videoTexture.applyMargins(0)
+                    binding.itemImageView.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                        topMargin = imageTopMargin
+                    }
+                    binding.videoTexture.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                        marginStart = 0
+                        marginEnd = 0
+                        topMargin = 0
+                        bottomMargin = 0
+                    }
                     stopCoverVideo()
                     DownloadImageTask(binding.itemImageView)
                         .execute(item.largePreviewImage, null)
                 }
-
                 else -> {
-                    binding.videoTexture.applyMargins(0)
+                    binding.videoTexture.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                        marginStart = 0
+                        marginEnd = 0
+                        topMargin = 0
+                        bottomMargin = 0
+                    }
                     DownloadImageTask(binding.itemImageView)
                         .execute(item.largePreviewImage, false, null)
-                    //TODO: check again. I closed it to prevent download video every time
-                    //playCoverVideo(binding.videoTexture, item.largePreviewVideo.toUri())
+                    playCoverVideo(binding.videoTexture, item.largePreviewVideo.toUri())
                 }
             }
             binding.typeTextView.setText(item.type.titleTextRes)
@@ -364,26 +404,6 @@ class JourneyItemsAdapter(
 
         fun stopLockedContentTimer() {
             timer.stop()
-        }
-    }
-
-    private fun View.applyMargins(margin: Int) {
-        layoutParams = (layoutParams as ViewGroup.MarginLayoutParams).apply {
-            marginStart = margin
-            marginEnd = margin
-            topMargin = margin
-            bottomMargin = margin
-        }
-    }
-
-    private fun View.applyParams(w: Int? = null, h: Int? = null, start: Int? = null, end: Int? = null, top: Int? = null, bottom: Int? = null) {
-        layoutParams = (layoutParams as ViewGroup.MarginLayoutParams).apply {
-            if (w != null) width = w
-            if (h != null) height = h
-            if (start != null) marginStart = start
-            if (end != null) marginEnd = end
-            if (top != null) topMargin = top
-            if (bottom != null) bottomMargin = bottom
         }
     }
 
