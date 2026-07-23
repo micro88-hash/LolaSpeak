@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.paywall.model.OfferDuration
 import java.lang.ref.WeakReference
 
 class GiftPurchasePresenter(
-    private val activity: WeakReference<GiftPurchaseActivityInput>,
+    private val activity: WeakReference<GiftPurchaseActivityInput>
 ) : GiftPurchasePresenterInput {
 
     override fun close() {

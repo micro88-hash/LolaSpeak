@@ -11,6 +11,7 @@ import com.lolaspeak.lolaspeak.services.localstorage.LocalStorageInput
 import com.lolaspeak.lolaspeak.services.paywall.PaywallServiceInput
 import com.lolaspeak.lolaspeak.services.user.User
 import com.lolaspeak.lolaspeak.services.user.UserInput
+import com.revenuecat.purchases.Package
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,7 +25,7 @@ class GiftPurchaseInteractor(
     private val paywallService: PaywallServiceInput,
     private val localStorage: LocalStorageInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
-    private val source: Source,
+    private val source: Source
 ) : GiftPurchaseInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
@@ -36,21 +37,22 @@ class GiftPurchaseInteractor(
 
     override fun initialize() {
         mixpanelAnalytics.PAYWALL_VIEW(source, analyticsName, "")
-        val currentPaywallInfo = paywallService.getCurrentPaywallInfo() ?: run {
-            close()
+        val currentPaywallInfo = paywallService.getCurrentPaywallInfo()
+        if (currentPaywallInfo != null) {
+            val giftAnnualPrice = currentPaywallInfo.prices.giftAnnualPrice
+            val giftThreeMonthPrice = currentPaywallInfo.prices.giftThreeMonthPrice
+            val giftPromo = currentPaywallInfo.giftPromoList.firstOrNull()
+            if (giftPromo != null) {
+                localStorage.setGiftPromoViewed(user.id, giftPromo.id, true)
+            }
+            val priceFormatter = paywallService.getPriceFormatter(localStorage.currentLanguage)
+            presenter.presentPriceData(
+                priceFormatter.format(giftAnnualPrice),
+                priceFormatter.format(giftThreeMonthPrice)
+            )
             return
         }
-        val giftAnnualPrice = currentPaywallInfo.prices.giftAnnualPrice
-        val giftThreeMonthPrice = currentPaywallInfo.prices.giftThreeMonthPrice
-        val giftPromo = currentPaywallInfo.giftPromoList.firstOrNull()
-        if (giftPromo != null) {
-            localStorage.setGiftPromoViewed(user.id, giftPromo.id, true)
-        }
-        val priceFormatter = paywallService.getPriceFormatter(localStorage.currentLanguage)
-        presenter.presentPriceData(
-            priceFormatter.format(giftAnnualPrice),
-            priceFormatter.format(giftThreeMonthPrice),
-        )
+        close()
     }
 
     override fun requestToClose() {
@@ -66,7 +68,9 @@ class GiftPurchaseInteractor(
     }
 
     override fun requestOfferByDuration(offerDuration: OfferDuration) {
-        if (isPurchasing.get()) return
+        if (isPurchasing.get()) {
+            return
+        }
         if (this.offerDuration == offerDuration) {
             presenter.presentRepeatTap()
         } else {
@@ -76,46 +80,51 @@ class GiftPurchaseInteractor(
     }
 
     override fun requestPayment(activity: Activity) {
-        if (isPurchasing.get()) return
-        val totalMonths = when (offerDuration) {
+        if (isPurchasing.get()) {
+            return
+        }
+        val totalMonths: Int? = when (offerDuration) {
             OfferDuration.THREE_MONTH -> 3
             OfferDuration.ANNUAL -> 12
-            else -> return
-        }
-        val productPackage = when (offerDuration) {
-            OfferDuration.THREE_MONTH -> paywallService.getCurrentPaywallInfo()?.products?.giftThreeMonthPackage
-            OfferDuration.ANNUAL -> paywallService.getCurrentPaywallInfo()?.products?.giftAnnualPackage
             else -> null
-        } ?: return
-
-        isPurchasing.set(true)
-        presenter.presentContinueButtonState(true)
-        launch(Dispatchers.IO) {
-            val purchaseResult = paywallService.purchaseConsumable(activity, productPackage)
-            if (purchaseResult.success && purchaseResult.orderId.isNotEmpty()) {
-                val promoId = paywallService.getCurrentPaywallInfo()?.giftPromoList?.firstOrNull()?.id
-                val giftCodeResponse = networking.generateGiftCode(
-                    purchaseResult.orderId,
-                    GiftCodeGenerationParams(promoId = promoId, totalMonths = totalMonths),
-                )
-                val code = giftCodeResponse?.code
-                if (!code.isNullOrEmpty()) {
-                    purchasedDuration = totalMonths
-                    generatedGiftCode = code
-                    withContext(Dispatchers.Main) {
-                        presenter.presentPurchaseCompleted(purchasedDuration, generatedGiftCode)
+        }
+        val productPackage: Package? = when (offerDuration) {
+            OfferDuration.THREE_MONTH ->
+                paywallService.getCurrentPaywallInfo()?.products?.giftThreeMonthPackage
+            OfferDuration.ANNUAL ->
+                paywallService.getCurrentPaywallInfo()?.products?.giftAnnualPackage
+            else -> null
+        }
+        if (productPackage != null && totalMonths != null) {
+            isPurchasing.set(true)
+            presenter.presentContinueButtonState(true)
+            launch(Dispatchers.IO) {
+                val purchaseResult = paywallService.purchaseConsumable(activity, productPackage)
+                if (purchaseResult.success && purchaseResult.orderId.isNotEmpty()) {
+                    val promoId =
+                        paywallService.getCurrentPaywallInfo()?.giftPromoList?.firstOrNull()?.id
+                    val giftCodeResponse = networking.generateGiftCode(
+                        purchaseResult.orderId,
+                        GiftCodeGenerationParams(totalMonths, promoId)
+                    )
+                    if (giftCodeResponse != null && giftCodeResponse.code.isNotEmpty()) {
+                        purchasedDuration = totalMonths
+                        generatedGiftCode = giftCodeResponse.code
+                        withContext(Dispatchers.Main) {
+                            presenter.presentPurchaseCompleted(purchasedDuration, generatedGiftCode)
+                        }
                     }
+                    mixpanelAnalytics.PAYWALL_PURCHASE_COMPLETED(
+                        source,
+                        analyticsName,
+                        offerDuration.name
+                    )
                 }
-                mixpanelAnalytics.PAYWALL_PURCHASE_COMPLETED(
-                    source,
-                    analyticsName,
-                    offerDuration.name,
-                )
+                withContext(Dispatchers.Main) {
+                    presenter.presentContinueButtonState(false)
+                }
+                isPurchasing.set(false)
             }
-            withContext(Dispatchers.Main) {
-                presenter.presentContinueButtonState(false)
-            }
-            isPurchasing.set(false)
         }
     }
 

@@ -23,12 +23,12 @@ object GiftPurchaseConfigurator {
                 PaywallService(NetworkApi.INSTANCE.service),
                 application.localStorage,
                 application.mixpanelAnalytics,
-                getSource(activity),
+                getSource(activity)
             ),
-            giftPurchaseRouter,
+            giftPurchaseRouter
         )
     }
 
     private fun getSource(activity: GiftPurchaseActivity): Source =
-        activity.intent.getSerializableExtra("ACTIVITY_SOURCE_EXTRA") as Source
+        activity.intent.getSerializableExtra(GiftPurchaseActivity.ACTIVITY_SOURCE_EXTRA) as Source
 }
