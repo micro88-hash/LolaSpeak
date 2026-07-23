@@ -4,7 +4,6 @@ import com.lolaspeak.lolaspeak.modules.changelanguage.presenter.ChangeLanguagePr
 import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import com.lolaspeak.lolaspeak.modules.languages.networking.LanguagesNetworkingInput
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInput
-import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.services.localstorage.LocalStorageInput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,17 +15,17 @@ class ChangeLanguageInteractor(
     private val presenter: ChangeLanguagePresenterInput,
     private val languagesNetworking: LanguagesNetworkingInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
-    private val localStorage: LocalStorageInput,
+    private val localStorage: LocalStorageInput
 ) : ChangeLanguageInteractorInput, CoroutineScope by MainScope() {
 
     override fun initialize() {
         presenter.presentInterfaceLanguage(
             localStorage.currentLanguage,
-            localStorage.currentLanguageName,
+            localStorage.currentLanguageName
         )
         presenter.presentNativeLanguage(
             localStorage.secondLanguage,
-            localStorage.secondLanguageName,
+            localStorage.secondLanguageName
         )
     }
 
@@ -37,7 +36,7 @@ class ChangeLanguageInteractor(
     override fun deleteNativeLanguage() {
         launch(Dispatchers.IO) {
             val result = languagesNetworking.deleteSecondLanguage()
-            if (result?.ok == true) {
+            if (result != null && result.ok) {
                 localStorage.secondLanguage = ""
                 localStorage.secondLanguageName = ""
                 withContext(Dispatchers.Main) {

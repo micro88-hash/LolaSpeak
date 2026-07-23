@@ -31,11 +31,6 @@ class ChangeLanguageActivity : LocalizedActivity(), ChangeLanguageActivityInput 
         configureView()
     }
 
-    override fun onResume() {
-        super.onResume()
-        interactor.initialize()
-    }
-
     fun configure(interactor: ChangeLanguageInteractorInput, router: ChangeLanguageRouterInput) {
         this.interactor = interactor
         this.router = router
@@ -59,6 +54,11 @@ class ChangeLanguageActivity : LocalizedActivity(), ChangeLanguageActivityInput 
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        interactor.initialize()
+    }
+
     override fun close() {
         router.close()
     }
@@ -69,7 +69,7 @@ class ChangeLanguageActivity : LocalizedActivity(), ChangeLanguageActivityInput 
 
     override fun displayInterfaceLanguage(languageCode: String, languageName: String) {
         binding.interfaceLanguageIcon.setImageResource(
-            UserLanguageHelper.INSTANCE.getIconResource(languageCode),
+            UserLanguageHelper.INSTANCE.getIconResource(languageCode)
         )
         binding.interfaceLanguageName.text = languageName
     }
@@ -77,7 +77,7 @@ class ChangeLanguageActivity : LocalizedActivity(), ChangeLanguageActivityInput 
     override fun displayNativeLanguage(languageCode: String, languageName: String) {
         if (languageCode.isNotEmpty() && languageName.isNotEmpty()) {
             binding.nativeLanguageIcon.setImageResource(
-                UserLanguageHelper.INSTANCE.getIconResource(languageCode),
+                UserLanguageHelper.INSTANCE.getIconResource(languageCode)
             )
             binding.nativeLanguageName.text = languageName
             binding.nativeLanguageDelete.visibility = View.VISIBLE

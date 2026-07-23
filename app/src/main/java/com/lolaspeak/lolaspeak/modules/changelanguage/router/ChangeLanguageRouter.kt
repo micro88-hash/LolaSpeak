@@ -7,7 +7,7 @@ import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import java.lang.ref.WeakReference
 
 class ChangeLanguageRouter(
-    private val activity: WeakReference<ChangeLanguageActivity>,
+    private val activity: WeakReference<ChangeLanguageActivity>
 ) : ChangeLanguageRouterInput {
 
     override fun close() {

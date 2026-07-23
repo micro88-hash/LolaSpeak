@@ -1,11 +1,11 @@
 package com.lolaspeak.lolaspeak.modules.changelanguage.presenter
 
-import java.lang.ref.WeakReference
 import com.lolaspeak.lolaspeak.modules.changelanguage.activity.ChangeLanguageActivityInput
 import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
+import java.lang.ref.WeakReference
 
 class ChangeLanguagePresenter(
-    private val activity: WeakReference<ChangeLanguageActivityInput>,
+    private val activity: WeakReference<ChangeLanguageActivityInput>
 ) : ChangeLanguagePresenterInput {
 
     override fun close() {
