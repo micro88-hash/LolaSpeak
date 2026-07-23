@@ -9,19 +9,18 @@ import com.lolaspeak.lolaspeak.modules.achievement.router.AchievementRouter
 import java.lang.ref.WeakReference
 
 object AchievementConfigurator {
+
     fun configure(activity: AchievementActivity) {
-        val achievementRouter = AchievementRouter(WeakReference(activity))
-        val achievementPresenter = AchievementPresenter(WeakReference(activity))
+        val router = AchievementRouter(WeakReference(activity))
+        val presenter = AchievementPresenter(WeakReference(activity))
         val application = activity.application as Application
-        activity.configure(
-            AchievementInteractor(
-                achievementPresenter,
-                application.mixpanelAnalytics,
-                getAchievementItem(activity),
-                getIsNewAchievement(activity),
-            ),
-            achievementRouter,
+        val interactor = AchievementInteractor(
+            presenter,
+            application.mixpanelAnalytics,
+            getAchievementItem(activity),
+            getIsNewAchievement(activity)
         )
+        activity.configure(interactor, router)
     }
 
     private fun getAchievementItem(activity: AchievementActivity): AchievementItem? {

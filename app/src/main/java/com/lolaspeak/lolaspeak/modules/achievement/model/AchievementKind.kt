@@ -9,7 +9,8 @@ enum class AchievementKind(val dbName: String) {
     UNSPEAKABLE("UNSPEAKABLE");
 
     companion object {
-        fun fromDbName(dbName: String): AchievementKind =
-            entries.find { it.dbName == dbName } ?: LOSCAR_AWARDS
+        fun fromDbName(dbName: String): AchievementKind {
+            return entries.find { it.dbName == dbName } ?: LOSCAR_AWARDS
+        }
     }
 }

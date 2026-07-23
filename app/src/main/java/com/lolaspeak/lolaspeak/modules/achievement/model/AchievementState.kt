@@ -6,11 +6,13 @@ enum class AchievementState {
     LOCKED;
 
     companion object {
-        fun parse(value: String): AchievementState = when (value) {
-            "COMPLETED" -> COMPLETED
-            "STARTED" -> STARTED
-            "LOCKED" -> LOCKED
-            else -> LOCKED
+        fun parse(value: String): AchievementState {
+            return when (value) {
+                "COMPLETED" -> COMPLETED
+                "STARTED" -> STARTED
+                "LOCKED" -> LOCKED
+                else -> LOCKED
+            }
         }
     }
 }

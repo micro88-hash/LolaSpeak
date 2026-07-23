@@ -6,11 +6,9 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import android.view.animation.LinearInterpolator
-import android.widget.ImageView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.core.view.isVisible
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.databinding.AchievementComponentBinding
 import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementKind
@@ -19,7 +17,7 @@ import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 class AchievementComponent @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
+    defStyleAttr: Int = 0
 ) : ConstraintLayout(context, attrs, defStyleAttr) {
 
     private val binding: AchievementComponentBinding =
@@ -41,18 +39,18 @@ class AchievementComponent @JvmOverloads constructor(
     }
 
     fun showShareButton(show: Boolean) {
-        binding.shareAchievementButton.isVisible = show
+        binding.shareAchievementButton.visibility = if (show) View.VISIBLE else View.GONE
     }
 
     fun showTitle(isNewAchievement: Boolean) {
         if (isNewAchievement) {
-            binding.congratulationsText.isVisible = true
-            binding.congratulationsSubtitle.isVisible = true
-            binding.awardEarnedText.isVisible = false
+            binding.congratulationsText.visibility = View.VISIBLE
+            binding.congratulationsSubtitle.visibility = View.VISIBLE
+            binding.awardEarnedText.visibility = View.GONE
         } else {
-            binding.congratulationsText.isVisible = false
-            binding.congratulationsSubtitle.isVisible = false
-            binding.awardEarnedText.isVisible = true
+            binding.congratulationsText.visibility = View.GONE
+            binding.congratulationsSubtitle.visibility = View.GONE
+            binding.awardEarnedText.visibility = View.VISIBLE
         }
     }
 
@@ -65,8 +63,8 @@ class AchievementComponent @JvmOverloads constructor(
     }
 
     fun setKind(kind: AchievementKind) {
-        binding.achievementKindText.isVisible = true
-        binding.courseLogo.isVisible = false
+        binding.achievementKindText.visibility = View.VISIBLE
+        binding.courseLogo.visibility = View.GONE
         val titleRes = when (kind) {
             AchievementKind.LOSCAR_AWARDS -> 0
             AchievementKind.LORD_OF_TIME -> R.string.achievements_lord_of_time_title
@@ -76,47 +74,66 @@ class AchievementComponent @JvmOverloads constructor(
             AchievementKind.UNSPEAKABLE -> R.string.achievements_word_wizard_title
         }
         if (titleRes != 0) {
-            binding.achievementKindText.setText(titleRes)
+            binding.achievementKindText.text = resources.getString(titleRes)
         } else {
-            binding.achievementKindText.isVisible = false
+            binding.achievementKindText.visibility = View.GONE
         }
     }
 
     fun setLevel(level: Int) {
-        binding.achievementLevelText.isVisible = true
-        binding.courseLogo.isVisible = false
+        binding.achievementLevelText.visibility = View.VISIBLE
+        binding.courseLogo.visibility = View.GONE
         binding.achievementLevelText.text = resources.getString(R.string.achievements_level, level)
     }
 
     fun setCourseLogo(image: String) {
-        binding.achievementKindText.isVisible = false
-        binding.achievementLevelText.isVisible = false
-        binding.courseLogo.isVisible = true
+        binding.achievementKindText.visibility = View.GONE
+        binding.achievementLevelText.visibility = View.GONE
+        binding.courseLogo.visibility = View.VISIBLE
         DownloadImageTask(binding.courseLogo).execute(image, null)
     }
 
-    @JvmOverloads
-    fun setResult(kind: AchievementKind, totalAmount: Int = 0) {
+    fun setResult(kind: AchievementKind, totalAmount: Int) {
         val resultText = when (kind) {
             AchievementKind.LOSCAR_AWARDS -> ""
             AchievementKind.LORD_OF_TIME -> {
-                val quantity = resources.getQuantityString(R.plurals.common_plural_minutes, totalAmount, totalAmount)
+                val quantity = resources.getQuantityString(
+                    R.plurals.common_plural_minutes,
+                    totalAmount,
+                    totalAmount
+                )
                 resources.getString(R.string.achievements_lord_of_time_result, quantity)
             }
             AchievementKind.PRONUNCIATION_GURU -> {
-                val quantity = resources.getQuantityString(R.plurals.common_plural_phrases, totalAmount, totalAmount)
+                val quantity = resources.getQuantityString(
+                    R.plurals.common_plural_phrases,
+                    totalAmount,
+                    totalAmount
+                )
                 resources.getString(R.string.achievements_pronunciation_guru_result, quantity)
             }
             AchievementKind.SPEAKING_MASTER -> {
-                val quantity = resources.getQuantityString(R.plurals.common_plural_unique_words, totalAmount, totalAmount)
+                val quantity = resources.getQuantityString(
+                    R.plurals.common_plural_unique_words,
+                    totalAmount,
+                    totalAmount
+                )
                 resources.getString(R.string.achievements_speaking_master_result, quantity)
             }
             AchievementKind.STREAKS_POWER -> {
-                val quantity = resources.getQuantityString(R.plurals.common_plural_days, totalAmount, totalAmount)
+                val quantity = resources.getQuantityString(
+                    R.plurals.common_plural_days,
+                    totalAmount,
+                    totalAmount
+                )
                 resources.getString(R.string.achievements_streak_power_result, quantity)
             }
             AchievementKind.UNSPEAKABLE -> {
-                resources.getQuantityString(R.plurals.common_plural_words_learned, totalAmount, totalAmount)
+                resources.getQuantityString(
+                    R.plurals.common_plural_words_learned,
+                    totalAmount,
+                    totalAmount
+                )
             }
         }
         binding.achievementResultText.text = resultText
