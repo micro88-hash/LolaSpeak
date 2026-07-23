@@ -221,7 +221,6 @@ class TipsInteractor(
 
     private fun playIndex(idx: Int) {
         val tipsData = tipsData ?: return
-        val tipData = tipData ?: return
         if (idx < 0 || idx > tipsData.tips.size - 1) return
 
         currentSegmentIndex = -1
@@ -229,27 +228,27 @@ class TipsInteractor(
         currentTipIndex = idx
         recognizedPhrases.clear()
         presenter.presentLoaderState(true)
-        val video = tipData.video ?: ""
+        val video = tipData!!.video ?: ""
         presenter.presentVideo(proxy.getProxyUrl(video))
-        presenter.presentTitle(tipData.name)
+        presenter.presentTitle(tipData!!.name)
         recognizer.stop()
         launch(Dispatchers.IO) {
             if (tipsSource == TipsSource.TIP || tipsSource == TipsSource.EPISODE_TIPS) {
                 tipsNetworking.saveTipProgress(
                     TipsProgressRequestData(
-                        tipId = tipData.id,
+                        tipId = tipData!!.id,
                         completed = false,
                         journeyUnitId = unitId,
-                    ),
+                    )
                 )
             } else {
                 tipsNetworking.saveWatchProgress(
                     WatchVideoProgressRequestData(
-                        videoId = tipData.id,
+                        videoId = tipData!!.id,
                         completed = false,
                         source = tipsSource.name,
                         journeyUnitId = unitId,
-                    ),
+                    )
                 )
             }
         }

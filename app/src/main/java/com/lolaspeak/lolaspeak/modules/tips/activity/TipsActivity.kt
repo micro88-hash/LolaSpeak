@@ -3,6 +3,7 @@ package com.lolaspeak.lolaspeak.modules.tips.activity
 import android.Manifest
 import android.animation.Animator
 import android.animation.ObjectAnimator
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.media.MediaPlayer
 import android.net.Uri
@@ -135,15 +136,13 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
         binding.rewindBack.setOnClickListener { interactor.requestRewindBackward() }
         binding.rewindForward.setOnClickListener { interactor.requestRewindForward() }
 
+        @SuppressLint("ClickableViewAccessibility")
         binding.videoSurfaceView.setOnTouchListener { view, event ->
-            if (binding.loader.isVisible) {
-                return@setOnTouchListener true
-            }
+            if (binding.loader.isVisible) return@setOnTouchListener true
+
             if (event.action == MotionEvent.ACTION_UP) {
                 interactor.requestPlay()
-                if (seekByTouchingScreenSides &&
-                    Date().time - lastTouchMillis < TOUCH_DELAY
-                ) {
+                if (seekByTouchingScreenSides && Date().time - lastTouchMillis < TOUCH_DELAY) {
                     val widthDelta = (view.width / 2).toFloat() - event.x
                     if (widthDelta * resources.layoutDirectionSign > 0f) {
                         interactor.requestPrevVideo()
