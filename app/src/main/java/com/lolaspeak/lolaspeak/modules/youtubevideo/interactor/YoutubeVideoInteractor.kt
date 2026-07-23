@@ -9,15 +9,15 @@ class YoutubeVideoInteractor(
     private val presenter: YoutubeVideoPresenterInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val videoId: String,
-    private val videoCover: String,
+    private val videoCover: String
 ) : YoutubeVideoInteractorInput, CoroutineScope by MainScope() {
 
     override fun initialize() {
         if (videoId.isNotEmpty()) {
             presenter.presentVideo(videoId, videoCover)
-        } else {
-            close()
+            return
         }
+        close()
     }
 
     override fun close() {

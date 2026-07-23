@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.youtubevideo.activity.YoutubeVideoActivit
 import java.lang.ref.WeakReference
 
 class YoutubeVideoPresenter(
-    private val activity: WeakReference<YoutubeVideoActivityInput>,
+    private val activity: WeakReference<YoutubeVideoActivityInput>
 ) : YoutubeVideoPresenterInput {
 
     override fun close() {
