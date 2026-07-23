@@ -18,9 +18,9 @@ object GiftPurchaseListConfigurator {
             GiftPurchaseListInteractor(
                 giftPurchaseListPresenter,
                 GiftPurchaseListNetworking(NetworkApi.INSTANCE.service),
-                application.mixpanelAnalytics,
+                application.mixpanelAnalytics
             ),
-            giftPurchaseListRouter,
+            giftPurchaseListRouter
         )
     }
 }

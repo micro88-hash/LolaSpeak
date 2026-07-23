@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.networking.model.gift.GiftPurchase
 import java.lang.ref.WeakReference
 
 class GiftPurchaseListPresenter(
-    private val activity: WeakReference<GiftPurchaseListActivityInput>,
+    private val activity: WeakReference<GiftPurchaseListActivityInput>
 ) : GiftPurchaseListPresenterInput {
 
     override fun close() {

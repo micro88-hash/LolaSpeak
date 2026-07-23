@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.networking.NetworkApiService
 import com.lolaspeak.lolaspeak.networking.model.gift.GiftPurchaseListResponse
 
 class GiftPurchaseListNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: NetworkApiService
 ) : GiftPurchaseListNetworkingInput {
 
     override suspend fun getGiftPurchaseList(): GiftPurchaseListResponse? {
@@ -14,5 +14,4 @@ class GiftPurchaseListNetworking(
             null
         })
     }
-
 }

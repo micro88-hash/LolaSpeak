@@ -42,7 +42,7 @@ class GiftPurchaseListActivity : LocalizedActivity(), GiftPurchaseListActivityIn
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.giftPurchaseRecyclerView) { v, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, systemBars.bottom)
             insets
@@ -71,7 +71,8 @@ class GiftPurchaseListActivity : LocalizedActivity(), GiftPurchaseListActivityIn
     }
 
     override fun displayActivationCodeShare(totalMonths: Int, code: String) {
-        val file = File(filesDir, "gift_image.jpg").apply { deleteOnExit() }
+        val file = File(filesDir, "gift_image.jpg")
+        file.deleteOnExit()
         val copied = when (totalMonths) {
             3 -> copyRawFileToFile(R.raw.gift_3_months_image, file.absolutePath)
             12 -> copyRawFileToFile(R.raw.gift_12_months_image, file.absolutePath)
@@ -79,8 +80,16 @@ class GiftPurchaseListActivity : LocalizedActivity(), GiftPurchaseListActivityIn
         }
         if (copied) {
             val uri = FileProvider.getUriForFile(this, packageName, file)
-            val monthsText = resources.getQuantityString(R.plurals.common_plural_months, totalMonths, totalMonths)
-            val shareText = getString(R.string.screen_gift_purchase_share_text_content, monthsText, code)
+            val monthsText = resources.getQuantityString(
+                R.plurals.common_plural_months,
+                totalMonths,
+                totalMonths
+            )
+            val shareText = getString(
+                R.string.screen_gift_purchase_share_text_content,
+                monthsText,
+                code
+            )
             router.openActivationCodeShare(uri, shareText)
         }
     }
