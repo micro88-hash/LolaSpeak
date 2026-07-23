@@ -10,14 +10,14 @@ import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 import com.lolaspeak.lolaspeak.networking.model.youtubevideo.YoutubeVideo
 
 class YoutubeListVideoAdapter(
-    private val onItemClicked: (YoutubeVideo) -> Unit,
+    private val onItemClicked: (YoutubeVideo) -> Unit
 ) : ListAdapter<YoutubeVideo, RecyclerView.ViewHolder>(YoutubeVideoDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = YoutubeListItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return YoutubeVideoViewHolder(binding)
     }
@@ -27,7 +27,7 @@ class YoutubeListVideoAdapter(
     }
 
     private inner class YoutubeVideoViewHolder(
-        private val binding: YoutubeListItemBinding,
+        private val binding: YoutubeListItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: YoutubeVideo) {

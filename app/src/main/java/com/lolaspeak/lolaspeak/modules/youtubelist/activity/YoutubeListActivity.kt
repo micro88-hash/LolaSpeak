@@ -1,9 +1,10 @@
 package com.lolaspeak.lolaspeak.modules.youtubelist.activity
 
 import android.os.Bundle
-import android.view.View
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.lolaspeak.lolaspeak.R
@@ -46,9 +47,9 @@ class YoutubeListActivity : LocalizedActivity(), YoutubeListActivityInput {
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.videoRecyclerView) { v, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            v.setPadding(v.paddingLeft, systemBars.top, v.paddingRight, systemBars.bottom)
+            v.updatePadding(top = systemBars.top, bottom = systemBars.bottom)
             insets
         }
         binding.videoRecyclerView.layoutManager = LinearLayoutManager(this)
@@ -68,7 +69,7 @@ class YoutubeListActivity : LocalizedActivity(), YoutubeListActivityInput {
     }
 
     override fun displayLoaderState(visible: Boolean) {
-        binding.loader.visibility = if (visible) View.VISIBLE else View.GONE
+        binding.loader.isVisible = visible
     }
 
     override fun displayVideoList(items: List<YoutubeVideo>) {
