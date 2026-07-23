@@ -1,24 +1,22 @@
 package com.lolaspeak.lolaspeak.modules.winbackoffer.activity
 
-import com.google.firebase.analytics.FirebaseAnalytics
 import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReasonItem
 
 interface WinbackOfferActivityInput {
-
-    fun close(): Unit
-    fun displayCancellationReasons(reasons: List<UserComplaintReasonItem>): Unit
-    fun displayDiscountImage(discount: Int): Unit
-    fun displayDiscountImageAnimation(): Unit
-    fun displayFeedbackNextButtonState(enabled: Boolean): Unit
-    fun displayFeedbackScreen(): Unit
-    fun displayFullPrice(price: String): Unit
-    fun displayGratitudeBanner(): Unit
-    fun displayLoaderState(visible: Boolean): Unit
-    fun displayOfferTimer(expiresMillis: Long): Unit
-    fun displayOnlyOffer(): Unit
-    fun displayPricePerWeek(pricePerWeek: String): Unit
-    fun displayPrivacyPolicy(): Unit
-    fun displaySubscriptionScreen(): Unit
-    fun displaySuccessScreen(successVideoUrl: String): Unit
-    fun displayTermsAndConditions(): Unit
+    fun close()
+    fun displayFeedbackScreen()
+    fun displayCancellationReasons(reasons: List<UserComplaintReasonItem>)
+    fun displayFeedbackNextButtonState(enabled: Boolean)
+    fun displaySubscriptionScreen()
+    fun displayOnlyOffer()
+    fun displayLoaderState(visible: Boolean)
+    fun displayPrivacyPolicy()
+    fun displayTermsAndConditions()
+    fun displayDiscountImage(discount: Int)
+    fun displayDiscountImageAnimation()
+    fun displayFullPrice(price: String)
+    fun displayPricePerWeek(pricePerWeek: String)
+    fun displayOfferTimer(expiresMillis: Long)
+    fun displayGratitudeBanner()
+    fun displaySuccessScreen(successVideoUrl: String)
 }

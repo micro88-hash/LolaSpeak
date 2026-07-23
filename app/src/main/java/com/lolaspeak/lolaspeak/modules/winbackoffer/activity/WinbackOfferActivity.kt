@@ -7,7 +7,6 @@ import android.view.View
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -52,24 +51,25 @@ class WinbackOfferActivity : LocalizedActivity(), WinbackOfferActivityInput {
     }
 
     private fun configureView() {
+        val binding = binding
         ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { _, insets ->
             val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
             val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             val systemInsets = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             binding.winBackFeedbackScreen.reasonsContainer.setPadding(
                 binding.winBackFeedbackScreen.reasonsContainer.paddingLeft,
                 systemInsets.top,
                 binding.winBackFeedbackScreen.reasonsContainer.paddingRight,
-                binding.winBackFeedbackScreen.reasonsContainer.paddingBottom,
+                binding.winBackFeedbackScreen.reasonsContainer.paddingBottom
             )
             if (imeVisible) {
                 binding.winBackFeedbackScreen.root.setPadding(
                     binding.winBackFeedbackScreen.root.paddingLeft,
                     binding.winBackFeedbackScreen.root.paddingTop,
                     binding.winBackFeedbackScreen.root.paddingRight,
-                    imeBottom,
+                    imeBottom
                 )
                 binding.winBackFeedbackScreen.reasonsContainer.post {
                     binding.winBackFeedbackScreen.reasonsContainer.fullScroll(View.FOCUS_DOWN)
@@ -79,7 +79,7 @@ class WinbackOfferActivity : LocalizedActivity(), WinbackOfferActivityInput {
                     binding.winBackFeedbackScreen.root.paddingLeft,
                     binding.winBackFeedbackScreen.root.paddingTop,
                     binding.winBackFeedbackScreen.root.paddingRight,
-                    systemInsets.bottom,
+                    systemInsets.bottom
                 )
             }
             insets
@@ -88,22 +88,26 @@ class WinbackOfferActivity : LocalizedActivity(), WinbackOfferActivityInput {
             interactor.trackCloseEvent()
             interactor.close()
         }
-        binding.winBackStartScreen.nextButton.background = BackgroundFactory.primaryButton(this)
+        binding.winBackStartScreen.nextButton.background =
+            BackgroundFactory.primaryButton(this)
         binding.winBackStartScreen.nextButton.setOnClickListener {
             it.performHapticFeedback()
             interactor.requestFeedbackScreen()
         }
-        binding.winBackFeedbackScreen.reasonsRecyclerView.layoutManager = LinearLayoutManager(this)
-        reasonAdapter = UserComplaintReasonAdapter { item ->
+        binding.winBackFeedbackScreen.reasonsRecyclerView.layoutManager =
+            LinearLayoutManager(this)
+        reasonAdapter = UserComplaintReasonAdapter {
             binding.winBackFeedbackScreen.reasonsRecyclerView.performHapticFeedback()
-            interactor.reasonSelected(item)
+            interactor.reasonSelected(it)
         }
         binding.winBackFeedbackScreen.reasonsRecyclerView.adapter = reasonAdapter
-        binding.winBackFeedbackScreen.reasonTextInput.background = BackgroundFactory.textInput(this)
+        binding.winBackFeedbackScreen.reasonTextInput.background =
+            BackgroundFactory.textInput(this)
         binding.winBackFeedbackScreen.reasonTextInput.doOnTextChanged { text, _, _, _ ->
             interactor.reasonTextChanged(text?.toString().orEmpty())
         }
-        binding.winBackFeedbackScreen.nextButton.background = BackgroundFactory.primaryButton(this)
+        binding.winBackFeedbackScreen.nextButton.background =
+            BackgroundFactory.primaryButton(this)
         binding.winBackFeedbackScreen.nextButton.setOnClickListener {
             it.performHapticFeedback()
             binding.winBackFeedbackScreen.reasonTextInput.hideKeyboard()
@@ -115,12 +119,17 @@ class WinbackOfferActivity : LocalizedActivity(), WinbackOfferActivityInput {
         binding.winBackSubscriptionScreen.termsConditionsView.setTermsAndConditionsClickListener {
             interactor.requestTermsAndConditions()
         }
-        binding.winBackSubscriptionScreen.nextButton.background = BackgroundFactory.primaryButton(this)
+        binding.winBackSubscriptionScreen.nextButton.background =
+            BackgroundFactory.primaryButton(this)
         binding.winBackSubscriptionScreen.nextButton.setOnClickListener {
             interactor.requestPayment(this)
         }
-        binding.successScreen.setOnStartButtonClickListener { interactor.close() }
-        binding.successScreen.setOnVideoCompletionListener { interactor.close() }
+        binding.successScreen.setOnStartButtonClickListener {
+            interactor.close()
+        }
+        binding.successScreen.setOnVideoCompletionListener {
+            interactor.close()
+        }
         setupBackPressedHandler()
     }
 
@@ -128,12 +137,15 @@ class WinbackOfferActivity : LocalizedActivity(), WinbackOfferActivityInput {
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
-                override fun handleOnBackPressed() = Unit
-            },
+                override fun handleOnBackPressed() {
+                }
+            }
         )
     }
 
-    override fun close() = router.close()
+    override fun close() {
+        router.close()
+    }
 
     override fun onDestroy() {
         super.onDestroy()
@@ -165,9 +177,13 @@ class WinbackOfferActivity : LocalizedActivity(), WinbackOfferActivityInput {
         binding.loader.isVisible = visible
     }
 
-    override fun displayPrivacyPolicy() = router.openPrivacyPolicy()
+    override fun displayPrivacyPolicy() {
+        router.openPrivacyPolicy()
+    }
 
-    override fun displayTermsAndConditions() = router.openTermsAndConditions()
+    override fun displayTermsAndConditions() {
+        router.openTermsAndConditions()
+    }
 
     override fun displayDiscountImage(discount: Int) {
         val drawableRes = when {
@@ -191,7 +207,8 @@ class WinbackOfferActivity : LocalizedActivity(), WinbackOfferActivityInput {
             discount >= 7 -> R.drawable.special_offer_7_percent_off
             else -> R.drawable.special_offer_5_percent_off
         }
-        AppCompatResources.getDrawable(this, drawableRes)?.let { drawable ->
+        val drawable = AppCompatResources.getDrawable(this, drawableRes)
+        if (drawable != null) {
             binding.winBackSubscriptionScreen.offerDiscountAnimation.setDrawable(drawable)
         }
     }
@@ -203,7 +220,7 @@ class WinbackOfferActivity : LocalizedActivity(), WinbackOfferActivityInput {
     override fun displayFullPrice(price: String) {
         val monthsLabel = resources.getQuantityString(R.plurals.common_plural_months, 3, 3)
         binding.winBackSubscriptionScreen.fullPriceView.text =
-            getString(R.string.screen_winback_paywall_cost_label, monthsLabel, price)
+            resources.getString(R.string.screen_winback_paywall_cost_label, monthsLabel, price)
     }
 
     override fun displayPricePerWeek(pricePerWeek: String) {
@@ -214,9 +231,12 @@ class WinbackOfferActivity : LocalizedActivity(), WinbackOfferActivityInput {
             ForegroundColorSpan(ContextCompat.getColor(this, R.color.blue_diamond)),
             start,
             start + pricePerWeek.length,
-            SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
+            SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE
         )
-        binding.winBackSubscriptionScreen.pricePerWeekView.setText(spannable, TextView.BufferType.SPANNABLE)
+        binding.winBackSubscriptionScreen.pricePerWeekView.setText(
+            spannable,
+            TextView.BufferType.SPANNABLE
+        )
     }
 
     override fun displayOfferTimer(expiresMillis: Long) {
@@ -230,12 +250,15 @@ class WinbackOfferActivity : LocalizedActivity(), WinbackOfferActivityInput {
                     ForegroundColorSpan(ContextCompat.getColor(this, R.color.warnings_red)),
                     start,
                     start + time.length,
-                    SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
+                    SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
             }
-            binding.winBackSubscriptionScreen.offerEndsView.setText(spannable, TextView.BufferType.SPANNABLE)
+            binding.winBackSubscriptionScreen.offerEndsView.setText(
+                spannable,
+                TextView.BufferType.SPANNABLE
+            )
         }
-        offerTimer.start(expiresMillis - System.currentTimeMillis(), 1_800_000L)
+        offerTimer.start(expiresMillis - System.currentTimeMillis(), 0x1b7740)
     }
 
     override fun displayGratitudeBanner() {

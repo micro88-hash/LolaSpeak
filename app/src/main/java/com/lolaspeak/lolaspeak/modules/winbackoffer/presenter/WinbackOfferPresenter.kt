@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.winbackoffer.activity.WinbackOfferActivit
 import java.lang.ref.WeakReference
 
 class WinbackOfferPresenter(
-    private val activity: WeakReference<WinbackOfferActivityInput>,
+    private val activity: WeakReference<WinbackOfferActivityInput>
 ) : WinbackOfferPresenterInput {
 
     override fun close() {

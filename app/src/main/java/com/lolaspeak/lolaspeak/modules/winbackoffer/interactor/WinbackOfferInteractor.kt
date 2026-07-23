@@ -2,7 +2,6 @@ package com.lolaspeak.lolaspeak.modules.winbackoffer.interactor
 
 import android.app.Activity
 import android.os.Build
-import com.lolaspeak.lolaspeak.BuildConfig
 import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
 import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReason
 import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReasonItem
@@ -15,9 +14,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInpu
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import com.lolaspeak.lolaspeak.services.localstorage.LocalStorageInput
 import com.lolaspeak.lolaspeak.services.paywall.PaywallServiceInput
-import com.lolaspeak.lolaspeak.services.paywall.model.SubscriptionPurchaseResult
 import com.lolaspeak.lolaspeak.services.remoteconfig.RemoteConfigServiceInput
-import com.revenuecat.purchases.Package
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +33,7 @@ class WinbackOfferInteractor(
     private val remoteConfigService: RemoteConfigServiceInput,
     private var activitySource: Source,
     private val episodeName: String,
-    private val isFirstOffer: Boolean,
+    private val isFirstOffer: Boolean
 ) : WinbackOfferInteractorInput, CoroutineScope by MainScope() {
 
     private var cancellationReasons: List<UserComplaintReasonItem> = listOf(
@@ -44,7 +41,7 @@ class WinbackOfferInteractor(
         UserComplaintReason.DID_NOT_LIKE_THE_QUALITY,
         UserComplaintReason.TOO_EXPENSIVE,
         UserComplaintReason.NOT_READY_TO_SUBSCRIBE,
-        UserComplaintReason.TECHNICAL_ISSUES,
+        UserComplaintReason.TECHNICAL_ISSUES
     ).map { UserComplaintReasonItem(it, false) }
 
     private val paywallSessionId: String = UUID.randomUUID().toString()
@@ -59,8 +56,9 @@ class WinbackOfferInteractor(
         } else {
             presenter.presentLoaderState(true)
             presenter.presentOnlyOffer()
-            val currentPaywallInfo = paywallService.getCurrentPaywallInfo()
-            presenter.presentOfferTimer(currentPaywallInfo?.offerExpiresMillis ?: 0L)
+            presenter.presentOfferTimer(
+                paywallService.getCurrentPaywallInfo()?.offerExpiresMillis ?: 0L
+            )
             trackPaywallOpenEvent()
         }
         processSubscriptionData()
@@ -71,9 +69,12 @@ class WinbackOfferInteractor(
             mixpanelAnalytics.PAYWALL_VIEW(
                 activitySource,
                 PaywallType.WINBACK_OFFER.analyticsName,
-                episodeName,
+                episodeName
             )
-            internalAnalyticsV2.paywallOpen(paywallSessionId, PaywallType.WINBACK_OFFER.analyticsName)
+            internalAnalyticsV2.paywallOpen(
+                paywallSessionId,
+                PaywallType.WINBACK_OFFER.analyticsName
+            )
         }
     }
 
@@ -106,38 +107,30 @@ class WinbackOfferInteractor(
     }
 
     override fun reasonSelected(model: UserComplaintReasonItem) {
-        cancellationReasons = cancellationReasons.map { item ->
-            when {
-                item.reason == model.reason -> item.copy(isSelected = !model.isSelected)
-                else -> item.copy(isSelected = false)
-            }
-        }
+        cancellationReasons = cancellationReasons.toList().map { it.copy() }
+        cancellationReasons.firstOrNull { it.reason == model.reason }?.isSelected = !model.isSelected
         presenter.presentCancellationReasons(cancellationReasons)
         checkContinueButton()
     }
 
     override fun requestSubscriptionScreen() {
         launch(Dispatchers.IO) {
-            val selectedReasons = cancellationReasons
-                .filter { it.isSelected }
-                .map { it.reason.toString() }
-            val deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}"
-            val feedbackData = CancelSubscriptionFeedbackData(
-                reasons = selectedReasons,
+            val cancellationFeedback = CancelSubscriptionFeedbackData(
+                reasons = cancellationReasons.filter { it.isSelected }.map { it.reason.toString() },
                 text = reasonText,
                 osVersion = Build.VERSION.RELEASE,
-                appVersion = BuildConfig.VERSION_NAME,
-                deviceModel = deviceModel,
-                source = Source.WINBACK.toString(),
+                appVersion = "12.12.1",
+                deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}",
+                source = Source.WINBACK.toString()
             )
-            networking.sendSubscriptionCancellationFeedback(feedbackData)
+            networking.sendSubscriptionCancellationFeedback(cancellationFeedback)
         }
         launch(Dispatchers.IO) {
             paywallService.startWinbackTimer()
         }
         startTimeMillis = System.currentTimeMillis()
         trackPaywallOpenEvent()
-        presenter.presentOfferTimer(System.currentTimeMillis() + 14_400_000)
+        presenter.presentOfferTimer(System.currentTimeMillis() + 0xdbba00)
         presenter.presentSubscriptionScreen()
         presenter.presentDiscountImageAnimation()
         presenter.presentGratitudeBanner()
@@ -153,38 +146,41 @@ class WinbackOfferInteractor(
 
     override fun requestPayment(activity: Activity) {
         paywallActivitiesCount++
-        val winbackOfferPackage = paywallService.getCurrentPaywallInfo()?.products?.winbackOfferPackage
+        val winbackOfferPackage =
+            paywallService.getCurrentPaywallInfo()?.products?.winbackOfferPackage
         if (winbackOfferPackage != null) {
             mixpanelAnalytics.PAYWALL_PRESS_PURCHASE(
                 activitySource,
                 PaywallType.WINBACK_OFFER.analyticsName,
-                "",
+                ""
             )
             launch(Dispatchers.IO) {
                 val purchaseResult = paywallService.purchaseSubscription(
                     activity,
                     winbackOfferPackage,
                     false,
-                    paywallSessionId,
+                    paywallSessionId
                 )
                 if (purchaseResult.success) {
                     mixpanelAnalytics.PAYWALL_PURCHASE_COMPLETED(
                         activitySource,
                         PaywallType.WINBACK_OFFER.analyticsName,
-                        "",
+                        ""
                     )
                     withContext(Dispatchers.Main) {
                         presenter.presentLoaderState(true)
                     }
                     paywallService.notifyWasSubscribed()
                     withContext(Dispatchers.Main) {
-                        presenter.presentSuccessScreen(remoteConfigService.paywallCongratulationUrl)
+                        val paywallCongratulationUrl =
+                            remoteConfigService.paywallCongratulationUrl
+                        presenter.presentSuccessScreen(paywallCongratulationUrl)
                         presenter.presentLoaderState(false)
                     }
                     internalAnalytics.eventSubscriptionSuccessful(
                         System.currentTimeMillis() - startTimeMillis,
                         paywallActivitiesCount,
-                        activitySource.toString(),
+                        activitySource.toString()
                     )
                 }
             }
@@ -203,7 +199,8 @@ class WinbackOfferInteractor(
 
     override fun close() {
         launch(Dispatchers.IO) {
-            val timeInSeconds = (System.currentTimeMillis() - startTimeMillis) / 1000.0f
+            val timeInSeconds =
+                (System.currentTimeMillis() - startTimeMillis) / 1000.0f
             internalAnalyticsV2.paywallClose(paywallSessionId, timeInSeconds)
         }
         presenter.close()
