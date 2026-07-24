@@ -224,9 +224,9 @@ class JourneyInteractor(
             return@coroutineScope
         }
 
-        launch {
-            internalAnalytics.eventJourneysItemFinished(item.type.name)
-        }
+//        launch {
+//            internalAnalytics.eventJourneysItemFinished(item.type.name)
+//        }
 
         item.state = JourneyItemState.COMPLETED
         lastOpenedJourneyItem = highlightedItem

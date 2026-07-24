@@ -45,8 +45,9 @@ object UserLanguageHelper {
             "hi" -> R.drawable.flag_india
             "id" -> R.drawable.flag_indonesia
             "it" -> R.drawable.flag_italy
-            "ja" -> R.drawable.flag_japan
-            "ko" -> R.drawable.flag_korea
+            // TODO: make flags to be normal
+            "ja" -> R.drawable.flag_english
+            "ko" -> R.drawable.flag_english
             "nb" -> R.drawable.flag_norway
             "nl" -> R.drawable.flag_dutch
             "pl" -> R.drawable.flag_poland

@@ -125,6 +125,7 @@ class WatchInteractor(
                     video.coverVideo = proxy.getProxyUrl(coverVideo)
                 }
             }
+            /* // TODO: removed youtube items from Watch screen
             val youtubeVideo = watchPacksData.youtubeVideos.firstOrNull()
             if (youtubeVideo != null) {
                 val youtubeItem = WatchPackItem(youtubeVideo, watchPacksData.youtubeVideosCount)
@@ -134,6 +135,7 @@ class WatchInteractor(
                     watchPackItems.add(youtubeItem)
                 }
             }
+            */
             withContext(Dispatchers.Main) {
                 presenter.presentWatchList(watchPackItems, watchPacksData.recommendedVideos)
                 presenter.presentLoaderState(false)

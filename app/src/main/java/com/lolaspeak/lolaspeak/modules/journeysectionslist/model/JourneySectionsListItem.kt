@@ -21,9 +21,10 @@ data class JourneySectionsListItem(
         model.progress.total,
         model.progress.completed
     ) {
-        if (model.progress.isCompleted) {
-            state = State.COMPLETED
-        }
+        // TODO: all sections to be completed
+        //if (model.progress.isCompleted) {
+        state = State.COMPLETED
+        //}
     }
 
     enum class State {
