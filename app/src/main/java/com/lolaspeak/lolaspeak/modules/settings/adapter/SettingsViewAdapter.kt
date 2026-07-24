@@ -243,8 +243,11 @@ class SettingsViewAdapter(
                 binding.authorizedContainer.visibility = View.VISIBLE
                 binding.emailText.text = email
             } else {
-                binding.authorizationContainer.visibility = View.VISIBLE
-                binding.authorizedContainer.visibility = View.GONE
+                //binding.authorizationContainer.visibility = View.VISIBLE
+                //binding.authorizedContainer.visibility = View.GONE
+                // TODO: sign-out enable to log out anonymous sign-in
+                binding.authorizationContainer.visibility = View.GONE
+                binding.authorizedContainer.visibility = View.VISIBLE
                 if (isLoading) {
                     if (itemView.context != null) {
                         binding.continueButton.background =
