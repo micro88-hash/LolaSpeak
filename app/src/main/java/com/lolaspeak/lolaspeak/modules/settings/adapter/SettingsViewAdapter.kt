@@ -242,25 +242,25 @@ class SettingsViewAdapter(
                 binding.authorizationContainer.visibility = View.GONE
                 binding.authorizedContainer.visibility = View.VISIBLE
                 binding.emailText.text = email
-                return
-            }
-            binding.authorizationContainer.visibility = View.VISIBLE
-            binding.authorizedContainer.visibility = View.GONE
-            if (isLoading) {
-                if (itemView.context != null) {
-                    binding.continueButton.background =
-                        BackgroundFactory.primaryButtonLoading(itemView.context)
-                }
-                binding.progressButton.visibility = View.VISIBLE
-                binding.continueButton.isEnabled = false
-                binding.continueButton.text = ""
             } else {
-                if (itemView.context != null) {
-                    binding.continueButton.background = BackgroundFactory.primaryButton(itemView.context)
+                binding.authorizationContainer.visibility = View.VISIBLE
+                binding.authorizedContainer.visibility = View.GONE
+                if (isLoading) {
+                    if (itemView.context != null) {
+                        binding.continueButton.background =
+                            BackgroundFactory.primaryButtonLoading(itemView.context)
+                    }
+                    binding.progressButton.visibility = View.VISIBLE
+                    binding.continueButton.isEnabled = false
+                    binding.continueButton.text = ""
+                } else {
+                    if (itemView.context != null) {
+                        binding.continueButton.background = BackgroundFactory.primaryButton(itemView.context)
+                    }
+                    binding.progressButton.visibility = View.GONE
+                    binding.continueButton.isEnabled = true
+                    binding.continueButton.text = itemView.resources.getString(R.string.common_continue)
                 }
-                binding.progressButton.visibility = View.GONE
-                binding.continueButton.isEnabled = true
-                binding.continueButton.text = itemView.resources.getString(R.string.common_continue)
             }
         }
 

@@ -4,29 +4,29 @@ import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 
 interface TipsInteractorInput {
 
-    fun closeButtonClicked(): Unit
-    fun closeModule(): Unit
-    fun favoritesClosed(): Unit
-    fun initialize(): Unit
-    fun onPermissionsGranted(): Unit
-    fun onWordClicked(word: String): Unit
-    fun playAgain(): Unit
-    fun reportIssue(): Unit
-    fun requestAddToFavorites(wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int): Unit
-    fun requestChangeSubtitlesState(value: Boolean): Unit
-    fun requestChangeTranslationsState(value: Boolean): Unit
-    fun requestNextRecommendedVideo(): Unit
-    fun requestNextVideo(): Unit
-    fun requestPause(): Unit
-    fun requestPlay(): Unit
-    fun requestPrevVideo(): Unit
-    fun requestRecognition(): Unit
-    fun requestRewindBackward(): Unit
-    fun requestRewindForward(): Unit
-    fun requestSettingsMenu(): Unit
-    fun requestStartNextVideoTimer(): Unit
-    fun requestStopNextVideoTimer(): Unit
-    fun requestUpdateSpeed(): Unit
-    fun requestWordsCollectionSelector(): Unit
-    fun setProgress(progress: Int, duration: Int): Unit
+    fun closeButtonClicked()
+    fun closeModule()
+    fun favoritesClosed()
+    fun initialize()
+    fun onPermissionsGranted()
+    fun onWordClicked(word: String)
+    fun playAgain()
+    fun reportIssue()
+    fun requestAddToFavorites(wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int)
+    fun requestChangeSubtitlesState(value: Boolean)
+    fun requestChangeTranslationsState(value: Boolean)
+    fun requestNextRecommendedVideo()
+    fun requestNextVideo()
+    fun requestPause()
+    fun requestPlay()
+    fun requestPrevVideo()
+    fun requestRecognition()
+    fun requestRewindBackward()
+    fun requestRewindForward()
+    fun requestSettingsMenu()
+    fun requestStartNextVideoTimer()
+    fun requestStopNextVideoTimer()
+    fun requestUpdateSpeed()
+    fun requestWordsCollectionSelector()
+    fun setProgress(progress: Int, duration: Int)
 }
