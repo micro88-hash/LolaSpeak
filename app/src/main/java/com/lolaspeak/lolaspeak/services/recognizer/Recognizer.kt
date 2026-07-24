@@ -2,6 +2,7 @@ package com.lolaspeak.lolaspeak.services.recognizer
 
 import android.Manifest
 import android.app.Activity
+import android.content.pm.PackageManager
 import android.media.MediaRecorder
 import android.os.Handler
 import android.os.Looper
@@ -14,7 +15,7 @@ import com.lolaspeak.lolaspeak.helpers.VoskModelHelper
 import java.io.IOException
 import java.util.Locale
 import java.util.TreeSet
-import android.content.pm.PackageManager
+import kotlin.text.Regex
 import org.vosk.android.RecognitionListener
 import org.vosk.android.SpeechService
 
@@ -43,7 +44,11 @@ class Recognizer(
         if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED &&
             !doNotPermitFirst
         ) {
-            ActivityCompat.requestPermissions(activity, arrayOf(Manifest.permission.RECORD_AUDIO), PERMISSIONS_REQUEST_RECORD_AUDIO)
+            ActivityCompat.requestPermissions(
+                activity,
+                arrayOf(Manifest.permission.RECORD_AUDIO),
+                PERMISSIONS_REQUEST_RECORD_AUDIO,
+            )
         }
         initModel(activity)
     }
@@ -55,20 +60,43 @@ class Recognizer(
     }
 
     private fun cleanText(text: String): String {
-        val stripped = text
-            .replace("\n", "")
-            .replace("{", "")
-            .replace("}", "")
-        val parts = stripped.split(":", limit = 2)
-        if (parts.size < 2) {
-            return ""
+        var stripped = Regex("\n").replace(text, "")
+        stripped = Regex("\\{").replace(stripped, "")
+        stripped = Regex("\\}").replace(stripped, "")
+
+        val splitParts = Regex(":").split(stripped, 0)
+        val parts = if (splitParts.isNotEmpty()) {
+            val listIterator = splitParts.listIterator(splitParts.size)
+            while (listIterator.hasPrevious()) {
+                if (listIterator.previous().isNotEmpty()) {
+                    break
+                }
+            }
+            splitParts.take(listIterator.nextIndex() + 1).toTypedArray()
+        } else {
+            emptyArray()
         }
-        val obj = parts[1].replace("\"", "").trim()
+
+        var obj = Regex("\"").replace(parts[1], "")
+        obj = obj.trim()
+
         if (grammarWords.isEmpty()) {
             return obj
         }
 
-        val words = obj.split(" ").filter { it.isNotEmpty() }.toTypedArray()
+        val splitWords = Regex(" ").split(obj, 0)
+        val words = if (splitWords.isNotEmpty()) {
+            val listIterator = splitWords.listIterator(splitWords.size)
+            while (listIterator.hasPrevious()) {
+                if (listIterator.previous().isNotEmpty()) {
+                    break
+                }
+            }
+            splitWords.take(listIterator.nextIndex() + 1).toTypedArray()
+        } else {
+            emptyArray()
+        }
+
         for (wordIndex in words.indices) {
             val grammarIndex = findIndex(grammarWords, words[wordIndex])
             if (grammarIndex > -1) {
@@ -88,9 +116,11 @@ class Recognizer(
             }
         }
 
-        return TreeSet(recognizedWordIndices)
-            .joinToString(separator = " ") { index -> "${grammarWords[index]} " }
-            .trimEnd()
+        var result = ""
+        for (index in TreeSet(recognizedWordIndices)) {
+            result += grammarWords[index] + " "
+        }
+        return result
     }
 
     private fun findIndex(arr: Array<String>, str: String): Int {
@@ -175,33 +205,43 @@ class Recognizer(
     }
 
     private fun getGrammar(phrase: String): String {
-        val cleaned = phrase
-            .lowercase(Locale.getDefault())
-            .replace(".", "")
-            .replace("?", "")
-            .replace("!", "")
-            .replace(",", "")
-            .replace("(", "")
-            .replace(")", "")
-            .replace(")", "")
-            .replace("’", "'")
-            .replace("“", "")
-            .replace("\"", "")
-            .replace("'", "")
+        val uniqueWords = ArrayList<String>()
+        var cleaned = phrase.lowercase(Locale.getDefault())
+        cleaned = Regex("\\.").replace(cleaned, "")
+        cleaned = Regex("\\?").replace(cleaned, "")
+        cleaned = Regex("!").replace(cleaned, "")
+        cleaned = Regex(",").replace(cleaned, "")
+        cleaned = Regex("\\)").replace(cleaned, "")
+        cleaned = Regex("\\(").replace(cleaned, "")
+        cleaned = Regex(",").replace(cleaned, "")
+        cleaned = Regex("\u2019").replace(cleaned, "'") // "’"
+        cleaned = Regex("\u201c").replace(cleaned, "")  // "“"
+        cleaned = Regex("\\\"").replace(cleaned, "")
 
-        val words = cleaned.split(" ").filter { it.isNotEmpty() }.toTypedArray()
+        val splitParts = Regex(" ").split(cleaned, 0)
+        val words = if (splitParts.isNotEmpty()) {
+            val listIterator = splitParts.listIterator(splitParts.size)
+            while (listIterator.hasPrevious()) {
+                if (listIterator.previous().isNotEmpty()) {
+                    break
+                }
+            }
+            splitParts.take(listIterator.nextIndex() + 1).toTypedArray()
+        } else {
+            emptyArray()
+        }
+
         grammarWords = words
         recognizedWordIndices.clear()
 
-        val uniqueWords = mutableListOf<String>()
-        val grammarBuilder = StringBuilder("[")
+        var grammar = "["
         for (word in words) {
             if (word.isNotEmpty() && word !in uniqueWords) {
-                grammarBuilder.append("\"$word\", ")
+                grammar += "\"$word\", "
                 uniqueWords.add(word)
             }
         }
-        return grammarBuilder.append("\"[unk]\"]").toString()
+        return "$grammar\"[unk]\"]"
     }
 
     override fun start(
