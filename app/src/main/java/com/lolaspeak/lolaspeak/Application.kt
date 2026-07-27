@@ -56,6 +56,7 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
 
         override fun onActivityResumed(activity: Activity) {
             currentActivity = activity
+            Log.e("APP", "onActivityResumed: ${activity.javaClass.simpleName}" )
         }
 
         override fun onActivityPaused(activity: Activity) {

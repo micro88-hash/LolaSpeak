@@ -307,8 +307,8 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
 
     override fun displayPracticeItemCheck(index: Int) {
         val result = getViewHolder(index)?.check() ?: return
-            interactor.processWordsPracticeResult(result)
-        }
+        interactor.processWordsPracticeResult(result)
+    }
 
     override fun displayWordsIssueReportModal(contentId: Int, extendedType: String, extendedContent: String) {
         router.openWordsIssueReportModal(contentId, extendedType, extendedContent)

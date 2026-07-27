@@ -20,7 +20,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.recyclerview.widget.ConcatAdapter
@@ -105,7 +104,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
             if (result.resultCode != Activity.RESULT_OK || activity == null) return@registerForActivityResult
             InnerNotificationBanner.Builder(requireActivity())
                 .type(InnerNotificationBanner.NotificationType.SUCCESS)
-                .duration(C.DEFAULT_MAX_SEEK_TO_PREVIOUS_POSITION_MS)
+                .duration(3_000L)
                 .title(getString(R.string.screen_journey_settings_changes_saved))
                 .show()
         }

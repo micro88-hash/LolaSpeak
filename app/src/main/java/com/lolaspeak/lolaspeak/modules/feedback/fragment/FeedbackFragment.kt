@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.media3.common.C
 import com.facebook.login.widget.ToolTipPopup
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.InnerNotificationBanner
@@ -299,7 +298,7 @@ class FeedbackFragment : KeyboardAwareBottomSheetDialogFragment(), FeedbackFragm
         binding.sendButton.performHapticFeedback()
         InnerNotificationBanner.Builder(activity, view)
             .type(InnerNotificationBanner.NotificationType.ERROR)
-            .duration(C.DEFAULT_MAX_SEEK_TO_PREVIOUS_POSITION_MS)
+            .duration(3_000L)
             .title(getString(R.string.screen_setting_auth_error_incorrect_email))
             .show()
     }

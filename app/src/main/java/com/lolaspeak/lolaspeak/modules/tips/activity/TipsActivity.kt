@@ -25,7 +25,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.animation.addListener
 import androidx.core.view.WindowCompat
 import androidx.core.view.isVisible
-import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
@@ -477,7 +476,7 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
             0,
             1000,
         )
-        nextVideButtonAnimator?.duration = C.DEFAULT_MAX_SEEK_TO_PREVIOUS_POSITION_MS
+        nextVideButtonAnimator?.duration = 3_000L
         nextVideButtonAnimator?.addListener(
             onEnd = {
                 interactor.requestNextRecommendedVideo()

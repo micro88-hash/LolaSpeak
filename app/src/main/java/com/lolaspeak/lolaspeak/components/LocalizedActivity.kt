@@ -7,9 +7,7 @@ import android.os.Bundle
 import android.os.LocaleList
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
-import androidx.media3.common.C
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.services.localstorage.LocalStorage
 import java.util.Locale
@@ -46,7 +44,7 @@ abstract class LocalizedActivity : AppCompatActivity() {
         }
         InnerNotificationBanner.Builder(this)
             .type(InnerNotificationBanner.NotificationType.CUSTOM)
-            .duration(C.DEFAULT_MAX_SEEK_TO_PREVIOUS_POSITION_MS)
+            .duration(3_000L)
             .title(title)
             .iconUrl(iconUrl)
             .show()

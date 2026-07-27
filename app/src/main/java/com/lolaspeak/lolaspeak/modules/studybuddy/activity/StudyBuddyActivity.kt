@@ -14,7 +14,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
-import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.audio.AudioProcessor
@@ -591,7 +590,7 @@ class StudyBuddyActivity : LocalizedActivity(), StudyBuddyActivityInput {
     override fun displayWordAddedNotification(word: String) {
         InnerNotificationBanner.Builder(this)
             .type(InnerNotificationBanner.NotificationType.SUCCESS)
-            .duration(C.DEFAULT_MAX_SEEK_TO_PREVIOUS_POSITION_MS)
+            .duration(3_000L)
             .title(getString(R.string.words_collections_adding_word_success, word))
             .show()
     }

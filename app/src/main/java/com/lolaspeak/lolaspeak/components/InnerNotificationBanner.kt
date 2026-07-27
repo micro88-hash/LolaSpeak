@@ -6,7 +6,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupWindow
-import androidx.media3.common.C
 import com.bumptech.glide.Glide
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.databinding.InnerNotificationBannerBinding
@@ -130,7 +129,7 @@ class InnerNotificationBanner private constructor(
         private val parentView: View? = null,
     ) {
         private var type = NotificationType.INFORMATION
-        private var duration = C.DEFAULT_MAX_SEEK_TO_PREVIOUS_POSITION_MS
+        private var duration = 3_000L
         private var title = ""
         private var message = ""
         private var iconUrl: String? = null
