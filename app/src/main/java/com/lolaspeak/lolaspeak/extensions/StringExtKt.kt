@@ -123,7 +123,7 @@ val String.capitalizeFirstLetter: String
         val firstChar = this[0]
         return buildString {
             append(if (firstChar.isLowerCase()) firstChar.titlecaseChar() else firstChar)
-            append(substring(1))
+            append(this@capitalizeFirstLetter.substring(1))
         }
     }
 
