@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.networking.model.words.practice
 
-import androidx.media3.common.MimeTypes
 import com.google.gson.annotations.SerializedName
 
 data class WordsPracticeItemData(

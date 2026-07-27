@@ -1,7 +1,6 @@
 package com.lolaspeak.lolaspeak.networking.model.pronunciation
 
 import android.os.Parcelable
-import androidx.media3.common.MimeTypes
 import com.google.gson.annotations.SerializedName
 import kotlinx.parcelize.Parcelize
 

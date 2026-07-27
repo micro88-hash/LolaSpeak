@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.database.entity.pronunciation
 
-import androidx.media3.common.MimeTypes
 import androidx.room.ColumnInfo
 
 data class TranscriptionElement(
