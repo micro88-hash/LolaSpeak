@@ -195,26 +195,51 @@ class CustomPracticeInteractor(
             }
             val lastGeneratedResponse = lastGeneratedAiContentDeferred.await()
             val searchPromptsResponse = searchPromptsDeferred.await()
-            if (lastGeneratedResponse != null) {
-                lastGeneratedAiContentType = AiContentType.parse(lastGeneratedResponse.contentType)
-                lastGeneratedAiContent = lastGeneratedResponse.content
-                lastGeneratedAiContentAvailable = lastGeneratedResponse.available
-            }
-            val promptsData = searchPromptsResponse?.data
-            if (promptsData != null) {
-                searchPromptsData = promptsData
-            }
+
+            lastGeneratedAiContentType = AiContentType.parse(lastGeneratedResponse?.contentType)
+
+            selectedTabItem = AiTabLayoutItemType.fromAiContentType(lastGeneratedAiContentType);
+            lastGeneratedAiContent = lastGeneratedResponse?.content
+            lastGeneratedAiContentAvailable = lastGeneratedResponse?.available ?: false
+            generationLimitExceeded = lastGeneratedResponse?.exceededLimit ?: false
+            searchPromptsData = searchPromptsResponse?.data ?: emptyList()
+
             withContext(Dispatchers.Main) {
+                presenter.presentSkeletonVisibility(false)
+                presenter.presentNotFoundVisibility(false)
+                presenter.presentSearchTypeIcon(selectedTabItem)
+                presenter.presentSearchTypeTab(selectedTabItem)
+                presenter.presentBottomPromptItems(
+                    getSearchPromptItems(lastGeneratedAiContent != null)
+                )
                 val displayData = buildAiContentDisplayData()
-                if (displayData != null) {
+                if (displayData == null) {
+                    isContentBlockExpanded = false
+                    if (isHistoryMode) {
+                        presenter.presentTopPromptItems(getSearchPromptItems(false))
+                    }
+
+                    val showPrompts = isHistoryMode && !getSearchPromptItems(false).isEmpty()
+
+                    presenter.presentTopPromptsVisibility(showPrompts)
+                    presenter.presentGeneratedAiContentVisibility(false, false)
+                } else {
                     presenter.presentGeneratedAiContentData(displayData, lastGeneratedAiContentAvailable)
+                    val hasCompleted =(displayData.completed > 0)
+                    if (isHistoryMode) {
+                        isContentBlockExpanded = !hasCompleted
+                        val prompts = getSearchPromptItems(hasCompleted)
+                        presenter.presentTopPromptItems(prompts)
+                        val showPrompts = getSearchPromptItems(hasCompleted).isEmpty()
+                        presenter.presentTopPromptsVisibility(!showPrompts)
+                        presenter.presentGeneratedAiContentVisibility(!hasCompleted, true)
+                    } else {
+                        isContentBlockExpanded = !hasCompleted
+                        presenter.presentGeneratedAiContentVisibility(false, false)
+                    }
                 }
-                presenter.presentBottomPromptItems(getSearchPromptItems(lastGeneratedAiContent != null))
-                if (isHistoryMode) {
-                    val showTopContent = displayData != null && displayData.completed > 0
-                    presenter.presentTopPromptItems(getSearchPromptItems(showTopContent))
-                    presenter.presentGeneratedAiContentVisibility(isContentBlockExpanded, false)
-                }
+
+                presentFilteredHistoryItems()
             }
         }
     }
@@ -315,6 +340,7 @@ class CustomPracticeInteractor(
     override fun requestSearchQuerySubmit(text: String) {
         val searchTerm = text.trim()
         if (searchTerm.length < MINIMAL_SEARCH_TERM_LENGTH) return
+
         isHistoryMode = true
         presenter.presentSearchErrorState(false)
         presenter.presentSendButtonVisibility(false)
@@ -431,33 +457,35 @@ class CustomPracticeInteractor(
     }
 
     override fun onPromptItemClicked(item: SearchPromptItem) {
-        if (item.isContentItem) {
-            if (isHistoryMode) {
-                isContentBlockExpanded = true
-                presenter.presentTopPromptItems(getSearchPromptItems(false))
-                presenter.presentGeneratedAiContentVisibility(true, true)
-                return
-            }
-            val animate = !isContentBlockExpanded
-            isContentBlockExpanded = true
-            isHistoryMode = true
-            presenter.presentHideKeyboard()
-            presenter.presentSearchErrorState(false)
-            presenter.presentNotFoundVisibility(false)
-            presenter.presentHistoryButtonVisibility(false)
-            presenter.presentSendButtonVisibility(false)
-            presenter.presentClearButtonVisibility(currentSearchText.isNotEmpty())
-            presenter.presentHistoryItemsVisibility(true)
-            presenter.presentBottomPromptsVisibility(false)
-            presenter.presentSearchTypeVisibility(false)
-            presenter.presentTopPromptsVisibility(true)
-            presenter.presentTopPromptItems(getSearchPromptItems(false))
-            presenter.presentGeneratedAiContentVisibility(true, animate)
+        if (!item.isContentItem) {
+            mixpanelAnalytics.SPEAK_SEARCH_PRESS_SUGGESTION(item.promptText)
+            presenter.presentSearchText(item.promptText)
+            presenter.presentShowKeyboard()
             return
         }
-        mixpanelAnalytics.SPEAK_SEARCH_PRESS_SUGGESTION(item.promptText)
-        presenter.presentSearchText(item.promptText)
-        presenter.presentShowKeyboard()
+
+        if (isHistoryMode) {
+            isContentBlockExpanded = true
+            presenter.presentTopPromptItems(getSearchPromptItems(false))
+            presenter.presentGeneratedAiContentVisibility(true, true)
+            return
+        }
+
+        val animate = !isContentBlockExpanded
+        isContentBlockExpanded = true
+        isHistoryMode = true
+        presenter.presentHideKeyboard()
+        presenter.presentSearchErrorState(false)
+        presenter.presentNotFoundVisibility(false)
+        presenter.presentHistoryButtonVisibility(false)
+        presenter.presentSendButtonVisibility(false)
+        presenter.presentClearButtonVisibility(currentSearchText.isNotEmpty())
+        presenter.presentHistoryItemsVisibility(true)
+        presenter.presentBottomPromptsVisibility(false)
+        presenter.presentSearchTypeVisibility(false)
+        presenter.presentTopPromptsVisibility(true)
+        presenter.presentTopPromptItems(getSearchPromptItems(false))
+        presenter.presentGeneratedAiContentVisibility(true, animate)
     }
 
     override fun requestClearText() {

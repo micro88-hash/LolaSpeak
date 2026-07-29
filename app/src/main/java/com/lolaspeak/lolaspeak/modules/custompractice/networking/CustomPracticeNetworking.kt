@@ -25,12 +25,11 @@ class CustomPracticeNetworking(
         type: AiTabLayoutItemType
     ): AiContentGenerateResponse? {
         return try {
-            val request = AiContentGenerateRequest(id = 0, topic = topic, phrase = "")
             when (type) {
-                AiTabLayoutItemType.AI_CHAT -> apiService.generateAiChat(request)
-                AiTabLayoutItemType.ACCENT -> apiService.generateAiPronunciation(request)
-                AiTabLayoutItemType.GRAMMAR -> apiService.generateAiGrammarExercise(request)
-                AiTabLayoutItemType.WORDS -> apiService.generateAiWords(request)
+                AiTabLayoutItemType.AI_CHAT -> apiService.generateAiChat(AiContentGenerateRequest(topic = topic))
+                AiTabLayoutItemType.ACCENT -> apiService.generateAiPronunciation(AiContentGenerateRequest(phrase = topic))
+                AiTabLayoutItemType.GRAMMAR -> apiService.generateAiGrammarExercise(AiContentGenerateRequest(topic = topic))
+                AiTabLayoutItemType.WORDS -> apiService.generateAiWords(AiContentGenerateRequest(topic = topic))
             }
         } catch (e: Exception) {
             null
