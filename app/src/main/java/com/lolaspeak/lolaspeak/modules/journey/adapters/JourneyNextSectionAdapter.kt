@@ -39,7 +39,7 @@ class JourneyNextSectionAdapter(
             binding.sectionDataContainer.setOnClickListener { onItemClicked(item) }
             binding.viewAllButton.setOnClickListener { onViewAllClicked() }
 
-            DownloadImageTask(binding.sectionImageView).execute(item.image, null)
+            DownloadImageTask(binding.sectionImageView).execute(item.image)
             binding.sectionNameView.text = item.name
             binding.lessonsCountView.text = itemView.resources.getQuantityString(
                 R.plurals.common_plural_lessons,

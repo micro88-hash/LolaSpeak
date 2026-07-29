@@ -140,7 +140,7 @@ class FreeSpeakingPartnerViewHolder(
             binding.partnerImageContainer.visibility = View.GONE
         } else {
             binding.partnerImageContainer.visibility = View.VISIBLE
-            DownloadImageTask(binding.partnerImage).execute(partnerImage, null)
+            DownloadImageTask(binding.partnerImage).execute(partnerImage)
         }
         if (partnerImage.isEmpty() || !item.translationsEnabled) {
             val partnerParams =

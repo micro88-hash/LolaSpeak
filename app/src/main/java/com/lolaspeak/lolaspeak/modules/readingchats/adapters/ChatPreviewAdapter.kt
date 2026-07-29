@@ -62,7 +62,7 @@ class ChatPreviewAdapter(
             binding.chatPreviewLogoContainer.setOnClickListener {
                 onClick(bindingAdapterPosition)
             }
-            DownloadImageTask(binding.chatPreviewLogo).execute(item.previewFirstFrame, null)
+            DownloadImageTask(binding.chatPreviewLogo).execute(item.previewFirstFrame)
             binding.chatPreviewTitle.text = item.title
 
             if (item.getIsStarted(currentDifficulty)) {

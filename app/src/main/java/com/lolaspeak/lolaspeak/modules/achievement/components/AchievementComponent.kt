@@ -4,7 +4,6 @@ import android.animation.ObjectAnimator
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
-import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -27,7 +26,7 @@ class AchievementComponent @JvmOverloads constructor(
     private var onShareClickListener: (() -> Unit)? = null
 
     init {
-        starImageAnimator = ObjectAnimator.ofFloat(binding.starImage, View.ROTATION, 0f, 360f).apply {
+        starImageAnimator = ObjectAnimator.ofFloat(binding.starImage, ROTATION, 0f, 360f).apply {
             duration = 30000L
             repeatCount = ObjectAnimator.INFINITE
             interpolator = LinearInterpolator()
@@ -39,23 +38,23 @@ class AchievementComponent @JvmOverloads constructor(
     }
 
     fun showShareButton(show: Boolean) {
-        binding.shareAchievementButton.visibility = if (show) View.VISIBLE else View.GONE
+        binding.shareAchievementButton.visibility = if (show) VISIBLE else GONE
     }
 
     fun showTitle(isNewAchievement: Boolean) {
         if (isNewAchievement) {
-            binding.congratulationsText.visibility = View.VISIBLE
-            binding.congratulationsSubtitle.visibility = View.VISIBLE
-            binding.awardEarnedText.visibility = View.GONE
+            binding.congratulationsText.visibility = VISIBLE
+            binding.congratulationsSubtitle.visibility = VISIBLE
+            binding.awardEarnedText.visibility = GONE
         } else {
-            binding.congratulationsText.visibility = View.GONE
-            binding.congratulationsSubtitle.visibility = View.GONE
-            binding.awardEarnedText.visibility = View.VISIBLE
+            binding.congratulationsText.visibility = GONE
+            binding.congratulationsSubtitle.visibility = GONE
+            binding.awardEarnedText.visibility = VISIBLE
         }
     }
 
     fun setLogo(image: String) {
-        DownloadImageTask(binding.achievementLogo).execute(image, null)
+        DownloadImageTask(binding.achievementLogo).execute(image)
     }
 
     fun setLogo(@DrawableRes resId: Int) {
@@ -63,8 +62,8 @@ class AchievementComponent @JvmOverloads constructor(
     }
 
     fun setKind(kind: AchievementKind) {
-        binding.achievementKindText.visibility = View.VISIBLE
-        binding.courseLogo.visibility = View.GONE
+        binding.achievementKindText.visibility = VISIBLE
+        binding.courseLogo.visibility = GONE
         val titleRes = when (kind) {
             AchievementKind.LOSCAR_AWARDS -> 0
             AchievementKind.LORD_OF_TIME -> R.string.achievements_lord_of_time_title
@@ -76,21 +75,21 @@ class AchievementComponent @JvmOverloads constructor(
         if (titleRes != 0) {
             binding.achievementKindText.text = resources.getString(titleRes)
         } else {
-            binding.achievementKindText.visibility = View.GONE
+            binding.achievementKindText.visibility = GONE
         }
     }
 
     fun setLevel(level: Int) {
-        binding.achievementLevelText.visibility = View.VISIBLE
-        binding.courseLogo.visibility = View.GONE
+        binding.achievementLevelText.visibility = VISIBLE
+        binding.courseLogo.visibility = GONE
         binding.achievementLevelText.text = resources.getString(R.string.achievements_level, level)
     }
 
     fun setCourseLogo(image: String) {
-        binding.achievementKindText.visibility = View.GONE
-        binding.achievementLevelText.visibility = View.GONE
-        binding.courseLogo.visibility = View.VISIBLE
-        DownloadImageTask(binding.courseLogo).execute(image, null)
+        binding.achievementKindText.visibility = GONE
+        binding.achievementLevelText.visibility = GONE
+        binding.courseLogo.visibility = VISIBLE
+        DownloadImageTask(binding.courseLogo).execute(image)
     }
 
     fun setResult(kind: AchievementKind, totalAmount: Int) {

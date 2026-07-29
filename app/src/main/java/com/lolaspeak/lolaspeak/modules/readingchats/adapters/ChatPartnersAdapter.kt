@@ -53,7 +53,7 @@ class ChatPartnersAdapter(
                 binding.bottomLine.visibility = View.GONE
             }
 
-            DownloadImageTask(binding.logoView).execute(item.cover, false, null)
+            DownloadImageTask(binding.logoView).execute(item.cover, false)
             binding.partnerNameView.text = item.name
             binding.partnerDescriptionView.text = item.description
             binding.progressView.visibility = if (item.started) View.VISIBLE else View.GONE

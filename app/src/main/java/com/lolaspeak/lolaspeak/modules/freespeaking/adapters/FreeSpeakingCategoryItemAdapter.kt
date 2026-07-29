@@ -72,7 +72,7 @@ class FreeSpeakingCategoryItemAdapter(
 
         fun bind(item: FreeSpeakingCategoryItem) {
             itemView.setOnClickListener { onItemClicked(item) }
-            DownloadImageTask(binding.categoryImage).execute(item.image, null)
+            DownloadImageTask(binding.categoryImage).execute(item.image)
             alignItemAccordingToPosition(itemView, bindingAdapterPosition)
             binding.categoryName.text = item.name
             binding.categoryProgress.setProgress(

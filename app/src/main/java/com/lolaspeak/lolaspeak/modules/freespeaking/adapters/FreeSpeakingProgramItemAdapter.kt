@@ -45,7 +45,7 @@ class FreeSpeakingProgramItemAdapter(
         fun bind(item: FreeSpeakingProgramItem) {
             val context = binding.root.context ?: return
             binding.clickableArea.setOnClickListener { onItemSelected(item) }
-            DownloadImageTask(binding.topicImage).execute(item.image, null)
+            DownloadImageTask(binding.topicImage).execute(item.image)
             binding.topicDescription.text = item.description
             binding.topicGoalsProgress.setDashCount(item.goalsCount)
             when (item.state) {

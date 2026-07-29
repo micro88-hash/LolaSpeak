@@ -276,7 +276,7 @@ class ChatMessageGenericViewHolder(
             userParams.marginEnd = adapter.dp24
             binding.textMessageContainer.layoutParams = userParams
             if (item.coverImage.isNotEmpty()) {
-                DownloadImageTask(binding.maskedCoverImage).execute(item.coverImage, false, null)
+                DownloadImageTask(binding.maskedCoverImage).execute(item.coverImage, false)
                 binding.mediaPlayer.setCoverImage(item.coverImage)
             }
             binding.mediaPlayer.showCoverImage()
@@ -291,7 +291,7 @@ class ChatMessageGenericViewHolder(
         partnerParams.marginStart = adapter.dp24
         partnerParams.marginEnd = adapter.dp40
         binding.textMessageContainer.layoutParams = partnerParams
-        DownloadImageTask(binding.maskedCoverImage).execute(item.coverImage, false, null)
+        DownloadImageTask(binding.maskedCoverImage).execute(item.coverImage, false)
         binding.mediaPlayer.setCoverImage(item.coverImage) {
             binding.mediaPlayer.showCoverImage()
             if (item.autoplay) {

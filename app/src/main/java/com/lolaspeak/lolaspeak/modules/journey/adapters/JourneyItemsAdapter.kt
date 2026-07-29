@@ -361,7 +361,7 @@ class JourneyItemsAdapter(
                     }
                     stopCoverVideo()
                     DownloadImageTask(binding.itemImageView)
-                        .execute(item.largePreviewImage, null)
+                        .execute(item.largePreviewImage)
                 }
                 else -> {
                     binding.videoTexture.updateLayoutParams<ViewGroup.MarginLayoutParams> {
@@ -371,7 +371,7 @@ class JourneyItemsAdapter(
                         bottomMargin = 0
                     }
                     DownloadImageTask(binding.itemImageView)
-                        .execute(item.largePreviewImage, false, null)
+                        .execute(item.largePreviewImage, false)
                     //TODO: check again. I closed it to prevent download video every time
                     //playCoverVideo(binding.videoTexture, item.largePreviewVideo.toUri())
                 }

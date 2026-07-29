@@ -148,7 +148,7 @@ class EpisodesViewAdapter(
                 binding.nextButton.visibility = View.GONE
             }
             binding.root.isEnabled = true
-            DownloadImageTask(binding.episodePoster).execute(episode.cover, null)
+            DownloadImageTask(binding.episodePoster).execute(episode.cover)
             binding.episodeTitle.text = episode.name
             binding.episodeDuration.text =
                 UIHelper.formatSecondsTo_mm_ss(episode.duration.roundToInt()) +
@@ -196,8 +196,8 @@ class EpisodesViewAdapter(
         }
 
         fun bind() {
-            DownloadImageTask(binding.coursePoster).execute(mData.overviewCoverImage_375_280, null)
-            DownloadImageTask(binding.courseTitleImage).execute(mData.overviewTitleImage_280_120, null)
+            DownloadImageTask(binding.coursePoster).execute(mData.overviewCoverImage_375_280)
+            DownloadImageTask(binding.courseTitleImage).execute(mData.overviewTitleImage_280_120)
             binding.moreAboutCourseButton.setOnClickListener { view ->
                 view.performHapticFeedback()
                 onMoreClick()

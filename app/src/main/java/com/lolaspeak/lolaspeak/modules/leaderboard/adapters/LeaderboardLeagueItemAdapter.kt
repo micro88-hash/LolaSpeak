@@ -30,7 +30,7 @@ class LeaderboardLeagueItemAdapter :
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: LeaderboardLeagueItem) {
-            DownloadImageTask(binding.leagueImage).execute(item.image, null)
+            DownloadImageTask(binding.leagueImage).execute(item.image)
         }
     }
 

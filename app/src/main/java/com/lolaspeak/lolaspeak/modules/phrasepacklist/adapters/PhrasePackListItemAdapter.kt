@@ -60,7 +60,7 @@ class PhrasePackListItemAdapter(
                 }
             }
 
-            DownloadImageTask(binding.coverImage).execute(item.cover, null)
+            DownloadImageTask(binding.coverImage).execute(item.cover)
             binding.titleLabel.text = item.title
             binding.completedIcon.visibility = if (item.completed) View.VISIBLE else View.GONE
             binding.lockedIcon.visibility = if (item.available) View.GONE else View.VISIBLE

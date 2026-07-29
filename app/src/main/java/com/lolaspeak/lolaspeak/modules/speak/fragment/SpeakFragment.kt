@@ -283,7 +283,7 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
                 width = chatLogoSize
             }
             DownloadImageTask(b.headerSearchContainer.generatedAiContentLogo)
-                .execute(aiContent.image, null)
+                .execute(aiContent.image)
         } else {
             b.headerSearchContainer.generatedAiContentLogo.updateLayoutParams {
                 height = logoHeight

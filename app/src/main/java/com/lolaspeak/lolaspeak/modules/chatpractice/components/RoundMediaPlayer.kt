@@ -10,6 +10,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.airbnb.lottie.LottieDrawable
+import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.databinding.RoundMediaPlayerBinding
 import com.lolaspeak.lolaspeak.extensions.gone
@@ -50,7 +51,7 @@ class RoundMediaPlayer @JvmOverloads constructor(
                 onClickListener?.onClick(this)
             }
         }
-        binding.playerProgress.indicatorDirection = if (resources.isRtl) 1 else 0
+        binding.playerProgress.indicatorDirection = if (resources.isRtl) CircularProgressIndicator.INDICATOR_DIRECTION_COUNTERCLOCKWISE else CircularProgressIndicator.INDICATOR_DIRECTION_CLOCKWISE
         binding.pauseOverlay.setOnClickListener {
             binding.pauseOverlay.performHapticFeedback()
             play()
@@ -117,7 +118,7 @@ class RoundMediaPlayer @JvmOverloads constructor(
     }
 
     fun setCoverImage(cover: String, complete: (() -> Unit)? = null) {
-        DownloadImageTask(binding.coverImage).execute(cover, complete)
+        DownloadImageTask(binding.coverImage).execute(cover, true, complete)
         binding.audioAnimation.visibility = INVISIBLE
         binding.audioAnimation.pauseAnimation()
     }

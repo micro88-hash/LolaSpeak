@@ -76,14 +76,14 @@ class LexicalTestPageAdapter(
                 LexicalTestItemType.LEX_WORD_BY_IMAGE -> {
                     binding.wordByImagesContainer.visibility = View.GONE
                     binding.singleLargeImage.visibility = View.VISIBLE
-                    DownloadImageTask(binding.singleLargeImage).execute(item.image, null)
+                    DownloadImageTask(binding.singleLargeImage).execute(item.image)
                     binding.singleSmallImage.visibility = View.GONE
                     binding.singleText.visibility = View.GONE
                 }
                 LexicalTestItemType.LEX_COMBINE_WORDS_BY_IMAGES -> {
                     binding.wordByImagesContainer.visibility = View.VISIBLE
-                    DownloadImageTask(binding.wordByImagesFirstImage).execute(item.images?.getOrNull(0), null)
-                    DownloadImageTask(binding.wordByImagesSecondImage).execute(item.images?.getOrNull(1), null)
+                    DownloadImageTask(binding.wordByImagesFirstImage).execute(item.images?.getOrNull(0))
+                    DownloadImageTask(binding.wordByImagesSecondImage).execute(item.images?.getOrNull(1))
                     binding.singleLargeImage.visibility = View.GONE
                     binding.singleSmallImage.visibility = View.GONE
                     binding.singleText.visibility = View.GONE
@@ -92,7 +92,7 @@ class LexicalTestPageAdapter(
                     binding.wordByImagesContainer.visibility = View.GONE
                     binding.singleLargeImage.visibility = View.GONE
                     binding.singleSmallImage.visibility = View.VISIBLE
-                    DownloadImageTask(binding.singleSmallImage).execute(item.image, null)
+                    DownloadImageTask(binding.singleSmallImage).execute(item.image)
                     binding.singleText.visibility = View.VISIBLE
                     binding.singleText.text = item.word
                 }
@@ -184,11 +184,11 @@ class LexicalTestPageAdapter(
                 itemView.performHapticFeedback()
                 firstSelectedOption = option
                 binding.firstImageClose.visibility = View.VISIBLE
-                DownloadImageTask(binding.firstImage).execute(option.image, null)
+                DownloadImageTask(binding.firstImage).execute(option.image)
             } else if (secondSelectedOption == null && option.id != firstSelectedOption?.id) {
                 secondSelectedOption = option
                 binding.secondImageClose.visibility = View.VISIBLE
-                DownloadImageTask(binding.secondImage).execute(option.image, null)
+                DownloadImageTask(binding.secondImage).execute(option.image)
                 val isCorrect = firstSelectedOption?.correctPosition == 0 &&
                     secondSelectedOption?.correctPosition == 1
                 onResultReceived(item.id, isCorrect)

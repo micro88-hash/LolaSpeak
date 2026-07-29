@@ -45,7 +45,7 @@ class ChatMessageTextViewHolder(
         binding.messageTextView.text = item.text
         binding.translationTextView.text = item.translation
         if (item.coverImage.isNotEmpty()) {
-            DownloadImageTask(binding.messageImage).execute(item.coverImage, false, null)
+            DownloadImageTask(binding.messageImage).execute(item.coverImage, false)
             binding.messageImageContainer.visibility = View.VISIBLE
             val imageParams =
                 binding.messageImageContainer.layoutParams as ConstraintLayout.LayoutParams

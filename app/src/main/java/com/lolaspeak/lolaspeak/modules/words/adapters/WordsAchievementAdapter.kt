@@ -60,7 +60,7 @@ class WordsAchievementAdapter(
                 onItemClicked(item)
             }
 
-            DownloadImageTask(binding.achievementLogo).execute(item.image, null)
+            DownloadImageTask(binding.achievementLogo).execute(item.image)
             binding.inProgressText.visibility = View.GONE
             binding.inProgressImage.visibility = View.GONE
             binding.completedImage.visibility = View.GONE

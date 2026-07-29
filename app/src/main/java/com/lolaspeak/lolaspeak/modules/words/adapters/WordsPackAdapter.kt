@@ -63,7 +63,7 @@ class WordsPackAdapter(
                     binding.emojiView.text = item.emoji
                 }
                 else -> {
-                    DownloadImageTask(binding.iconView).execute(item.cover, null)
+                    DownloadImageTask(binding.iconView).execute(item.cover)
                     binding.emojiView.text = ""
                 }
             }

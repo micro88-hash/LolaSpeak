@@ -104,7 +104,7 @@ class LeaderboardUserItemAdapter :
             binding.gradientBackgroundView.background = getGradientBackground(item)
 
             if (item.avatar.isNotEmpty()) {
-                DownloadImageTask(binding.avatarView).execute(item.avatar, null)
+                DownloadImageTask(binding.avatarView).execute(item.avatar)
             } else {
                 binding.avatarView.setImageResource(R.color.semitransparent_black)
             }

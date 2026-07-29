@@ -59,7 +59,7 @@ class LanguageTestOptionAdapter(
 
         fun bind(item: LanguageTestOption) {
             itemView.setOnClickListener { onOptionSelected(item) }
-            DownloadImageTask(binding.contentImage).execute(item.image, null)
+            DownloadImageTask(binding.contentImage).execute(item.image)
             binding.contentContainer.background =
                 if (item.selected) selectedBackground else normalBackground
         }

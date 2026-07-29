@@ -44,11 +44,8 @@ class FreeSpeakingSelectedTopicItemAdapter(
 
         fun bind(item: FreeSpeakingSelectedTopicItem) {
             itemView.setOnClickListener { onClick(bindingAdapterPosition) }
-            DownloadImageTask(binding.freeSpeakingTopicImage).execute(item.image, null)
-            DownloadImageTask(binding.freeSpeakingCategoryImage).execute(
-                item.categorySmallImage,
-                null
-            )
+            DownloadImageTask(binding.freeSpeakingTopicImage).execute(item.image)
+            DownloadImageTask(binding.freeSpeakingCategoryImage).execute(item.categorySmallImage)
             binding.freeSpeakingTopicDescription.text = item.description
             binding.freeSpeakingCategoryName.text = item.categoryName
             if (item.available) {

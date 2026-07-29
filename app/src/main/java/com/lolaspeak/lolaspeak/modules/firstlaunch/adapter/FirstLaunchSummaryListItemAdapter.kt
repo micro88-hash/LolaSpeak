@@ -45,7 +45,7 @@ class FirstLaunchSummaryListItemAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: FirstLaunchSummaryListItem) {
-            DownloadImageTask(binding.itemIcon).execute(item.icon, null)
+            DownloadImageTask(binding.itemIcon).execute(item.icon)
             binding.itemTitle.text = item.title
             binding.bottomLine.visibility =
                 if (bindingAdapterPosition != itemCount - 1) View.VISIBLE else View.GONE
@@ -57,7 +57,7 @@ class FirstLaunchSummaryListItemAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: FirstLaunchSummaryListItem) {
-            DownloadImageTask(binding.itemIcon).execute(item.icon, null)
+            DownloadImageTask(binding.itemIcon).execute(item.icon)
             binding.itemTitle.text = item.title
         }
     }

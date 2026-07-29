@@ -463,7 +463,7 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
     override fun bindNextVideoModalData(nextVideo: TipsNextVideo) {
         DownloadImageTask.preload(this, nextVideo.coverImage)
         DownloadImageTask(binding.nextVideoContainer.nextVideoCoverImage)
-            .execute(nextVideo.coverImage, false, null)
+            .execute(nextVideo.coverImage, false)
         binding.nextVideoContainer.nextVideoPackTitle.text = nextVideo.packTitle
         binding.nextVideoContainer.nextVideoName.text = nextVideo.name
     }

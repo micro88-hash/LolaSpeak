@@ -57,7 +57,7 @@ class SpeakListItemAdapter(
             itemView.setOnClickListener {
                 onItemClicked(item)
             }
-            DownloadImageTask(binding.coverImage).execute(item.coverImage, null)
+            DownloadImageTask(binding.coverImage).execute(item.coverImage)
             binding.coverImage.setBackgroundResource(
                 when (item.position % 3) {
                     0 -> R.drawable.free_speaking_speak_list_item_bg_1
@@ -87,7 +87,7 @@ class SpeakListItemAdapter(
             itemView.setOnClickListener {
                 onItemClicked(item)
             }
-            DownloadImageTask(binding.logoView).execute(item.coverImage, null)
+            DownloadImageTask(binding.logoView).execute(item.coverImage)
             binding.partnerNameView.text = item.title
             binding.topicTitleView.text = item.subtitle
             binding.completedIcon.visibility =
@@ -104,8 +104,8 @@ class SpeakListItemAdapter(
             itemView.setOnClickListener {
                 onItemClicked(item)
             }
-            DownloadImageTask(binding.titleImage).execute(item.titleImage, null)
-            DownloadImageTask(binding.poster).execute(item.coverImage, null)
+            DownloadImageTask(binding.titleImage).execute(item.titleImage)
+            DownloadImageTask(binding.poster).execute(item.coverImage)
             binding.completedIcon.visibility = if (item.completed) View.VISIBLE else View.GONE
             binding.oscarContainer.visibility = if (item.hasLoscar) View.VISIBLE else View.GONE
             val episodesLabel = itemView.context.resources.getQuantityString(
@@ -128,7 +128,7 @@ class SpeakListItemAdapter(
             itemView.setOnClickListener {
                 onItemClicked(item)
             }
-            DownloadImageTask(binding.coverImage).execute(item.coverImage, null)
+            DownloadImageTask(binding.coverImage).execute(item.coverImage)
             binding.titleLabel.text = item.title
             binding.completedIcon.visibility =
                 if (item.completed && item.available) View.VISIBLE else View.GONE

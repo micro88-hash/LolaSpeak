@@ -159,7 +159,7 @@ class LeaderboardComponent @JvmOverloads constructor(
             val leagueName = currentLeague?.name ?: ""
             binding.leagueTitle.text = leagueName
             binding.leagueTitleCollapsed.text = leagueName
-            DownloadImageTask(binding.leagueImageCollapsed).execute(currentLeague?.image, null)
+            DownloadImageTask(binding.leagueImageCollapsed).execute(currentLeague?.image)
             leaderboardLeagueItemAdapter.submitList(leagues) {
                 binding.leaguesViewPager.setCurrentItem(finalIndex, false)
             }
@@ -182,7 +182,7 @@ class LeaderboardComponent @JvmOverloads constructor(
                     R.string.screen_leaderboard_you,
                     meUser.name
                 )
-                DownloadImageTask(binding.noXpItemView.noXpAvatarView).execute(meUser.avatar, null)
+                DownloadImageTask(binding.noXpItemView.noXpAvatarView).execute(meUser.avatar)
             } else {
                 val position = meUser.position
                 if (position in 4..<6) {
