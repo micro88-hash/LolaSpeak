@@ -20,7 +20,6 @@
     <attr name="arc_text_color" format="color" />
     <attr name="arc_text_size" format="dimension" />
     <attr name="arc_unfinished_color" format="color" />
-    <attr name="autoClose" format="boolean" />
     <attr name="autoPlay" format="boolean" />
     <attr name="autoScroll" format="boolean" />
     <attr name="autoScrollingDrawable" format="reference" />
@@ -45,7 +44,6 @@
     <attr name="dashCount" format="integer" />
     <attr name="description" format="string" />
     <attr name="descriptionText" format="string" />
-    <attr name="designer" format="string" />
     <attr name="displayMode">
         <enum name="profile" value="0" />
         <enum name="achievement" value="1" />
@@ -121,13 +119,6 @@
         <enum name="SRC_OUT" value="15" />
         <enum name="SRC_OVER" value="16" />
         <enum name="XOR" value="17" />
-    </attr>
-    <attr name="preview">
-        <enum name="none" value="0" />
-        <enum name="left" value="1" />
-        <enum name="right" value="2" />
-        <enum name="start" value="3" />
-        <enum name="end" value="4" />
     </attr>
     <attr name="progress" format="float" />
     <attr name="progressDashWidth" format="dimension" />

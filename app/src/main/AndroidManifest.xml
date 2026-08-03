@@ -691,14 +691,15 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/paths" />
         </provider>
-        <!--        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="lola.lola.local"/>-->
-        <!--        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@null"/>-->
-        <!--        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notification_bg_color"/>-->
-        <!--        <service android:exported="false" android:name="com.lolaspeak.lolaspeak.notifications.LolaSpeakMessagingService">-->
-        <!--            <intent-filter>-->
-        <!--                <action android:name="com.google.firebase.MESSAGING_EVENT"/>-->
-        <!--            </intent-filter>-->`
-        <!--        </service>-->
+        <!--
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="lola.lola.local"/>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@null"/>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notification_bg_color"/>
+        <service android:exported="false" android:name="com.lolaspeak.lolaspeak.notifications.LolaSpeakMessagingService">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+            </intent-filter>
+        </service>
         <meta-data
             android:name="google_analytics_default_allow_analytics_storage"
             android:value="true" />
@@ -711,6 +712,9 @@
         <meta-data
             android:name="google_analytics_default_allow_ad_personalization_signals"
             android:value="true" />
+        -->
+
+        <!--
         <meta-data
             android:name="com.appsflyer.FacebookApplicationId"
             android:value="@string/facebook_app_id" />
@@ -723,6 +727,7 @@
         <meta-data
             android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled"
             android:value="true" />
+        -->
 
         <provider
             android:name="androidx.startup.InitializationProvider"
