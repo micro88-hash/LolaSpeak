@@ -167,9 +167,6 @@ interface NetworkApiService {
     suspend fun healthCheck(
         @Query("secs_from_gmt") secsFromGmt: Int): HealthCheckResponse
 
-    @GET("/api/v1/prepare_unspeakable")
-    suspend fun prepareUnspeakable(): OkResponse
-
     /*****
      * Achievements Module
      *****/
@@ -719,6 +716,9 @@ interface NetworkApiService {
     /*****
      * Words Module
      *****/
+
+    @GET("/api/v1/prepare_unspeakable")
+    suspend fun prepareUnspeakable(): OkResponse
 
     @POST("/api/v1/create_users_unspeakable_category")
     suspend fun createWordsUserPack(

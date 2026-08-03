@@ -130,6 +130,7 @@ dependencies {
     implementation libs.slidr
     implementation libs.youtube.player
     implementation libs.looping.viewpager
+    implementation libs.swipe
     implementation libs.billing
     //implementation libs.jna
     implementation libs.vosk
