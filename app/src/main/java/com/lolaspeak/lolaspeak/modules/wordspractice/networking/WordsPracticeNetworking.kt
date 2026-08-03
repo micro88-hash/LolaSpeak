@@ -46,10 +46,7 @@ class WordsPracticeNetworking(
         }
     }
 
-    override suspend fun getGrammarTopicPracticeData(
-        grammarTopicId: Int,
-        programId: Int,
-    ): WordsPracticeDataResponse? {
+    override suspend fun getGrammarTopicPracticeData(grammarTopicId: Int, programId: Int): WordsPracticeDataResponse? {
         return try {
             apiService.getGrammarTopic(grammarTopicId, programId)
         } catch (e: Exception) {
@@ -71,10 +68,7 @@ class WordsPracticeNetworking(
         }
     }
 
-    override suspend fun saveJourneyWordsState(
-        itemId: Int,
-        request: JourneyWordsProgressRequest,
-    ): OkResponse? {
+    override suspend fun saveJourneyWordsState(itemId: Int, request: JourneyWordsProgressRequest): OkResponse? {
         return try {
             apiService.saveJourneyWordsState(itemId, request)
         } catch (e: Exception) {
