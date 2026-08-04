@@ -211,7 +211,7 @@ class WordsListInteractor(
                         }
                         secondsNextPractice =
                             response.secondsNextPractice * 1000 - System.currentTimeMillis()
-                        practiceAvailable = response.practiceAvailable
+                        practiceAvailable = true //response.practiceAvailable
                     }
                 }
                 WordsCollectionKind.IN_PROGRESS -> {
@@ -222,7 +222,7 @@ class WordsListInteractor(
                         }
                         secondsNextPractice =
                             response.secondsNextPractice * 1000 - System.currentTimeMillis()
-                        practiceAvailable = response.practiceAvailable
+                        practiceAvailable = true //response.practiceAvailable
                     }
                 }
                 WordsCollectionKind.PACKS -> {
@@ -233,7 +233,7 @@ class WordsListInteractor(
                         }
                         secondsNextPractice =
                             response.secondsNextPractice * 1000 - System.currentTimeMillis()
-                        practiceAvailable = response.practiceAvailable
+                        practiceAvailable = true //response.practiceAvailable
                     }
                 }
                 WordsCollectionKind.FAVORITES -> {
@@ -244,7 +244,7 @@ class WordsListInteractor(
                         }
                         secondsNextPractice =
                             response.secondsNextPractice * 1000 - System.currentTimeMillis()
-                        practiceAvailable = response.practiceAvailable
+                        practiceAvailable = true //response.practiceAvailable
                     }
                 }
                 WordsCollectionKind.USER_PACKS -> {
@@ -255,7 +255,7 @@ class WordsListInteractor(
                         }
                         secondsNextPractice =
                             response.secondsNextPractice * 1000 - System.currentTimeMillis()
-                        practiceAvailable = response.practiceAvailable
+                        practiceAvailable = true //response.practiceAvailable
                     }
                 }
                 else -> Unit

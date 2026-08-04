@@ -69,7 +69,7 @@ data class WordListItem(
         translation = model.word.translation,
         description = model.word.description?.joinToString("\n") ?: "",
         voiceOver = model.word.voiceOver ?: "",
-        isAvailableForPractice = model.isAvailableForPractice,
+        isAvailableForPractice = true, //model.isAvailableForPractice,
         translationsEnabled = translationsEnabled,
         wordsCollectionKind = wordsCollectionKind
     )

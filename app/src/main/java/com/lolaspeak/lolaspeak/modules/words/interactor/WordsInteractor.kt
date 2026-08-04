@@ -116,7 +116,7 @@ class WordsInteractor(
             totalTodayCompleted = wordsData.totalTodayCompleted
             totalInProgress = wordsData.totalInProgress
             totalTodayInProgress = wordsData.totalTodayInProgress
-            practiceAvailable = wordsData.practiceAvailable
+            practiceAvailable = true //wordsData.practiceAvailable
             secondsNextPractice = wordsData.secondsNextPractice
             isVocabularyTestCompleted = wordsData.isVocabularyTestCompleted
 
