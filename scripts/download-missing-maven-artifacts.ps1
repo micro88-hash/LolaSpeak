@@ -4,7 +4,7 @@
 # Usage: .\scripts\download-missing-maven-artifacts.ps1
 
 $ErrorActionPreference = "Stop"
-$MavenRepo = "D:\LSH_ROOT\maven-repo"
+$MavenRepo = "D:\KJS\maven-repo"
 $Repos = @(
     "https://dl.google.com/dl/android/maven2",
     "https://repo1.maven.org/maven2",

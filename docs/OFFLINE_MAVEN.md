@@ -3,7 +3,7 @@
 This project builds **offline** by resolving Gradle plugins and dependencies only from:
 
 ```text
-D:\LSH_ROOT\maven-repo
+D:\KJS\maven-repo
 ```
 
 Remote repositories (`google()`, `mavenCentral()`, `gradlePluginPortal()`, JitPack) are **disabled** unless you pass `-PpopulateLocalMaven`.
@@ -24,13 +24,13 @@ Configured in:
 1. **JDK** — set system `JAVA_HOME` (Android Studio JBR is fine).
 2. **Android SDK** — `local.properties` must contain `sdk.dir=...` (not part of Maven).
 3. **Gradle wrapper** — `gradle-9.4.1` must already be in the Gradle user-home wrapper cache (download once while online).
-4. **Local Maven path** — `D:\LSH_ROOT\maven-repo` (create if missing).
+4. **Local Maven path** — `D:\KJS\maven-repo` (create if missing).
 
 ---
 
 ### 1) One-time populate (needs network)
 
-`D:\LSH_ROOT\maven-repo` must contain **direct deps, transitive deps, parent POMs, plugins, and AGP build tools** (e.g. `aapt2`).
+`D:\KJS\maven-repo` must contain **direct deps, transitive deps, parent POMs, plugins, and AGP build tools** (e.g. `aapt2`).
 
 ```powershell
 .\scripts\populate-local-maven.ps1
@@ -40,7 +40,7 @@ What it does:
 
 1. Runs Gradle with `-PpopulateLocalMaven` so remotes are temporarily enabled.
 2. Resolves app / videocache dependency graphs (pulls artifacts into `~\.gradle\caches`).
-3. Mirrors the **entire** Gradle module cache (`caches\modules-2\files-2.1`) into `D:\LSH_ROOT\maven-repo`.
+3. Mirrors the **entire** Gradle module cache (`caches\modules-2\files-2.1`) into `D:\KJS\maven-repo`.
 4. Runs KMP/AndroidX URL fixup (see below).
 
 Manual equivalent:
@@ -157,7 +157,7 @@ Not only app libraries from `gradle/libs.versions.toml`:
 
 | Symptom | Fix |
 |---------|-----|
-| `Could not find …` under `file:/D:/LSH_ROOT/maven-repo/...` | `download-missing-maven-artifacts.ps1` and/or sync cache |
+| `Could not find …` under `file:/D:/KJS/maven-repo/...` | `download-missing-maven-artifacts.ps1` and/or sync cache |
 | POM/module present, jar/aar missing | `.\scripts\download-missing-maven-artifacts.ps1` |
 | Missing `aapt2` / lint / other AGP tools | Run a real `assemble*` once with `-PpopulateLocalMaven`, then sync + download-missing |
 | `*-release.aar` vs `artifact-version.aar` | `.\scripts\fixup-maven-module-urls.ps1` |
@@ -172,4 +172,4 @@ Not only app libraries from `gradle/libs.versions.toml`:
 
 - `foojay-resolver` was removed from `settings.gradle` because it needs the network for toolchains.
 - `org.gradle.offline=true` is **not** set in `gradle.properties` (it would block populate). Pass `--offline` on assemble instead.
-- Prefer keeping `D:\LSH_ROOT\maven-repo` as a durable shared store; the Gradle user cache can be wiped and re-synced from this repo when online populate is possible again.
+- Prefer keeping `D:\KJS\maven-repo` as a durable shared store; the Gradle user cache can be wiped and re-synced from this repo when online populate is possible again.

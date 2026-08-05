@@ -15,7 +15,7 @@ original/
 
 Known path on this machine:
 
-`d:\LSH_Root\WORK\DebugApk\lolaspeak_v12.12.1_x64_xxhdpi\`
+`d:\KJS\Workspace\DebugApk\lolaspeak_v12.12.1_x64_xxhdpi\`
 
 ## Workflow (high level)
 

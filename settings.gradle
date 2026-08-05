@@ -1,5 +1,5 @@
 pluginManagement {
-    def localMaven = file("D:/LSH_ROOT/maven-repo")
+    def localMaven = file("D:/KJS/maven-repo")
     def populate = settings.hasProperty("populateLocalMaven")
 
     repositories {
@@ -17,7 +17,7 @@ pluginManagement {
 }
 
 dependencyResolutionManagement {
-    def localMaven = file("D:/LSH_ROOT/maven-repo")
+    def localMaven = file("D:/KJS/maven-repo")
     def populate = settings.hasProperty("populateLocalMaven")
 
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)

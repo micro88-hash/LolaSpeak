@@ -1,4 +1,4 @@
-# One-time online fill of D:\LSH_ROOT\maven-repo for offline Gradle builds.
+# One-time online fill of D:\KJS\maven-repo for offline Gradle builds.
 # Requires network. After this succeeds, normal builds use only the local Maven repo.
 #
 # Usage (from repo root):
@@ -8,7 +8,7 @@ $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $Root
 
-$MavenRepo = "D:\LSH_ROOT\maven-repo"
+$MavenRepo = "D:\KJS\maven-repo"
 New-Item -ItemType Directory -Force -Path $MavenRepo | Out-Null
 
 if (-not $env:JAVA_HOME) {

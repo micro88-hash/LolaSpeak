@@ -1,9 +1,9 @@
-# Mirror Gradle module cache -> D:\LSH_ROOT\maven-repo (no Gradle / no network).
+# Mirror Gradle module cache -> D:\KJS\maven-repo (no Gradle / no network).
 # Usage: .\scripts\sync-gradle-cache-to-maven.ps1
 
 $ErrorActionPreference = "Stop"
 
-$MavenRepo = "D:\LSH_ROOT\maven-repo"
+$MavenRepo = "D:\KJS\maven-repo"
 $CacheRoot = Join-Path $env:USERPROFILE ".gradle\caches\modules-2\files-2.1"
 
 if (-not (Test-Path $CacheRoot)) {

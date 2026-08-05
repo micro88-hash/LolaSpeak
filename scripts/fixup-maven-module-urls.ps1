@@ -5,7 +5,7 @@
 # Usage: .\scripts\fixup-maven-module-urls.ps1
 
 $ErrorActionPreference = "Stop"
-$MavenRepo = "D:\LSH_ROOT\maven-repo"
+$MavenRepo = "D:\KJS\maven-repo"
 
 if (-not (Test-Path $MavenRepo)) {
     throw "Maven repo not found: $MavenRepo"

@@ -9,13 +9,13 @@ plugins {
     alias(libs.plugins.google.services) apply false
 }
 
-def localMavenRepo = file("D:/LSH_ROOT/maven-repo")
+def localMavenRepo = file("D:/KJS/maven-repo")
 def agpVer = libs.versions.agp.get()
 def kotlinVer = libs.versions.kotlin.get()
 def kspVer = libs.versions.ksp.get()
 
 /**
- * One-time online populate of D:\\LSH_ROOT\\maven-repo, including ALL transitive deps.
+ * One-time online populate of D:\\KJS\\maven-repo, including ALL transitive deps.
  * Usage: .\\gradlew.bat populateLocalMaven -PpopulateLocalMaven
  *    or: .\\scripts\\populate-local-maven.ps1
  *
@@ -26,7 +26,7 @@ def kspVer = libs.versions.ksp.get()
  */
 tasks.register("populateLocalMaven") {
     group = "offline"
-    description = "Download all deps/plugins (incl. transitives) into D:/LSH_ROOT/maven-repo"
+    description = "Download all deps/plugins (incl. transitives) into D:/KJS/maven-repo"
     notCompatibleWithConfigurationCache("Mirrors Gradle module cache into a local Maven directory")
 
     doFirst {
@@ -127,7 +127,7 @@ tasks.register("populateLocalMaven") {
  */
 tasks.register("syncGradleCacheToLocalMaven") {
     group = "offline"
-    description = "Copy entire Gradle module cache into D:/LSH_ROOT/maven-repo (no download)"
+    description = "Copy entire Gradle module cache into D:/KJS/maven-repo (no download)"
     notCompatibleWithConfigurationCache("Mirrors Gradle module cache into a local Maven directory")
 
     doLast {
