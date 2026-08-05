@@ -1,25 +1,36 @@
 pluginManagement {
+    def localMaven = file("D:/LSH_ROOT/maven-repo")
+    def populate = settings.hasProperty("populateLocalMaven")
+
     repositories {
-        google {
-            content {
-                includeGroupByRegex("com\\.android.*")
-                includeGroupByRegex("com\\.google.*")
-                includeGroupByRegex("androidx.*")
-            }
+        maven {
+            name = "localMaven"
+            url = localMaven.toURI()
         }
-        mavenCentral()
-        gradlePluginPortal()
+        // One-time fill: .\gradlew.bat populateLocalMaven -PpopulateLocalMaven
+        if (populate) {
+            google()
+            mavenCentral()
+            gradlePluginPortal()
+        }
     }
 }
-plugins {
-    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
-}
+
 dependencyResolutionManagement {
+    def localMaven = file("D:/LSH_ROOT/maven-repo")
+    def populate = settings.hasProperty("populateLocalMaven")
+
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        google()
-        mavenCentral()
-        maven { url 'https://jitpack.io' }
+        maven {
+            name = "localMaven"
+            url = localMaven.toURI()
+        }
+        if (populate) {
+            google()
+            mavenCentral()
+            maven { url = uri("https://jitpack.io") }
+        }
     }
 }
 

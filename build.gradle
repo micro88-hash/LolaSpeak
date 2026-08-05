@@ -8,3 +8,170 @@ plugins {
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.google.services) apply false
 }
+
+def localMavenRepo = file("D:/LSH_ROOT/maven-repo")
+def agpVer = libs.versions.agp.get()
+def kotlinVer = libs.versions.kotlin.get()
+def kspVer = libs.versions.ksp.get()
+
+/**
+ * One-time online populate of D:\\LSH_ROOT\\maven-repo, including ALL transitive deps.
+ * Usage: .\\gradlew.bat populateLocalMaven -PpopulateLocalMaven
+ *    or: .\\scripts\\populate-local-maven.ps1
+ *
+ * Strategy:
+ *  1) Force-resolve Android/Kotlin classpaths so Gradle downloads every transitive module.
+ *  2) Mirror the entire Gradle module cache (files-2.1) into Maven layout — not just
+ *     direct/declared deps — so sub-dependencies are never missing offline.
+ */
+tasks.register("populateLocalMaven") {
+    group = "offline"
+    description = "Download all deps/plugins (incl. transitives) into D:/LSH_ROOT/maven-repo"
+    notCompatibleWithConfigurationCache("Mirrors Gradle module cache into a local Maven directory")
+
+    doFirst {
+        if (!project.hasProperty("populateLocalMaven")) {
+            throw new GradleException(
+                "Refusing to run: pass -PpopulateLocalMaven so remote repos are enabled in settings.gradle"
+            )
+        }
+        localMavenRepo.mkdirs()
+    }
+
+    doLast {
+        def ModuleId = org.gradle.api.artifacts.component.ModuleComponentIdentifier
+        def skipped = 0
+        def resolvedConfigs = 0
+
+        // Prefer Android variant classpaths — these pull real transitive AARs/JARs.
+        def preferredNames = [
+            "debugCompileClasspath", "debugRuntimeClasspath",
+            "releaseCompileClasspath", "releaseRuntimeClasspath",
+            "debugAnnotationProcessorClasspath", "releaseAnnotationProcessorClasspath",
+            "kspDebugKotlin", "kspReleaseKotlin",
+            "debugReverseMetadataValues", "releaseReverseMetadataValues",
+            "compileClasspath", "runtimeClasspath", "annotationProcessor",
+            "apiElements", "runtimeElements",
+        ] as Set
+
+        allprojects { proj ->
+            def configs = proj.configurations.findAll { cfg ->
+                cfg.canBeResolved && (preferredNames.contains(cfg.name) || cfg.name.toLowerCase().contains("classpath") || cfg.name.toLowerCase().contains("ksp"))
+            }
+            // Fall back to every resolvable config if preferred ones are not created yet.
+            if (configs.isEmpty()) {
+                configs = proj.configurations.findAll { it.canBeResolved }
+            }
+            configs.each { cfg ->
+                try {
+                    // Force download of every artifact in the graph (incl. transitives).
+                    cfg.incoming.artifactView { view ->
+                        view.lenient = true
+                    }.files.files.each { /* touch */ }
+                    resolvedConfigs++
+                    logger.lifecycle("Resolved ${proj.path}:${cfg.name} (${cfg.incoming.artifactView { v -> v.lenient = true }.files.files.size()} files)")
+                } catch (Exception e) {
+                    try {
+                        cfg.resolvedConfiguration.lenientConfiguration.files
+                        resolvedConfigs++
+                        logger.lifecycle("Resolved (legacy) ${proj.path}:${cfg.name}")
+                    } catch (Exception e2) {
+                        logger.warn("Skip ${proj.path}:${cfg.name}: ${e.message}")
+                        skipped++
+                    }
+                }
+            }
+        }
+
+        // Also ensure plugin implementation artifacts are in the cache.
+        def pluginCoords = [
+            "com.android.application:com.android.application.gradle.plugin:${agpVer}",
+            "com.android.library:com.android.library.gradle.plugin:${agpVer}",
+            "org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin:${kotlinVer}",
+            "org.jetbrains.kotlin.plugin.serialization:org.jetbrains.kotlin.plugin.serialization.gradle.plugin:${kotlinVer}",
+            "org.jetbrains.kotlin.plugin.parcelize:org.jetbrains.kotlin.plugin.parcelize.gradle.plugin:${kotlinVer}",
+            "com.google.devtools.ksp:com.google.devtools.ksp.gradle.plugin:${kspVer}",
+            "com.google.gms.google-services:com.google.gms.google-services.gradle.plugin:4.4.2",
+            "com.android.tools.build:gradle:${agpVer}",
+            "org.jetbrains.kotlin:kotlin-gradle-plugin:${kotlinVer}",
+            "com.google.devtools.ksp:symbol-processing-gradle-plugin:${kspVer}",
+            "com.google.gms:google-services:4.4.2",
+        ]
+        def markerConfig = configurations.detachedConfiguration(
+            pluginCoords.collect { dependencies.create(it) } as Dependency[]
+        )
+        markerConfig.transitive = true
+        try {
+            markerConfig.resolve()
+            logger.lifecycle("Resolved plugin marker configuration (${pluginCoords.size()} roots)")
+        } catch (Exception e) {
+            logger.warn("Plugin marker resolve: ${e.message}")
+            skipped++
+        }
+
+        def cacheRoot = new File(gradle.gradleUserHomeDir, "caches/modules-2/files-2.1")
+        if (!cacheRoot.directory) {
+            throw new GradleException("Gradle module cache not found: ${cacheRoot}")
+        }
+
+        def copied = mirrorEntireModuleCache(cacheRoot, localMavenRepo, logger)
+        logger.lifecycle("populateLocalMaven done. filesCopied=${copied}, configsResolved=${resolvedConfigs}, configSkips=${skipped}")
+        logger.lifecycle("Local Maven: ${localMavenRepo}")
+        logger.lifecycle("Next: .\\gradlew.bat assembleDebug --offline")
+    }
+}
+
+/**
+ * Sync whatever is already in the Gradle module cache into local Maven
+ * (no network). Useful after a partial online resolve that left gaps.
+ */
+tasks.register("syncGradleCacheToLocalMaven") {
+    group = "offline"
+    description = "Copy entire Gradle module cache into D:/LSH_ROOT/maven-repo (no download)"
+    notCompatibleWithConfigurationCache("Mirrors Gradle module cache into a local Maven directory")
+
+    doLast {
+        def cacheRoot = new File(gradle.gradleUserHomeDir, "caches/modules-2/files-2.1")
+        if (!cacheRoot.directory) {
+            throw new GradleException("Gradle module cache not found: ${cacheRoot}")
+        }
+        localMavenRepo.mkdirs()
+        def copied = mirrorEntireModuleCache(cacheRoot, localMavenRepo, logger)
+        logger.lifecycle("syncGradleCacheToLocalMaven done. filesCopied=${copied}, repo=${localMavenRepo}")
+    }
+}
+
+static int mirrorEntireModuleCache(File cacheRoot, File repoRoot, def logger) {
+    // Gradle cache: group/name/version/<hash>/file
+    // Maven repo:    groupPath/name/version/file
+    def n = 0
+    cacheRoot.eachDir { groupDir ->
+        groupDir.eachDir { nameDir ->
+            nameDir.eachDir { versionDir ->
+                def group = groupDir.name
+                def name = nameDir.name
+                def version = versionDir.name
+                def destDir = new File(repoRoot, "${group.replace('.', '/')}/${name}/${version}")
+                versionDir.eachDir { hashDir ->
+                    hashDir.eachFile { f ->
+                        if (!f.file) return
+                        destDir.mkdirs()
+                        def dest = new File(destDir, f.name)
+                        if (!dest.exists() || dest.length() != f.length()) {
+                            java.nio.file.Files.copy(
+                                f.toPath(),
+                                dest.toPath(),
+                                java.nio.file.StandardCopyOption.REPLACE_EXISTING
+                            )
+                            n++
+                            if (n <= 40 || f.name.contains("tensorflow") || n % 100 == 0) {
+                                logger.lifecycle("  + ${group.replace('.', '/')}/${name}/${version}/${f.name}")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return n
+}
