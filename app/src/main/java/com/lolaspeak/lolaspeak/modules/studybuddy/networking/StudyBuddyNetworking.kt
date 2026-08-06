@@ -1,6 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.studybuddy.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.languages.SupportedLanguagesResponse
 import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyDataResponse
 import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyIsAvailableResponse
@@ -8,7 +8,7 @@ import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyPhraseStati
 import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyVoiceOversResponse
 
 class StudyBuddyNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : StudyBuddyNetworkingInput {
 
     override suspend fun getStudyBuddyData(collaborative: Boolean): StudyBuddyDataResponse? {

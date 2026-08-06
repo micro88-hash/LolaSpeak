@@ -3,7 +3,7 @@ package com.lolaspeak.lolaspeak.modules.chatpractice.networking
 import com.google.gson.GsonBuilder
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.FreeSpeakingChatProgressRequestParams
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.RegularChatProgressRequestParams
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatDetails
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatPhraseProgressResponse
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingChatDetails
@@ -20,7 +20,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 
 class ChatPracticeNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: BackendService,
 ) : ChatPracticeNetworkingInput {
 
     override suspend fun deleteChat(chatId: Int, difficulty: String): OkResponse? {

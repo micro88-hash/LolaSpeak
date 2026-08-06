@@ -1,13 +1,13 @@
 package com.lolaspeak.lolaspeak.modules.tips.networking
 
 import android.util.Log
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.episodetips.TipsData
 import com.lolaspeak.lolaspeak.networking.model.tips.TipsProgressRequestData
 import com.lolaspeak.lolaspeak.networking.model.watchvideo.WatchVideoProgressRequestData
 
 class TipsNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: BackendService,
 ) : TipsNetworkingInput {
 
     override suspend fun getEpisodeTips(episodeId: Int): TipsData? {

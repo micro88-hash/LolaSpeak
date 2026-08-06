@@ -1,11 +1,11 @@
 package com.lolaspeak.lolaspeak.modules.main.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.main.HealthCheckResponse
 import java.time.ZonedDateTime
 
 class MainNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : MainNetworkingInput {
 
     override suspend fun healthCheck(): HealthCheckResponse? {

@@ -1,6 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.feedback.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.feedbacks.ChatFeedbackRequestData
 import com.lolaspeak.lolaspeak.networking.model.feedbacks.CourseFeedbackRequestData
 import com.lolaspeak.lolaspeak.networking.model.feedbacks.EpisodeFeedbackRequestData
@@ -9,7 +9,7 @@ import com.lolaspeak.lolaspeak.networking.model.issues.IssueRequestData
 import com.lolaspeak.lolaspeak.networking.model.users.UsersEmailRequestData
 
 class FeedbackNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : FeedbackNetworkingInput {
 
     override suspend fun sendIssue(body: IssueRequestData) {

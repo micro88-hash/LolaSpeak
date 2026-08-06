@@ -1,11 +1,11 @@
 package com.lolaspeak.lolaspeak.modules.episodeinfo.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoData
 import com.lolaspeak.lolaspeak.networking.model.progress.CourseCompletedInfo
 
 class EpisodeInfoNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: BackendService,
 ) : EpisodeInfoNetworkingInput {
 
     override suspend fun getEpisodeInfo(episodeId: Int): EpisodeInfoData? {

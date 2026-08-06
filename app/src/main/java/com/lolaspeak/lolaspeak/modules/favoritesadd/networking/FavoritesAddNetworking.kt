@@ -1,13 +1,13 @@
 package com.lolaspeak.lolaspeak.modules.favoritesadd.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.favorites.AddWordToCollectionRequest
 import com.lolaspeak.lolaspeak.networking.model.favorites.SentenceToWordsRequest
 import com.lolaspeak.lolaspeak.networking.model.favorites.SentenceToWordsResponse
 
 class FavoritesAddNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : FavoritesAddNetworkingInput {
 
     override suspend fun addWordToFavorites(id: Int): OkResponse? {

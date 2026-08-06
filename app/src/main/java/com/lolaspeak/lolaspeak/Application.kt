@@ -82,6 +82,7 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
             }
             defaultHandler?.uncaughtException(thread, throwable)
         }
+        NetworkApi.INSTANCE.init(this)
         NetworkApi.INSTANCE.onConnectionError = ::onConnectionError
         //initializeFCM()
     }

@@ -1,13 +1,13 @@
 package com.lolaspeak.lolaspeak.modules.practice.networking
 
 import android.util.Log
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.practice.EpisodeData
 import com.lolaspeak.lolaspeak.networking.model.practice.EpisodeProgressRequest
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationProgressRequestData
 
 class PracticeNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : PracticeNetworkingInput {
 
     override suspend fun getData(episodeId: Int): EpisodeData? {

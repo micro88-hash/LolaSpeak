@@ -1,0 +1,1000 @@
+package com.lolaspeak.lolaspeak.networking
+
+import com.lolaspeak.lolaspeak.database.BackendDatabase
+import com.lolaspeak.lolaspeak.networking.model.achievements.AchievementsProgressData
+import com.lolaspeak.lolaspeak.networking.model.activitytime.ActivityTimeResponseData
+import com.lolaspeak.lolaspeak.networking.model.cancelsubscription.CancelSubscriptionFeedbackData
+import com.lolaspeak.lolaspeak.networking.model.cancelsubscription.SubscriptionCancellationState
+import com.lolaspeak.lolaspeak.networking.model.challenges.ChallengeDetailsResponse
+import com.lolaspeak.lolaspeak.networking.model.challenges.ChallengeListResponse
+import com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatDetails
+import com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatPhraseProgressResponse
+import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingChatDetails
+import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingHintRequest
+import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingProgressResponse
+import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingTranslateRequest
+import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
+import com.lolaspeak.lolaspeak.networking.model.common.StringResponse
+import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoData
+import com.lolaspeak.lolaspeak.networking.model.episodeinfo.FullEpisodeInfoData
+import com.lolaspeak.lolaspeak.networking.model.episodes.CourseData
+import com.lolaspeak.lolaspeak.networking.model.episodetips.TipsData
+import com.lolaspeak.lolaspeak.networking.model.familyplan.FamilyPlanAccountRequest
+import com.lolaspeak.lolaspeak.networking.model.familyplan.FamilyPlanDataResponse
+import com.lolaspeak.lolaspeak.networking.model.faq.FaqResponse
+import com.lolaspeak.lolaspeak.networking.model.favorites.AddWordToCollectionRequest
+import com.lolaspeak.lolaspeak.networking.model.favorites.SentenceToWordsRequest
+import com.lolaspeak.lolaspeak.networking.model.favorites.SentenceToWordsResponse
+import com.lolaspeak.lolaspeak.networking.model.feedbacks.ChatFeedbackRequestData
+import com.lolaspeak.lolaspeak.networking.model.feedbacks.CourseFeedbackRequestData
+import com.lolaspeak.lolaspeak.networking.model.feedbacks.EpisodeFeedbackRequestData
+import com.lolaspeak.lolaspeak.networking.model.feedbacks.JourneyItemFeedbackRequestData
+import com.lolaspeak.lolaspeak.networking.model.feedbacks.NewJourneyItemFeedbackRequestData
+import com.lolaspeak.lolaspeak.networking.model.feedbacks.UniversalFeedbackRequestData
+import com.lolaspeak.lolaspeak.networking.model.feedbacks.UnspeakableItemFeedbackRequestData
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.AgeRequest
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.FirstLaunchResponse
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.GrammarTestDataResponse
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.HowDidYouFindAndAgeResponse
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.HowDidYouFindRequest
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.HowsRequest
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.HowsResponse
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.LexicalTestDataResponse
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.NotificationRequest
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.PracticeGoalRequest
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.StruggleResponse
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.StrugglesRequest
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.TopicsRequest
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.UsernameRequest
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.UsersLevelRequest
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.WhysRequest
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.WhysResponse
+import com.lolaspeak.lolaspeak.networking.model.gift.GiftCodeActivationResponse
+import com.lolaspeak.lolaspeak.networking.model.gift.GiftCodeGenerationParams
+import com.lolaspeak.lolaspeak.networking.model.gift.GiftCodeGenerationResponse
+import com.lolaspeak.lolaspeak.networking.model.gift.GiftPromoListResponse
+import com.lolaspeak.lolaspeak.networking.model.gift.GiftPurchaseListResponse
+import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarHistoryRequest
+import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarProgramResponse
+import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingCompareRequest
+import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingCompareResponse
+import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingProgressRequest
+import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingProgressResponse
+import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingResponse
+import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarTheoryResponse
+import com.lolaspeak.lolaspeak.networking.model.inbox.InboxResponseData
+import com.lolaspeak.lolaspeak.networking.model.issues.IssueRequestData
+import com.lolaspeak.lolaspeak.networking.model.journey.JourneyFlowVersionResponse
+import com.lolaspeak.lolaspeak.networking.model.journey.JourneyItemProgressRequest
+import com.lolaspeak.lolaspeak.networking.model.journey.JourneyResponse
+import com.lolaspeak.lolaspeak.networking.model.journey.JourneyUpdates
+import com.lolaspeak.lolaspeak.networking.model.journey.JourneyWordsProgressRequest
+import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneyItemTypeData
+import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneyItemTypesResponse
+import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneyResponseV4
+import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneySaveItemTypesRequest
+import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneySectionsResponse
+import com.lolaspeak.lolaspeak.networking.model.languages.LanguageRequest
+import com.lolaspeak.lolaspeak.networking.model.languages.SecondLanguageRequest
+import com.lolaspeak.lolaspeak.networking.model.languages.SelectedLanguagesResponse
+import com.lolaspeak.lolaspeak.networking.model.languages.SupportedLanguagesResponse
+import com.lolaspeak.lolaspeak.networking.model.leaderboard.LeaderboardAvatarRequest
+import com.lolaspeak.lolaspeak.networking.model.leaderboard.LeaderboardAvatarResponse
+import com.lolaspeak.lolaspeak.networking.model.leaderboard.LeaderboardMyXpResponse
+import com.lolaspeak.lolaspeak.networking.model.leaderboard.LeaderboardResponse
+import com.lolaspeak.lolaspeak.networking.model.leaderboard.LeaderboardResultResponse
+import com.lolaspeak.lolaspeak.networking.model.leaderboard.LeaderboardUsernameRequest
+import com.lolaspeak.lolaspeak.networking.model.leaderboard.LeaderboardUsernameResponse
+import com.lolaspeak.lolaspeak.networking.model.main.HealthCheckResponse
+import com.lolaspeak.lolaspeak.networking.model.notifications.FcmTokenData
+import com.lolaspeak.lolaspeak.networking.model.notifications.NotificationInfo
+import com.lolaspeak.lolaspeak.networking.model.practice.EpisodeData
+import com.lolaspeak.lolaspeak.networking.model.practice.EpisodeProgressRequest
+import com.lolaspeak.lolaspeak.networking.model.progress.CourseCompletedInfo
+import com.lolaspeak.lolaspeak.networking.model.progress.EpisodesCompletedCountData
+import com.lolaspeak.lolaspeak.networking.model.progress.ProgressData
+import com.lolaspeak.lolaspeak.networking.model.pronunciation.PhrasesPackSource
+import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationPhrasesData
+import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationProgressRequestData
+import com.lolaspeak.lolaspeak.networking.model.purchases.PersonalOffersData
+import com.lolaspeak.lolaspeak.networking.model.purchases.SubscriptionInfoData
+import com.lolaspeak.lolaspeak.networking.model.recent.RecentData
+import com.lolaspeak.lolaspeak.networking.model.speak.CoursesResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingByTopicsResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingCategoryTopicsResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingProgramResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.PhrasePacksResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.ReadingChatsResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.SpeakResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.AiContentGenerateRequest
+import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.AiContentGenerateResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.AiContentSearchPromptsResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.AiGenerateGrammarSpeakingResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.AiSearchHistoryResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.GeneratedAiChatListResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.GeneratedAiContentResponse
+import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyDataResponse
+import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyIsAvailableResponse
+import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyPhraseStatisticsRequest
+import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyVoiceOversResponse
+import com.lolaspeak.lolaspeak.networking.model.tips.TipsProgressRequestData
+import com.lolaspeak.lolaspeak.networking.model.users.UsersEmailRequestData
+import com.lolaspeak.lolaspeak.networking.model.users.UsersLevelResponse
+import com.lolaspeak.lolaspeak.networking.model.watchpacks.WatchPackData
+import com.lolaspeak.lolaspeak.networking.model.watchpacks.WatchPacksData
+import com.lolaspeak.lolaspeak.networking.model.watchvideo.WatchVideoProgressRequestData
+import com.lolaspeak.lolaspeak.networking.model.words.main.DailyWordsCountRequest
+import com.lolaspeak.lolaspeak.networking.model.words.main.WordsCollectionsDataResponse
+import com.lolaspeak.lolaspeak.networking.model.words.main.WordsDataResponse
+import com.lolaspeak.lolaspeak.networking.model.words.main.WordsUpdateDataResponse
+import com.lolaspeak.lolaspeak.networking.model.words.main.WordsUserPackDataRequest
+import com.lolaspeak.lolaspeak.networking.model.words.main.WordsUserPackDataResponse
+import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsBuiltInPackResponse
+import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsCompletedPackResponse
+import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsInProgressPackResponse
+import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsUserPackResponse
+import com.lolaspeak.lolaspeak.networking.model.words.practice.GrammarTopicResultRequest
+import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeDataResponse
+import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeRequest
+import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeResultRequest
+import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeStatisticsRequest
+import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeStatisticsResponse
+import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.DailyWordsWidgetDataResponse
+import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.SelectWordsRequest
+import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.VocabularyTestDataResponse
+import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.VocabularyTestResult
+import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordsToLearnDataResponse
+import com.lolaspeak.lolaspeak.networking.model.youtubevideo.YoutubeVideoData
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+
+class BackendService(
+    val db: BackendDatabase,
+    val api: NetworkApiService,
+) {
+
+    /*****
+     * Health & Main Module
+     *****/
+
+    suspend fun healthCheck(secsFromGmt: Int): HealthCheckResponse {
+        return api.healthCheck(secsFromGmt)
+    }
+
+    /*****
+     * Achievements Module
+     *****/
+
+    suspend fun getAchievementsProgress(): AchievementsProgressData {
+        return api.getAchievementsProgress()
+    }
+
+    /*****
+     * Activity Time Module
+     *****/
+
+    suspend fun increaseActivityTime(data: ActivityTimeResponseData) {
+        return api.increaseActivityTime(data)
+    }
+
+    /*****
+     * Users Module
+     *****/
+
+    suspend fun sendEmail(data: UsersEmailRequestData) {
+        return api.sendEmail(data)
+    }
+
+    suspend fun deleteAccount() {
+        return api.deleteAccount()
+    }
+
+    /*****
+     * User Preferences Module
+     *****/
+
+    suspend fun saveLeaderboardAvatar(request: LeaderboardAvatarRequest?): OkResponse {
+        return api.saveLeaderboardAvatar(request)
+    }
+
+    /*****
+     * First Launch Module
+     *****/
+
+    suspend fun getHowDidYouFindAndAge(): HowDidYouFindAndAgeResponse {
+        return getHowDidYouFindAndAge()
+    }
+
+    suspend fun getFirstLaunchHows(): HowsResponse {
+        return api.getFirstLaunchHows()
+    }
+
+    suspend fun getLexicalTestData(): LexicalTestDataResponse {
+        return getLexicalTestData()
+    }
+
+    suspend fun getFirstLaunchData(): FirstLaunchResponse {
+        return api.getFirstLaunchData()
+    }
+    
+    suspend fun saveHowDidYouFind(request: HowDidYouFindRequest) {
+        return api.saveHowDidYouFind(request)
+    }
+    
+    suspend fun saveAge(ageRequest: AgeRequest) {
+        return api.saveAge(ageRequest)
+    }
+
+    suspend fun saveFirstLaunchHows(request: HowsRequest) {
+        return api.saveFirstLaunchHows(request)
+    }
+
+    suspend fun getUsersLevel(): UsersLevelResponse {
+        return api.getUsersLevel()
+    }
+
+    suspend fun saveUsersLevel(request: UsersLevelRequest) {
+        return api.saveUsersLevel(request)
+    }
+
+    suspend fun saveNotifications(request: NotificationRequest) {
+        return api.saveNotifications(request)
+    }
+
+    suspend fun saveOnboardingFinished(): OkResponse {
+        return api.saveOnboardingFinished()
+    }
+
+    suspend fun savePracticeGoal(request: PracticeGoalRequest) {
+        return api.savePracticeGoal(request)
+    }
+
+    suspend fun saveUserStruggles(request: StrugglesRequest) {
+        return api.saveUserStruggles(request)
+    }
+
+    suspend fun saveFavoriteTopics(request: TopicsRequest) {
+        return api.saveFavoriteTopics(request)
+    }
+
+    suspend fun saveUsername(request: UsernameRequest) {
+        return api.saveUsername(request)
+    }
+
+    suspend fun saveFirstLaunchWhys(request: WhysRequest) {
+        return api.saveFirstLaunchWhys(request)
+    }
+
+    suspend fun getVocabularyTestData(): VocabularyTestDataResponse {
+        return api.getVocabularyTestData()
+    }
+
+    suspend fun saveVocabularyTestResult(result: VocabularyTestResult) {
+        return api.saveVocabularyTestResult(result)
+    }
+
+    suspend fun getFirstLaunchWhys(): WhysResponse {
+        return api.getFirstLaunchWhys()
+    }
+
+    suspend fun getStruggles(): StruggleResponse {
+        return api.getStruggles()
+    }
+
+    /*****
+     * Languages Module
+     *****/
+
+    suspend fun getSupportedLanguages(): SupportedLanguagesResponse {
+        return api.getSupportedLanguages()
+    }
+
+    suspend fun getSelectedLanguages(): SelectedLanguagesResponse {
+        return api.getSelectedLanguages()
+    }
+
+    suspend fun saveLanguage(request: LanguageRequest) {
+        return api.saveLanguage(request)
+    }
+
+    suspend fun deleteSecondLanguage(): OkResponse {
+        return api.deleteSecondLanguage()
+    }
+
+    suspend fun saveSecondLanguage(request: SecondLanguageRequest) {
+        return api.saveSecondLanguage(request)
+    }
+
+    /*****
+     * Subscriptions & Purchases Module
+     *****/
+
+    suspend fun isSubscribed(): SubscriptionInfoData {
+        return api.isSubscribed()
+    }
+
+    suspend fun cancelPersonalOffer(): PersonalOffersData {
+        return api.cancelPersonalOffer()
+    }
+
+    suspend fun getPersonalOffers(): PersonalOffersData {
+        return api.getPersonalOffers()
+    }
+
+    suspend fun notifyWasSubscribed(): SubscriptionInfoData {
+        return api.notifyWasSubscribed()
+    }
+
+    suspend fun sendSubscriptionCancellationFeedback(data: CancelSubscriptionFeedbackData) {
+        return api.sendSubscriptionCancellationFeedback(data)
+    }
+
+    suspend fun getSubscriptionCancellationState(): SubscriptionCancellationState {
+        return api.getSubscriptionCancellationState()
+    }
+
+    suspend fun startWinbackTimer(): OkResponse {
+        return api.startWinbackTimer()
+    }
+
+    /*****
+     * Gift & Promo Module
+     *****/
+
+    suspend fun activateGiftCode(code: String): GiftCodeActivationResponse {
+        return api.activateGiftCode(code)
+    }
+
+    suspend fun generateGiftCode(purchaseId: String?, params: GiftCodeGenerationParams?): GiftCodeGenerationResponse {
+        return api.generateGiftCode(purchaseId, params)
+    }
+
+    suspend fun getGiftPromoList(): GiftPromoListResponse {
+        return api.getGiftPromoList()
+    }
+
+    suspend fun getGiftPurchaseList(): GiftPurchaseListResponse {
+        return api.getGiftPurchaseList()
+    }
+
+    /*****
+     * Family Plan Module
+     *****/
+
+    suspend fun addFamilyPlanAccount(request: FamilyPlanAccountRequest): OkResponse {
+        return api.addFamilyPlanAccount(request)
+    }
+
+    suspend fun getFamilyplanData(): FamilyPlanDataResponse {
+        return api.getFamilyplanData()
+    }
+
+    suspend fun deleteFamilyPlanAccount(id: Int): OkResponse {
+        return api.deleteFamilyPlanAccount(id)
+    }
+
+    /*****
+     * Challenges Module
+     *****/
+
+    suspend fun getChallenges(): ChallengeListResponse {
+        return api.getChallenges()
+    }
+
+    suspend fun getChallenge(challengeId: Int): ChallengeDetailsResponse {
+        return api.getChallenge(challengeId)
+    }
+
+    suspend fun startStreakChallenge(): OkResponse {
+        return api.startStreakChallenge()
+    }
+
+    /*****
+     * Leaderboard Module
+     *****/
+
+    suspend fun getLeaderboard(): LeaderboardResponse {
+        return api.getLeaderboard()
+    }
+
+    suspend fun startLeaderboardCompetition(): OkResponse {
+        return api.startLeaderboardCompetition()
+    }
+
+    suspend fun generateLeaderboardAvatar(): LeaderboardAvatarResponse {
+        return api.generateLeaderboardAvatar()
+    }
+
+    suspend fun getLeaderboardMyXp(): LeaderboardMyXpResponse {
+        return api.getLeaderboardMyXp()
+    }
+
+    suspend fun checkLeaderboardResult(): LeaderboardResultResponse {
+        return api.checkLeaderboardResult()
+    }
+
+    suspend fun notifyLeaderboardResultSeen(): OkResponse {
+        return api.notifyLeaderboardResultSeen()
+    }
+
+    suspend fun generateLeaderboardUsername(): LeaderboardUsernameResponse {
+        return api.generateLeaderboardUsername()
+    }
+
+    suspend fun saveLeaderboardUsername(request: LeaderboardUsernameRequest?): OkResponse {
+        return api.saveLeaderboardUsername(request)
+    }
+
+    /*****
+     * Speak Module
+     *****/
+
+    suspend fun getCourses(): CoursesResponse {
+        return api.getCourses()
+    }
+
+    suspend fun getFreeSpeakingByTopics(): FreeSpeakingByTopicsResponse {
+        return api.getFreeSpeakingByTopics()
+    }
+
+    suspend fun getSpeakData(): SpeakResponse {
+        return api.getSpeakData()
+    }
+
+    /*****
+     * Courses Module
+     *****/
+
+    suspend fun getCourse(id: Int): CourseData {
+        return api.getCourse(id)
+    }
+
+    /*****
+     * Episodes Module
+     *****/
+
+    suspend fun getEpisode(id: Int): EpisodeData {
+        return api.getEpisode(id)
+    }
+
+    suspend fun getEpisodeFromJourney(id: Int, unitId: Int): EpisodeData {
+        return api.getEpisodeFromJourney(id, unitId)
+    }
+
+    /*****
+     * Episode Info Module
+     *****/
+
+    suspend fun getEpisodeInfo(episodeId: Int): EpisodeInfoData {
+        return api.getEpisodeInfo(episodeId)
+    }
+
+    suspend fun getFullEpisodeInfo(episodeId: Int): FullEpisodeInfoData {
+        return api.getFullEpisodeInfo(episodeId)
+    }
+
+    /*****
+     * Episode Tips Module
+     *****/
+
+    suspend fun getEpisodeTips(episodeId: Int): TipsData {
+        return api.getEpisodeTips(episodeId)
+    }
+
+    suspend fun getEpisodeTipsFromJourney(episodeId: Int, unitId: Int): TipsData {
+        return api.getEpisodeTipsFromJourney(episodeId, unitId)
+    }
+
+    suspend fun getTip(tipId: Int): TipsData {
+        return api.getTip(tipId)
+    }
+
+    suspend fun saveTipProgress(data: TipsProgressRequestData) {
+        return api.saveTipProgress(data)
+    }
+
+    /*****
+     * Practice Progress Module
+     *****/
+
+    suspend fun checkCourseIsCompleted(courseId: Int): CourseCompletedInfo {
+        return api.checkCourseIsCompleted(courseId)
+    }
+
+    suspend fun saveEpisodesProgress(request: EpisodeProgressRequest) {
+        return api.saveEpisodesProgress(request)
+    }
+
+    suspend fun getEpisodesCompletedCount(): EpisodesCompletedCountData {
+        return api.getEpisodesCompletedCount()
+    }
+
+    suspend fun getProgressData(): ProgressData {
+        return api.getProgressData()
+    }
+
+    /*****
+     * Pronunciation Module
+     *****/
+
+    suspend fun getPhrasesByEpisode(episodeId: Int): PronunciationPhrasesData {
+        return api.getPhrasesByEpisode(episodeId)
+    }
+
+    suspend fun savePhraseProgress(data: PronunciationProgressRequestData) {
+        return api.savePhraseProgress(data)
+    }
+
+    suspend fun getPhrasesByPack(packId: Int, source: PhrasesPackSource?): PronunciationPhrasesData {
+        return api.getPhrasesByPack(packId, source)
+    }
+
+    suspend fun getPhrasePacks(): PhrasePacksResponse {
+        return api.getPhrasePacks()
+    }
+
+    /*****
+     * Chat Practice Module
+     *****/
+
+    suspend fun getReadingChats(): ReadingChatsResponse {
+        return api.getReadingChats()
+    }
+
+    suspend fun deleteChat(chatId: Int, chatDifficulty: String): OkResponse {
+        return api.deleteChat(chatId, chatDifficulty)
+    }
+
+    suspend fun getChatDetails(chatId: Int, chatDifficulty: String?): ChatDetails {
+        return api.getChatDetails(chatId, chatDifficulty)
+    }
+
+    suspend fun saveChatPhraseProgress(phraseId: Int, chatDifficulty: String?, audioPart: MultipartBody.Part?,
+        videoPart: MultipartBody.Part?, previewPart: MultipartBody.Part?, intonationPart: MultipartBody.Part?,
+        paramsMap: MutableMap<String, RequestBody>?): ChatPhraseProgressResponse {
+        return api.saveChatPhraseProgress(phraseId, chatDifficulty, audioPart,
+            videoPart, previewPart, intonationPart,
+            paramsMap)
+    }
+
+    /*****
+     * Free Speaking Module
+     *****/
+
+    suspend fun getFreeSpeakingProgram(): FreeSpeakingProgramResponse {
+        return api.getFreeSpeakingProgram()
+    }
+
+    suspend fun freeSpeakingHint(request: FreeSpeakingHintRequest?, isUser: Int): StringResponse {
+        return api.freeSpeakingHint(request, isUser)
+    }
+
+    suspend fun freeSpeakingTranslate(request: FreeSpeakingTranslateRequest?): StringResponse {
+        return api.freeSpeakingTranslate(request)
+    }
+
+    suspend fun getFreeSpeakingCategoryTopics(categoryId: Int): FreeSpeakingCategoryTopicsResponse {
+        return api.getFreeSpeakingCategoryTopics(categoryId)
+    }
+
+    suspend fun saveFreeSpeakingProgress(chatId: Int, audioPart: MultipartBody.Part?, videoPart: MultipartBody.Part?,
+        previewPart: MultipartBody.Part?, paramsMap: MutableMap<String, RequestBody>?): FreeSpeakingProgressResponse {
+        return api.saveFreeSpeakingProgress(chatId, audioPart, videoPart, previewPart, paramsMap)
+    }
+
+    suspend fun deleteFreeSpeakingChat(topicId: Int, isUser: Int): OkResponse {
+        return api.deleteFreeSpeakingChat(topicId, isUser)
+    }
+
+    suspend fun getFreeSpeakingChatDetails(topicId: Int, isUser: Int): FreeSpeakingChatDetails {
+        return api.getFreeSpeakingChatDetails(topicId, isUser)
+    }
+
+    /*****
+     * AI Content Module
+     *****/
+
+    suspend fun getGeneratedAiChatList(): GeneratedAiChatListResponse {
+        return api.getGeneratedAiChatList()
+    }
+
+    suspend fun getAiContentSearchPrompts(): AiContentSearchPromptsResponse {
+        return api.getAiContentSearchPrompts()
+    }
+
+    suspend fun generateAiGrammarExercise(request: AiContentGenerateRequest?): AiContentGenerateResponse {
+        return api.generateAiGrammarExercise(request)
+    }
+
+    suspend fun getAiGrammarExercise(id: Int): WordsPracticeDataResponse {
+        return api.getAiGrammarExercise(id)
+    }
+
+    suspend fun generateAiGrammarSpeaking(id: Int): AiGenerateGrammarSpeakingResponse {
+        return api.generateAiGrammarSpeaking(id)
+    }
+
+    suspend fun getAiSearchHistory(p: Int): AiSearchHistoryResponse {
+        return api.getAiSearchHistory(p)
+    }
+
+    suspend fun generateAiPronunciation(request: AiContentGenerateRequest?): AiContentGenerateResponse {
+        return api.generateAiPronunciation(request)
+    }
+
+    suspend fun getAiPronunciationList(packId: Int): PronunciationPhrasesData {
+        return api.getAiPronunciationList(packId)
+    }
+
+    suspend fun generateAiWords(request: AiContentGenerateRequest?): AiContentGenerateResponse {
+        return api.generateAiWords(request)
+    }
+
+    suspend fun getAiWordsList(packId: Int): WordsToLearnDataResponse {
+        return api.getAiWordsList(packId)
+    }
+
+    suspend fun generateAiChat(request: AiContentGenerateRequest?): AiContentGenerateResponse {
+        return api.generateAiChat(request)
+    }
+
+    suspend fun getLastGeneratedAiContent(): GeneratedAiContentResponse {
+        return api.getLastGeneratedAiContent()
+    }
+
+    /*****
+     * Grammar Module
+     *****/
+
+    suspend fun getGrammarTestData(): GrammarTestDataResponse {
+        return api.getGrammarTestData()
+    }
+
+    suspend fun postGrammarTopicProgress(request: GrammarTopicResultRequest) {
+        return api.postGrammarTopicProgress(request)
+    }
+
+    suspend fun getGrammarTopic(id: Int, programId: Int): WordsPracticeDataResponse {
+        return api.getGrammarTopic(id, programId)
+    }
+
+    suspend fun postGrammarHistory(request: GrammarHistoryRequest): OkResponse {
+        return api.postGrammarHistory(request)
+    }
+
+    suspend fun getGrammarProgram(): GrammarProgramResponse {
+        return api.getGrammarProgram()
+    }
+
+    suspend fun putGrammarSpeakingCompare(taskid: Int, request: GrammarSpeakingCompareRequest): GrammarSpeakingCompareResponse {
+        return api.putGrammarSpeakingCompare(taskid, request)
+    }
+
+    suspend fun postGrammarSpeakingProgress(taskId: Int, request: GrammarSpeakingProgressRequest): GrammarSpeakingProgressResponse {
+        return api.postGrammarSpeakingProgress(taskId, request)
+    }
+
+    suspend fun deleteGrammarSpeaking(id: Int): OkResponse {
+        return api.deleteGrammarSpeaking(id)
+    }
+
+    suspend fun getGrammarSpeaking(id: Int, programId: Int): GrammarSpeakingResponse {
+        return api.getGrammarSpeaking(id, programId)
+    }
+
+    suspend fun getGrammarSpeaking(id: Int): GrammarSpeakingResponse {
+        return api.getGrammarSpeaking(id)
+    }
+
+    suspend fun getGrammarTheoryById(id: Int): GrammarTheoryResponse {
+        return api.getGrammarTheoryById(id)
+    }
+
+    suspend fun getGrammarTheoryByIdAndProgramId(id: Int, programId: Int): GrammarTheoryResponse {
+        return api.getGrammarTheoryByIdAndProgramId(id, programId)
+    }
+
+    suspend fun postGrammarTheoryProgress(id: Int): OkResponse {
+        return api.postGrammarTheoryProgress(id)
+    }
+
+    suspend fun getGrammarTheoryByAiContentId(id: Int): GrammarTheoryResponse {
+        return api.getGrammarTheoryByAiContentId(id)
+    }
+
+    /*****
+     * Journey Module
+     *****/
+
+    suspend fun sendJourneyItemFeedback(data: JourneyItemFeedbackRequestData) {
+        return api.sendJourneyItemFeedback(data)
+    }
+
+    suspend fun checkJourneyUpdates(unitId: Int, type: String, state: String): JourneyUpdates {
+        return api.checkJourneyUpdates(unitId, type, state)
+    }
+
+    suspend fun sendNewJourneyItemFeedback(data: NewJourneyItemFeedbackRequestData) {
+        return api.sendNewJourneyItemFeedback(data)
+    }
+
+    suspend fun getJourneysV2(): JourneyResponse {
+        return api.getJourneysV2()
+    }
+
+    suspend fun saveJourneyV3ItemProgress(request: JourneyItemProgressRequest?): OkResponse {
+        return api.saveJourneyV3ItemProgress(request)
+    }
+
+    suspend fun getJourneyFlowVersion(): JourneyFlowVersionResponse {
+        return api.getJourneyFlowVersion()
+    }
+
+    suspend fun getJourneyWordsPracticeData(itemId: Int): WordsPracticeDataResponse {
+        return api.getJourneyWordsPracticeData(itemId)
+    }
+
+    suspend fun getJourneyWordsToLearn(itemId: Int): WordsToLearnDataResponse {
+        return api.getJourneyWordsToLearn(itemId)
+    }
+
+    suspend fun saveJourneyWordsState(itemId: Int, request: JourneyWordsProgressRequest?): OkResponse {
+        return api.saveJourneyWordsState(itemId, request)
+    }
+
+    suspend fun getJourneysV4(): JourneyResponseV4 {
+        return api.getJourneysV4()
+    }
+
+    suspend fun getJourneyItemTypes(): JourneyItemTypesResponse {
+        return api.getJourneyItemTypes()
+    }
+
+    suspend fun saveJourneyItemType(data: JourneyItemTypeData?): OkResponse {
+        return api.saveJourneyItemType(data)
+    }
+
+    suspend fun saveJourneyItemTypes(request: JourneySaveItemTypesRequest?): OkResponse {
+        return api.saveJourneyItemTypes(request)
+    }
+
+    suspend fun getJourneysSections(): JourneySectionsResponse {
+        return api.getJourneysSections()
+    }
+
+    suspend fun getJourneysV4(sectionId: Int): JourneyResponseV4 {
+        return api.getJourneysV4()
+    }
+
+    /*****
+     * Words Module
+     *****/
+
+    suspend fun prepareUnspeakable(): OkResponse {
+        return api.prepareUnspeakable()
+    }
+
+    suspend fun createWordsUserPack(request: WordsUserPackDataRequest): WordsUserPackDataResponse {
+        return api.createWordsUserPack(request)
+    }
+
+    suspend fun deleteCollection(packId: Int): OkResponse {
+        return api.deleteCollection(packId)
+    }
+
+    suspend fun getWordsUpdateData(): WordsUpdateDataResponse {
+        return api.getWordsUpdateData()
+    }
+
+    suspend fun getBuiltInWordsPack(packId: Int, sortBy: String?): WordsBuiltInPackResponse {
+        return api.getBuiltInWordsPack(packId, sortBy)
+    }
+
+    suspend fun getCompletedWords(sortBy: String?): WordsCompletedPackResponse {
+        return api.getCompletedWords(sortBy)
+    }
+
+    suspend fun getInProgressWords(sortBy: String?): WordsInProgressPackResponse {
+        return api.getInProgressWords(sortBy)
+    }
+
+    suspend fun saveWordsPracticeResult(request: WordsPracticeResultRequest) {
+        return api.saveWordsPracticeResult(request)
+    }
+
+    suspend fun retrieveWordsPracticeStatistics(request: WordsPracticeStatisticsRequest): WordsPracticeStatisticsResponse {
+        return api.retrieveWordsPracticeStatistics(request)
+    }
+
+    suspend fun updateWordsUserPack(packId: Int, request: WordsUserPackDataRequest?): WordsUserPackDataResponse {
+        return api.updateWordsUserPack(packId, request)
+    }
+
+    suspend fun saveDailyWordsCount(request: DailyWordsCountRequest) {
+        return api.saveDailyWordsCount(request)
+    }
+
+    suspend fun addWordToCollection(packId: Int, request: AddWordToCollectionRequest): OkResponse {
+        return api.addWordToCollection(packId, request)
+    }
+
+    suspend fun deleteWordFromCollection(packId: Int, wordId: Int): OkResponse {
+        return api.deleteWordFromCollection(packId, wordId)
+    }
+
+    suspend fun deleteWordFromFavorites(wordId: Int): OkResponse {
+        return api.deleteWordFromFavorites(wordId)
+    }
+
+    suspend fun getWordsCollectionsData(): WordsCollectionsDataResponse {
+        return api.getWordsCollectionsData()
+    }
+
+    suspend fun getUserWordsPack(packId: Int, sortBy: String?): WordsUserPackResponse {
+        return api.getUserWordsPack(packId, sortBy)
+    }
+
+    suspend fun getFavoriteWordsPack(sortBy: String?): WordsUserPackResponse {
+        return api.getFavoriteWordsPack(sortBy)
+    }
+
+    suspend fun getWordsToLearn(userWordFromWidget: Int, abTestState: String?): WordsToLearnDataResponse {
+        return api.getWordsToLearn(userWordFromWidget, abTestState)
+    }
+
+    suspend fun saveSelectedWords(request: SelectWordsRequest) {
+        return api.saveSelectedWords(request)
+    }
+
+    suspend fun getWordsData(): WordsDataResponse {
+        return api.getWordsData()
+    }
+
+    suspend fun startWordsPractice(request: WordsPracticeRequest?): WordsPracticeDataResponse {
+        return api.startWordsPractice(request)
+    }
+
+    /*****
+     * Favorites Module
+     *****/
+
+    suspend fun addWordToFavorites(id: Int): OkResponse {
+        return api.addWordToFavorites(id)
+    }
+
+    suspend fun sentenceToWords(request: SentenceToWordsRequest?): SentenceToWordsResponse {
+        return api.sentenceToWords(request)
+    }
+
+    /*****
+     * Study Buddy Module
+     *****/
+
+    suspend fun getStudyBuddyLanguages(): SupportedLanguagesResponse {
+        return api.getStudyBuddyLanguages()
+    }
+
+    suspend fun getStudyBuddyData(collaborative: Int): StudyBuddyDataResponse {
+        return api.getStudyBuddyData(collaborative)
+    }
+
+    suspend fun notifyStudyBuddyFinished() {
+        return api.notifyStudyBuddyFinished()
+    }
+
+    suspend fun getStudyBuddyIsAvailable(): StudyBuddyIsAvailableResponse {
+        return api.getStudyBuddyIsAvailable()
+    }
+
+    suspend fun saveStudyBuddyPhraseStatistics(request: StudyBuddyPhraseStatisticsRequest) {
+        return api.saveStudyBuddyPhraseStatistics(request)
+    }
+
+    suspend fun getStudyBuddyVoiceOvers(): StudyBuddyVoiceOversResponse {
+        return api.getStudyBuddyVoiceOvers()
+    }
+
+    /*****
+     * Watch Module
+     *****/
+
+    suspend fun getWatchPackById(packId: Int): WatchPackData {
+        return api.getWatchPackById(packId)
+    }
+
+    suspend fun getWatchVideo(videoId: Int): TipsData {
+        return api.getWatchVideo(videoId)
+    }
+
+    suspend fun saveWatchVideoProgress(data: WatchVideoProgressRequestData) {
+        return api.saveWatchVideoProgress(data)
+    }
+
+    suspend fun getWatchPacks(): WatchPacksData {
+        return api.getWatchPacks()
+    }
+
+    /*****
+     * Youtube Module
+     *****/
+
+    suspend fun getYoutubeVideos(): YoutubeVideoData {
+        return api.getYoutubeVideos()
+    }
+
+    /*****
+     * Widgets Module
+     *****/
+
+    suspend fun getDailyWordsWidgetData(): DailyWordsWidgetDataResponse {
+        return api.getDailyWordsWidgetData()
+    }
+
+    /*****
+     * Notifications Module
+     *****/
+
+    suspend fun getNotificationInfo(): NotificationInfo {
+        return api.getNotificationInfo()
+    }
+
+    suspend fun registerFcmToken(data: FcmTokenData?): OkResponse {
+        return api.registerFcmToken(data)
+    }
+
+    /*****
+     * Feedback Module
+     *****/
+
+    suspend fun sendChatFeedback(data: ChatFeedbackRequestData) {
+        return api.sendChatFeedback(data)
+    }
+
+    suspend fun sendCourseFeedback(data: CourseFeedbackRequestData) {
+        return api.sendCourseFeedback(data)
+    }
+
+    suspend fun sendEpisodeFeedback(data: EpisodeFeedbackRequestData) {
+        return api.sendEpisodeFeedback(data)
+    }
+
+    suspend fun sendUniversalFeedback(data: UniversalFeedbackRequestData) {
+        return api.sendUniversalFeedback(data)
+    }
+
+    suspend fun sendUnspeakableItemFeedback(data: UnspeakableItemFeedbackRequestData) {
+        return api.sendUnspeakableItemFeedback(data)
+    }
+
+    /*****
+     * Issues Module
+     *****/
+
+    suspend fun sendIssue(data: IssueRequestData) {
+        return api.sendIssue(data)
+    }
+
+    /*****
+     * FAQ Module
+     *****/
+
+    suspend fun getFaq(): FaqResponse {
+        return api.getFaq()
+    }
+
+    /*****
+     * Inbox Module
+     *****/
+
+    suspend fun getInbox(): InboxResponseData {
+        return api.getInbox()
+    }
+
+    /*****
+     * Recent Module
+     *****/
+
+    suspend fun getRecent(): RecentData {
+        return api.getRecent()
+    }
+}

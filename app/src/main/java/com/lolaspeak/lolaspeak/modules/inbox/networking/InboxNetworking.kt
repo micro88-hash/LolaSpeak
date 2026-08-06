@@ -1,10 +1,10 @@
 package com.lolaspeak.lolaspeak.modules.inbox.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.inbox.InboxResponseData
 
 class InboxNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : InboxNetworkingInput {
 
     override suspend fun fetchInboxData(): InboxResponseData? {

@@ -1,11 +1,11 @@
 package com.lolaspeak.lolaspeak.modules.wordscollectiondata.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.words.main.WordsUserPackDataRequest
 import com.lolaspeak.lolaspeak.networking.model.words.main.WordsUserPackDataResponse
 
 class WordsCollectionDataNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : WordsCollectionDataNetworkingInput {
 
     override suspend fun createWordsUserPack(request: WordsUserPackDataRequest): WordsUserPackDataResponse? {

@@ -1,11 +1,11 @@
 package com.lolaspeak.lolaspeak.modules.freespeaking.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingByTopicsResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingProgramResponse
 
 class FreeSpeakingNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : FreeSpeakingNetworkingInput {
 
     override suspend fun getFreeSpeakingByTopics(): FreeSpeakingByTopicsResponse? {

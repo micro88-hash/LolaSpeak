@@ -1,12 +1,12 @@
 package com.lolaspeak.lolaspeak.modules.grammartheory.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarHistoryRequest
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarTheoryResponse
 
 class GrammarTheoryNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : GrammarTheoryNetworkingInput {
 
     override suspend fun getGrammarTheoryById(id: Int): GrammarTheoryResponse? {

@@ -2,7 +2,7 @@ package com.lolaspeak.lolaspeak.modules.journey.networking
 
 import com.lolaspeak.lolaspeak.modules.journey.model.JourneyFlowData
 import com.lolaspeak.lolaspeak.modules.journey.model.JourneyFlowType
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.feedbacks.JourneyItemFeedbackRequestData
 import com.lolaspeak.lolaspeak.networking.model.feedbacks.NewJourneyItemFeedbackRequestData
@@ -15,7 +15,7 @@ import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneyResponseV4
 import com.lolaspeak.lolaspeak.networking.model.progress.CourseCompletedInfo
 
 class JourneyNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : JourneyNetworkingInput {
 
     override suspend fun getJourneyFlowVersion(): JourneyFlowData {

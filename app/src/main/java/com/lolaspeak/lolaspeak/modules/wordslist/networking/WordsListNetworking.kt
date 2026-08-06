@@ -1,7 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.wordslist.networking
 
 import com.lolaspeak.lolaspeak.modules.sortkindselector.model.SortKind
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.feedbacks.UnspeakableItemFeedbackRequestData
 import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsBuiltInPackResponse
@@ -10,7 +10,7 @@ import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsInProgressPackR
 import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsUserPackResponse
 
 class WordsListNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : WordsListNetworkingInput {
 
     override suspend fun getInProgressWords(sortKind: SortKind): WordsInProgressPackResponse? {

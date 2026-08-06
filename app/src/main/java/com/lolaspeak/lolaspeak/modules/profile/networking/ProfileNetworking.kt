@@ -1,12 +1,12 @@
 package com.lolaspeak.lolaspeak.modules.profile.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.achievements.AchievementsProgressData
 import com.lolaspeak.lolaspeak.networking.model.activitytime.ActivityTimeResponseData
 import com.lolaspeak.lolaspeak.networking.model.progress.ProgressData
 
 class ProfileNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : ProfileNetworkingInput {
 
     override suspend fun getProgressData(): ProgressData? {

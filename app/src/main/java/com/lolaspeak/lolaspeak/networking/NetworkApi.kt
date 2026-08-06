@@ -1,5 +1,7 @@
 package com.lolaspeak.lolaspeak.networking
 
+import android.content.Context
+import com.lolaspeak.lolaspeak.Application
 import com.lolaspeak.lolaspeak.BuildConfig
 import okhttp3.Call
 import okhttp3.EventListener
@@ -38,7 +40,12 @@ class NetworkApi private constructor() {
             .build()
     }
 
-    val service: NetworkApiService by lazy { INSTANCE.retrofit.create(NetworkApiService::class.java) }
+    val netService: NetworkApiService by lazy { INSTANCE.retrofit.create(NetworkApiService::class.java) }
+    lateinit var service: BackendService
+
+    fun init(context: Context) {
+        service = BackendService((context.applicationContext as Application).backendDatabase, netService)
+    }
 
     companion object {
         @JvmField

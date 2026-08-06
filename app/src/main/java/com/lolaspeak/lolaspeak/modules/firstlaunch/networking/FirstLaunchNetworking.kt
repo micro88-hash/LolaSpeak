@@ -1,7 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.firstlaunch.networking
 
 import android.util.Log
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.AgeRequest
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.FirstLaunchResponse
@@ -20,7 +20,7 @@ import com.lolaspeak.lolaspeak.networking.model.firstlaunch.WhysRequest
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.WhysResponse
 
 class FirstLaunchNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : FirstLaunchNetworkingInput {
 
     override suspend fun getData(): FirstLaunchResponse? {

@@ -1,10 +1,10 @@
 package com.lolaspeak.lolaspeak.modules.winbackoffer.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.cancelsubscription.CancelSubscriptionFeedbackData
 
 class WinbackOfferNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : WinbackOfferNetworkingInput {
 
     override suspend fun sendSubscriptionCancellationFeedback(data: CancelSubscriptionFeedbackData) {

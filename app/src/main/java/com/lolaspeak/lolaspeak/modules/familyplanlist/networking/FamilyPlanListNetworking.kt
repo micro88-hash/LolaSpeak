@@ -1,11 +1,11 @@
 package com.lolaspeak.lolaspeak.modules.familyplanlist.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.familyplan.FamilyPlanDataResponse
 
 class FamilyPlanListNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : FamilyPlanListNetworkingInput {
 
     override suspend fun getFamilyplanData(): FamilyPlanDataResponse? {

@@ -1,7 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.custompractice.networking
 
 import com.lolaspeak.lolaspeak.modules.custompractice.model.AiTabLayoutItemType
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.AiContentGenerateRequest
 import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.AiContentGenerateResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.AiContentSearchPromptsResponse
@@ -9,7 +9,7 @@ import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.AiSearchHistoryR
 import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.GeneratedAiContentResponse
 
 class CustomPracticeNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : CustomPracticeNetworkingInput {
 
     override suspend fun getAiSearchHistory(page: Int): AiSearchHistoryResponse? {

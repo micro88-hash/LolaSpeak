@@ -1,10 +1,10 @@
 package com.lolaspeak.lolaspeak.modules.speak.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.speak.SpeakResponse
 
 class SpeakNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : SpeakNetworkingInput {
 
     override suspend fun getSpeakData(): SpeakResponse? {

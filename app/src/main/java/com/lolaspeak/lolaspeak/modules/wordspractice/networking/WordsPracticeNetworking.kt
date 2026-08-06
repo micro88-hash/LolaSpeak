@@ -1,6 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.wordspractice.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarHistoryRequest
 import com.lolaspeak.lolaspeak.networking.model.journey.JourneyWordsProgressRequest
@@ -11,7 +11,7 @@ import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeRequ
 import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeResultRequest
 
 class WordsPracticeNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: BackendService,
 ) : WordsPracticeNetworkingInput {
 
     override suspend fun getWordsPracticeData(request: WordsPracticeRequest): WordsPracticeDataResponse? {

@@ -1,12 +1,12 @@
 package com.lolaspeak.lolaspeak.modules.pronunciation.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PhrasesPackSource
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationPhrasesData
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationProgressRequestData
 
 class PronunciationNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: BackendService,
 ) : PronunciationNetworkingInput {
 
     override suspend fun getPhrasesByPack(packId: Int): PronunciationPhrasesData? {

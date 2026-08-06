@@ -1,13 +1,13 @@
 package com.lolaspeak.lolaspeak.modules.languagetest.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.GrammarTestDataResponse
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.LexicalTestDataResponse
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.VocabularyTestDataResponse
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.VocabularyTestResult
 
 class LanguageTestNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: BackendService,
 ) : LanguageTestNetworkingInput {
 
     override suspend fun getVocabularyTestData(): VocabularyTestDataResponse? {

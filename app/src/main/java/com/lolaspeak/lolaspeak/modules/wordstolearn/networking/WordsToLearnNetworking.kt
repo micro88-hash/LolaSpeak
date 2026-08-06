@@ -1,6 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.wordstolearn.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.journey.JourneyWordsProgressRequest
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.DailyWordsWidgetDataResponse
@@ -10,7 +10,7 @@ import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordsToLearnD
 import com.lolaspeak.lolaspeak.services.analytics.internal_v2.model.NewOldTestVariant
 
 class WordsToLearnNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : WordsToLearnNetworkingInput {
 
     override suspend fun getWordsToLearn(

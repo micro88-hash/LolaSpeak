@@ -3,7 +3,7 @@ package com.lolaspeak.lolaspeak.services.paywall
 import android.app.Activity
 import com.lolaspeak.lolaspeak.extensions.days
 import com.lolaspeak.lolaspeak.modules.languages.helpers.UserLanguageHelper
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.services.paywall.model.ConsumablePurchaseResult
 import com.lolaspeak.lolaspeak.services.paywall.model.PaywallInfo
 import com.lolaspeak.lolaspeak.services.paywall.model.SubscriptionData
@@ -24,7 +24,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
 class PaywallService(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : PaywallServiceInput {
 
     override fun getCurrentPaywallInfo(): PaywallInfo? = Companion.currentPaywallInfo

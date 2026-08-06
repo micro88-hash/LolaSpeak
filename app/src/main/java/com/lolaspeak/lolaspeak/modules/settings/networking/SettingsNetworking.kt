@@ -1,10 +1,10 @@
 package com.lolaspeak.lolaspeak.modules.settings.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.NotificationRequest
 
 class SettingsNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : SettingsNetworkingInput {
 
     override suspend fun deleteAccount() {

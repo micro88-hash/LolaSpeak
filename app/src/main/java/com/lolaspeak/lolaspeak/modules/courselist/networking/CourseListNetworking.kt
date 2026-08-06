@@ -1,10 +1,10 @@
 package com.lolaspeak.lolaspeak.modules.courselist.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.speak.CoursesResponse
 
 class CourseListNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : CourseListNetworkingInput {
 
     override suspend fun getCourses(): CoursesResponse? {

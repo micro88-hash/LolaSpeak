@@ -1,6 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.leaderboard.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.leaderboard.LeaderboardAvatarRequest
 import com.lolaspeak.lolaspeak.networking.model.leaderboard.LeaderboardAvatarResponse
@@ -11,7 +11,7 @@ import com.lolaspeak.lolaspeak.networking.model.leaderboard.LeaderboardUsernameR
 import com.lolaspeak.lolaspeak.networking.model.leaderboard.LeaderboardUsernameResponse
 
 class LeaderboardNetworking(
-    private val apiService: NetworkApiService
+    private val apiService: BackendService
 ) : LeaderboardNetworkingInput {
 
     override suspend fun getLeaderboard(): LeaderboardResponse? {
