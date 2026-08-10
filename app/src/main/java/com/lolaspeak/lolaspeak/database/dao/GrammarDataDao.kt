@@ -31,11 +31,35 @@ interface GrammarDataDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun addHistory(entity: GrammarHistory)
 
-    @Query("SELECT * FROM grammar_program WHERE id=:id")
-    suspend fun getProgram(id: Int): GrammarProgram?
+    @Query("SELECT * FROM grammar_history ORDER BY updatedAt DESC LIMIT 1")
+    suspend fun getLastHistory(): GrammarHistory?
+
+    @Query("SELECT * FROM grammar_history WHERE id IN (:ids) ORDER BY updatedAt DESC LIMIT 1")
+    suspend fun getLastHistoryInRange(ids: List<Int>): GrammarHistory?
 
     @Query("SELECT * FROM grammar_cefr_level WHERE id=:id")
     suspend fun getCefrLevel(id: Int): GrammarCefrLevel
+
+    @Query("SELECT * FROM grammar_cefr_level")
+    suspend fun getCefrLevels(): List<GrammarCefrLevel>
+
+    @Query("SELECT * FROM grammar_program WHERE id=:id")
+    suspend fun getProgram(id: Int): GrammarProgram?
+
+    @Query("SELECT * FROM grammar_program WHERE cefrLevel=:levelId")
+    suspend fun getProgramListForLevel(levelId: Int): List<GrammarProgram>
+
+    @Query("SELECT * FROM grammar_program WHERE cefrLevel=:level ORDER BY position")
+    suspend fun getProgramsByLevel(level: Int): List<GrammarProgram>
+
+    @Query("SELECT * FROM grammar_program_practice WHERE programId=:programId AND exerciseId=:exerciseId AND exerciseType=:exerciseType")
+    suspend fun getProgramPractice(programId: Int, exerciseId: Int, exerciseType: GrammarExerciseType): GrammarProgramPractice?
+
+    @Query("SELECT * FROM grammar_program_practice WHERE programId=:programId")
+    suspend fun getProgramPracticeList(programId: Int): List<GrammarProgramPractice>
+
+    @Query("SELECT * FROM grammar_program_practice WHERE id=:id")
+    suspend fun getProgramPracticeById(id: Int): GrammarProgramPractice?
 
     @Query("SELECT * FROM grammar_theory WHERE id=:id")
     suspend fun getTheory(id: Int): GrammarTheory?
@@ -80,7 +104,7 @@ interface GrammarDataDao {
 
 
     // onetime method
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(entity: GrammarCefrLevel)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -94,12 +118,6 @@ interface GrammarDataDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveProgramPractice(entity: GrammarProgramPractice)
-
-    @Query("SELECT * FROM grammar_program_practice WHERE programId=:programId AND exerciseId=:exerciseId AND exerciseType=:exerciseType")
-    suspend fun getProgramPractice(programId: Int, exerciseId: Int, exerciseType: GrammarExerciseType): GrammarProgramPractice?
-
-    @Query("SELECT * FROM grammar_program_practice WHERE id=:id")
-    suspend fun getProgramPracticeById(id: Int): GrammarProgramPractice?
 
     @Query("UPDATE grammar_program_practice SET nextPracticeId = :nextId WHERE id = :practiceId")
     suspend fun updateNextProgramPractice(practiceId: Int, nextId: Int)

@@ -6,6 +6,7 @@ import com.lolaspeak.lolaspeak.extensions.cleaned
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarExerciseType
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarHistoryRequest
+import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarLevel
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarNextPractice
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarProgramResponse
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingCompareRequest
@@ -23,11 +24,55 @@ class GrammarRepository (private val db: BackendDatabase) {
 
     suspend fun getGrammarProgramAll(): GrammarProgramResponse {
         // fake data for now
-        return GrammarProgramResponse(5, listOf())
+        val levels = dao.getCefrLevels()
+        val levelPrograms = levels.map { level ->
+            val topicData = dao.getProgramsByLevel(level.id).map { program ->
+                val practiceList = dao.getProgramPracticeList(program.id)
+                    .map { it.toModel() }
+                    .map { item ->
+                        when (item.type) {
+                            GrammarExerciseType.TOPIC -> {
+                                val topicHistory = dao.getTopicProgress(item.id)
+                                item.copy(started = topicHistory != null)
+                            }
+                            GrammarExerciseType.SPEAKING -> {
+                                val phrases = dao.getSpeakingPhrases(item.id)
+                                val passedIndex = phrases.indexOfFirst { it.progress == null }
+                                val passedPhrases = if (passedIndex == -1) phrases else phrases.subList(0, passedIndex)
+                                item.copy(started = passedPhrases.isNotEmpty())
+                            }
+                            GrammarExerciseType.THEORY -> {
+                                val theoryHistory = dao.getTheoryProgress(item.id)
+                                item.copy(started = theoryHistory != null)
+                            }
+                        }
+                    }
+                program.toTopicModel(practiceList)
+            }
+            val rangeProgram = dao.getProgramListForLevel(level.id).map { it.id }
+            val lastHistory = dao.getLastHistoryInRange(rangeProgram)
+            var total = 0
+            var completed = 0
+            topicData.forEach { total += it.total; completed += it.completed }
+            GrammarLevel(
+                id = level.id,
+                name = level.name,
+                lastProgram = lastHistory?.programId,
+                data = topicData,
+                total = total,
+                completed = completed,
+            )
+        }
+        val lastProgram = dao.getLastHistory()?.let { dao.getProgram(it.programId) }
+        return GrammarProgramResponse(lastProgram?.cefrLevel ?: 0, levelPrograms)
     }
 
     suspend fun getProgramById(id: Int): GrammarProgram? {
         return dao.getProgram(id)
+    }
+
+    suspend fun getProgramsByLevel(level: Int): List<GrammarProgram> {
+        return dao.getProgramsByLevel(level)
     }
 
     suspend fun getGrammarTheoryById(id: Int): GrammarTheoryResponse {
@@ -213,12 +258,12 @@ class GrammarRepository (private val db: BackendDatabase) {
      * */
     // onetime method
     suspend fun initGrammarCefrLevel() {
-        dao.insert(GrammarCefrLevel(0, "A1"))
-        dao.insert(GrammarCefrLevel(1, "A2"))
-        dao.insert(GrammarCefrLevel(2, "B1"))
-        dao.insert(GrammarCefrLevel(3, "B2"))
-        dao.insert(GrammarCefrLevel(4, "C1"))
-        dao.insert(GrammarCefrLevel(5, "C2"))
+        dao.insert(GrammarCefrLevel(1, "A1"))
+        dao.insert(GrammarCefrLevel(2, "A2"))
+        dao.insert(GrammarCefrLevel(3, "B1"))
+        dao.insert(GrammarCefrLevel(4, "B2"))
+        dao.insert(GrammarCefrLevel(5, "C1"))
+        dao.insert(GrammarCefrLevel(6, "C2"))
     }
 
     suspend fun saveTheory(entity: GrammarTheory) = dao.saveTheory(entity)
