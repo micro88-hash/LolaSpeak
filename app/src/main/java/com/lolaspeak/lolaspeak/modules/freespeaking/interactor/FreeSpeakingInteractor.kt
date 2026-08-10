@@ -119,8 +119,7 @@ class FreeSpeakingInteractor(
 
         val flatNetworkItems = response.data.flatMap { it.items }
         val currentItemIndex = flatNetworkItems.indexOfFirst { item ->
-            item.available &&
-                !item.locked &&
+            item.available && /*!item.locked &&*/
                 (item.progress == null || !item.progress.completed)
         }
         val currentNetworkItem = flatNetworkItems.getOrNull(currentItemIndex)
@@ -129,9 +128,9 @@ class FreeSpeakingInteractor(
             val items = section.items.map { networkItem ->
                 val state = when {
                     networkItem == currentNetworkItem -> FreeSpeakingProgramItemState.CURRENT
-                    networkItem.locked -> FreeSpeakingProgramItemState.LOCKED
-                    !networkItem.available -> FreeSpeakingProgramItemState.FUTURE
-                    else -> FreeSpeakingProgramItemState.NORMAL
+                    //networkItem.locked -> FreeSpeakingProgramItemState.LOCKED
+                    networkItem.available -> FreeSpeakingProgramItemState.NORMAL
+                    else -> FreeSpeakingProgramItemState.FUTURE
                 }
                 FreeSpeakingProgramItem(networkItem, state)
             }

@@ -15,4 +15,18 @@ these first 2 api should called once completed Onboarding. And confirm it by 3rd
 
 - backend_v1_grammar.db
     Grammar logic completed
-	
+
+
+
+-- Typical available logic
+val currentItemIndex = flatNetworkItems.indexOfFirst { item ->
+	item.available && /*!item.locked &&*/
+		(item.progress == null || !item.progress.completed)
+val items = section.items.map { networkItem ->
+	val state = when {
+		networkItem == currentNetworkItem -> FreeSpeakingProgramItemState.CURRENT
+		//networkItem.locked -> FreeSpeakingProgramItemState.LOCKED
+		networkItem.available -> FreeSpeakingProgramItemState.NORMAL
+		else -> FreeSpeakingProgramItemState.FUTURE
+	}
+}
