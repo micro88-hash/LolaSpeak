@@ -3,7 +3,7 @@ package com.lolaspeak.lolaspeak.database.entity.words.packs
 
 data class WordsCompletedPackResponse(
     val completed: List<WordsProgressPackItem>,
-    val practiceAvailable: Boolean,
+    val successTrainCount: Int,
     val secondsNextPractice: Long,
-    val successTrainCount: Int
+    val practiceAvailable: Boolean
 )

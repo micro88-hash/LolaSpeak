@@ -7,11 +7,11 @@ import androidx.room.PrimaryKey
 data class WordsPracticeItemData(
     @PrimaryKey
     val practiceItemId: Int,
-    val sentence: String?,
     val correctId: Int,
     //val options: List<WordsPracticeItemOption>,
-    val task: String?,
+    val sentence: String?,
     val translation: String?,
-    val word: String?,
     val audio: String?,
+    val word: String?,
+    val task: String?,
 )

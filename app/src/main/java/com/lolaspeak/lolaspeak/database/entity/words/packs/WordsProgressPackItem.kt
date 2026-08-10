@@ -2,13 +2,13 @@ package com.lolaspeak.lolaspeak.database.entity.words.packs
 
 
 data class WordsProgressPackItem(
-    val completed: Boolean,
-    val description: List<String>?,
     val id: Int,
-    val mistakeTotal: Int,
+    val word: String,
     val trainTotal: Int,
-    val transcription: String,
+    val mistakeTotal: Int,
+    val completed: Boolean,
     val translation: String,
+    val transcription: String,
     val voiceOver: String?,
-    val word: String
+    val description: List<String>?
 )

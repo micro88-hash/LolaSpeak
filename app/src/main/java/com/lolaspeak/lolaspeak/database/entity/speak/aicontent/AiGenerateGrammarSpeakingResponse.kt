@@ -4,7 +4,7 @@ package com.lolaspeak.lolaspeak.database.entity.speak.aicontent
 
 data class AiGenerateGrammarSpeakingResponse(
     val available: Boolean,
-//    val data: GrammarNextPractice,
     val exceededLimit: Boolean,
-    val limit: Int
+    val limit: Int,
+    //    val data: GrammarNextPractice
 )

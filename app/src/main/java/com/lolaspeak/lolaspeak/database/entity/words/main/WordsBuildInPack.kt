@@ -2,13 +2,13 @@ package com.lolaspeak.lolaspeak.database.entity.words.main
 
 
 data class WordsBuildInPack(
-    val availableForFree: Boolean,
-    val cover: String?,
-    val englishLevel: String?,
     val id: Int,
-    val position: Int,
-    val progress: WordsPackProgress,
     val title: String,
+    val cover: String?,
+    val position: Int,
     val translation: String,
-    val wordsCount: Int
+    val wordsCount: Int,
+    val progress: WordsPackProgress,
+    val availableForFree: Boolean,
+    val englishLevel: String?
 )

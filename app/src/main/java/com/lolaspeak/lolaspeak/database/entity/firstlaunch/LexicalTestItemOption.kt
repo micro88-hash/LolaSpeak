@@ -2,9 +2,9 @@ package com.lolaspeak.lolaspeak.database.entity.firstlaunch
 
 
 data class LexicalTestItemOption(
-    val correctPosition: Int?,
     val id: Int,
+    val word: String?,
     val image: String?,
     val isCorrect: Boolean?,
-    val word: String?
+    val correctPosition: Int?
 )

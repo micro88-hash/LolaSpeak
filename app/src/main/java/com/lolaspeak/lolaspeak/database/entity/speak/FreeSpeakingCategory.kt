@@ -3,10 +3,10 @@ package com.lolaspeak.lolaspeak.database.entity.speak
 
 data class FreeSpeakingCategory(
     val id: Int,
-    val image: String?,
     val name: String,
     val position: Int,
-    val progress: FreeSpeakingCategoryProgress?,
+    val image: String?,
     val smallImage: String?,
-    val topics: List<FreeSpeakingTopicItem>
+    val topics: List<FreeSpeakingTopicItem>,
+    val progress: FreeSpeakingCategoryProgress?
 )

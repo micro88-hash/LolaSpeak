@@ -7,12 +7,12 @@ data class WordsPracticeDataResponse(
     val data: List<WordsPracticeItem>,
     @SerializedName("repeat_data")
     val repeatData: List<WordsPracticeItem>?,
-    @SerializedName("theory_id")
-    val theoryId: Int?,
     @SerializedName("speakable_total_in_progress")
     val wordsInProgressTotal: Int,
     @SerializedName("speakable_total_completed")
     val wordsLearnedTotal: Int,
     @SerializedName("next_practice")
     val nextPractice: GrammarNextPractice?,
+    @SerializedName("theory_id")
+    val theoryId: Int?,
 )

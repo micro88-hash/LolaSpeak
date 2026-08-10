@@ -2,11 +2,11 @@ package com.lolaspeak.lolaspeak.database.entity.words.main
 
 
 data class WordsUpdateDataResponse(
-    val offsets: List<WordsOffset>,
-    val successTrainCount: Int,
     val totalCompleted: Int,
-    val totalInProgress: Int,
     val totalTodayCompleted: Int,
+    val totalInProgress: Int,
     val totalTodayInProgress: Int,
-    val unspeakableWordsCount: Int
+    val unspeakableWordsCount: Int,
+    val successTrainCount: Int,
+    val offsets: List<WordsOffset>
 )

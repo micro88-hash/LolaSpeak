@@ -3,10 +3,10 @@ package com.lolaspeak.lolaspeak.networking.model.speak
 import com.google.gson.annotations.SerializedName
 
 data class SpeakResponse(
-    val chats: List<SpeakReadingChat>,
     val courses: List<Course>,
     @SerializedName("free_speaking")
     val freeSpeaking: FreeSpeakingData,
-    val position: List<String>,
-    val pronunciation: List<PhrasePack>
+    val pronunciation: List<PhrasePack>,
+    val chats: List<SpeakReadingChat>,
+    val position: List<String>
 )

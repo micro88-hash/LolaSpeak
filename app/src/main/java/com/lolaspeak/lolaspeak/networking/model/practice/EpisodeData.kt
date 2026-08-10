@@ -7,8 +7,6 @@ data class EpisodeData(
     val name: String,
     val duration: Float,
     var video: String?,
-    @SerializedName("native_video")
-    var nativeVideo: String?,
     val timeline: List<SegmentData>,
     @SerializedName("read_and_speak_only")
     val readAndSpeakOnly: Boolean,
@@ -24,4 +22,6 @@ data class EpisodeData(
     val courseEpisodesOscarFinishedCount: Int,
     @SerializedName("last_oscar_quality")
     val lastOscarQuality: Float?,
+    @SerializedName("native_video")
+    var nativeVideo: String?,
 )

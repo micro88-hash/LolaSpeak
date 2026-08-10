@@ -3,11 +3,11 @@ package com.lolaspeak.lolaspeak.database.entity.firstlaunch
 
 data class LexicalTestItem(
     val id: Int,
+    val type: LexicalTestItemType,
+    val title: String,
     val image: String?,
     val images: List<String>?,
-    val isPositive: Boolean?,
+    val word: String?,
     val options: List<LexicalTestItemOption>?,
-    val title: String,
-    val type: LexicalTestItemType,
-    val word: String?
+    val isPositive: Boolean?
 )

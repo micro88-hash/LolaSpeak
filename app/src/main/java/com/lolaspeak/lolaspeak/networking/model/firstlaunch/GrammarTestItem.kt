@@ -3,10 +3,10 @@ package com.lolaspeak.lolaspeak.networking.model.firstlaunch
 import com.google.gson.annotations.SerializedName
 
 data class GrammarTestItem(
-    @SerializedName("correct_answer")
-    val correctAnswer: String,
     val id: Int,
-    val options: List<GrammarTestItemOption>,
+    val type: GrammarTestItemType,
     val question: String,
-    val type: GrammarTestItemType
+    val options: List<GrammarTestItemOption>,
+    @SerializedName("correct_answer")
+    val correctAnswer: String
 )

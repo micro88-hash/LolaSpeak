@@ -6,7 +6,6 @@ data class EpisodeData(
     val name: String,
     val duration: Float,
     var video: String?,
-    var nativeVideo: String?,
     val timeline: List<SegmentData>,
     val readAndSpeakOnly: Boolean,
     val originalSoundTrack: String?,
@@ -15,4 +14,5 @@ data class EpisodeData(
     val courseEpisodesCount: Int,
     val courseEpisodesOscarFinishedCount: Int,
     val lastOscarQuality: Float?,
+    var nativeVideo: String?,
 )

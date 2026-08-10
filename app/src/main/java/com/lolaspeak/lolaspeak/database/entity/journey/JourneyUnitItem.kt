@@ -14,16 +14,16 @@ data class JourneyUnitItem(
     val id: Int,
     val itemId: Int,
     val type: String,
-    val courseId: Int?,
+    val state: String,
     val coverImage: String?,
     val coverVideo: String?,
-    val englishLevel: String?,
-    val improveEpisodesPronunciation: Boolean?,
-    val isGuidedSpeaking: Boolean?,
-    val isLoscarMode: Boolean?,
     val largePreviewImage: String?,
     val largePreviewVideo: String?,
+    val isLoscarMode: Boolean?,
+    val courseId: Int?,
+    val englishLevel: String?,
+    val isGuidedSpeaking: Boolean?,
     val started: Boolean?,
-    val state: String,
-    val useReadAndSpeakMode: Boolean?
+    val useReadAndSpeakMode: Boolean?,
+    val improveEpisodesPronunciation: Boolean?
 )

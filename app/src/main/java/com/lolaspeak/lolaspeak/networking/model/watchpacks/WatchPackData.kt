@@ -3,16 +3,16 @@ package com.lolaspeak.lolaspeak.networking.model.watchpacks
 import com.google.gson.annotations.SerializedName
 
 data class WatchPackData(
-    @SerializedName("completed_count")
-    val completedCount: Int,
+    val id: Int,
+    val title: String,
     @SerializedName("cover_shape")
     val coverShape: String,
-    val id: Int,
     @SerializedName("is_whole_collection")
     val isWholeCollection: Boolean,
     val items: List<WatchVideoPreview>,
-    val meta: String?,
-    val title: String,
+    @SerializedName("completed_count")
+    val completedCount: Int,
     @SerializedName("total_count")
-    val totalCount: Int
+    val totalCount: Int,
+    val meta: String?
 )

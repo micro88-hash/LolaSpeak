@@ -2,12 +2,12 @@ package com.lolaspeak.lolaspeak.database.entity.speak
 
 
 data class SpeakReadingChat(
-    val available: Boolean,
-    val completed: Boolean,
-    val cover: String?,
     val id: Int,
-    val level: String,
-    val partner: SpeakReadingChatPartner,
+    val title: String,
     val theme: String,
-    val title: String
+    val cover: String?,
+    val available: Boolean,
+    val partner: SpeakReadingChatPartner,
+    val completed: Boolean,
+    val level: String
 )

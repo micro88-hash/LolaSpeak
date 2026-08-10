@@ -3,13 +3,13 @@ package com.lolaspeak.lolaspeak.networking.model.leaderboard
 import com.google.gson.annotations.SerializedName
 
 data class LeaderboardResultData(
-    @SerializedName("lower_league")
-    val lowerLeague: LeaderboardLeague?,
     @SerializedName("new_league")
     val newLeague: LeaderboardLeague,
-    val position: Int,
     @SerializedName("upper_league")
     val upperLeague: LeaderboardLeague?,
+    @SerializedName("lower_league")
+    val lowerLeague: LeaderboardLeague?,
     val user: LeaderboardResultUser,
+    val position: Int,
     val zone: String
 )

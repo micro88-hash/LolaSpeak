@@ -2,8 +2,8 @@ package com.lolaspeak.lolaspeak.database.entity.chatpractice
 
 
 data class ChatPhraseProgressResponse(
-    val chatQuality: Float?,
-    val completed: Boolean,
+    val nextPhrases: List<ChatPhrase>?,
     val nextAnswer: ChatPhrase?,
-    val nextPhrases: List<ChatPhrase>?
+    val completed: Boolean,
+    val chatQuality: Float?
 )

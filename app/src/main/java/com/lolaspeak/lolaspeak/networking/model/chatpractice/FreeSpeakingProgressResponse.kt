@@ -3,17 +3,7 @@ package com.lolaspeak.lolaspeak.networking.model.chatpractice
 import com.google.gson.annotations.SerializedName
 
 data class FreeSpeakingProgressResponse(
-    @SerializedName("ai_task_completed")
-    val aiTaskCompleted: Boolean,
-    val available: Boolean?,
-    @SerializedName("avg_cefr")
-    val averageLevel: String?,
     val completed: Boolean,
-    val message: FreeSpeakingChatMessage?,
-    @SerializedName("nativeness_percent")
-    val nativeness: Float?,
-    @SerializedName("quality_avg")
-    val quality: Float?,
     val task: String?,
     @SerializedName("task_translate")
     val taskTranslation: String?,
@@ -21,6 +11,16 @@ data class FreeSpeakingProgressResponse(
     val totalTasks: Int,
     @SerializedName("total_tasks_completed")
     val totalTasksCompleted: Int,
+    @SerializedName("ai_task_completed")
+    val aiTaskCompleted: Boolean,
+    @SerializedName("quality_avg")
+    val quality: Float?,
     @SerializedName("words_spoken")
-    val wordsSpoken: Int?
+    val wordsSpoken: Int?,
+    val message: FreeSpeakingChatMessage?,
+    val available: Boolean?,
+    @SerializedName("nativeness_percent")
+    val nativeness: Float?,
+    @SerializedName("avg_cefr")
+    val averageLevel: String?
 )

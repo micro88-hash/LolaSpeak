@@ -2,11 +2,11 @@ package com.lolaspeak.lolaspeak.database.entity.watchpacks
 
 
 data class RecommendedWatchVideo(
-    val available: Boolean,
-    val coverImage: String?,
-    var coverVideo: String?,
     val id: Int,
     val name: String,
+    var coverVideo: String?,
+    val coverImage: String?,
+    val viewed: Boolean,
     val pack: RecommendedWatchPack?,
-    val viewed: Boolean
+    val available: Boolean
 )

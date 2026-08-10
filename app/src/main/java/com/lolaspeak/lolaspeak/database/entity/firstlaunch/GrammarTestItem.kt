@@ -2,9 +2,9 @@ package com.lolaspeak.lolaspeak.database.entity.firstlaunch
 
 
 data class GrammarTestItem(
-    val correctAnswer: String,
     val id: Int,
-    val options: List<GrammarTestItemOption>,
+    val type: GrammarTestItemType,
     val question: String,
-    val type: GrammarTestItemType
+    val options: List<GrammarTestItemOption>,
+    val correctAnswer: String
 )

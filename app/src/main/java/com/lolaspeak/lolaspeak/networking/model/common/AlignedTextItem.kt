@@ -5,7 +5,7 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class AlignedTextItem(
-    val end: Float,
     val start: Float,
+    val end: Float,
     val word: String
 ) : Parcelable

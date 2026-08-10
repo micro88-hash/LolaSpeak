@@ -6,9 +6,9 @@ import androidx.room.Entity
     primaryKeys = ["practiceItemId", "id"],
 )
 data class WordsPracticeItemOption(
-    val practiceItemId: Int,
     val id: Int,
     val word: String,
     val translation: String?,
     val audio: String?,
+    val practiceItemId: Int,
 )

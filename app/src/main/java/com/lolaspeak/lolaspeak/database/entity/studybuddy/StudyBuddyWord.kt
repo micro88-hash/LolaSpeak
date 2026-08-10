@@ -2,10 +2,10 @@ package com.lolaspeak.lolaspeak.database.entity.studybuddy
 
 
 data class StudyBuddyWord(
-    val fromProgress: Boolean,
     val id: Int,
-    val localized: StudyBuddyLocalized,
-    val synonyms: List<StudyBuddySynonym>,
+    val word: String,
     val voiceOver: String,
-    val word: String
+    val localized: StudyBuddyLocalized,
+    val fromProgress: Boolean,
+    val synonyms: List<StudyBuddySynonym>
 )

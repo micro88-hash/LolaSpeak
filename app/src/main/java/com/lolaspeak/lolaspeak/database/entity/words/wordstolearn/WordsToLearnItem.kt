@@ -2,10 +2,10 @@ package com.lolaspeak.lolaspeak.database.entity.words.wordstolearn
 
 
 data class WordsToLearnItem(
-    val description: List<String>?,
     val id: Int,
+    val word: String,
     val transcription: String,
     val translation: String,
-    val voiceOver: String?,
-    val word: String
+    val description: List<String>?,
+    val voiceOver: String?
 )

@@ -3,18 +3,18 @@ package com.lolaspeak.lolaspeak.networking.model.speak
 import com.google.gson.annotations.SerializedName
 
 data class FreeSpeakingProgramItem(
-    val available: Boolean,
-    val description: String?,
-    @SerializedName("goals_count")
-    val goalsCount: Int,
     val id: Int,
     val image: String?,
-    val locked: Boolean,
-    @SerializedName("max_users_phrase_count")
-    val maxUsersPhraseCount: Int?,
-    val progress: FreeSpeakingItemProgress?,
     @SerializedName("small_image")
     val smallImage: String?,
     @SerializedName("smallest_image")
-    val smallestImage: String?
+    val smallestImage: String?,
+    val description: String?,
+    @SerializedName("max_users_phrase_count")
+    val maxUsersPhraseCount: Int?,
+    @SerializedName("goals_count")
+    val goalsCount: Int,
+    val progress: FreeSpeakingItemProgress?,
+    val locked: Boolean,
+    val available: Boolean
 )

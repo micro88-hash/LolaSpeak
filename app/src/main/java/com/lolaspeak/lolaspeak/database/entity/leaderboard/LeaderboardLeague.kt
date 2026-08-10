@@ -1,8 +1,8 @@
 package com.lolaspeak.lolaspeak.database.entity.leaderboard
 
 data class LeaderboardLeague(
-    val background: String?,
-    val current: Boolean,
+    val name: String,
     val image: String?,
-    val name: String
+    val background: String?,
+    val current: Boolean
 )

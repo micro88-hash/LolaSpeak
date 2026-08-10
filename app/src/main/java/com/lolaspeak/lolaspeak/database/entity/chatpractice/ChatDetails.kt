@@ -3,12 +3,12 @@ package com.lolaspeak.lolaspeak.database.entity.chatpractice
 
 data class ChatDetails(
     val id: Int,
-    val isUserPhraseMap: List<Boolean>?,
-    val next: ChatPhrase?,
-    val partner: ChatDetailsPartner,
-    val phrases: List<ChatPhrase>,
-    val started: Boolean,
-    val theme: String?,
     val title: String,
-    val totalPhrasesCount: Int
+    val partner: ChatDetailsPartner,
+    val started: Boolean,
+    val next: ChatPhrase?,
+    val phrases: List<ChatPhrase>,
+    val totalPhrasesCount: Int,
+    val isUserPhraseMap: List<Boolean>?,
+    val theme: String?
 )

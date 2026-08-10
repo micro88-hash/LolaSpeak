@@ -2,11 +2,11 @@ package com.lolaspeak.lolaspeak.database.entity.journey
 
 
 data class JourneyResponse(
-    val congratulationNeeded: Boolean,
-    val hasRecentActivity: Boolean,
-    val inboxStatus: String,
     val journeySections: List<JourneySection>,
-    val streakActivated: Boolean,
+    val inboxStatus: String,
+    val hasRecentActivity: Boolean,
     val streaksCount: Int,
+    val streakActivated: Boolean,
+    val congratulationNeeded: Boolean,
     val unitsPassedCount: Int
 )

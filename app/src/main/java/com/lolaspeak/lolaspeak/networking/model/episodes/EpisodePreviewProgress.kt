@@ -6,12 +6,12 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class EpisodePreviewProgress(
+    @SerializedName("training_quality")
+    val trainingQuality: Float?,
     @SerializedName("oscar_quality")
     val oscarQuality: Float?,
-    @SerializedName("pronunciation_quality")
-    val pronunciationQuality: Float?,
     @SerializedName("tips_passed")
     val tipsPassed: Int,
-    @SerializedName("training_quality")
-    val trainingQuality: Float?
+    @SerializedName("pronunciation_quality")
+    val pronunciationQuality: Float?
 ) : Parcelable
