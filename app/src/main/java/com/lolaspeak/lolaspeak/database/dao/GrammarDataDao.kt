@@ -34,7 +34,7 @@ interface GrammarDataDao {
     @Query("SELECT * FROM grammar_history ORDER BY updatedAt DESC LIMIT 1")
     suspend fun getLastHistory(): GrammarHistory?
 
-    @Query("SELECT * FROM grammar_history WHERE id IN (:ids) ORDER BY updatedAt DESC LIMIT 1")
+    @Query("SELECT * FROM grammar_history WHERE programId IN (:ids) ORDER BY updatedAt DESC LIMIT 1")
     suspend fun getLastHistoryInRange(ids: List<Int>): GrammarHistory?
 
     @Query("SELECT * FROM grammar_cefr_level WHERE id=:id")

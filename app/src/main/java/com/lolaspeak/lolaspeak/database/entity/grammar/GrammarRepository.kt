@@ -94,7 +94,7 @@ class GrammarRepository (private val db: BackendDatabase) {
             val program = dao.getProgram(practiceInfo.programId) ?: return@let null
             val level = dao.getCefrLevel(program.cefrLevel).toModel()
             return@let GrammarNextPractice(
-                id = practiceInfo.id,
+                id = practiceInfo.exerciseId,
                 type = practiceInfo.exerciseType,
                 state = practiceInfo.state,
                 started = false,  //practice.started,
@@ -120,7 +120,7 @@ class GrammarRepository (private val db: BackendDatabase) {
             val program = dao.getProgram(practiceInfo.programId) ?: return@let null
             val level = dao.getCefrLevel(program.cefrLevel).toModel()
             return@let GrammarNextPractice(
-                id = practiceInfo.id,
+                id = practiceInfo.exerciseId,
                 type = practiceInfo.exerciseType,
                 state = practiceInfo.state,
                 started = false,  //practice.started,
@@ -174,7 +174,7 @@ class GrammarRepository (private val db: BackendDatabase) {
             val program = dao.getProgram(practiceInfo.programId) ?: return@let null
             val level = dao.getCefrLevel(program.cefrLevel).toModel()
             return@let GrammarNextPractice(
-                id = practiceInfo.id,
+                id = practiceInfo.exerciseId,
                 type = practiceInfo.exerciseType,
                 state = practiceInfo.state,
                 started = false,  //practice.started,
