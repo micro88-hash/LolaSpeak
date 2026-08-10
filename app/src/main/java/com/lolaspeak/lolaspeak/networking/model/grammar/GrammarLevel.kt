@@ -3,11 +3,11 @@ package com.lolaspeak.lolaspeak.networking.model.grammar
 import com.google.gson.annotations.SerializedName
 
 data class GrammarLevel(
-    val completed: Int,
-    val data: List<GrammarTopic>,
     val id: Int,
+    val name: String,
     @SerializedName("last_program")
     val lastProgram: Int?,
-    val name: String,
-    val total: Int
+    val data: List<GrammarTopic>,
+    val total: Int,
+    val completed: Int
 )

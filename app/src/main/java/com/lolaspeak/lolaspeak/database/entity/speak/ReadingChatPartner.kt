@@ -1,10 +1,8 @@
 package com.lolaspeak.lolaspeak.database.entity.speak
 
-import androidx.room.ColumnInfo
 
 data class ReadingChatPartner(
     val chats: List<ReadingChatPreview>,
-    @ColumnInfo("completed_chats_count")
     val completedChatsCount: Int,
     val cover: String?,
     val description: String?,

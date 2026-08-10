@@ -1,14 +1,32 @@
 package com.lolaspeak.lolaspeak.database.entity.grammar
 
-import androidx.room.ColumnInfo
-
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import kotlin.String
+import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingPhraseContent as GrammarSpeakingPhraseContentModel
+@Entity(tableName = "grammar_sp_content")
 data class GrammarSpeakingPhraseContent(
-    @ColumnInfo("english_sentence")
+    @PrimaryKey
+    val phraseId: Int,
     val englishSentence: String,
-    @ColumnInfo("text_localized")
     val textLocalized: String,
-    @ColumnInfo("text_source")
     val textSource: String,
-    @ColumnInfo("text_to_show")
     val textToShow: String
 )
+
+fun GrammarSpeakingPhraseContent.toModel() =
+    GrammarSpeakingPhraseContentModel(
+        englishSentence = englishSentence,
+        textLocalized = textLocalized,
+        textSource = textSource,
+        textToShow = textToShow,
+    )
+
+fun GrammarSpeakingPhraseContentModel.toEntity(phraseId: Int) =
+    GrammarSpeakingPhraseContent(
+        phraseId = phraseId,
+        englishSentence = englishSentence,
+        textLocalized = textLocalized,
+        textSource = textSource,
+        textToShow = textToShow
+    )

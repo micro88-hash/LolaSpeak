@@ -25,4 +25,7 @@ interface MainInteractorInput {
     fun requestWordsToLearn()
     fun requestDailyWidgetUpdate()
     fun trackWidgetAppOpenedEvent(source: WidgetAppOpenedSource)
+
+    fun actionStart()
+    fun actionStop()
 }

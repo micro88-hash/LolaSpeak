@@ -8,7 +8,7 @@ import com.lolaspeak.lolaspeak.database.entity.InternalDataEntity
 
 @Dao
 interface InternalDataDao {
-    @Query("SELECT * FROM internal_data WHERE data_key = :key LIMIT 1")
+    @Query("SELECT * FROM internal_data WHERE dataKey = :key LIMIT 1")
     suspend fun get(key: String): InternalDataEntity?
 
     @Query("SELECT * FROM internal_data")
@@ -17,6 +17,6 @@ interface InternalDataDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(entity: InternalDataEntity)
 
-    @Query("DELETE FROM internal_data WHERE data_key = :key")
+    @Query("DELETE FROM internal_data WHERE dataKey = :key")
     suspend fun delete(key: String)
 }

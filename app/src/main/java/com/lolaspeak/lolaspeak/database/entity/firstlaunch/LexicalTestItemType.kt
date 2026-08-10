@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.database.entity.firstlaunch
 
-import androidx.room.ColumnInfo
 
 enum class LexicalTestItemType {
     LEX_WORD_BY_IMAGE,

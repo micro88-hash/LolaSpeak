@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.database.entity.speak
 
-import androidx.room.ColumnInfo
 
 data class FreeSpeakingCategory(
     val id: Int,
@@ -8,7 +7,6 @@ data class FreeSpeakingCategory(
     val name: String,
     val position: Int,
     val progress: FreeSpeakingCategoryProgress?,
-    @ColumnInfo("small_image")
     val smallImage: String?,
     val topics: List<FreeSpeakingTopicItem>
 )

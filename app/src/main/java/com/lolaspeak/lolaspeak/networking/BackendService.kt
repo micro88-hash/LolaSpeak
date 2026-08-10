@@ -1,6 +1,15 @@
 package com.lolaspeak.lolaspeak.networking
 
+import android.util.Log
 import com.lolaspeak.lolaspeak.database.BackendDatabase
+import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarProgram
+import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarProgramPractice
+import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTheory
+import com.lolaspeak.lolaspeak.database.entity.grammar.toEntity
+import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarRepository
+import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopic
+import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItem
+import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItemData
 import com.lolaspeak.lolaspeak.networking.model.achievements.AchievementsProgressData
 import com.lolaspeak.lolaspeak.networking.model.activitytime.ActivityTimeResponseData
 import com.lolaspeak.lolaspeak.networking.model.cancelsubscription.CancelSubscriptionFeedbackData
@@ -54,6 +63,7 @@ import com.lolaspeak.lolaspeak.networking.model.gift.GiftCodeGenerationParams
 import com.lolaspeak.lolaspeak.networking.model.gift.GiftCodeGenerationResponse
 import com.lolaspeak.lolaspeak.networking.model.gift.GiftPromoListResponse
 import com.lolaspeak.lolaspeak.networking.model.gift.GiftPurchaseListResponse
+import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarExerciseType
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarHistoryRequest
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarProgramResponse
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingCompareRequest
@@ -145,13 +155,21 @@ import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.VocabularyTes
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.VocabularyTestResult
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordsToLearnDataResponse
 import com.lolaspeak.lolaspeak.networking.model.youtubevideo.YoutubeVideoData
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 
+
+/**
+ * TODO: We have to remove network api service once completed our backend engine
+ * */
 class BackendService(
     val db: BackendDatabase,
     val api: NetworkApiService,
 ) {
+    private val USE_DB = false
+    private val repoGrammar by lazy { GrammarRepository(db) }
 
     /*****
      * Health & Main Module
@@ -651,26 +669,36 @@ class BackendService(
     }
 
     suspend fun postGrammarTopicProgress(request: GrammarTopicResultRequest) {
+        if (USE_DB) return repoGrammar.postGrammarTopicProgress(request)
         return api.postGrammarTopicProgress(request)
     }
 
     suspend fun getGrammarTopic(id: Int, programId: Int): WordsPracticeDataResponse {
+        if (USE_DB) return repoGrammar.getGrammarTopicByIdAndProgramId(id, programId)
         return api.getGrammarTopic(id, programId)
     }
 
     suspend fun postGrammarHistory(request: GrammarHistoryRequest): OkResponse {
+        if (USE_DB) return repoGrammar.postGrammarHistory(request)
         return api.postGrammarHistory(request)
     }
 
     suspend fun getGrammarProgram(): GrammarProgramResponse {
+        if (USE_DB) return repoGrammar.getGrammarProgramAll()
         return api.getGrammarProgram()
     }
 
-    suspend fun putGrammarSpeakingCompare(taskid: Int, request: GrammarSpeakingCompareRequest): GrammarSpeakingCompareResponse {
-        return api.putGrammarSpeakingCompare(taskid, request)
+    suspend fun putGrammarSpeakingCompare(taskId: Int, request: GrammarSpeakingCompareRequest): GrammarSpeakingCompareResponse {
+        if (USE_DB) {
+            return repoGrammar.putGrammarSpeakingCompare(taskId, request)
+        }
+        return api.putGrammarSpeakingCompare(taskId, request)
     }
 
     suspend fun postGrammarSpeakingProgress(taskId: Int, request: GrammarSpeakingProgressRequest): GrammarSpeakingProgressResponse {
+        if (USE_DB) {
+            return repoGrammar.postGrammarSpeakingProgress(taskId, request)
+        }
         return api.postGrammarSpeakingProgress(taskId, request)
     }
 
@@ -679,6 +707,9 @@ class BackendService(
     }
 
     suspend fun getGrammarSpeaking(id: Int, programId: Int): GrammarSpeakingResponse {
+        if (USE_DB) {
+            return repoGrammar.getGrammarSpeaking(id, programId)
+        }
         return api.getGrammarSpeaking(id, programId)
     }
 
@@ -687,14 +718,17 @@ class BackendService(
     }
 
     suspend fun getGrammarTheoryById(id: Int): GrammarTheoryResponse {
+        if (USE_DB) return repoGrammar.getGrammarTheoryById(id)
         return api.getGrammarTheoryById(id)
     }
 
     suspend fun getGrammarTheoryByIdAndProgramId(id: Int, programId: Int): GrammarTheoryResponse {
+        if (USE_DB) return repoGrammar.getGrammarTheoryByIdAndProgramId(id, programId)
         return api.getGrammarTheoryByIdAndProgramId(id, programId)
     }
 
     suspend fun postGrammarTheoryProgress(id: Int): OkResponse {
+        if (USE_DB) return repoGrammar.postGrammarTheoryProgress(id)
         return api.postGrammarTheoryProgress(id)
     }
 
@@ -996,5 +1030,138 @@ class BackendService(
 
     suspend fun getRecent(): RecentData {
         return api.getRecent()
+    }
+
+
+    /****
+     * My backend logic
+     * */
+    private val mutex = Mutex()
+    suspend fun actionStart() {
+        if (mutex.isLocked) {
+            Log.e(TAG, "already working. ignore this event")
+            return
+        }
+        mutex.withLock {
+            Log.e(TAG, "actionStart: ~~~~~  STARTED ~~~~~")
+            saveGrammar()
+            Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
+        }
+    }
+
+    suspend fun saveGrammar() {
+        val repo = repoGrammar
+        repo.initGrammarCefrLevel()
+
+        val lang = api.getSelectedLanguages()
+        val top = api.getGrammarProgram()
+
+        top.data.forEach { level ->
+            level.data.forEach { program ->
+                GrammarProgram(
+                    id = program.id,
+                    name = program.name,
+                    cefrLevel = program.cefrLevel,
+                    position = program.position,
+                    published = program.published,
+                    locked = false) // locked = program.locked)
+                    .also { repo.saveProgram(it) }
+
+                program.items.forEach { item ->
+                    repo.saveProgramPractice(GrammarProgramPractice(programId = program.id, exerciseId = item.id, exerciseType = item.type, state = item.state))
+                }
+
+                program.items.forEach { item ->
+                    when(item.type) {
+                        GrammarExerciseType.TOPIC -> {
+                            val topic = api.getGrammarTopic(item.id, program.id)
+                            repo.saveTopic(GrammarTopic(item.id, topic.theoryId))
+
+                            topic.data.forEach { exercise ->
+                                if (exercise.type == "FILL_IN_BLANKS") {
+                                    repo.saveTopicPracticeItem(GrammarTopicExerciseItem(exercise.id, item.id, exercise.name))
+                                    val optionWords = exercise.data?.options?.toMutableList()?.apply {
+                                        sortBy { it.id != exercise.data.correctId }
+                                    }
+                                    repo.saveTopicPracticeItemData(
+                                        GrammarTopicExerciseItemData(
+                                            exercise.id,
+                                            exercise.data?.sentence ?: "",
+                                            optionWords?.joinToString("|") { it.word } ?: ""
+                                        )
+                                    )
+                                } else {
+                                    Log.e(TAG, "saveGrammar(GrammarExerciseType.TOPIC): exercise type is unexpected - ${exercise.type}")
+                                }
+                            }
+
+                            if (topic.repeatData != null) {
+                                Log.e(TAG, "saveGrammar(GrammarExerciseType.TOPIC): repeatData is not null, ${topic.repeatData.size}")
+                            }
+
+                            topic.nextPractice?.let { next ->
+                                val currentPractice = repo.getProgramPractice(program.id, item.id, item.type)
+                                val nextPractice = repo.getProgramPractice(next.programId, next.id, next.type)
+                                if (currentPractice != null && nextPractice != null) {
+                                    repo.updateNextProgramPractice(currentPractice.id, nextPractice.id)
+                                }
+                            }
+                        }
+
+                        GrammarExerciseType.SPEAKING -> {
+                            val speaking = api.getGrammarSpeaking(item.id, program.id)
+                            repo.saveSpeak(speaking.toEntity())
+
+                            speaking.phrases.forEach { phrase ->
+                                repo.saveSpeakPhraseInfo(phrase.toEntity(speaking.id))
+                                repo.saveSpeakPhraseContent(phrase.content.toEntity(phrase.id))
+                            }
+                            speaking.next?.also { phrase ->
+                                repo.saveSpeakPhraseInfo(phrase.toEntity(speaking.id))
+                                repo.saveSpeakPhraseContent(phrase.content.toEntity(phrase.id))
+
+                                var nextPractice = phrase
+                                while(true) {
+                                    val request = GrammarSpeakingProgressRequest(nextPractice.content.englishSentence, 100)
+                                    val resp = api.postGrammarSpeakingProgress(nextPractice.id, request)
+
+                                    nextPractice = resp.nextAnswer ?: break
+
+                                    repo.saveSpeakPhraseInfo(nextPractice.toEntity(speaking.id))
+                                    repo.saveSpeakPhraseContent(nextPractice.content.toEntity(nextPractice.id))
+                                }
+                            }
+                            speaking.nextPractice?.let { next ->
+                                val currentPractice = repo.getProgramPractice(program.id, item.id, item.type)
+                                val nextPractice = repo.getProgramPractice(next.programId, next.id, next.type)
+                                if (currentPractice != null && nextPractice != null) {
+                                    repo.updateNextProgramPractice(currentPractice.id, nextPractice.id)
+                                }
+                            }
+                        }
+
+                        GrammarExerciseType.THEORY -> {
+                            val theory = api.getGrammarTheoryByIdAndProgramId(item.id, program.id)
+                            repo.saveTheory(GrammarTheory(theory.id))
+                            val isKo = lang.secondLanguage?.id == 82
+                            if (isKo) repo.updateTheory(theory.id, data = theory.data)
+                            else repo.updateTheory(theory.id, dataEn = theory.data)
+
+                            theory.nextPractice?.let { next ->
+                                val currentPractice = repo.getProgramPractice(program.id, item.id, item.type)
+                                val nextPractice = repo.getProgramPractice(next.programId, next.id, next.type)
+                                if (currentPractice != null && nextPractice != null) {
+                                    repo.updateNextProgramPractice(currentPractice.id, nextPractice.id)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    companion object {
+        const val TAG = "BackendService"
     }
 }

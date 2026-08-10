@@ -80,6 +80,9 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         configureView()
         interactor.initialize()
         trackAppNotificationEvent(intent)
+
+        binding.actionStart.setOnClickListener { interactor.actionStart() }
+        binding.actionStop.setOnClickListener { interactor.actionStop() }
     }
 
     fun configure(interactor: MainInteractorInput, router: MainRouterInput) {

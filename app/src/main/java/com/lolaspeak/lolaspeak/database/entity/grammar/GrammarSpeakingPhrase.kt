@@ -1,13 +1,31 @@
 package com.lolaspeak.lolaspeak.database.entity.grammar
 
-import androidx.room.ColumnInfo
+import androidx.room.Embedded
+import androidx.room.Relation
+import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingPhrase as GrammarSpeakingPhraseModel
 
 data class GrammarSpeakingPhrase(
+    @Embedded
+    val phraseInfo: GrammarSpeakingPhraseInfo,
+
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "phraseId"
+    )
     val content: GrammarSpeakingPhraseContent,
-    @ColumnInfo("content_type")
-    val contentType: GrammarSpeakingPhraseContentKind,
-    val id: Int,
-    @ColumnInfo("is_users_phrase")
-    val isUsersPhrase: Boolean,
+
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "phraseId"
+    )
     val progress: GrammarSpeakingPhraseProgress?
 )
+
+fun GrammarSpeakingPhrase.toModel() =
+    GrammarSpeakingPhraseModel(
+        id = phraseInfo.id,
+        contentType = phraseInfo.contentType,
+        isUsersPhrase = phraseInfo.isUsersPhrase,
+        content = content.toModel(),
+        progress = progress?.toModel()
+    )

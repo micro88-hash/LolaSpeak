@@ -1,11 +1,12 @@
 package com.lolaspeak.lolaspeak.database.entity.grammar
 
+import androidx.room.Entity
+import androidx.room.PrimaryKey
 
+@Entity(tableName = "grammar_topic")
 data class GrammarTopic(
-    val completed: Int,
+    @PrimaryKey
     val id: Int,
-    val items: List<GrammarExercise>,
-    val locked: Boolean,
-    val name: String,
-    val total: Int
+    val theoryId: Int? = null
 )
+

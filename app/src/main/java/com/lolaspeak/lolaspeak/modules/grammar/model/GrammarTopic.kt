@@ -21,11 +21,7 @@ data class GrammarTopic(
         model.completed,
         model.total,
         model.name,
-        if (model.locked) {
-            if (isSubscribed) true else false
-        } else {
-            true
-        },
+        if (model.locked) isSubscribed else true,
         isExpanded,
         model.items
     )

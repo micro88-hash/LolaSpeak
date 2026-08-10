@@ -6,7 +6,7 @@ data class GrammarSpeakingPhraseProgress(
     val id: Int,
     @SerializedName("phrase_id")
     val phraseId: Int,
-    val quality: Int,
     @SerializedName("recognized_text")
-    val recognizedText: String
+    val recognizedText: String,
+    val quality: Int
 )

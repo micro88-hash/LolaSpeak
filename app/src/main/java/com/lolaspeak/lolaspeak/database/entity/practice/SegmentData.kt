@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.database.entity.practice
 
-import androidx.room.ColumnInfo
 import com.lolaspeak.lolaspeak.modules.practice.model.PracticeMode
 import com.lolaspeak.lolaspeak.database.entity.common.AlignedTextItem
 import java.util.Locale
@@ -9,26 +8,17 @@ import kotlin.text.Regex
 
 data class SegmentData(
     val id: Int,
-    @ColumnInfo("start_time")
     val startTime: Int,
-    @ColumnInfo("end_time")
     val endTime: Int,
     val recognition: Boolean,
     val position: Int,
-    @ColumnInfo("subtitles_source")
     val subtitlesSource: String,
-    @ColumnInfo("subtitles_audio")
     val subtitlesAudio: String?,
-    @ColumnInfo("wizard_id")
     val wizardID: String?,
-    @ColumnInfo("hidden_words")
     val hiddenWords: List<String>?,
-    @ColumnInfo("listen_and_speak")
     val listenAndSpeak: List<String>?,
-    @ColumnInfo("subtitles_target")
     val subtitlesTarget: String,
     val pronunciation: SegmentPronunciationData,
-    @ColumnInfo("aligned_text")
     var alignedText: List<AlignedTextItem>? = emptyList()
 ) {
 

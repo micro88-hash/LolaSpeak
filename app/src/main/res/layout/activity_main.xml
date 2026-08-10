@@ -5,6 +5,30 @@
     android:layout_height="match_parent"
     android:background="@color/bg_ui04"
     android:clipChildren="false">
+    <Button
+        android:id="@+id/actionStart"
+        style="@style/PrimaryButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="56.0dp"
+        android:layout_marginHorizontal="12.0dp"
+        android:layout_marginVertical="20.0dp"
+        android:text="START"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/actionStop"
+        app:layout_constraintStart_toStartOf="parent" />
+    <Button
+        android:id="@+id/actionStop"
+        style="@style/PrimaryButtonStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="56.0dp"
+        android:layout_marginHorizontal="12.0dp"
+        android:layout_marginVertical="20.0dp"
+        app:layout_constraintHorizontal_chainStyle="packed"
+        android:text="Stop"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@id/actionStart" />
 
     <androidx.viewpager2.widget.ViewPager2
         android:id="@id/container"

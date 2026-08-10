@@ -10,6 +10,7 @@ import com.lolaspeak.lolaspeak.modules.main.model.TabItemState
 import com.lolaspeak.lolaspeak.modules.main.networking.MainNetworkingInput
 import com.lolaspeak.lolaspeak.modules.main.presenter.MainPresenterInput
 import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
+import com.lolaspeak.lolaspeak.networking.NetworkApi
 import com.lolaspeak.lolaspeak.networking.model.main.HealthCheckResponse
 import com.lolaspeak.lolaspeak.services.analytics.internal.InternalAnalyticsInput
 import com.lolaspeak.lolaspeak.services.analytics.internal_v2.InternalAnalyticsV2Input
@@ -444,6 +445,20 @@ class MainInteractor(
     override fun requestNavigationState(state: TabItemState) {
         navigationState = state
         presenter.presentNavigationState(state)
+    }
+
+    var actionTask: Job? = null
+    override fun actionStart() {
+        actionTask = launch(Dispatchers.IO) {
+            NetworkApi.INSTANCE.service.actionStart()
+            actionTask = null
+        }
+    }
+    override fun actionStop() {
+        if (actionTask != null) {
+            actionTask?.cancel()
+            actionTask = null
+        }
     }
 
     companion object {
