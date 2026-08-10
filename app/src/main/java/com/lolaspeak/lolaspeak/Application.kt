@@ -46,7 +46,9 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
     private val activityLifecycleCallbacks = object : ActivityLifecycleCallbacks {
         override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
 
-        override fun onActivityDestroyed(activity: Activity) {}
+        override fun onActivityDestroyed(activity: Activity) {
+            Log.e("APP", "onActivityDestroyed: ${activity.javaClass.simpleName}" )
+        }
 
         override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
 
@@ -61,6 +63,7 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
 
         override fun onActivityPaused(activity: Activity) {
             currentActivity = null
+            Log.e("APP", "onActivityPaused: ${activity.javaClass.simpleName}" )
         }
     }
 
