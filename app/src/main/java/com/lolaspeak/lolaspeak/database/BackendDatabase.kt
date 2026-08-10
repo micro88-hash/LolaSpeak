@@ -7,8 +7,6 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.lolaspeak.lolaspeak.database.dao.GrammarDataDao
-import com.lolaspeak.lolaspeak.database.dao.InternalDataDao
-import com.lolaspeak.lolaspeak.database.entity.InternalDataEntity
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarCefrLevel
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarHistory
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarProgram
@@ -26,7 +24,7 @@ import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicProgress
 import java.io.File
 
 @Database(
-    entities = [InternalDataEntity::class,
+    entities = [
         GrammarCefrLevel::class, GrammarHistory::class, GrammarProgram::class,
         GrammarProgramPractice::class,
         GrammarSpeaking::class, GrammarSpeakingPhraseInfo::class,
@@ -41,7 +39,6 @@ import java.io.File
 @TypeConverters(EnumConverters::class, DateConverter::class)
 abstract class BackendDatabase : RoomDatabase() {
 
-    abstract fun internalDataDao(): InternalDataDao
     abstract fun grammarDataDao(): GrammarDataDao
 
     companion object {

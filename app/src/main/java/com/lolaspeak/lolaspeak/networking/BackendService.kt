@@ -168,7 +168,7 @@ class BackendService(
     val db: BackendDatabase,
     val api: NetworkApiService,
 ) {
-    private val USE_DB = true
+    private val USE_DB = false
     private val repoGrammar by lazy { GrammarRepository(db) }
 
     /*****
