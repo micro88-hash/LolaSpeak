@@ -30,3 +30,54 @@ val items = section.items.map { networkItem ->
 		else -> FreeSpeakingProgramItemState.FUTURE
 	}
 }
+
+-- last chat ai task
+"ai_task": "Say a polite goodbye to someone."
+"ai_task": "Write a polite goodbye message.",
+
+-- task completed time
+"ai_task": "Say thank you politely."
+
+
+-- Free Speaking(id=231) AI task testing - log_freespeaking_chat_ai_task_test.proxymanlogv2
+  "description": "Directions In a City",
+- chat 1 (all task never completed) id=706874
+    "ai_task": "Tell me a place you want to visit.",
+    "ai_task": "Say the name of a place.",
+    "ai_task": "Describe the type of place.",
+    "ai_task": "Explain your reason for going.",
+    "ai_task": "Describe the place's appearance.",
+    "ai_task": "Guess the distance to the place.",
+    "ai_task": "Say the name of a place.",
+    "ai_task": "Describe the type of place.",
+    "ai_task": "Explain an activity you'll do.",
+    "ai_task": "Guess the walking time.",
+    "ai_task": "Say goodbye politely.",
+    "ai_task": "Say goodbye politely.",
+	
+- chat 2 (task completed after 4 message) id=706883
+    "ai_task": "Ask for directions to a park.",
+    "ai_task": "Ask for a place by name.",
+    "ai_task": "Describe the type of place you need.",
+    "ai_task": "Name a place you want to visit.",
+    "ai_task": "Say thank you politely.",
+    "ai_task": "Say goodbye politely.",
+    "ai_task": "Politely end a conversation.",
+    "ai_task": "Say goodbye politely.",
+    "ai_task": "Politely finish this chat.",
+    "ai_task": "Politely finish this chat.",
+    "ai_task": "Say goodbye politely.",
+
+- chat 2 (all task never completed) id=706900
+    "ai_task": "Ask about a famous spot.",
+    "ai_task": "Ask about a place nearby.",
+    "ai_task": "Describe your reason for visiting.",
+    "ai_task": "Talk about a place you like.",
+    "ai_task": "Share a place you plan to visit.",
+    "ai_task": "Mention something unique about this city.",
+    "ai_task": "Describe a favorite activity.",
+    "ai_task": "Share something surprising about this city.",
+    "ai_task": "Talk about exploring cities.",
+    "ai_task": "Compare this city to another.",
+    "ai_task": "Say goodbye politely.",
+
