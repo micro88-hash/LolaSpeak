@@ -19,6 +19,25 @@ these first 2 api should called once completed Onboarding. And confirm it by 3rd
 - after complete all Reading Chat lessons
 	23910 xp - I think every post has 10 points
 
+-- DB backup and copy to another files
+- backup table name from second db
+SELECT name
+FROM sqlite_master
+WHERE type = 'table'
+ORDER BY name;
+
+- Attach db to first db (SQL)
+ATTACH DATABASE 'C:\Users\DongDong\Downloads\WORKS\LolaSpeakProj\LolaSpeak\db\backend_v1_grammar_working.db' AS gm;
+
+- add data into main  (SQL)
+INSERT INTO main.grammar_cefr_level
+SELECT *
+FROM gm.grammar_cefr_level;
+...
+
+- Detach second db (sql)
+DETACH DATABASE gm;
+
 
 -- Typical available logic
 val currentItemIndex = flatNetworkItems.indexOfFirst { item ->
