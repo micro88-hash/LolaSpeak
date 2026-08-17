@@ -55,6 +55,7 @@ val Date.dayOfWeek: Int
         .get(Calendar.DAY_OF_WEEK)
 
 fun Date.toShortDateString(): String = SimpleDateFormat("yyyy-MM-dd").format(this)
+fun Date.toFullDateString(): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).format(this)
 
 fun Date.plusDays(days: Int): Date = Calendar.getInstance().apply {
     time = this@plusDays

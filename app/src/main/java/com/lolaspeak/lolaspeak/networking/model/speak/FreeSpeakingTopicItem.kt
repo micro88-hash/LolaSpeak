@@ -14,7 +14,7 @@ data class FreeSpeakingTopicItem(
     val maxUsersPhraseCount: Int?,
     @SerializedName("goals_count")
     val goalsCount: Int,
-    @SerializedName("show_first")
-    val showFirst: Boolean,
     val progress: FreeSpeakingItemProgress?
+//    @SerializedName("show_first")
+//    val showFirst: Boolean,  // not used
 )

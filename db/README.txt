@@ -16,6 +16,8 @@ these first 2 api should called once completed Onboarding. And confirm it by 3rd
 - backend_v1_grammar.db
     Grammar logic completed
 
+- after complete all Reading Chat lessons
+	23910 xp - I think every post has 10 points
 
 
 -- Typical available logic

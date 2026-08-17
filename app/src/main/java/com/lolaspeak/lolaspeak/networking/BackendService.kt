@@ -1,7 +1,10 @@
 package com.lolaspeak.lolaspeak.networking
 
 import android.util.Log
+import com.google.gson.GsonBuilder
 import com.lolaspeak.lolaspeak.database.BackendDatabase
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseContent
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarProgram
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarProgramPractice
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTheory
@@ -10,6 +13,18 @@ import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarRepository
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopic
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItem
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItemData
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingCategoryInfo
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemInfo
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemMap
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingProgramSectionInfo
+import com.lolaspeak.lolaspeak.database.entity.speak.PrivateFreeSpeakingTempAiTask
+import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChat
+import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatPartnerInfo
+import com.lolaspeak.lolaspeak.database.entity.speak.SpeakRepository
+import com.lolaspeak.lolaspeak.database.entity.speak.toEntity
+import com.lolaspeak.lolaspeak.modules.chatpractice.model.FreeSpeakingChatProgressRequestParams
+import com.lolaspeak.lolaspeak.modules.chatpractice.model.RegularChatProgressRequestParams
+import com.lolaspeak.lolaspeak.modules.readingchats.model.ChatDifficulty
 import com.lolaspeak.lolaspeak.networking.model.achievements.AchievementsProgressData
 import com.lolaspeak.lolaspeak.networking.model.activitytime.ActivityTimeResponseData
 import com.lolaspeak.lolaspeak.networking.model.cancelsubscription.CancelSubscriptionFeedbackData
@@ -157,8 +172,13 @@ import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordsToLearnD
 import com.lolaspeak.lolaspeak.networking.model.youtubevideo.YoutubeVideoData
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.File
+import kotlin.collections.set
 
 
 /**
@@ -168,8 +188,12 @@ class BackendService(
     val db: BackendDatabase,
     val api: NetworkApiService,
 ) {
-    private val USE_DB = false
+    private val USE_DB = true
+    private val USE_GRAMMAR_DB get() = USE_DB && false
+    private val USE_SPEAK_DB get() = USE_DB && false
+    private val USE_OWN_ENGINE get() = false
     private val repoGrammar by lazy { GrammarRepository(db) }
+    private val repoSpeak by lazy { SpeakRepository(db) }
 
     /*****
      * Health & Main Module
@@ -444,22 +468,6 @@ class BackendService(
     }
 
     /*****
-     * Speak Module
-     *****/
-
-    suspend fun getCourses(): CoursesResponse {
-        return api.getCourses()
-    }
-
-    suspend fun getFreeSpeakingByTopics(): FreeSpeakingByTopicsResponse {
-        return api.getFreeSpeakingByTopics()
-    }
-
-    suspend fun getSpeakData(): SpeakResponse {
-        return api.getSpeakData()
-    }
-
-    /*****
      * Courses Module
      *****/
 
@@ -567,44 +575,263 @@ class BackendService(
         return api.getChatDetails(chatId, chatDifficulty)
     }
 
-    suspend fun saveChatPhraseProgress(phraseId: Int, chatDifficulty: String?, audioPart: MultipartBody.Part?,
-        videoPart: MultipartBody.Part?, previewPart: MultipartBody.Part?, intonationPart: MultipartBody.Part?,
-        paramsMap: MutableMap<String, RequestBody>?): ChatPhraseProgressResponse {
-        return api.saveChatPhraseProgress(phraseId, chatDifficulty, audioPart,
-            videoPart, previewPart, intonationPart,
-            paramsMap)
+    suspend fun saveChatPhraseProgress(params: RegularChatProgressRequestParams): ChatPhraseProgressResponse {
+        if (USE_SPEAK_DB) repoSpeak.saveChatPhraseProgress(params)
+
+        val audioPart = if (params.audioPath.isNotEmpty()) {
+            val file = File(params.audioPath)
+            MultipartBody.Part.createFormData(
+                "audio",
+                file.name,
+                file.asRequestBody("audio/*".toMediaType()),
+            )
+        } else {
+            null
+        }
+        val videoPart = if (params.videoPath.isNotEmpty()) {
+            val file = File(params.videoPath)
+            MultipartBody.Part.createFormData(
+                "video",
+                file.name,
+                file.asRequestBody("video/*".toMediaType()),
+            )
+        } else {
+            null
+        }
+        val previewPart = if (params.previewPath.isNotEmpty()) {
+            val file = File(params.previewPath)
+            MultipartBody.Part.createFormData(
+                "preview",
+                file.name,
+                file.asRequestBody("image/*".toMediaType()),
+            )
+        } else {
+            null
+        }
+        val intonationPart = if (params.intonationImagePath.isNotEmpty()) {
+            val file = File(params.intonationImagePath)
+            MultipartBody.Part.createFormData(
+                "intonation",
+                file.name,
+                file.asRequestBody("image/*".toMediaType()),
+            )
+        } else {
+            null
+        }
+
+        val textPlain = "text/plain".toMediaType()
+        val gson = GsonBuilder().serializeNulls().create()
+        val paramsMap = LinkedHashMap<String, RequestBody>()
+
+        paramsMap["recognized_string"] = params.recognizedString.toRequestBody(textPlain)
+        paramsMap["quality"] = params.quality.toString().toRequestBody(textPlain)
+
+        val challengeId = params.challengeId
+        if (challengeId != null) {
+            paramsMap["challenge_id"] = challengeId.toString().toRequestBody(textPlain)
+        }
+
+        val phonemesProbabilities = params.phonemesProbabilities
+        if (!phonemesProbabilities.isNullOrEmpty()) {
+            try {
+                paramsMap["phonemes_probabilities"] = gson.toJson(phonemesProbabilities).toRequestBody(textPlain)
+            } catch (_: Exception) {
+            }
+        }
+
+        val pronunciationResult = params.pronunciationResult
+        if (!pronunciationResult.isNullOrEmpty()) {
+            try {
+                paramsMap["pronunciation_result"] = gson.toJson(pronunciationResult).toRequestBody(textPlain)
+            } catch (_: Exception) {
+            }
+        }
+
+        val grammarResult = params.grammarResult
+        if (grammarResult != null) {
+            paramsMap["guided_speaking_corrected_text"] =
+                grammarResult.correctedSentence.toRequestBody(textPlain)
+            paramsMap["guided_speaking_similarity"] =
+                grammarResult.similarity.toString().toRequestBody(textPlain)
+            try {
+                paramsMap["guided_speaking_inserts"] =
+                    gson.toJson(grammarResult.inserts).toRequestBody(textPlain)
+            } catch (_: Exception) {
+            }
+            try {
+                paramsMap["guided_speaking_deletions"] =
+                    gson.toJson(grammarResult.deletions).toRequestBody(textPlain)
+            } catch (_: Exception) {
+            }
+            try {
+                paramsMap["guided_speaking_replaces"] =
+                    gson.toJson(grammarResult.replaces).toRequestBody(textPlain)
+            } catch (_: Exception) {
+            }
+            try {
+                paramsMap["guided_speaking_equals"] =
+                    gson.toJson(grammarResult.equals).toRequestBody(textPlain)
+            } catch (_: Exception) {
+            }
+            try {
+                paramsMap["guided_speaking_recognized_sentence_list"] =
+                    gson.toJson(grammarResult.recognizedSentenceList).toRequestBody(textPlain)
+            } catch (_: Exception) {
+            }
+            try {
+                paramsMap["guided_speaking_improved_sentence_list"] =
+                    gson.toJson(grammarResult.improvedSentenceList).toRequestBody(textPlain)
+            } catch (_: Exception) {
+            }
+        }
+
+        return api.saveChatPhraseProgress(
+            params.phraseId,
+            params.chatDifficulty,
+            audioPart,
+            videoPart,
+            previewPart,
+            intonationPart,
+            paramsMap,
+        )
     }
 
     /*****
-     * Free Speaking Module
+     * Speak & Free Speaking Module
      *****/
 
+    suspend fun getCourses(): CoursesResponse {
+        if (USE_SPEAK_DB) return repoSpeak.getCourses()
+        return api.getCourses()
+    }
+
+    suspend fun getSpeakData(): SpeakResponse {
+        if (USE_SPEAK_DB) return repoSpeak.getSpeakData()
+        return api.getSpeakData()
+    }
+
+    suspend fun getFreeSpeakingByTopics(): FreeSpeakingByTopicsResponse {
+        if (USE_SPEAK_DB) return repoSpeak.getFreeSpeakingByTopics()
+        return api.getFreeSpeakingByTopics()
+    }
+
     suspend fun getFreeSpeakingProgram(): FreeSpeakingProgramResponse {
+        if (USE_SPEAK_DB) return repoSpeak.getFreeSpeakingProgram()
         return api.getFreeSpeakingProgram()
     }
 
     suspend fun freeSpeakingHint(request: FreeSpeakingHintRequest?, isUser: Int): StringResponse {
+        if (USE_OWN_ENGINE) {
+            //TODO: should implement hint generator
+            // It will generate an user answer for the question via ai task
+            return StringResponse(request?.message ?: "")
+        }
         return api.freeSpeakingHint(request, isUser)
     }
 
     suspend fun freeSpeakingTranslate(request: FreeSpeakingTranslateRequest?): StringResponse {
+        if (USE_OWN_ENGINE) {
+            //TODO: should implement translation engine
+            return StringResponse(request?.originText ?: "")
+        }
         return api.freeSpeakingTranslate(request)
     }
 
     suspend fun getFreeSpeakingCategoryTopics(categoryId: Int): FreeSpeakingCategoryTopicsResponse {
+        if (USE_SPEAK_DB) return repoSpeak.getFreeSpeakingCategoryTopics(categoryId)
         return api.getFreeSpeakingCategoryTopics(categoryId)
     }
 
-    suspend fun saveFreeSpeakingProgress(chatId: Int, audioPart: MultipartBody.Part?, videoPart: MultipartBody.Part?,
-        previewPart: MultipartBody.Part?, paramsMap: MutableMap<String, RequestBody>?): FreeSpeakingProgressResponse {
-        return api.saveFreeSpeakingProgress(chatId, audioPart, videoPart, previewPart, paramsMap)
+    suspend fun saveFreeSpeakingProgress(params: FreeSpeakingChatProgressRequestParams): FreeSpeakingProgressResponse {
+        if (USE_SPEAK_DB) repoSpeak.saveFreeSpeakingProgress(params)
+
+        val audioPart = if (params.audioPath.isNotEmpty()) {
+            val file = File(params.audioPath)
+            MultipartBody.Part.createFormData(
+                "audio",
+                file.name,
+                file.asRequestBody("audio/*".toMediaType()),
+            )
+        } else {
+            null
+        }
+        val videoPart = if (params.videoPath.isNotEmpty()) {
+            val file = File(params.videoPath)
+            MultipartBody.Part.createFormData(
+                "video",
+                file.name,
+                file.asRequestBody("video/*".toMediaType()),
+            )
+        } else {
+            null
+        }
+        val previewPart = if (params.previewPath.isNotEmpty()) {
+            val file = File(params.previewPath)
+            MultipartBody.Part.createFormData(
+                "preview",
+                file.name,
+                file.asRequestBody("image/*".toMediaType()),
+            )
+        } else {
+            null
+        }
+
+        val textPlain = "text/plain".toMediaType()
+        val gson = GsonBuilder().serializeNulls().create()
+        val paramsMap = LinkedHashMap<String, RequestBody>()
+
+        paramsMap["message"] = params.recognizedString.toRequestBody(textPlain)
+        paramsMap["quality"] = params.quality.toString().toRequestBody(textPlain)
+
+        val grammarResult = params.grammarResult
+        if (grammarResult != null) {
+            paramsMap["corrected_text"] = grammarResult.correctedSentence.toRequestBody(textPlain)
+            paramsMap["similarity"] = grammarResult.similarity.toString().toRequestBody(textPlain)
+            val goalCompleted = grammarResult.goalCompleted
+            if (goalCompleted != null) {
+                paramsMap["task_completed"] = goalCompleted.toString().toRequestBody(textPlain)
+            }
+            try {
+                paramsMap["inserts"] = gson.toJson(grammarResult.inserts).toRequestBody(textPlain)
+            } catch (_: Exception) {
+            }
+            try {
+                paramsMap["deletions"] = gson.toJson(grammarResult.deletions).toRequestBody(textPlain)
+            } catch (_: Exception) {
+            }
+            try {
+                paramsMap["replaces"] = gson.toJson(grammarResult.replaces).toRequestBody(textPlain)
+            } catch (_: Exception) {
+            }
+            try {
+                paramsMap["equals"] = gson.toJson(grammarResult.equals).toRequestBody(textPlain)
+            } catch (_: Exception) {
+            }
+            try {
+                paramsMap["recognized_sentence_list"] =
+                    gson.toJson(grammarResult.recognizedSentenceList).toRequestBody(textPlain)
+            } catch (_: Exception) {
+            }
+            try {
+                paramsMap["improved_sentence_list"] =
+                    gson.toJson(grammarResult.improvedSentenceList).toRequestBody(textPlain)
+            } catch (_: Exception) {
+            }
+            try {
+                paramsMap["nativeness"] = gson.toJson(grammarResult.nativeness).toRequestBody(textPlain)
+            } catch (_: Exception) {
+            }
+        }
+        return api.saveFreeSpeakingProgress(params.chatId, audioPart, videoPart, previewPart, paramsMap)
     }
 
     suspend fun deleteFreeSpeakingChat(topicId: Int, isUser: Int): OkResponse {
+        if (USE_SPEAK_DB) return repoSpeak.deleteFreeSpeakingChat(topicId, isUser)
         return api.deleteFreeSpeakingChat(topicId, isUser)
     }
 
     suspend fun getFreeSpeakingChatDetails(topicId: Int, isUser: Int): FreeSpeakingChatDetails {
+        if (USE_SPEAK_DB) return repoSpeak.getFreeSpeakingChatDetails(topicId, isUser)
         return api.getFreeSpeakingChatDetails(topicId, isUser)
     }
 
@@ -669,36 +896,32 @@ class BackendService(
     }
 
     suspend fun postGrammarTopicProgress(request: GrammarTopicResultRequest) {
-        if (USE_DB) return repoGrammar.postGrammarTopicProgress(request)
+        if (USE_GRAMMAR_DB) return repoGrammar.postGrammarTopicProgress(request)
         return api.postGrammarTopicProgress(request)
     }
 
     suspend fun getGrammarTopic(id: Int, programId: Int): WordsPracticeDataResponse {
-        if (USE_DB) return repoGrammar.getGrammarTopicByIdAndProgramId(id, programId)
+        if (USE_GRAMMAR_DB) return repoGrammar.getGrammarTopicByIdAndProgramId(id, programId)
         return api.getGrammarTopic(id, programId)
     }
 
     suspend fun postGrammarHistory(request: GrammarHistoryRequest): OkResponse {
-        if (USE_DB) return repoGrammar.postGrammarHistory(request)
+        if (USE_GRAMMAR_DB) return repoGrammar.postGrammarHistory(request)
         return api.postGrammarHistory(request)
     }
 
     suspend fun getGrammarProgram(): GrammarProgramResponse {
-        if (USE_DB) return repoGrammar.getGrammarProgramAll()
+        if (USE_GRAMMAR_DB) return repoGrammar.getGrammarProgramAll()
         return api.getGrammarProgram()
     }
 
     suspend fun putGrammarSpeakingCompare(taskId: Int, request: GrammarSpeakingCompareRequest): GrammarSpeakingCompareResponse {
-        if (USE_DB) {
-            return repoGrammar.putGrammarSpeakingCompare(taskId, request)
-        }
+        if (USE_GRAMMAR_DB) return repoGrammar.putGrammarSpeakingCompare(taskId, request)
         return api.putGrammarSpeakingCompare(taskId, request)
     }
 
     suspend fun postGrammarSpeakingProgress(taskId: Int, request: GrammarSpeakingProgressRequest): GrammarSpeakingProgressResponse {
-        if (USE_DB) {
-            return repoGrammar.postGrammarSpeakingProgress(taskId, request)
-        }
+        if (USE_GRAMMAR_DB) return repoGrammar.postGrammarSpeakingProgress(taskId, request)
         return api.postGrammarSpeakingProgress(taskId, request)
     }
 
@@ -707,28 +930,27 @@ class BackendService(
     }
 
     suspend fun getGrammarSpeaking(id: Int, programId: Int): GrammarSpeakingResponse {
-        if (USE_DB) {
-            return repoGrammar.getGrammarSpeaking(id, programId)
-        }
+        if (USE_GRAMMAR_DB) return repoGrammar.getGrammarSpeaking(id, programId)
         return api.getGrammarSpeaking(id, programId)
     }
 
     suspend fun getGrammarSpeaking(id: Int): GrammarSpeakingResponse {
+        if (USE_GRAMMAR_DB) return api.getGrammarSpeaking(id)
         return api.getGrammarSpeaking(id)
     }
 
     suspend fun getGrammarTheoryById(id: Int): GrammarTheoryResponse {
-        if (USE_DB) return repoGrammar.getGrammarTheoryById(id)
+        if (USE_GRAMMAR_DB) return repoGrammar.getGrammarTheoryById(id)
         return api.getGrammarTheoryById(id)
     }
 
     suspend fun getGrammarTheoryByIdAndProgramId(id: Int, programId: Int): GrammarTheoryResponse {
-        if (USE_DB) return repoGrammar.getGrammarTheoryByIdAndProgramId(id, programId)
+        if (USE_GRAMMAR_DB) return repoGrammar.getGrammarTheoryByIdAndProgramId(id, programId)
         return api.getGrammarTheoryByIdAndProgramId(id, programId)
     }
 
     suspend fun postGrammarTheoryProgress(id: Int): OkResponse {
-        if (USE_DB) return repoGrammar.postGrammarTheoryProgress(id)
+        if (USE_GRAMMAR_DB) return repoGrammar.postGrammarTheoryProgress(id)
         return api.postGrammarTheoryProgress(id)
     }
 
@@ -1044,7 +1266,8 @@ class BackendService(
         }
         mutex.withLock {
             Log.e(TAG, "actionStart: ~~~~~  STARTED ~~~~~")
-            saveGrammar()
+            //saveGrammar()
+            saveSpeak()
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
         }
     }
@@ -1159,6 +1382,189 @@ class BackendService(
                 }
             }
         }
+    }
+
+    suspend fun saveSpeak() {
+        saveFreeSpeaking()
+        saveChat()
+    }
+
+    suspend fun saveFreeSpeaking() {
+        val repo = repoSpeak
+        val fsProgram = api.getFreeSpeakingProgram()
+        fsProgram.data.forEach { section ->
+            FreeSpeakingProgramSectionInfo(
+                id = section.id,
+                name = section.name,
+                image = section.image,
+                smallImage = section.smallImage
+            ).also { repo.saveFreeSpeakingProgramSectionInfo(it) }
+
+            section.items.forEachIndexed { index, item ->
+                val map = repo.getFreeSpeakingItemMap(item.id) ?: FreeSpeakingItemMap(item.id)
+                repo.saveFreeSpeakingItemMap(map.copy(sectionId = section.id, sectionPos = index))
+                repo.saveFreeSpeakingItem(item.toEntity())
+            }
+        }
+
+        val fsTopic = api.getFreeSpeakingByTopics()
+        fsTopic.categories.forEach { category ->
+            FreeSpeakingCategoryInfo.fromModel(category)
+                .also { repo.saveFreeSpeakingCategoryInfo(it) }
+            category.topics.forEachIndexed { index, item ->
+                val map = repo.getFreeSpeakingItemMap(item.id) ?: FreeSpeakingItemMap(item.id)
+                repo.saveFreeSpeakingItemMap(map.copy(topicId = category.id, topicPos = category.position))
+                val itemInfo = repo.getFreeSpeakingItem(item.id)
+                if (itemInfo == null) {
+                    Log.e(TAG, "**** added item info: item.id=${item.id} from category")
+                    repo.saveFreeSpeakingItem(item.toEntity())
+                }
+            }
+        }
+
+        val allIds = repo.getAllFreeSpeakingItems().map { it.id }
+        (1..260).forEach { item ->
+            val details = api.getFreeSpeakingChatDetails(item, 0)
+            if (allIds.contains(item)) {
+                repo.updateFreeSpeakingItemInfo(item, details.maxUsersPhraseCount ?: -1, details.voiceType ?: "")
+            } else {
+                val map = repo.getFreeSpeakingItemMap(item) ?: FreeSpeakingItemMap(item)
+                repo.saveFreeSpeakingItemMap(map)
+                repo.saveFreeSpeakingItem(FreeSpeakingItemInfo(
+                    id = item,
+                    image = details.image,
+                    smallImage = details.smallImage,
+                    smallestImage = details.smallestImage,
+                    description = details.description,
+                    maxUsersPhraseCount = details.maxUsersPhraseCount,
+                    goalsCount = details.totalTasks,
+                    voiceType = details.voiceType,
+                ))
+            }
+            if (details.messages.size > 1) {
+                Log.e(TAG, "saveSpeak: already progressing chat - ID: $item")
+            }
+            repo.saveFreeSpeakingTempAiTask(PrivateFreeSpeakingTempAiTask(
+                itemId = item,
+                aiMessage = details.messages[0].message,
+                aiTask = details.task,
+                msgPos = 0,
+                isUserPhrase = false
+            ))
+        }
+    }
+
+    suspend fun saveChat() {
+        val repo = repoSpeak
+        val chats = api.getReadingChats()
+
+        val audioFile = File("/data/local/tmp/empty.wav")
+
+        chats.data.forEachIndexed { partnerOrder, partner ->
+            ReadingChatPartnerInfo(
+                id = partner.id,
+                name = partner.name,
+                description = partner.description,
+                cover = partner.cover,
+                position = partnerOrder,
+            ).also { repo.saveChatPartnerInfo(it) }
+
+            partner.chats.forEachIndexed { chatOrder, chat ->
+                ChatDifficulty.entries.forEach { level ->
+                    val data = api.getChatDetails(chat.id, level.name)
+
+                    repo.saveChatDetails(
+                        ReadingChat(
+                            id = data.id,
+                            partnerId = partner.id,
+                            position = chatOrder,
+                            title = data.title,
+                            cover = chat.cover,
+                            preview = chat.preview,
+                            previewFirstFrame = chat.previewFirstFrame,
+                            theme = data.theme,
+                        )
+                    )
+                    if (data.phrases.size > 1) {
+                        Log.e(TAG, "saveChat: already progressing chat. so ignored it: ${data.id}")
+                    } else {
+                        val phrase = data.phrases[0]
+                        var phrasePos = 0
+                        savePhraseForChat(level.name, chat.id, phrasePos++, phrase)
+                        data.next?.let { savePhraseForChat(level.name, chat.id, phrasePos++, data.next) }
+
+                        var nextPhrase = data.next
+                        while (nextPhrase != null) {
+                            val textPlain = "text/plain".toMediaType()
+
+                            val audioPart = MultipartBody.Part.createFormData(
+                                "audio",
+                                "recognized_phrase_${chat.id}.wav",
+                                audioFile.asRequestBody("audio/*".toMediaType()),
+                            )
+
+                            val response = api.saveChatPhraseProgress(
+                                phraseId = nextPhrase.id,
+                                chatDifficulty = level.name,
+                                audioPart = audioPart,
+                                videoPart = null,
+                                previewPart = null,
+                                intonationPart = null,
+                                paramsMap = mutableMapOf(
+                                    "recognized_string" to nextPhrase.content.textSource!!.toRequestBody(textPlain),
+                                    "quality" to 100.0f.toString().toRequestBody(textPlain)
+                                )
+                            )
+                            if (response.completed)
+                                nextPhrase = null
+                            else {
+                                response.nextPhrases?.getOrNull(0)?.let { savePhraseForChat(level.name, chat.id, phrasePos++, it) }
+                                response.nextAnswer?.let { savePhraseForChat(level.name, chat.id, phrasePos++, it) }
+                                nextPhrase = response.nextAnswer
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    suspend fun savePhraseForChat(difficulty: String, chatId: Int, pos: Int, phrase: com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatPhrase) {
+        val repo = repoSpeak
+        repo.saveChatPhrase(
+            ChatPhraseInfo(
+                id = phrase.id,
+                chatDifficulty = difficulty,
+                chatId = chatId,
+                chatPhrasePos = pos,
+                isUserPhrase = phrase.isUserPhrase,
+                contentType = phrase.contentType,
+                pronunciationId = phrase.pronunciation.id,
+                maxMicrophoneDurationMillis = phrase.maxMicrophoneDurationMillis,
+            )
+        )
+        repo.saveChatPhraseContent(
+            ChatPhraseContent(
+                phraseId = phrase.id,
+                chatDifficulty = difficulty,
+                fileSource = phrase.content.fileSource,
+                coverSource = phrase.content.coverSource,
+                textSource = phrase.content.textSource,
+                textLocalized = phrase.content.textLocalized,
+                audioSource = phrase.content.audioSource,
+                listenAndSpeakWords = phrase.content.listenAndSpeakWords,
+                hiddenWords = phrase.content.hiddenWords,
+                transcription = phrase.content.transcription,
+                linkingType = phrase.content.linkingType,
+                soundsToEvaluate = phrase.content.soundsToEvaluate,
+                alignedText = phrase.content.alignedText,
+                // below values all are null, I think it needs for watch video
+                id = phrase.content.id,
+                preview = phrase.content.preview,
+                duration = phrase.content.duration,
+                name = phrase.content.name,
+            )
+        )
     }
 
     companion object {

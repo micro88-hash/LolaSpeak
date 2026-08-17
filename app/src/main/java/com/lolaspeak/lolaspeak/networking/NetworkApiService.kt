@@ -381,18 +381,6 @@ interface NetworkApiService {
     @POST("/api/v1/users_preferences/leaderboard_username")
     suspend fun saveLeaderboardUsername(@Body request: LeaderboardUsernameRequest?): OkResponse
 
-    /*****
-     * Speak Module
-     *****/
-
-    @GET("/api/v1/speaks/experiences")
-    suspend fun getCourses(): CoursesResponse
-
-    @GET("/api/v2/speaks/ai_chats")
-    suspend fun getFreeSpeakingByTopics(): FreeSpeakingByTopicsResponse
-
-    @GET("/api/v3/speaks")
-    suspend fun getSpeakData(): SpeakResponse
 
     /*****
      * Courses Module
@@ -508,8 +496,17 @@ interface NetworkApiService {
         @PartMap paramsMap: MutableMap<String, RequestBody>?): ChatPhraseProgressResponse
 
     /*****
-     * Free Speaking Module
+     * Speak & Free Speaking Module
      *****/
+
+    @GET("/api/v1/speaks/experiences")
+    suspend fun getCourses(): CoursesResponse
+
+    @GET("/api/v3/speaks")
+    suspend fun getSpeakData(): SpeakResponse
+
+    @GET("/api/v2/speaks/ai_chats")
+    suspend fun getFreeSpeakingByTopics(): FreeSpeakingByTopicsResponse
 
     @GET("/api/v1/free_speaking/program")
     suspend fun getFreeSpeakingProgram(): FreeSpeakingProgramResponse

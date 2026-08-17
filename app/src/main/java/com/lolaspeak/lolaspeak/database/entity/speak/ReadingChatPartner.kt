@@ -2,11 +2,10 @@ package com.lolaspeak.lolaspeak.database.entity.speak
 
 
 data class ReadingChatPartner(
-    val id: Int,
-    val name: String,
-    val description: String?,
-    val cover: String?,
-    val chats: List<ReadingChatPreview>,
-    val completedChatsCount: Int,
-    val started: Boolean
-)
+    val partner: ReadingChatPartnerInfo,
+    val chats: List<ReadingChatWithProgress>,
+) {
+    // This is an api error. we should calc ourselves based on English level
+    val completedChatsCount: Int get() = chats.sumOf { it.progress.count { it.completed } }
+    val started: Boolean get() = chats.any { it.progress.isNotEmpty() }
+}

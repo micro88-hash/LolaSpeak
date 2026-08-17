@@ -23,7 +23,7 @@ interface ChatPracticeNetworkingInput {
 
     suspend fun getChatDetails(chatId: Int, difficulty: String): ChatDetails?
 
-    suspend fun getFreeSpeakingChatDetails(topicId: Int, isUser: Boolean): FreeSpeakingChatDetails?
+    suspend fun getFreeSpeakingChatDetails(chatId: Int, isUser: Boolean): FreeSpeakingChatDetails?
 
     suspend fun saveChatPhraseProgress(params: RegularChatProgressRequestParams): ChatPhraseProgressResponse?
 

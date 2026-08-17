@@ -7,6 +7,12 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.lolaspeak.lolaspeak.database.dao.GrammarDataDao
+import com.lolaspeak.lolaspeak.database.dao.SpeakDataDao
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseContent
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseProgress
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarCefrLevel
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarHistory
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarProgram
@@ -21,6 +27,15 @@ import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopic
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItem
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItemData
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicProgress
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingCategoryInfo
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemInfo
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemMap
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemProgress
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingProgramSectionInfo
+import com.lolaspeak.lolaspeak.database.entity.speak.PrivateFreeSpeakingTempAiTask
+import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChat
+import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatPartnerInfo
+import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatProgress
 import java.io.File
 
 @Database(
@@ -31,15 +46,23 @@ import java.io.File
         GrammarSpeakingPhraseProgress::class, GrammarSpeakingPhraseContent::class,
         GrammarTheory::class, GrammarTheoryProgress::class,
         GrammarTopic::class, GrammarTopicExerciseItem::class,
-        GrammarTopicExerciseItemData::class, GrammarTopicProgress::class
-               ],
+        GrammarTopicExerciseItemData::class, GrammarTopicProgress::class,
+        FreeSpeakingProgramSectionInfo::class, FreeSpeakingChatMessage::class,
+        FreeSpeakingItemChatMap::class, FreeSpeakingItemProgress::class,
+        FreeSpeakingCategoryInfo::class, FreeSpeakingItemInfo::class,
+        FreeSpeakingItemMap::class, ReadingChatPartnerInfo::class,
+        ReadingChat::class, ChatPhraseContent::class,
+        ChatPhraseInfo::class, ChatPhraseProgress::class,
+        ReadingChatProgress::class, PrivateFreeSpeakingTempAiTask::class
+    ],
     version = 1,
     exportSchema = false,
 )
-@TypeConverters(EnumConverters::class, DateConverter::class)
+@TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
 abstract class BackendDatabase : RoomDatabase() {
 
     abstract fun grammarDataDao(): GrammarDataDao
+    abstract fun speakDataDao(): SpeakDataDao
 
     companion object {
         private const val DATABASE_NAME = "backend.db"

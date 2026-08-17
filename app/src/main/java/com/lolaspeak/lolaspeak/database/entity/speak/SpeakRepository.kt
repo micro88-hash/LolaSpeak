@@ -1,0 +1,357 @@
+package com.lolaspeak.lolaspeak.database.entity.speak
+
+import com.lolaspeak.lolaspeak.database.BackendDatabase
+import com.lolaspeak.lolaspeak.database.dao.SpeakDataDao
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseContent
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseProgress
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
+import com.lolaspeak.lolaspeak.modules.chatpractice.model.FreeSpeakingChatProgressRequestParams
+import com.lolaspeak.lolaspeak.modules.chatpractice.model.RegularChatProgressRequestParams
+import com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatPhraseProgressResponse
+import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingChatDetails
+import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingProgressResponse
+import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.CoursesResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingByTopicsResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingCategoryTopicsResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingData
+import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingProgramResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.SpeakResponse
+
+
+class SpeakRepository (private val db: BackendDatabase) {
+    private val dao: SpeakDataDao by lazy { db.speakDataDao() }
+
+    suspend fun getCourses(): CoursesResponse {
+        throw RuntimeException("still never implemented getCourses()")
+    }
+
+    suspend fun getSpeakData(): SpeakResponse {
+        throw RuntimeException("still never implemented getSpeakData()")
+    }
+
+    suspend fun getFreeSpeakingByTopics(): FreeSpeakingByTopicsResponse {
+        val categories = dao.getAllCategories()
+        val items = categories.map { category ->
+            // TODO: we have to get these items from history
+            category.items.firstOrNull { it.progress != null && !it.progress.completed }
+                ?: category.items.first()
+        }
+        return FreeSpeakingByTopicsResponse(
+            freeSpeaking = FreeSpeakingData(items.map { it.toTopicModel() }, true),
+            categories = categories.map { it.toModel() }
+        )
+    }
+
+    suspend fun getFreeSpeakingProgram(): FreeSpeakingProgramResponse {
+        return FreeSpeakingProgramResponse(
+            data = dao.getAllSections().map { it.toModel(true) }
+        )
+    }
+
+    suspend fun getFreeSpeakingCategoryTopics(categoryId: Int): FreeSpeakingCategoryTopicsResponse {
+        return FreeSpeakingCategoryTopicsResponse(
+            data = dao.getItemsForCategory(categoryId).map { it.toTopicModel() })
+    }
+
+    suspend fun deleteFreeSpeakingChat(topicId: Int, isUser: Int): OkResponse {
+        // NOTE: this query will delete all related messages also from free_speaking_chat_message table
+        val chatRoomCount = dao.deleteFreeSpeakingChatItem(topicId)
+        return OkResponse(true)
+    }
+
+    suspend fun getFreeSpeakingChatDetails(topicId: Int, isUser: Int): FreeSpeakingChatDetails {
+        if (dao.getFreeSpeakingItemChatMap(topicId) == null) {
+            // NOTE: generate a new chat room id
+            dao.putFreeSpeakingItemChatMap(FreeSpeakingItemChatMap(itemId = topicId))
+        }
+        val map = dao.getFreeSpeakingItemChatMap(topicId) ?: throw RuntimeException("creating chat room failed")
+        val details = dao.getFreeSpeakingChatDetails(map.chatId) ?: throw IllegalArgumentException("creating chat room id is not allowed (itemId=$topicId)")
+        return details.toModel()
+    }
+
+    suspend fun saveFreeSpeakingProgress(params: FreeSpeakingChatProgressRequestParams): FreeSpeakingProgressResponse {
+        val chatId = params.chatId
+        val msg = FreeSpeakingChatMessage(
+            isUserPhrase = true,
+            chatId = chatId,
+            audio = params.audioPath.ifEmpty { null },
+            video = params.videoPath.ifEmpty { null },
+            preview = params.previewPath.ifEmpty { null },
+
+            message = params.recognizedString,
+            quality = params.quality,
+
+            correctedText = params.grammarResult?.correctedSentence,
+            similarity = params.grammarResult?.similarity,
+            aiTask = null,      // this is always null in user msg
+            isAiTaskCompleted = params.grammarResult?.goalCompleted ?: false,
+            inserts = params.grammarResult?.inserts,
+            deletions = params.grammarResult?.deletions,
+            replaces = params.grammarResult?.replaces,
+            equals = params.grammarResult?.equals,
+            recognizedSentenceList = params.grammarResult?.recognizedSentenceList,
+            improvedSentenceList = params.grammarResult?.improvedSentenceList,
+            nativeness = params.grammarResult?.nativeness,
+        )
+        dao.saveFreeSpeakingChat(msg)
+
+        val nextMsg = generateNextMessage(chatId)
+        dao.saveFreeSpeakingChat(nextMsg)
+
+        val chat = dao.getFreeSpeakingChatDetails(chatId) ?: throw IllegalArgumentException("chat room id is invalid: $chatId")
+
+        val userMsgs = chat.messages?.filter { it.isUserPhrase }
+        var sumQuality = 0f
+        val spokenWords: MutableSet<String> = mutableSetOf()
+        var cntNativeness = 0
+        var sumScore = 0f
+        userMsgs?.forEach {
+            sumQuality += (it.quality ?: 0f)
+            it.recognizedSentenceList?.let { spokenWords += it }
+            cntNativeness += if (it.nativeness?.isNative == true) 1 else 0
+            sumScore += it.nativeness?.level.toCefrScore()
+        }
+        val quality: Float? = userMsgs?.let { sumQuality / userMsgs.size.toFloat() }
+        val nativeness: Int? = userMsgs?.let { cntNativeness * 100 / userMsgs.size }
+        val avgLevel: Float? = userMsgs?.let { sumScore / userMsgs.size }
+
+        // update free speaking item progress
+        val progress = FreeSpeakingItemProgress(
+            itemId = chat.room.id,
+            goalsPassed = chat.totalTasksCompleted,
+            quality = quality ?: 0f,
+            wordsSpoken = spokenWords.size,
+            completed = chat.completed,
+            averageLevel = avgLevel?.toCefrLevel(),
+            nativeness = nativeness?.toFloat()
+        )
+        dao.saveFreeSpeakingProgress(progress)
+
+        return if (chat.completed) {
+            FreeSpeakingProgressResponse(
+                completed = chat.completed,
+                totalTasks = chat.totalTasks,
+                totalTasksCompleted = chat.totalTasksCompleted,
+                message = nextMsg.toModel(),
+                task = chat.task,
+                taskTranslation = chat.taskTranslation,
+                aiTaskCompleted = msg.isAiTaskCompleted,
+                quality = quality,
+                wordsSpoken = spokenWords.size,
+                available = null,
+                nativeness = nativeness?.toFloat(),
+                averageLevel = avgLevel?.toCefrLevel(),
+            )
+        } else {
+            FreeSpeakingProgressResponse(
+                completed = chat.completed,
+                totalTasks = chat.totalTasks,
+                totalTasksCompleted = chat.totalTasksCompleted,
+                message = nextMsg.toModel(),
+                task = chat.task,
+                taskTranslation = chat.taskTranslation,
+                aiTaskCompleted = msg.isAiTaskCompleted,
+                quality = null,
+                wordsSpoken = null,
+                available = null,
+                nativeness = null,
+                averageLevel = null,
+            )
+        }
+    }
+
+    suspend fun saveChatPhraseProgress(params: RegularChatProgressRequestParams): ChatPhraseProgressResponse {
+        val phraseId = params.phraseId
+        val difficulty = params.chatDifficulty
+        val progress = ChatPhraseProgress(
+            phraseId = phraseId,
+            recognizedText = params.recognizedString,
+            quality = params.quality,
+            audioSource = params.audioPath,
+            videoSource = params.videoPath,
+            preview = params.previewPath,
+            //createdAt = Date(),
+            pronunciationResult = params.pronunciationResult,
+            phonemesProbabilities = params.phonemesProbabilities,
+            guidedSpeakingCorrectedText = params.grammarResult?.correctedSentence,
+            guidedSpeakingSimilarity = params.grammarResult?.similarity,
+            guidedSpeakingInserts = params.grammarResult?.inserts,
+            guidedSpeakingDeletions = params.grammarResult?.deletions,
+            guidedSpeakingReplaces = params.grammarResult?.replaces,
+            guidedSpeakingEquals = params.grammarResult?.equals,
+            guidedSpeakingRecognizedSentenceList = params.grammarResult?.recognizedSentenceList,
+            guidedSpeakingImprovedSentenceList = params.grammarResult?.improvedSentenceList,
+        )
+        val progressId = dao.saveChatPhraseProgress(progress)
+        dao.updateChatPhraseInfo(phraseId, difficulty, progressId)
+
+        val phaseInfo = dao.getChatPhraseInfo(phraseId, difficulty)!!
+        val phrases = dao.getChatPhrasesOrdered(phaseInfo.chatId, difficulty)
+
+        val noPassedIndex = phrases.indexOfFirst { it.info.isUserPhrase && it.progress == null }
+        return if (noPassedIndex == -1) {
+            val userPhrases = phrases.filter { it.info.isUserPhrase }
+            var sumOfQuality = 0.0f
+            userPhrases.forEach { sumOfQuality += it.progress!!.quality }
+            ChatPhraseProgressResponse(
+                nextPhrases = listOf(),
+                nextAnswer = null,
+                completed = true,
+                chatQuality = sumOfQuality / userPhrases.size,
+            )
+        } else {
+            val nextAnswer = phrases.getOrNull(noPassedIndex)
+            val partnerPhrase = phrases.getOrNull(noPassedIndex - 1)
+            ChatPhraseProgressResponse(
+                nextPhrases = partnerPhrase?.let { listOf(it.toModel()) },
+                nextAnswer = nextAnswer?.toModel(),
+                completed = true,
+                chatQuality = null,
+            )
+        }
+    }
+
+
+    /***
+     * private methods
+     * */
+
+    private fun String?.toCefrScore(): Int {
+        return when(this) {
+            "A1" -> 1
+            "A2" -> 2
+            "B1" -> 3
+            "B2" -> 4
+            "C2" -> 5
+            "C1" -> 6
+            else -> 3
+        }
+    }
+    private fun Float.toCefrLevel(): String {
+        return when {
+            this < 1.5 -> "A1"
+            this < 2.5 -> "A2"
+            this < 3.5 -> "B1"
+            this < 4.5 -> "B2"
+            this < 5.5 -> "C1"
+            else -> "C2"
+        }
+    }
+
+    private suspend fun generateNextMessage(chatId: Int): FreeSpeakingChatMessage {
+        // TODO: check chat task completed or not
+        // TODO: generate a new ai message from ai task and make a response
+        val chat = dao.getFreeSpeakingChatDetails(chatId) ?: throw IllegalArgumentException("chat room id is invalid: $chatId")
+        return if (chat.completed) {
+            val task = if ((chat.messages?.count { it.isUserPhrase } ?: 0) < (chat.maxUsersPhraseCount ?: 1000)) {
+                mutableListOf(
+                    "Say a polite goodbye to someone.",
+                    "Write a polite goodbye message.")
+                    .shuffled()
+                    .first()
+            } else {
+                "Say thank you politely."
+            }
+            val nextMessage = "I had a wonderful time chatting with you. Hope you have a great weekend!"
+            FreeSpeakingChatMessage(
+                isUserPhrase = false,
+                chatId = chatId,
+                message = nextMessage,
+                aiTask = task,
+                isAiTaskCompleted = false
+            )
+        } else {
+            val tmpTask = mutableListOf(
+                "Tell me a place you want to visit.",
+                "Say the name of a place.",
+                "Describe the type of place.",
+                "Explain your reason for going.",
+                "Describe the place's appearance.",
+                "Guess the distance to the place.",
+                "Say the name of a place.",
+                "Describe the type of place.",
+                "Explain an activity you'll do.",
+                "Guess the walking time.",
+                "Ask for directions to a park.",
+                "Ask for a place by name.",
+                "Describe the type of place you need.",
+                "Name a place you want to visit.",
+                "Ask about a famous spot.",
+                "Ask about a place nearby.",
+                "Describe your reason for visiting.",
+                "Talk about a place you like.",
+                "Share a place you plan to visit.",
+                "Mention something unique about this city.",
+                "Describe a favorite activity.",
+                "Share something surprising about this city.",
+                "Talk about exploring cities.",
+                "Compare this city to another.",
+            ).shuffled().first()
+
+            FreeSpeakingChatMessage(
+                isUserPhrase = false,
+                chatId = chatId,
+                message = "Tell me about $tmpTask",
+                aiTask = tmpTask,
+                isAiTaskCompleted = false
+            )
+        }
+    }
+
+    /***
+     * TEMP public methods for save database
+     * */
+    suspend fun saveFreeSpeakingProgramSectionInfo(entity: FreeSpeakingProgramSectionInfo) {
+        dao.saveFreeSpeakingProgramSectionInfo(entity)
+    }
+    suspend fun saveFreeSpeakingCategoryInfo(entity: FreeSpeakingCategoryInfo) {
+        dao.saveFreeSpeakingCategoryInfo(entity)
+    }
+
+    suspend fun getFreeSpeakingItemMap(itemId: Int): FreeSpeakingItemMap? {
+        return dao.getFreeSpeakingItemMap(itemId)
+    }
+
+    suspend fun getFreeSpeakingItem(itemId: Int): FreeSpeakingItemInfo? {
+        return dao.getFreeSpeakingItem(itemId)
+    }
+
+    suspend fun getAllFreeSpeakingItems(): List<FreeSpeakingItemInfo> {
+        return dao.getAllFreeSpeakingItems()
+    }
+
+    suspend fun saveFreeSpeakingItem(entity: FreeSpeakingItemInfo) {
+        dao.saveFreeSpeakingItem(entity)
+    }
+
+    suspend fun saveFreeSpeakingItemMap(entity: FreeSpeakingItemMap) {
+        dao.saveFreeSpeakingItemMap(entity)
+    }
+
+    suspend fun saveFreeSpeakingTempAiTask(entity: PrivateFreeSpeakingTempAiTask) {
+        dao.saveFreeSpeakingTempAiTask(entity)
+    }
+
+    suspend fun updateFreeSpeakingItemInfo(id: Int, maxCount: Int, voiceType: String) {
+        dao.updateFreeSpeakingItemInfo(id, maxCount, voiceType)
+    }
+
+    suspend fun saveChatPartnerInfo(entity: ReadingChatPartnerInfo) {
+        dao.saveChatPartnerInfo(entity)
+    }
+
+    suspend fun saveChatPhrase(entity: ChatPhraseInfo) {
+        dao.saveChatPhrase(entity)
+    }
+
+    suspend fun saveChatPhraseContent(entity: ChatPhraseContent) {
+        dao.saveChatPhraseContent(entity)
+    }
+
+    suspend fun saveChatDetails(entity: ReadingChat) {
+        dao.saveChatDetails(entity)
+    }
+}

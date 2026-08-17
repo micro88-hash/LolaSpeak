@@ -1,7 +1,7 @@
 package com.lolaspeak.lolaspeak.database.entity.practice
 
 import com.lolaspeak.lolaspeak.modules.practice.model.PracticeMode
-import com.lolaspeak.lolaspeak.database.entity.common.AlignedTextItem
+import com.lolaspeak.lolaspeak.networking.model.common.AlignedTextItem
 import java.util.Locale
 import java.util.regex.Pattern
 import kotlin.text.Regex

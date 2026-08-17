@@ -8,11 +8,11 @@ data class ChatPhrase(
     val isUserPhrase: Boolean,
     @SerializedName("content_type")
     val contentType: String,
-    val content: ChatPhraseContent,
-    val progress: ChatPhraseProgress?,
     val pronunciation: Pronunciation,
     @SerializedName("max_microphone_duration_millis")
-    val maxMicrophoneDurationMillis: Int?
+    val maxMicrophoneDurationMillis: Int?,
+    val content: ChatPhraseContent,
+    val progress: ChatPhraseProgress?,
 ) {
     data class Pronunciation(
         val id: Int,

@@ -1,0 +1,285 @@
+package com.lolaspeak.lolaspeak.database.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhrase
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseContent
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseProgress
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatDetails
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
+import com.lolaspeak.lolaspeak.database.entity.chatpractice.ReadingChatDetails
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingCategory
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingCategoryInfo
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemInfo
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemMap
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemProgress
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemWithProgress
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingProgramSection
+import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingProgramSectionInfo
+import com.lolaspeak.lolaspeak.database.entity.speak.PrivateFreeSpeakingTempAiTask
+import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChat
+import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatPartner
+import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatPartnerInfo
+import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatProgress
+import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatWithProgress
+import com.lolaspeak.lolaspeak.modules.readingchats.model.ChatDifficulty
+import java.security.InvalidParameterException
+
+@Dao
+interface SpeakDataDao {
+
+    /**
+     * main methods
+     * */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveFreeSpeakingChat(entity: FreeSpeakingChatMessage)
+
+    @Query("SELECT * FROM free_speaking_program_section_info")
+    suspend fun getAllSectionInfo(): List<FreeSpeakingProgramSectionInfo>
+
+    @Query("SELECT * FROM free_speaking_program_section_info WHERE id = :sectionId")
+    suspend fun getSectionInfo(sectionId: Int): FreeSpeakingProgramSectionInfo?
+
+    @Query("""
+        SELECT i.*
+        FROM free_speaking_item_info AS i
+        INNER JOIN free_speaking_item_map AS m
+            ON i.id = m.itemId
+        WHERE m.sectionId = :sectionId
+        ORDER BY m.sectionPos ASC
+    """)
+    suspend fun getSectionItems(sectionId: Int): List<FreeSpeakingItemInfo>
+
+    @Transaction
+    @Query("""
+        SELECT i.*
+        FROM free_speaking_item_info AS i
+        INNER JOIN free_speaking_item_map AS m
+            ON i.id = m.itemId
+        WHERE m.sectionId = :sectionId
+        ORDER BY m.sectionPos ASC
+    """)
+    suspend fun getSectionOrderedItems(sectionId: Int): List<FreeSpeakingItemWithProgress>
+
+    @Transaction
+    suspend fun getAllSections(): List<FreeSpeakingProgramSection> {
+        return getAllSectionInfo().map { getSection(it.id) }
+    }
+
+    @Transaction
+    suspend fun getSection(sectionId: Int): FreeSpeakingProgramSection {
+
+        val sectionInfo = getSectionInfo(sectionId)?: throw InvalidParameterException("section id is not available")
+        val items = getSectionOrderedItems(sectionId)
+
+        return FreeSpeakingProgramSection(sectionInfo, items)
+    }
+
+    @Query("SELECT * FROM free_speaking_item_info")
+    suspend fun getAllFreeSpeakingItems(): List<FreeSpeakingItemInfo>
+
+    @Query("SELECT * FROM free_speaking_item_info WHERE id=:itemId")
+    suspend fun getFreeSpeakingItem(itemId: Int): FreeSpeakingItemInfo?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveFreeSpeakingProgress(progress: FreeSpeakingItemProgress)
+
+    @Query("DELETE FROM free_speaking_item_chat_map WHERE itemId=:itemId")
+    suspend fun deleteFreeSpeakingChatItem(itemId: Int): Int
+
+    @Query("SELECT * FROM free_speaking_item_chat_map WHERE itemId=:itemId")
+    suspend fun getFreeSpeakingItemChatMap(itemId: Int): FreeSpeakingItemChatMap?
+
+    @Insert
+    suspend fun putFreeSpeakingItemChatMap(map: FreeSpeakingItemChatMap): Long
+
+    @Transaction
+    @Query("SELECT * FROM free_speaking_item_chat_map WHERE chatId = :chatId")
+    suspend fun getFreeSpeakingChatDetails(chatId: Int): FreeSpeakingChatDetails?
+
+    @Transaction
+    suspend fun getAllCategories(): List<FreeSpeakingCategory> {
+        return getAllCategoryInfo().map { getFreeSpeakingCategory(it.id) }
+    }
+
+    @Transaction
+    suspend fun getFreeSpeakingCategory(categoryId: Int): FreeSpeakingCategory {
+        val category = getCategoryInfo(categoryId) ?: throw IllegalArgumentException("invalid category id: $categoryId")
+        val items = getItemsForCategory(categoryId)
+        return FreeSpeakingCategory(info = category, items = items)
+    }
+
+    @Transaction
+    @Query("""
+        SELECT i.*
+        FROM free_speaking_item_info AS i
+        INNER JOIN free_speaking_item_map AS m
+            ON i.id = m.itemId
+        WHERE m.topicId = :categoryId
+        ORDER BY m.topicPos ASC
+    """)
+    suspend fun getItemsForCategory(categoryId: Int): List<FreeSpeakingItemWithProgress>
+
+
+    @Query("SELECT * FROM free_speaking_category_info ORDER BY position")
+    suspend fun getAllCategoryInfo(): List<FreeSpeakingCategoryInfo>
+
+    @Query("SELECT * FROM free_speaking_category_info WHERE id = :categoryId")
+    suspend fun getCategoryInfo(categoryId: Int): FreeSpeakingCategoryInfo?
+
+    @Insert
+    suspend fun saveChatPhraseProgress(entity: ChatPhraseProgress): Long
+
+    @Query("SELECT * FROM chat_phrase_info WHERE id = :phraseId AND chatDifficulty = :difficulty")
+    suspend fun getChatPhraseInfo(phraseId: Int, difficulty: String): ChatPhraseInfo?
+
+    @Query("UPDATE chat_phrase_info SET progressId = :progressId WHERE id = :phraseId AND chatDifficulty = :difficulty")
+    suspend fun updateChatPhraseInfo(phraseId: Int, difficulty: String, progressId: Long)
+
+    @Query("SELECT * FROM reading_chat_partner_info ORDER BY position")
+    suspend fun getAllChatPartnerInfo(): List<ReadingChatPartnerInfo>
+
+    @Query("SELECT * FROM reading_chat_partner_info WHERE id = :partnerId")
+    suspend fun getChatPartnerInfo(partnerId: Int): ReadingChatPartnerInfo?
+
+    @Transaction
+    suspend fun getAllChatPartner(): List<ReadingChatPartner> {
+        return getAllChatPartnerInfo().map { getChatPartner(it.id) }
+    }
+
+    @Transaction
+    suspend fun getChatPartner(partnerId: Int): ReadingChatPartner {
+        val partnerInfo = getChatPartnerInfo(partnerId) ?: throw InvalidParameterException("partner id is not available: $partnerId")
+        val chats = getReadingChatOrderedPreview(partnerInfo)
+        return ReadingChatPartner(
+            partner = partnerInfo,
+            chats = chats
+        )
+    }
+
+    @Transaction
+    @Query("""
+        SELECT c.*
+        FROM reading_chat AS c
+        WHERE c.partnerId = :partnerId
+        ORDER BY c.position ASC
+    """)
+    suspend fun getReadingChatOrdered(partnerId: Int): List<ReadingChat>
+
+    suspend fun getReadingChatOrderedPreview(partner: ReadingChatPartnerInfo): List<ReadingChatWithProgress> {
+        return getReadingChatOrdered(partner.id).map { chat ->
+            val progressList = ChatDifficulty.entries.mapNotNull { difficulty ->
+                val phrases = getChatPhrasesOrdered(chat.id, difficulty.name)
+                val userPhrases = phrases.filter { it.info.isUserPhrase }
+                val passedPhrase = userPhrases.filter { it.progress != null }
+                val isGuidedSpeaking = difficulty == ChatDifficulty.GUIDED_SPEAKING
+                val englishLevel = if (isGuidedSpeaking) ChatDifficulty.INTERMEDIATE.name else difficulty.name
+                var totalQuality = 0.0f
+                passedPhrase.forEach { totalQuality += it.progress!!.quality }
+                if (passedPhrase.isEmpty()) null
+                else
+                    ReadingChatProgress(
+                        chatId = chat.id,
+                        englishLevel = englishLevel,
+                        isGuidedSpeaking = isGuidedSpeaking,
+                        quality = totalQuality / passedPhrase.size,
+                        completed = userPhrases.all { it.progress != null }
+                    )
+            }
+            ReadingChatWithProgress(
+                chat = chat,
+                progress = progressList
+            )
+        }
+    }
+
+    @Transaction
+    @Query("""
+        SELECT *
+        FROM reading_chat
+        WHERE id = :chatId
+        ORDER BY position ASC
+    """)
+    suspend fun getReadingChat(chatId: Int): ReadingChat?
+
+    @Transaction
+    suspend fun getChatDetails(chatId: Int, difficulty: ChatDifficulty): ReadingChatDetails {
+        val chat = getReadingChat(chatId) ?:  throw InvalidParameterException("chat id is not available: $chatId")
+        val partnerInfo = chat.partnerId?.let { getChatPartnerInfo(chat.partnerId) }
+        val phrases = getChatPhrasesOrdered(chatId, difficulty.name)
+        return ReadingChatDetails(
+            chat = chat,
+            partner = partnerInfo,
+            difficulty = difficulty,
+            phrases = phrases
+        )
+    }
+
+    suspend fun getChatPhrasesOrdered(chatId: Int, chatDifficulty: String): List<ChatPhrase> {
+        return getOrderedChatPhraseInfo(chatId, chatDifficulty).map { info ->
+            ChatPhrase (
+                info = info,
+                content = getChatPhraseContent(info.id, chatDifficulty),
+                progress = info.progressId?.let { getChatPhraseProgress(it) }
+            )
+        }
+    }
+
+    @Transaction
+    @Query("""
+        SELECT *
+        FROM chat_phrase_info
+        WHERE chatId = :chatId AND chatDifficulty = :chatDifficulty
+        ORDER BY chatPhrasePos ASC
+    """)
+    suspend fun getOrderedChatPhraseInfo(chatId: Int, chatDifficulty: String): List<ChatPhraseInfo>
+
+    @Transaction
+    @Query("SELECT * FROM chat_phrase_content WHERE phraseId = :phraseId AND chatDifficulty = :chatDifficulty")
+    suspend fun getChatPhraseContent(phraseId: Int, chatDifficulty: String): ChatPhraseContent
+
+    @Transaction
+    @Query("SELECT * FROM chat_phrase_progress WHERE id = :id")
+    suspend fun getChatPhraseProgress(id: Long): ChatPhraseProgress
+
+    /**
+     * onetime method
+     * */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveFreeSpeakingProgramSectionInfo(entity: FreeSpeakingProgramSectionInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveFreeSpeakingCategoryInfo(entity: FreeSpeakingCategoryInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveFreeSpeakingItem(entity: FreeSpeakingItemInfo)
+
+    @Query("SELECT * FROM free_speaking_item_map WHERE itemId=:itemId")
+    suspend fun getFreeSpeakingItemMap(itemId: Int): FreeSpeakingItemMap?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveFreeSpeakingItemMap(entity: FreeSpeakingItemMap)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveFreeSpeakingTempAiTask(entity: PrivateFreeSpeakingTempAiTask)
+
+    @Query("UPDATE free_speaking_item_info SET voiceType = :voiceType, maxUsersPhraseCount = :maxCount WHERE id = :id")
+    suspend fun updateFreeSpeakingItemInfo(id: Int, maxCount: Int, voiceType: String)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveChatPartnerInfo(entity: ReadingChatPartnerInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveChatPhrase(entity: ChatPhraseInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveChatPhraseContent(entity: ChatPhraseContent)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveChatDetails(entity: ReadingChat)
+}
