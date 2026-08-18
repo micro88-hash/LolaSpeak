@@ -564,19 +564,22 @@ class BackendService(
      *****/
 
     suspend fun getReadingChats(): ReadingChatsResponse {
+        if (USE_SPEAK_DB) return repoSpeak.getReadingChats()
         return api.getReadingChats()
     }
 
     suspend fun deleteChat(chatId: Int, chatDifficulty: String): OkResponse {
+        if (USE_SPEAK_DB) return repoSpeak.deleteChat(chatId, chatDifficulty)
         return api.deleteChat(chatId, chatDifficulty)
     }
 
-    suspend fun getChatDetails(chatId: Int, chatDifficulty: String?): ChatDetails {
+    suspend fun getChatDetails(chatId: Int, chatDifficulty: String): ChatDetails {
+        if (USE_SPEAK_DB) return repoSpeak.getChatDetails(chatId, chatDifficulty)
         return api.getChatDetails(chatId, chatDifficulty)
     }
 
     suspend fun saveChatPhraseProgress(params: RegularChatProgressRequestParams): ChatPhraseProgressResponse {
-        if (USE_SPEAK_DB) repoSpeak.saveChatPhraseProgress(params)
+        if (USE_SPEAK_DB) return repoSpeak.saveChatPhraseProgress(params)
 
         val audioPart = if (params.audioPath.isNotEmpty()) {
             val file = File(params.audioPath)
@@ -701,12 +704,12 @@ class BackendService(
      *****/
 
     suspend fun getCourses(): CoursesResponse {
-        if (USE_SPEAK_DB) return repoSpeak.getCourses()
+//        if (USE_SPEAK_DB) return repoSpeak.getCourses()
         return api.getCourses()
     }
 
     suspend fun getSpeakData(): SpeakResponse {
-        if (USE_SPEAK_DB) return repoSpeak.getSpeakData()
+//        if (USE_SPEAK_DB) return repoSpeak.getSpeakData()
         return api.getSpeakData()
     }
 
@@ -743,7 +746,7 @@ class BackendService(
     }
 
     suspend fun saveFreeSpeakingProgress(params: FreeSpeakingChatProgressRequestParams): FreeSpeakingProgressResponse {
-        if (USE_SPEAK_DB) repoSpeak.saveFreeSpeakingProgress(params)
+        if (USE_SPEAK_DB) return repoSpeak.saveFreeSpeakingProgress(params)
 
         val audioPart = if (params.audioPath.isNotEmpty()) {
             val file = File(params.audioPath)

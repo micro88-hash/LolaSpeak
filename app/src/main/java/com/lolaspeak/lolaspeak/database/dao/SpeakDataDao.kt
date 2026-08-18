@@ -207,6 +207,16 @@ interface SpeakDataDao {
     """)
     suspend fun getReadingChat(chatId: Int): ReadingChat?
 
+
+    suspend fun deleteChat(chatId: Int, chatDifficulty: String) {
+        val progressIds = getOrderedChatPhraseInfo(chatId, chatDifficulty).mapNotNull { it.progressId }
+        // this should clear progressId also in info
+        deleteProgress(progressIds)
+    }
+
+    @Query("DELETE FROM chat_phrase_progress WHERE id IN (:progressIds)")
+    suspend fun deleteProgress(progressIds: List<Long>): Int
+
     @Transaction
     suspend fun getChatDetails(chatId: Int, difficulty: ChatDifficulty): ReadingChatDetails {
         val chat = getReadingChat(chatId) ?:  throw InvalidParameterException("chat id is not available: $chatId")

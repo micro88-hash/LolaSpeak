@@ -17,7 +17,9 @@ these first 2 api should called once completed Onboarding. And confirm it by 3rd
     Grammar logic completed
 
 - after complete all Reading Chat lessons
-	23910 xp - I think every post has 10 points
+	23910 xp - I think every post has 10 points,
+	20408 words spoken - 
+	1259 min speaking
 
 -- DB backup and copy to another files
 - backup table name from second db
@@ -37,6 +39,13 @@ FROM gm.grammar_cefr_level;
 
 - Detach second db (sql)
 DETACH DATABASE gm;
+
+
+-- Adb to push db files
+adb push backend.db /sdcard/Android/data/com.lolaspeak.lolaspeak/files/database/
+adb shell ls /sdcard/Android/data/com.lolaspeak.lolaspeak/files/database -la
+adb shell chown u0_a0:ext_data_rw /sdcard/Android/data/com.lolaspeak.lolaspeak/files/database/backend.db
+adb shell chmod 777 /sdcard/Android/data/com.lolaspeak.lolaspeak/files/database/backend.db
 
 
 -- Typical available logic

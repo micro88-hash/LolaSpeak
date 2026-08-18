@@ -9,6 +9,8 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMess
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.FreeSpeakingChatProgressRequestParams
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.RegularChatProgressRequestParams
+import com.lolaspeak.lolaspeak.modules.readingchats.model.ChatDifficulty
+import com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatDetails
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatPhraseProgressResponse
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingChatDetails
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingProgressResponse
@@ -18,6 +20,7 @@ import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingByTopicsRespon
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingCategoryTopicsResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingData
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingProgramResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.ReadingChatsResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.SpeakResponse
 
 
@@ -68,7 +71,12 @@ class SpeakRepository (private val db: BackendDatabase) {
             dao.putFreeSpeakingItemChatMap(FreeSpeakingItemChatMap(itemId = topicId))
         }
         val map = dao.getFreeSpeakingItemChatMap(topicId) ?: throw RuntimeException("creating chat room failed")
-        val details = dao.getFreeSpeakingChatDetails(map.chatId) ?: throw IllegalArgumentException("creating chat room id is not allowed (itemId=$topicId)")
+        var details = dao.getFreeSpeakingChatDetails(map.chatId) ?: throw IllegalArgumentException("creating chat room id is not allowed (itemId=$topicId)")
+        if (details.messages.isNullOrEmpty()) {
+            val nextMsg = generateNextMessage(map.chatId)
+            dao.saveFreeSpeakingChat(nextMsg)
+            details = dao.getFreeSpeakingChatDetails(map.chatId) ?: throw IllegalArgumentException("creating chat room id is not allowed (itemId=$topicId)")
+        }
         return details.toModel()
     }
 
@@ -161,6 +169,19 @@ class SpeakRepository (private val db: BackendDatabase) {
                 averageLevel = null,
             )
         }
+    }
+
+    suspend fun getReadingChats(): ReadingChatsResponse {
+        return ReadingChatsResponse(dao.getAllChatPartner().map { it.toModel() })
+    }
+
+    suspend fun deleteChat(chatId: Int, chatDifficulty: String): OkResponse {
+        dao.deleteChat(chatId, chatDifficulty)
+        return OkResponse(true)
+    }
+
+    suspend fun getChatDetails(chatId: Int, chatDifficulty: String): ChatDetails {
+        return dao.getChatDetails(chatId, ChatDifficulty.parse(chatDifficulty)).toModel()
     }
 
     suspend fun saveChatPhraseProgress(params: RegularChatProgressRequestParams): ChatPhraseProgressResponse {

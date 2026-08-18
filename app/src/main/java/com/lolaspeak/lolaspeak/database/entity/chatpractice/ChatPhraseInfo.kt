@@ -1,12 +1,22 @@
 package com.lolaspeak.lolaspeak.database.entity.chatpractice
 
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
 @Entity("chat_phrase_info",
     primaryKeys = ["id", "chatDifficulty"],
+    foreignKeys = [
+        ForeignKey(
+            entity = ChatPhraseProgress::class,
+            parentColumns = ["id"],
+            childColumns = ["progressId"],
+            onDelete = ForeignKey.SET_NULL
+        )
+    ],
     indices = [
+        Index("progressId"),
         Index("chatId")
     ]
 )
