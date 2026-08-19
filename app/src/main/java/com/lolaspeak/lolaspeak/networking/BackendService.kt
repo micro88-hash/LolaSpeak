@@ -1010,7 +1010,7 @@ class BackendService(
     }
 
     suspend fun getJourneysV4(sectionId: Int): JourneyResponseV4 {
-        return api.getJourneysV4()
+        return api.getJourneysV4(sectionId)
     }
 
     /*****
