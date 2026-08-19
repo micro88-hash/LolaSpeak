@@ -468,16 +468,12 @@ class BackendService(
     }
 
     /*****
-     * Courses Module
+     * Courses & Episodes Module
      *****/
 
     suspend fun getCourse(id: Int): CourseData {
         return api.getCourse(id)
     }
-
-    /*****
-     * Episodes Module
-     *****/
 
     suspend fun getEpisode(id: Int): EpisodeData {
         return api.getEpisode(id)
@@ -487,10 +483,6 @@ class BackendService(
         return api.getEpisodeFromJourney(id, unitId)
     }
 
-    /*****
-     * Episode Info Module
-     *****/
-
     suspend fun getEpisodeInfo(episodeId: Int): EpisodeInfoData {
         return api.getEpisodeInfo(episodeId)
     }
@@ -498,10 +490,6 @@ class BackendService(
     suspend fun getFullEpisodeInfo(episodeId: Int): FullEpisodeInfoData {
         return api.getFullEpisodeInfo(episodeId)
     }
-
-    /*****
-     * Episode Tips Module
-     *****/
 
     suspend fun getEpisodeTips(episodeId: Int): TipsData {
         return api.getEpisodeTips(episodeId)

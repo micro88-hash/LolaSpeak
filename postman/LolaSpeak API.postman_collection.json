@@ -10356,7 +10356,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/grammar/theory/7?program_id=139",
+              "raw": "{{baseUrl}}/api/v1/grammar/theory/3?program_id=69",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -10365,12 +10365,12 @@
                 "v1",
                 "grammar",
                 "theory",
-                "7"
+                "3"
               ],
               "query": [
                 {
                   "key": "program_id",
-                  "value": "139"
+                  "value": "69"
                 }
               ]
             }
@@ -10546,7 +10546,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/grammar/theory/7",
+              "raw": "{{baseUrl}}/api/v1/grammar/theory/3",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -10555,7 +10555,7 @@
                 "v1",
                 "grammar",
                 "theory",
-                "7"
+                "3"
               ]
             }
           },
@@ -11465,7 +11465,7 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/grammar/speaking/27?program_id=139",
+              "raw": "{{baseUrl}}/api/v1/grammar/speaking/108?program_id=15",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -11474,12 +11474,12 @@
                 "v1",
                 "grammar",
                 "speaking",
-                "27"
+                "108"
               ],
               "query": [
                 {
                   "key": "program_id",
-                  "value": "139"
+                  "value": "15"
                 }
               ]
             }
@@ -11772,6 +11772,150 @@
               ],
               "cookie": [],
               "body": "{\n    \"id\": 27,\n    \"title\": \"Advanced Passives: It is said/believed…\",\n    \"topic\": \"Advanced Passives: It is said/believed…\",\n    \"cefr_level\": 5,\n    \"theory_id\": 7,\n    \"is_user_phrase_map\": [\n        true,\n        true,\n        true,\n        true,\n        true\n    ],\n    \"total_phrases_count\": 5,\n    \"started\": true,\n    \"phrases\": [\n        {\n            \"id\": 141,\n            \"content_type\": \"TEXT\",\n            \"is_users_phrase\": true,\n            \"content\": {\n                \"text_source\": \"Use advanced passive structures.\",\n                \"text_localized\": \"Use advanced passive structures.\",\n                \"english_sentence\": \"It is said that she is very talented.\",\n                \"text_to_show\": \"People say that she is very talented\"\n            },\n            \"progress\": {\n                \"id\": 662695,\n                \"phrase_id\": 141,\n                \"recognized_text\": \"It is said that she is very talented.\",\n                \"quality\": 100,\n                \"created_at\": \"2026-07-27T17:04:26.992Z\",\n                \"grammar_speaking_progress_id\": 126654\n            }\n        },\n        {\n            \"id\": 142,\n            \"content_type\": \"TEXT\",\n            \"is_users_phrase\": true,\n            \"content\": {\n                \"text_source\": \"Transform into advanced passive.\",\n                \"text_localized\": \"Transform into advanced passive.\",\n                \"english_sentence\": \"It is believed that the universe is expanding.\",\n                \"text_to_show\": \"Scientists believe that the universe is expanding\"\n            },\n            \"progress\": {\n                \"id\": 662696,\n                \"phrase_id\": 142,\n                \"recognized_text\": \"It is believed that the universe is expanding.\",\n                \"quality\": 100,\n                \"created_at\": \"2026-07-27T17:05:47.756Z\",\n                \"grammar_speaking_progress_id\": 126654\n            }\n        },\n        {\n            \"id\": 143,\n            \"content_type\": \"TEXT\",\n            \"is_users_phrase\": true,\n            \"content\": {\n                \"text_source\": \"Rewrite using advanced passive.\",\n                \"text_localized\": \"Rewrite using advanced passive.\",\n                \"english_sentence\": \"It is claimed that he discovered the solution.\",\n                \"text_to_show\": \"They claim he discovered the solution\"\n            },\n            \"progress\": {\n                \"id\": 662697,\n                \"phrase_id\": 143,\n                \"recognized_text\": \"It is claimed that he discovered the solution.\",\n                \"quality\": 0,\n                \"created_at\": \"2026-07-27T17:06:40.308Z\",\n                \"grammar_speaking_progress_id\": 126654\n            }\n        },\n        {\n            \"id\": 144,\n            \"content_type\": \"TEXT\",\n            \"is_users_phrase\": true,\n            \"content\": {\n                \"text_source\": \"Use advanced passive construction.\",\n                \"text_localized\": \"Use advanced passive construction.\",\n                \"english_sentence\": \"It is thought that the plan will succeed.\",\n                \"text_to_show\": \"Many think the plan will succeed\"\n            },\n            \"progress\": {\n                \"id\": 662698,\n                \"phrase_id\": 144,\n                \"recognized_text\": \"It is thought that the plan will succeed.\",\n                \"quality\": 100,\n                \"created_at\": \"2026-07-27T17:07:47.033Z\",\n                \"grammar_speaking_progress_id\": 126654\n            }\n        },\n        {\n            \"id\": 145,\n            \"content_type\": \"TEXT\",\n            \"is_users_phrase\": true,\n            \"content\": {\n                \"text_source\": \"Change to advanced passive form.\",\n                \"text_localized\": \"Change to advanced passive form.\",\n                \"english_sentence\": \"It is known that she speaks five languages fluently.\",\n                \"text_to_show\": \"Everyone knows she speaks five languages fluently\"\n            },\n            \"progress\": {\n                \"id\": 662699,\n                \"phrase_id\": 145,\n                \"recognized_text\": \"It is thought that she speaks five languages fluently.\",\n                \"quality\": 100,\n                \"created_at\": \"2026-07-27T17:11:57.789Z\",\n                \"grammar_speaking_progress_id\": 126654\n            }\n        }\n    ],\n    \"next\": null,\n    \"next_practice\": {\n        \"id\": 86,\n        \"type\": \"THEORY\",\n        \"state\": \"CURRENT\",\n        \"started\": false,\n        \"program_id\": 141,\n        \"locked\": true,\n        \"cefr_level\": {\n            \"id\": 5,\n            \"name\": \"C1\"\n        }\n    }\n}"
+            },
+            {
+              "name": "A1_end_speak",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/grammar/speaking/108?program_id=15",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "grammar",
+                    "speaking",
+                    "108"
+                  ],
+                  "query": [
+                    {
+                      "key": "program_id",
+                      "value": "15"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Server",
+                  "value": "nginx/1.18.0 (Ubuntu)"
+                },
+                {
+                  "key": "Date",
+                  "value": "Fri, 07 Aug 2026 07:21:45 GMT"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json",
+                  "description": "",
+                  "type": "text"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "645"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Access-Control-Allow-Credentials",
+                  "value": "true"
+                },
+                {
+                  "key": "X-RateLimit-Limit",
+                  "value": "100"
+                },
+                {
+                  "key": "X-RateLimit-Remaining",
+                  "value": "499"
+                },
+                {
+                  "key": "X-RateLimit-Reset",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-Limit-authenticated",
+                  "value": "1000"
+                },
+                {
+                  "key": "X-RateLimit-Remaining-authenticated",
+                  "value": "999"
+                },
+                {
+                  "key": "X-RateLimit-Reset-authenticated",
+                  "value": "60"
+                },
+                {
+                  "key": "X-RateLimit-TTL",
+                  "value": "60"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"285-jEpsdNBt4iVsGLRGjJFj0fSJHtY\""
+                }
+              ],
+              "cookie": [],
+              "body": "{\n    \"id\": 108,\n    \"title\": \"Imperatives & Instructions: Giving directions\",\n    \"topic\": \"Imperatives & Instructions: Giving directions\",\n    \"cefr_level\": 1,\n    \"theory_id\": 112,\n    \"is_user_phrase_map\": [\n        true,\n        true,\n        true,\n        true,\n        true\n    ],\n    \"total_phrases_count\": 5,\n    \"started\": false,\n    \"phrases\": [],\n    \"next\": {\n        \"id\": 591,\n        \"content_type\": \"TEXT\",\n        \"is_users_phrase\": true,\n        \"content\": {\n            \"text_source\": \"Use imperative form.\",\n            \"text_localized\": \"Use imperative form.\",\n            \"english_sentence\": \"Turn to the left.\",\n            \"text_to_show\": \"[Turn/Dance] to the left.\"\n        },\n        \"progress\": null\n    },\n    \"next_practice\": {\n        \"id\": 18,\n        \"type\": \"THEORY\",\n        \"state\": \"CURRENT\",\n        \"started\": false,\n        \"program_id\": 89,\n        \"locked\": false,\n        \"cefr_level\": {\n            \"id\": 2,\n            \"name\": \"A2\"\n        }\n    }\n}"
             }
           ]
         },
@@ -26398,7 +26542,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"prepare_batch\": false,\n  \"words\": [\n    {\n      \"skipped\": false,\n      \"word\": 6356\n    },\n    {\n      \"skipped\": false,\n      \"word\": 12355\n    },\n    {\n      \"skipped\": false,\n      \"word\": 12553\n    },\n    {\n      \"skipped\": false,\n      \"word\": 10746\n    }\n  ]\n}",
+              "raw": "{\n  \"prepare_batch\": false,\n  \"words\": [\n    {\n      \"skipped\": true,\n      \"word\": 6433\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
