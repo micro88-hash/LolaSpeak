@@ -7,6 +7,8 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseProgress
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
+import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
+import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationProgress
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.FreeSpeakingChatProgressRequestParams
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.RegularChatProgressRequestParams
 import com.lolaspeak.lolaspeak.modules.readingchats.model.ChatDifficulty
@@ -15,13 +17,16 @@ import com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatPhraseProgressR
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingChatDetails
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingProgressResponse
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
+import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationProgressRequestData
 import com.lolaspeak.lolaspeak.networking.model.speak.CoursesResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingByTopicsResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingCategoryTopicsResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingData
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingProgramResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.PhrasePacksResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.ReadingChatsResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.SpeakResponse
+import retrofit2.http.Body
 
 
 class SpeakRepository (private val db: BackendDatabase) {
@@ -374,5 +379,49 @@ class SpeakRepository (private val db: BackendDatabase) {
 
     suspend fun saveChatDetails(entity: ReadingChat) {
         dao.saveChatDetails(entity)
+    }
+
+    //SHS made for pronouncation
+    suspend fun saveCategory(entity: SpeakPhrasesPacksCategory) {
+        dao.saveCategory(entity)
+    }
+
+    suspend fun savePackInfo(entity: PhrasePackInfo) {
+        dao.savePackInfo(entity)
+    }
+    suspend fun savePronunciationPhrase(entity: PronunciationPhraseInfo) {
+        dao.savePronunciationPhrase(entity)
+    }
+
+    suspend fun savePronunciationProgress(entity: PronunciationProgress) {
+        dao.savePronunciationProgress(entity)
+    }
+
+    suspend fun saveCategoryMap(entity: PhrasePackCategoryMap) {
+        dao.saveCategoryMap(entity)
+    }
+
+    suspend fun getPhrasePacks(): PhrasePacksResponse {
+        val phrasePacksInfo = dao.getAllPhrasePacks()
+        val phrasePacks = phrasePacksInfo.map { pack ->
+            val pronunciationPhraseInfo = dao.getPronunciationPhrases(pack.id)
+            val speakPhraseCategory = dao.getSpeakPhraseCategoriesByPackId(pack.id)
+            PhrasePack(
+                info = pack,
+                categories = speakPhraseCategory,
+                data = pronunciationPhraseInfo
+            ).toModel(true)
+        }
+        val speakPhrasesPacksCategory = dao.getSpeakPhraseCategories()
+
+        return PhrasePacksResponse(
+            phrasePacks = phrasePacks,
+            phrasesPacksCategories = speakPhrasesPacksCategory.map { it.toModel() }
+        )
+    }
+
+
+    suspend fun savePhraseProgress(data: PronunciationProgress) {
+        dao.savePronunciationProgress(data)
     }
 }

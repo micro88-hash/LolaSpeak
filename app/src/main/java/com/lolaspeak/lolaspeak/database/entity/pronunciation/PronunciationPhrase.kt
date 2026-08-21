@@ -1,13 +1,14 @@
 package com.lolaspeak.lolaspeak.database.entity.pronunciation
 
+import androidx.room.Embedded
+import androidx.room.Relation
 
 data class PronunciationPhrase(
-    val id: Int,
-    val text: String,
-    val coverImage: String?,
-    val coverVideo: String?,
-    val transcription: String,
-    val audio: String?,
-    val translation: String,
+    @Embedded
+    val info: PronunciationPhraseInfo,
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "phraseId"
+    )
     val progress: PronunciationProgress?
 )
