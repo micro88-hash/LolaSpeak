@@ -112,11 +112,11 @@ class PhrasePackListInteractor(
     }
 
     override fun requestPhrasePack(pack: PhrasePackListItem) {
-//        if (pack.available) {
+        if (pack.available) {
             presenter.presentPhrasePack(pack.id)
-//        } else {
-//            showPaywall()
-//        }
+        } else {
+            showPaywall()
+        }
     }
 
     private fun showPaywall() {

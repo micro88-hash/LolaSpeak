@@ -13,19 +13,13 @@ import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarRepository
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopic
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItem
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItemData
-import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
-import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationProgress
-import com.lolaspeak.lolaspeak.database.entity.pronunciation.toPronunciationProgressEntity
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingCategoryInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemMap
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingProgramSectionInfo
-import com.lolaspeak.lolaspeak.database.entity.speak.PhrasePackCategoryMap
-import com.lolaspeak.lolaspeak.database.entity.speak.PhrasePackInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.PrivateFreeSpeakingTempAiTask
 import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChat
 import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatPartnerInfo
-import com.lolaspeak.lolaspeak.database.entity.speak.SpeakPhrasesPacksCategory
 import com.lolaspeak.lolaspeak.database.entity.speak.SpeakRepository
 import com.lolaspeak.lolaspeak.database.entity.speak.toEntity
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.FreeSpeakingChatProgressRequestParams
@@ -38,7 +32,6 @@ import com.lolaspeak.lolaspeak.networking.model.cancelsubscription.SubscriptionC
 import com.lolaspeak.lolaspeak.networking.model.challenges.ChallengeDetailsResponse
 import com.lolaspeak.lolaspeak.networking.model.challenges.ChallengeListResponse
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatDetails
-import com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatPhrase
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatPhraseProgressResponse
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingChatDetails
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingHintRequest
@@ -543,7 +536,6 @@ class BackendService(
     }
 
     suspend fun savePhraseProgress(data: PronunciationProgressRequestData) {
-        if (USE_SPEAK_DB) return repoSpeak.savePhraseProgress(data.toPronunciationProgressEntity())
         return api.savePhraseProgress(data)
     }
 
@@ -552,8 +544,6 @@ class BackendService(
     }
 
     suspend fun getPhrasePacks(): PhrasePacksResponse {
-//        return repoSpeak.getPhrasePacks()
-        if (USE_SPEAK_DB) return repoSpeak.getPhrasePacks()
         return api.getPhrasePacks()
     }
 
@@ -1268,8 +1258,7 @@ class BackendService(
         mutex.withLock {
             Log.e(TAG, "actionStart: ~~~~~  STARTED ~~~~~")
             //saveGrammar()
-            //saveSpeak()
-            savePronunciation()
+            saveSpeak()
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
         }
     }
@@ -1531,76 +1520,7 @@ class BackendService(
         }
     }
 
-    suspend fun savePronunciation() {
-        val repo = repoSpeak
-
-        val packs = api.getPhrasePacks()
-        packs.phrasesPacksCategories.forEachIndexed { index, category ->
-            repo.saveCategory(
-                SpeakPhrasesPacksCategory(
-                    id = category.id,
-                    title = category.title,
-                    cover = category.cover,
-                    position = index,
-                )
-            )
-        }
-
-        packs.phrasePacks.forEach { pack ->
-            val itemResp = api.getPhrasesByPack(pack.id, PhrasesPackSource.SPEAK)
-
-            repo.savePackInfo(
-                PhrasePackInfo(
-                    id = pack.id,
-                    title = pack.title,
-                    description = pack.description,
-                    cover = pack.cover,
-                    level = pack.level
-                )
-            )
-
-            pack.categories.forEach {
-                repo.saveCategoryMap(
-                    PhrasePackCategoryMap(
-                        packId = pack.id,
-                        categoryId = it
-                    )
-                )
-            }
-
-            itemResp.data.forEach { phrase ->
-                repo.savePronunciationPhrase(
-                    PronunciationPhraseInfo(
-                        id = phrase.id,
-                        packId = pack.id,
-                        position = phrase.position,
-                        text = phrase.text,
-                        coverImage = phrase.coverImage,
-                        coverVideo = phrase.coverVideo,
-                        transcription = phrase.transcription,
-                        audio = phrase.audio,
-                        translation = phrase.translation
-                        )
-                )
-
-//                phrase.progress?.let { progress ->
-//                    repo.savePronunciationProgress(
-//                        PronunciationProgress(
-//                            id = 0,
-//                            phraseId = phrase.id,
-//                            pronunciationQuality = progress.pronunciationQuality ?: 0f,
-//                            audioFile = progress.audioFile,
-//                            results = progress.results,
-//                            phonemesProbabilities = progress.phonemesProbabilities,
-//                            englishLevel = progress.englishLevel ?: "i"
-//                        )
-//                    )
-//                }
-            }
-        }
-    }
-
-    suspend fun savePhraseForChat(difficulty: String, chatId: Int, pos: Int, phrase: ChatPhrase) {
+    suspend fun savePhraseForChat(difficulty: String, chatId: Int, pos: Int, phrase: com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatPhrase) {
         val repo = repoSpeak
         repo.saveChatPhrase(
             ChatPhraseInfo(

@@ -27,20 +27,15 @@ import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopic
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItem
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItemData
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicProgress
-import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
-import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationProgress
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingCategoryInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemMap
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemProgress
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingProgramSectionInfo
-import com.lolaspeak.lolaspeak.database.entity.speak.PhrasePackCategoryMap
-import com.lolaspeak.lolaspeak.database.entity.speak.PhrasePackInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.PrivateFreeSpeakingTempAiTask
 import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChat
 import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatPartnerInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatProgress
-import com.lolaspeak.lolaspeak.database.entity.speak.SpeakPhrasesPacksCategory
 import java.io.File
 
 @Database(
@@ -58,10 +53,7 @@ import java.io.File
         FreeSpeakingItemMap::class, ReadingChatPartnerInfo::class,
         ReadingChat::class, ChatPhraseContent::class,
         ChatPhraseInfo::class, ChatPhraseProgress::class,
-        ReadingChatProgress::class, PrivateFreeSpeakingTempAiTask::class,
-        SpeakPhrasesPacksCategory::class, PhrasePackInfo::class,
-        PhrasePackCategoryMap::class, PronunciationPhraseInfo::class,
-        PronunciationProgress::class
+        ReadingChatProgress::class, PrivateFreeSpeakingTempAiTask::class
     ],
     version = 1,
     exportSchema = false,

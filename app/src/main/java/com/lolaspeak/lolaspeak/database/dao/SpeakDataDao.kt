@@ -13,9 +13,6 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatDeta
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ReadingChatDetails
-import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhrase
-import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
-import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationProgress
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingCategory
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingCategoryInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemInfo
@@ -24,16 +21,12 @@ import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemProgress
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemWithProgress
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingProgramSection
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingProgramSectionInfo
-import com.lolaspeak.lolaspeak.database.entity.speak.PhrasePack
-import com.lolaspeak.lolaspeak.database.entity.speak.PhrasePackCategoryMap
-import com.lolaspeak.lolaspeak.database.entity.speak.PhrasePackInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.PrivateFreeSpeakingTempAiTask
 import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChat
 import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatPartner
 import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatPartnerInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatProgress
 import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatWithProgress
-import com.lolaspeak.lolaspeak.database.entity.speak.SpeakPhrasesPacksCategory
 import com.lolaspeak.lolaspeak.modules.readingchats.model.ChatDifficulty
 import java.security.InvalidParameterException
 
@@ -299,42 +292,4 @@ interface SpeakDataDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveChatDetails(entity: ReadingChat)
-
-    //SHS made for pronouncation
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun saveCategory(entity: SpeakPhrasesPacksCategory)
-
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun savePackInfo(entity: PhrasePackInfo)
-
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun saveCategoryMap(entity: PhrasePackCategoryMap)
-
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun savePronunciationPhrase(entity: PronunciationPhraseInfo)
-
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun savePronunciationProgress(entity: PronunciationProgress)
-
-    @Query("SELECT * FROM phrase_pack_info")
-    suspend fun getAllPhrasePacks(): List<PhrasePackInfo>
-
-    @Transaction
-    @Query("SELECT * FROM pronunciation_phrase_info WHERE packId = :packId")
-    suspend fun getPronunciationPhrases(
-        packId: Int
-    ): List<PronunciationPhrase>
-
-    @Query("SELECT categoryId from phrase_pack_category_map WHERE packId=:packId ")
-    suspend fun getSpeakPhraseCategoriesByPackId(packId: Int): List<Int>
-
-    @Query("SELECT * from speak_phrases_packs_category")
-    suspend fun getSpeakPhraseCategories(): List<SpeakPhrasesPacksCategory>
-//    @Transaction
-//    @Query("SELECT * from pronunciation_phrase_info WHERE id=:phraseId")
-//    suspend fun getPronunciationPack(phraseId: Int): PronunciationPhrase
-//
-//    @Transaction
-//    @Query("SELECT * from pronunciation_phrase_info ORDER BY position")
-//    suspend fun getPronunciationPackAll(): List<PronunciationPhrase>
 }
