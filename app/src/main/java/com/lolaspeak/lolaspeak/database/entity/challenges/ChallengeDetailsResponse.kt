@@ -1,6 +1,6 @@
 package com.lolaspeak.lolaspeak.database.entity.challenges
 
-import com.lolaspeak.lolaspeak.database.entity.pronunciation.TranscriptionElement
+import com.lolaspeak.lolaspeak.database.entity.pronunciation.TranscriptionElementInfo
 
 data class ChallengeDetailsResponse(
     val cover: String?,
@@ -9,5 +9,5 @@ data class ChallengeDetailsResponse(
     val name: String,
     val started: Boolean,
     val chats: List<ChallengeDetailsItem>,
-    val transcriptionElements: List<TranscriptionElement>
+    val transcriptionElements: List<TranscriptionElementInfo>
 )

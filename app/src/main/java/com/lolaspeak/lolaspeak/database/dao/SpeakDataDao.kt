@@ -16,6 +16,7 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.ReadingChatDetails
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhrase
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationProgress
+import com.lolaspeak.lolaspeak.database.entity.pronunciation.TranscriptionElementInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingCategory
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingCategoryInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemInfo
@@ -24,7 +25,6 @@ import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemProgress
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemWithProgress
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingProgramSection
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingProgramSectionInfo
-import com.lolaspeak.lolaspeak.database.entity.speak.PhrasePack
 import com.lolaspeak.lolaspeak.database.entity.speak.PhrasePackCategoryMap
 import com.lolaspeak.lolaspeak.database.entity.speak.PhrasePackInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.PrivateFreeSpeakingTempAiTask
@@ -316,14 +316,20 @@ interface SpeakDataDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun savePronunciationProgress(entity: PronunciationProgress)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveTranscriptionElements(entity: TranscriptionElementInfo)
+
     @Query("SELECT * FROM phrase_pack_info")
     suspend fun getAllPhrasePacks(): List<PhrasePackInfo>
 
     @Transaction
     @Query("SELECT * FROM pronunciation_phrase_info WHERE packId = :packId")
-    suspend fun getPronunciationPhrases(
+    suspend fun getPhrasesByPack(
         packId: Int
     ): List<PronunciationPhrase>
+
+    @Query("SELECT * FROM transcription_element")
+    suspend fun getTranscriptionElement(): List<TranscriptionElementInfo>
 
     @Query("SELECT categoryId from phrase_pack_category_map WHERE packId=:packId ")
     suspend fun getSpeakPhraseCategoriesByPackId(packId: Int): List<Int>

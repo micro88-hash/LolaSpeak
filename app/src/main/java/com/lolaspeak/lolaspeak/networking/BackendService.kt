@@ -14,8 +14,9 @@ import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopic
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItem
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItemData
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
-import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationProgress
+import com.lolaspeak.lolaspeak.database.entity.pronunciation.TranscriptionElementInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.toPronunciationProgressEntity
+import com.lolaspeak.lolaspeak.database.entity.pronunciation.toPronunciationPhraseEntity
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingCategoryInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemMap
@@ -265,11 +266,11 @@ class BackendService(
     suspend fun getFirstLaunchData(): FirstLaunchResponse {
         return api.getFirstLaunchData()
     }
-    
+
     suspend fun saveHowDidYouFind(request: HowDidYouFindRequest) {
         return api.saveHowDidYouFind(request)
     }
-    
+
     suspend fun saveAge(ageRequest: AgeRequest) {
         return api.saveAge(ageRequest)
     }
@@ -394,7 +395,10 @@ class BackendService(
         return api.activateGiftCode(code)
     }
 
-    suspend fun generateGiftCode(purchaseId: String?, params: GiftCodeGenerationParams?): GiftCodeGenerationResponse {
+    suspend fun generateGiftCode(
+        purchaseId: String?,
+        params: GiftCodeGenerationParams?
+    ): GiftCodeGenerationResponse {
         return api.generateGiftCode(purchaseId, params)
     }
 
@@ -547,12 +551,15 @@ class BackendService(
         return api.savePhraseProgress(data)
     }
 
-    suspend fun getPhrasesByPack(packId: Int, source: PhrasesPackSource?): PronunciationPhrasesData {
+    suspend fun getPhrasesByPack(
+        packId: Int,
+        source: PhrasesPackSource?
+    ): PronunciationPhrasesData {
+        if (USE_SPEAK_DB) return repoSpeak.getPhrasesByPack(packId, source)
         return api.getPhrasesByPack(packId, source)
     }
 
     suspend fun getPhrasePacks(): PhrasePacksResponse {
-//        return repoSpeak.getPhrasePacks()
         if (USE_SPEAK_DB) return repoSpeak.getPhrasePacks()
         return api.getPhrasePacks()
     }
@@ -635,7 +642,8 @@ class BackendService(
         val phonemesProbabilities = params.phonemesProbabilities
         if (!phonemesProbabilities.isNullOrEmpty()) {
             try {
-                paramsMap["phonemes_probabilities"] = gson.toJson(phonemesProbabilities).toRequestBody(textPlain)
+                paramsMap["phonemes_probabilities"] =
+                    gson.toJson(phonemesProbabilities).toRequestBody(textPlain)
             } catch (_: Exception) {
             }
         }
@@ -643,7 +651,8 @@ class BackendService(
         val pronunciationResult = params.pronunciationResult
         if (!pronunciationResult.isNullOrEmpty()) {
             try {
-                paramsMap["pronunciation_result"] = gson.toJson(pronunciationResult).toRequestBody(textPlain)
+                paramsMap["pronunciation_result"] =
+                    gson.toJson(pronunciationResult).toRequestBody(textPlain)
             } catch (_: Exception) {
             }
         }
@@ -797,7 +806,8 @@ class BackendService(
             } catch (_: Exception) {
             }
             try {
-                paramsMap["deletions"] = gson.toJson(grammarResult.deletions).toRequestBody(textPlain)
+                paramsMap["deletions"] =
+                    gson.toJson(grammarResult.deletions).toRequestBody(textPlain)
             } catch (_: Exception) {
             }
             try {
@@ -819,11 +829,18 @@ class BackendService(
             } catch (_: Exception) {
             }
             try {
-                paramsMap["nativeness"] = gson.toJson(grammarResult.nativeness).toRequestBody(textPlain)
+                paramsMap["nativeness"] =
+                    gson.toJson(grammarResult.nativeness).toRequestBody(textPlain)
             } catch (_: Exception) {
             }
         }
-        return api.saveFreeSpeakingProgress(params.chatId, audioPart, videoPart, previewPart, paramsMap)
+        return api.saveFreeSpeakingProgress(
+            params.chatId,
+            audioPart,
+            videoPart,
+            previewPart,
+            paramsMap
+        )
     }
 
     suspend fun deleteFreeSpeakingChat(topicId: Int, isUser: Int): OkResponse {
@@ -916,12 +933,18 @@ class BackendService(
         return api.getGrammarProgram()
     }
 
-    suspend fun putGrammarSpeakingCompare(taskId: Int, request: GrammarSpeakingCompareRequest): GrammarSpeakingCompareResponse {
+    suspend fun putGrammarSpeakingCompare(
+        taskId: Int,
+        request: GrammarSpeakingCompareRequest
+    ): GrammarSpeakingCompareResponse {
         if (USE_GRAMMAR_DB) return repoGrammar.putGrammarSpeakingCompare(taskId, request)
         return api.putGrammarSpeakingCompare(taskId, request)
     }
 
-    suspend fun postGrammarSpeakingProgress(taskId: Int, request: GrammarSpeakingProgressRequest): GrammarSpeakingProgressResponse {
+    suspend fun postGrammarSpeakingProgress(
+        taskId: Int,
+        request: GrammarSpeakingProgressRequest
+    ): GrammarSpeakingProgressResponse {
         if (USE_GRAMMAR_DB) return repoGrammar.postGrammarSpeakingProgress(taskId, request)
         return api.postGrammarSpeakingProgress(taskId, request)
     }
@@ -995,7 +1018,10 @@ class BackendService(
         return api.getJourneyWordsToLearn(itemId)
     }
 
-    suspend fun saveJourneyWordsState(itemId: Int, request: JourneyWordsProgressRequest?): OkResponse {
+    suspend fun saveJourneyWordsState(
+        itemId: Int,
+        request: JourneyWordsProgressRequest?
+    ): OkResponse {
         return api.saveJourneyWordsState(itemId, request)
     }
 
@@ -1063,7 +1089,10 @@ class BackendService(
         return api.retrieveWordsPracticeStatistics(request)
     }
 
-    suspend fun updateWordsUserPack(packId: Int, request: WordsUserPackDataRequest?): WordsUserPackDataResponse {
+    suspend fun updateWordsUserPack(
+        packId: Int,
+        request: WordsUserPackDataRequest?
+    ): WordsUserPackDataResponse {
         return api.updateWordsUserPack(packId, request)
     }
 
@@ -1095,7 +1124,10 @@ class BackendService(
         return api.getFavoriteWordsPack(sortBy)
     }
 
-    suspend fun getWordsToLearn(userWordFromWidget: Int, abTestState: String?): WordsToLearnDataResponse {
+    suspend fun getWordsToLearn(
+        userWordFromWidget: Int,
+        abTestState: String?
+    ): WordsToLearnDataResponse {
         return api.getWordsToLearn(userWordFromWidget, abTestState)
     }
 
@@ -1289,25 +1321,40 @@ class BackendService(
                     cefrLevel = program.cefrLevel,
                     position = program.position,
                     published = program.published,
-                    locked = false) // locked = program.locked)
+                    locked = false
+                ) // locked = program.locked)
                     .also { repo.saveProgram(it) }
 
                 program.items.forEach { item ->
-                    repo.saveProgramPractice(GrammarProgramPractice(programId = program.id, exerciseId = item.id, exerciseType = item.type, state = item.state))
+                    repo.saveProgramPractice(
+                        GrammarProgramPractice(
+                            programId = program.id,
+                            exerciseId = item.id,
+                            exerciseType = item.type,
+                            state = item.state
+                        )
+                    )
                 }
 
                 program.items.forEach { item ->
-                    when(item.type) {
+                    when (item.type) {
                         GrammarExerciseType.TOPIC -> {
                             val topic = api.getGrammarTopic(item.id, program.id)
                             repo.saveTopic(GrammarTopic(item.id, topic.theoryId))
 
                             topic.data.forEach { exercise ->
                                 if (exercise.type == "FILL_IN_BLANKS") {
-                                    repo.saveTopicPracticeItem(GrammarTopicExerciseItem(exercise.id, item.id, exercise.name))
-                                    val optionWords = exercise.data?.options?.toMutableList()?.apply {
-                                        sortBy { it.id != exercise.data.correctId }
-                                    }
+                                    repo.saveTopicPracticeItem(
+                                        GrammarTopicExerciseItem(
+                                            exercise.id,
+                                            item.id,
+                                            exercise.name
+                                        )
+                                    )
+                                    val optionWords =
+                                        exercise.data?.options?.toMutableList()?.apply {
+                                            sortBy { it.id != exercise.data.correctId }
+                                        }
                                     repo.saveTopicPracticeItemData(
                                         GrammarTopicExerciseItemData(
                                             exercise.id,
@@ -1316,19 +1363,30 @@ class BackendService(
                                         )
                                     )
                                 } else {
-                                    Log.e(TAG, "saveGrammar(GrammarExerciseType.TOPIC): exercise type is unexpected - ${exercise.type}")
+                                    Log.e(
+                                        TAG,
+                                        "saveGrammar(GrammarExerciseType.TOPIC): exercise type is unexpected - ${exercise.type}"
+                                    )
                                 }
                             }
 
                             if (topic.repeatData != null) {
-                                Log.e(TAG, "saveGrammar(GrammarExerciseType.TOPIC): repeatData is not null, ${topic.repeatData.size}")
+                                Log.e(
+                                    TAG,
+                                    "saveGrammar(GrammarExerciseType.TOPIC): repeatData is not null, ${topic.repeatData.size}"
+                                )
                             }
 
                             topic.nextPractice?.let { next ->
-                                val currentPractice = repo.getProgramPractice(program.id, item.id, item.type)
-                                val nextPractice = repo.getProgramPractice(next.programId, next.id, next.type)
+                                val currentPractice =
+                                    repo.getProgramPractice(program.id, item.id, item.type)
+                                val nextPractice =
+                                    repo.getProgramPractice(next.programId, next.id, next.type)
                                 if (currentPractice != null && nextPractice != null) {
-                                    repo.updateNextProgramPractice(currentPractice.id, nextPractice.id)
+                                    repo.updateNextProgramPractice(
+                                        currentPractice.id,
+                                        nextPractice.id
+                                    )
                                 }
                             }
                         }
@@ -1346,21 +1404,34 @@ class BackendService(
                                 repo.saveSpeakPhraseContent(phrase.content.toEntity(phrase.id))
 
                                 var nextPractice = phrase
-                                while(true) {
-                                    val request = GrammarSpeakingProgressRequest(nextPractice.content.englishSentence, 100)
-                                    val resp = api.postGrammarSpeakingProgress(nextPractice.id, request)
+                                while (true) {
+                                    val request = GrammarSpeakingProgressRequest(
+                                        nextPractice.content.englishSentence,
+                                        100
+                                    )
+                                    val resp =
+                                        api.postGrammarSpeakingProgress(nextPractice.id, request)
 
                                     nextPractice = resp.nextAnswer ?: break
 
                                     repo.saveSpeakPhraseInfo(nextPractice.toEntity(speaking.id))
-                                    repo.saveSpeakPhraseContent(nextPractice.content.toEntity(nextPractice.id))
+                                    repo.saveSpeakPhraseContent(
+                                        nextPractice.content.toEntity(
+                                            nextPractice.id
+                                        )
+                                    )
                                 }
                             }
                             speaking.nextPractice?.let { next ->
-                                val currentPractice = repo.getProgramPractice(program.id, item.id, item.type)
-                                val nextPractice = repo.getProgramPractice(next.programId, next.id, next.type)
+                                val currentPractice =
+                                    repo.getProgramPractice(program.id, item.id, item.type)
+                                val nextPractice =
+                                    repo.getProgramPractice(next.programId, next.id, next.type)
                                 if (currentPractice != null && nextPractice != null) {
-                                    repo.updateNextProgramPractice(currentPractice.id, nextPractice.id)
+                                    repo.updateNextProgramPractice(
+                                        currentPractice.id,
+                                        nextPractice.id
+                                    )
                                 }
                             }
                         }
@@ -1373,10 +1444,15 @@ class BackendService(
                             else repo.updateTheory(theory.id, dataEn = theory.data)
 
                             theory.nextPractice?.let { next ->
-                                val currentPractice = repo.getProgramPractice(program.id, item.id, item.type)
-                                val nextPractice = repo.getProgramPractice(next.programId, next.id, next.type)
+                                val currentPractice =
+                                    repo.getProgramPractice(program.id, item.id, item.type)
+                                val nextPractice =
+                                    repo.getProgramPractice(next.programId, next.id, next.type)
                                 if (currentPractice != null && nextPractice != null) {
-                                    repo.updateNextProgramPractice(currentPractice.id, nextPractice.id)
+                                    repo.updateNextProgramPractice(
+                                        currentPractice.id,
+                                        nextPractice.id
+                                    )
                                 }
                             }
                         }
@@ -1415,7 +1491,12 @@ class BackendService(
                 .also { repo.saveFreeSpeakingCategoryInfo(it) }
             category.topics.forEachIndexed { index, item ->
                 val map = repo.getFreeSpeakingItemMap(item.id) ?: FreeSpeakingItemMap(item.id)
-                repo.saveFreeSpeakingItemMap(map.copy(topicId = category.id, topicPos = category.position))
+                repo.saveFreeSpeakingItemMap(
+                    map.copy(
+                        topicId = category.id,
+                        topicPos = category.position
+                    )
+                )
                 val itemInfo = repo.getFreeSpeakingItem(item.id)
                 if (itemInfo == null) {
                     Log.e(TAG, "**** added item info: item.id=${item.id} from category")
@@ -1428,31 +1509,39 @@ class BackendService(
         (1..260).forEach { item ->
             val details = api.getFreeSpeakingChatDetails(item, 0)
             if (allIds.contains(item)) {
-                repo.updateFreeSpeakingItemInfo(item, details.maxUsersPhraseCount ?: -1, details.voiceType ?: "")
+                repo.updateFreeSpeakingItemInfo(
+                    item,
+                    details.maxUsersPhraseCount ?: -1,
+                    details.voiceType ?: ""
+                )
             } else {
                 val map = repo.getFreeSpeakingItemMap(item) ?: FreeSpeakingItemMap(item)
                 repo.saveFreeSpeakingItemMap(map)
-                repo.saveFreeSpeakingItem(FreeSpeakingItemInfo(
-                    id = item,
-                    image = details.image,
-                    smallImage = details.smallImage,
-                    smallestImage = details.smallestImage,
-                    description = details.description,
-                    maxUsersPhraseCount = details.maxUsersPhraseCount,
-                    goalsCount = details.totalTasks,
-                    voiceType = details.voiceType,
-                ))
+                repo.saveFreeSpeakingItem(
+                    FreeSpeakingItemInfo(
+                        id = item,
+                        image = details.image,
+                        smallImage = details.smallImage,
+                        smallestImage = details.smallestImage,
+                        description = details.description,
+                        maxUsersPhraseCount = details.maxUsersPhraseCount,
+                        goalsCount = details.totalTasks,
+                        voiceType = details.voiceType,
+                    )
+                )
             }
             if (details.messages.size > 1) {
                 Log.e(TAG, "saveSpeak: already progressing chat - ID: $item")
             }
-            repo.saveFreeSpeakingTempAiTask(PrivateFreeSpeakingTempAiTask(
-                itemId = item,
-                aiMessage = details.messages[0].message,
-                aiTask = details.task,
-                msgPos = 0,
-                isUserPhrase = false
-            ))
+            repo.saveFreeSpeakingTempAiTask(
+                PrivateFreeSpeakingTempAiTask(
+                    itemId = item,
+                    aiMessage = details.messages[0].message,
+                    aiTask = details.task,
+                    msgPos = 0,
+                    isUserPhrase = false
+                )
+            )
         }
     }
 
@@ -1493,7 +1582,14 @@ class BackendService(
                         val phrase = data.phrases[0]
                         var phrasePos = 0
                         savePhraseForChat(level.name, chat.id, phrasePos++, phrase)
-                        data.next?.let { savePhraseForChat(level.name, chat.id, phrasePos++, data.next) }
+                        data.next?.let {
+                            savePhraseForChat(
+                                level.name,
+                                chat.id,
+                                phrasePos++,
+                                data.next
+                            )
+                        }
 
                         var nextPhrase = data.next
                         while (nextPhrase != null) {
@@ -1513,15 +1609,31 @@ class BackendService(
                                 previewPart = null,
                                 intonationPart = null,
                                 paramsMap = mutableMapOf(
-                                    "recognized_string" to nextPhrase.content.textSource!!.toRequestBody(textPlain),
+                                    "recognized_string" to nextPhrase.content.textSource!!.toRequestBody(
+                                        textPlain
+                                    ),
                                     "quality" to 100.0f.toString().toRequestBody(textPlain)
                                 )
                             )
                             if (response.completed)
                                 nextPhrase = null
                             else {
-                                response.nextPhrases?.getOrNull(0)?.let { savePhraseForChat(level.name, chat.id, phrasePos++, it) }
-                                response.nextAnswer?.let { savePhraseForChat(level.name, chat.id, phrasePos++, it) }
+                                response.nextPhrases?.getOrNull(0)?.let {
+                                    savePhraseForChat(
+                                        level.name,
+                                        chat.id,
+                                        phrasePos++,
+                                        it
+                                    )
+                                }
+                                response.nextAnswer?.let {
+                                    savePhraseForChat(
+                                        level.name,
+                                        chat.id,
+                                        phrasePos++,
+                                        it
+                                    )
+                                }
                                 nextPhrase = response.nextAnswer
                             }
                         }
@@ -1580,22 +1692,21 @@ class BackendService(
                         transcription = phrase.transcription,
                         audio = phrase.audio,
                         translation = phrase.translation
-                        )
+                    )
                 )
+            }
 
-//                phrase.progress?.let { progress ->
-//                    repo.savePronunciationProgress(
-//                        PronunciationProgress(
-//                            id = 0,
-//                            phraseId = phrase.id,
-//                            pronunciationQuality = progress.pronunciationQuality ?: 0f,
-//                            audioFile = progress.audioFile,
-//                            results = progress.results,
-//                            phonemesProbabilities = progress.phonemesProbabilities,
-//                            englishLevel = progress.englishLevel ?: "i"
-//                        )
-//                    )
-//                }
+            itemResp.transcriptionElements.forEach { element ->
+                repo.saveTranscriptionElements(
+                    TranscriptionElementInfo(
+                        symb = element.symb,
+                        audio = element.audio,
+                        watchVideoId = element.watchVideoId,
+                        watchVideoCover = element.watchVideoCover,
+                        watchImageCover = element.watchImageCover,
+                        example = element.example
+                    )
+                )
             }
         }
     }

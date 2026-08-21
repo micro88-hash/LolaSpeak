@@ -5,12 +5,15 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationProgressRequestData
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationResult
+import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationProgress as PronunciationProgressModel
 
 
-@Entity("pronunciation_progress",
+@Entity(
+    "pronunciation_progress",
     indices = [
         Index("phraseId", unique = true)
-    ])
+    ]
+)
 data class PronunciationProgress(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,                    // added it manually
@@ -22,7 +25,17 @@ data class PronunciationProgress(
     val results: List<PronunciationResult>?,
     val phonemesProbabilities: List<Float>?,
     val englishLevel: String,
-)
+) {
+    fun toModel(): PronunciationProgressModel {
+        return PronunciationProgressModel(
+            pronunciationQuality = pronunciationQuality,
+            audioFile = audioFile,
+            results = results ?: emptyList(),
+            phonemesProbabilities = phonemesProbabilities ?: emptyList(),
+            englishLevel = englishLevel
+        )
+    }
+}
 
 fun PronunciationProgressRequestData.toPronunciationProgressEntity() = PronunciationProgress(
     phraseId = phraseID,

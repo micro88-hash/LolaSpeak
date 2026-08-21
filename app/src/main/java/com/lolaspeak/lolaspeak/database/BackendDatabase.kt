@@ -29,6 +29,7 @@ import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItemD
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicProgress
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationProgress
+import com.lolaspeak.lolaspeak.database.entity.pronunciation.TranscriptionElementInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingCategoryInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemMap
@@ -61,7 +62,7 @@ import java.io.File
         ReadingChatProgress::class, PrivateFreeSpeakingTempAiTask::class,
         SpeakPhrasesPacksCategory::class, PhrasePackInfo::class,
         PhrasePackCategoryMap::class, PronunciationPhraseInfo::class,
-        PronunciationProgress::class
+        PronunciationProgress::class, TranscriptionElementInfo::class
     ],
     version = 1,
     exportSchema = false,
