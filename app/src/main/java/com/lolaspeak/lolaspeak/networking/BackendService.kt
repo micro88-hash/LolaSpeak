@@ -5,6 +5,7 @@ import com.google.gson.GsonBuilder
 import com.lolaspeak.lolaspeak.database.BackendDatabase
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseContent
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
+import com.lolaspeak.lolaspeak.database.entity.episodes.Courses
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarProgram
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarProgramPractice
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTheory
@@ -132,6 +133,7 @@ import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationProgr
 import com.lolaspeak.lolaspeak.networking.model.purchases.PersonalOffersData
 import com.lolaspeak.lolaspeak.networking.model.purchases.SubscriptionInfoData
 import com.lolaspeak.lolaspeak.networking.model.recent.RecentData
+import com.lolaspeak.lolaspeak.networking.model.speak.Course
 import com.lolaspeak.lolaspeak.networking.model.speak.CoursesResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingByTopicsResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingCategoryTopicsResponse
@@ -711,7 +713,7 @@ class BackendService(
      *****/
 
     suspend fun getCourses(): CoursesResponse {
-//        if (USE_SPEAK_DB) return repoSpeak.getCourses()
+        if (USE_SPEAK_DB) return repoSpeak.getCourses()
         return api.getCourses()
     }
 
@@ -1301,7 +1303,8 @@ class BackendService(
             Log.e(TAG, "actionStart: ~~~~~  STARTED ~~~~~")
             //saveGrammar()
             //saveSpeak()
-            savePronunciation()
+//            savePronunciation()
+            saveEpisodes()
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
         }
     }
@@ -1641,6 +1644,21 @@ class BackendService(
                 }
             }
         }
+    }
+
+    suspend fun saveEpisodes() {
+        val repo = repoSpeak
+        val data = api.getCourses()
+        data.courses.forEach { course ->
+            repo.saveCourse(
+                Courses(
+                    id = course.id,
+                    titleImage = course.titleImage ?: "",
+                    episodeCounts = course.episodesCount
+                )
+            )
+        }
+
     }
 
     suspend fun savePronunciation() {

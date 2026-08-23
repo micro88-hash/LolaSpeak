@@ -7,6 +7,7 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseProgress
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
+import com.lolaspeak.lolaspeak.database.entity.episodes.Courses
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationProgress
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.TranscriptionElementInfo
@@ -444,5 +445,11 @@ class SpeakRepository (private val db: BackendDatabase) {
 
     suspend fun savePhraseProgress(data: PronunciationProgress) {
         dao.savePronunciationProgress(data)
+    }
+
+
+    //SHS made for episodes
+    suspend fun saveCourse(data: Courses) {
+        dao.saveCourse(data)
     }
 }

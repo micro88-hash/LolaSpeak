@@ -1,12 +1,15 @@
 package com.lolaspeak.lolaspeak.database.entity.episodes
 
+import androidx.room.Embedded
+import androidx.room.Relation
+
 
 data class EpisodePreview(
-    val id: Int,
-    val name: String,
-    val duration: Float,
-    val cover: String?,
-    val progress: EpisodePreviewProgress?,
-    val tipsCount: Int,
-    val available: Boolean
+    @Embedded
+    val episodsInfo: EpisodeInfo,
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "episodeId"
+    )
+    val progress: EpisodeProgress?,
 )

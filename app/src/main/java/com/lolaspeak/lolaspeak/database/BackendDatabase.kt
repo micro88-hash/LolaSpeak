@@ -13,6 +13,11 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseProgress
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
+import com.lolaspeak.lolaspeak.database.entity.episodes.Benefits
+import com.lolaspeak.lolaspeak.database.entity.episodes.CourseDataInfo
+import com.lolaspeak.lolaspeak.database.entity.episodes.Courses
+import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodeInfo
+import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodeProgress
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarCefrLevel
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarHistory
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarProgram
@@ -62,7 +67,8 @@ import java.io.File
         ReadingChatProgress::class, PrivateFreeSpeakingTempAiTask::class,
         SpeakPhrasesPacksCategory::class, PhrasePackInfo::class,
         PhrasePackCategoryMap::class, PronunciationPhraseInfo::class,
-        PronunciationProgress::class, TranscriptionElementInfo::class
+        PronunciationProgress::class, TranscriptionElementInfo::class,
+        EpisodeInfo::class, EpisodeProgress::class, Benefits::class, CourseDataInfo::class, Courses::class
     ],
     version = 1,
     exportSchema = false,

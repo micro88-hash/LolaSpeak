@@ -13,6 +13,7 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatDeta
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ReadingChatDetails
+import com.lolaspeak.lolaspeak.database.entity.episodes.Courses
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhrase
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationProgress
@@ -336,11 +337,9 @@ interface SpeakDataDao {
 
     @Query("SELECT * from speak_phrases_packs_category")
     suspend fun getSpeakPhraseCategories(): List<SpeakPhrasesPacksCategory>
-//    @Transaction
-//    @Query("SELECT * from pronunciation_phrase_info WHERE id=:phraseId")
-//    suspend fun getPronunciationPack(phraseId: Int): PronunciationPhrase
-//
-//    @Transaction
-//    @Query("SELECT * from pronunciation_phrase_info ORDER BY position")
-//    suspend fun getPronunciationPackAll(): List<PronunciationPhrase>
+
+
+    //SHS made for episodes
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveCourse(entity: Courses)
 }
