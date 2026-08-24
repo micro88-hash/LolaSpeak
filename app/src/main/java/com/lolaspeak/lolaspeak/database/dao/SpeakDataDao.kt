@@ -13,6 +13,7 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatDeta
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ReadingChatDetails
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoData
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.episodes.Benefits
@@ -61,25 +62,29 @@ interface SpeakDataDao {
     @Query("SELECT * FROM free_speaking_program_section_info WHERE id = :sectionId")
     suspend fun getSectionInfo(sectionId: Int): FreeSpeakingProgramSectionInfo?
 
-    @Query("""
+    @Query(
+        """
         SELECT i.*
         FROM free_speaking_item_info AS i
         INNER JOIN free_speaking_item_map AS m
             ON i.id = m.itemId
         WHERE m.sectionId = :sectionId
         ORDER BY m.sectionPos ASC
-    """)
+    """
+    )
     suspend fun getSectionItems(sectionId: Int): List<FreeSpeakingItemInfo>
 
     @Transaction
-    @Query("""
+    @Query(
+        """
         SELECT i.*
         FROM free_speaking_item_info AS i
         INNER JOIN free_speaking_item_map AS m
             ON i.id = m.itemId
         WHERE m.sectionId = :sectionId
         ORDER BY m.sectionPos ASC
-    """)
+    """
+    )
     suspend fun getSectionOrderedItems(sectionId: Int): List<FreeSpeakingItemWithProgress>
 
     @Transaction
@@ -90,7 +95,8 @@ interface SpeakDataDao {
     @Transaction
     suspend fun getSection(sectionId: Int): FreeSpeakingProgramSection {
 
-        val sectionInfo = getSectionInfo(sectionId)?: throw InvalidParameterException("section id is not available")
+        val sectionInfo = getSectionInfo(sectionId)
+            ?: throw InvalidParameterException("section id is not available")
         val items = getSectionOrderedItems(sectionId)
 
         return FreeSpeakingProgramSection(sectionInfo, items)
@@ -125,20 +131,23 @@ interface SpeakDataDao {
 
     @Transaction
     suspend fun getFreeSpeakingCategory(categoryId: Int): FreeSpeakingCategory {
-        val category = getCategoryInfo(categoryId) ?: throw IllegalArgumentException("invalid category id: $categoryId")
+        val category = getCategoryInfo(categoryId)
+            ?: throw IllegalArgumentException("invalid category id: $categoryId")
         val items = getItemsForCategory(categoryId)
         return FreeSpeakingCategory(info = category, items = items)
     }
 
     @Transaction
-    @Query("""
+    @Query(
+        """
         SELECT i.*
         FROM free_speaking_item_info AS i
         INNER JOIN free_speaking_item_map AS m
             ON i.id = m.itemId
         WHERE m.topicId = :categoryId
         ORDER BY m.topicPos ASC
-    """)
+    """
+    )
     suspend fun getItemsForCategory(categoryId: Int): List<FreeSpeakingItemWithProgress>
 
 
@@ -170,7 +179,8 @@ interface SpeakDataDao {
 
     @Transaction
     suspend fun getChatPartner(partnerId: Int): ReadingChatPartner {
-        val partnerInfo = getChatPartnerInfo(partnerId) ?: throw InvalidParameterException("partner id is not available: $partnerId")
+        val partnerInfo = getChatPartnerInfo(partnerId)
+            ?: throw InvalidParameterException("partner id is not available: $partnerId")
         val chats = getReadingChatOrderedPreview(partnerInfo)
         return ReadingChatPartner(
             partner = partnerInfo,
@@ -179,12 +189,14 @@ interface SpeakDataDao {
     }
 
     @Transaction
-    @Query("""
+    @Query(
+        """
         SELECT c.*
         FROM reading_chat AS c
         WHERE c.partnerId = :partnerId
         ORDER BY c.position ASC
-    """)
+    """
+    )
     suspend fun getReadingChatOrdered(partnerId: Int): List<ReadingChat>
 
     suspend fun getReadingChatOrderedPreview(partner: ReadingChatPartnerInfo): List<ReadingChatWithProgress> {
@@ -194,7 +206,8 @@ interface SpeakDataDao {
                 val userPhrases = phrases.filter { it.info.isUserPhrase }
                 val passedPhrase = userPhrases.filter { it.progress != null }
                 val isGuidedSpeaking = difficulty == ChatDifficulty.GUIDED_SPEAKING
-                val englishLevel = if (isGuidedSpeaking) ChatDifficulty.INTERMEDIATE.name else difficulty.name
+                val englishLevel =
+                    if (isGuidedSpeaking) ChatDifficulty.INTERMEDIATE.name else difficulty.name
                 var totalQuality = 0.0f
                 passedPhrase.forEach { totalQuality += it.progress!!.quality }
                 if (passedPhrase.isEmpty()) null
@@ -215,17 +228,20 @@ interface SpeakDataDao {
     }
 
     @Transaction
-    @Query("""
+    @Query(
+        """
         SELECT *
         FROM reading_chat
         WHERE id = :chatId
         ORDER BY position ASC
-    """)
+    """
+    )
     suspend fun getReadingChat(chatId: Int): ReadingChat?
 
 
     suspend fun deleteChat(chatId: Int, chatDifficulty: String) {
-        val progressIds = getOrderedChatPhraseInfo(chatId, chatDifficulty).mapNotNull { it.progressId }
+        val progressIds =
+            getOrderedChatPhraseInfo(chatId, chatDifficulty).mapNotNull { it.progressId }
         // this should clear progressId also in info
         deleteProgress(progressIds)
     }
@@ -235,7 +251,8 @@ interface SpeakDataDao {
 
     @Transaction
     suspend fun getChatDetails(chatId: Int, difficulty: ChatDifficulty): ReadingChatDetails {
-        val chat = getReadingChat(chatId) ?:  throw InvalidParameterException("chat id is not available: $chatId")
+        val chat = getReadingChat(chatId)
+            ?: throw InvalidParameterException("chat id is not available: $chatId")
         val partnerInfo = chat.partnerId?.let { getChatPartnerInfo(chat.partnerId) }
         val phrases = getChatPhrasesOrdered(chatId, difficulty.name)
         return ReadingChatDetails(
@@ -248,7 +265,7 @@ interface SpeakDataDao {
 
     suspend fun getChatPhrasesOrdered(chatId: Int, chatDifficulty: String): List<ChatPhrase> {
         return getOrderedChatPhraseInfo(chatId, chatDifficulty).map { info ->
-            ChatPhrase (
+            ChatPhrase(
                 info = info,
                 content = getChatPhraseContent(info.id, chatDifficulty),
                 progress = info.progressId?.let { getChatPhraseProgress(it) }
@@ -257,12 +274,14 @@ interface SpeakDataDao {
     }
 
     @Transaction
-    @Query("""
+    @Query(
+        """
         SELECT *
         FROM chat_phrase_info
         WHERE chatId = :chatId AND chatDifficulty = :chatDifficulty
         ORDER BY chatPhrasePos ASC
-    """)
+    """
+    )
     suspend fun getOrderedChatPhraseInfo(chatId: Int, chatDifficulty: String): List<ChatPhraseInfo>
 
     @Transaction
@@ -387,6 +406,10 @@ interface SpeakDataDao {
     @Transaction
     @Query("SELECT * from episode_info WHERE courseId=:courseId")
     suspend fun getEpisodePreviews(courseId: Int): List<EpisodePreview>
+
+    @Transaction
+    @Query("SELECT * FROM episode_info_data_info WHERE episodeId = :episodeId")
+    suspend fun getEpisodeInfoData(episodeId: Int): EpisodeInfoData?
 
 //    @Query("SELECT * from episode_info WHERE id=:episodeId")
 //    suspend fun getEpisodePreviews(episodeId: Int): List<EpisodePreview>

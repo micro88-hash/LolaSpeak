@@ -21,6 +21,7 @@ import com.lolaspeak.lolaspeak.database.entity.episodes.toCourseEntity
 import com.lolaspeak.lolaspeak.database.entity.episodes.toEpisodePreviewEntity
 import com.lolaspeak.lolaspeak.database.entity.episodes.toEpisodePreviewProgressEntity
 import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.practice.toSegmentProgressEntity
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationProgress
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.TranscriptionElementInfo
@@ -35,6 +36,7 @@ import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingChatDet
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingProgressResponse
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoData
+import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoProgress
 import com.lolaspeak.lolaspeak.networking.model.episodes.CourseData
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PhrasesPackSource
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationPhrasesData
@@ -540,7 +542,30 @@ class SpeakRepository(private val db: BackendDatabase) {
         return dao.getEpisodeInfoProgressInfoById(episodeId)
     }
 
-//    suspend fun getEpisodeInfoData(episodeId: Int): EpisodeInfoData {
-//        val episodeInfoData = dao.getEpisodeInfoData(episodeId)
-//    }
+    suspend fun getEpisodeInfoData(episodeId: Int): EpisodeInfoData {
+        val episodeInfoData = requireNotNull(
+            dao.getEpisodeInfoData(episodeId)
+        )
+
+        val progress = episodeInfoData.progress?.let { progress ->
+            EpisodeInfoProgress(
+                pronunciationQuality = progress.episodeInfoProgress.pronunciationQuality,
+                tipsPassed = progress.episodeInfoProgress.tipsPassed,
+                trainingQuality = progress.episodeInfoProgress.trainingQuality,
+                oscarQuality = progress.episodeInfoProgress.oscarQuality,
+                segmentsProgress = progress.segmentsProgress
+                    .orEmpty()
+                    .map { it.toSegmentProgressEntity() }
+            )
+        }
+
+        return EpisodeInfoData(
+            id = episodeInfoData.episodeInfoData.episodeId,
+            name = episodeInfoData.episodeInfoData.name,
+            courseId = episodeInfoData.episodeInfoData.courseId,
+            courseTitle = episodeInfoData.episodeInfoData.courseTitle,
+            tipsCount = episodeInfoData.episodeInfoData.tipsCount,
+            progress = progress
+        )
+    }
 }

@@ -7,6 +7,7 @@ data class EpisodeInfoData(
     @Embedded
     val episodeInfoData: EpisodeInfoDataInfo,
     @Relation(
+        entity = EpisodeInfoProgressInfo::class,
         parentColumn = "episodeId",
         entityColumn = "episodeId"
     )

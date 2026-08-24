@@ -496,6 +496,7 @@ class BackendService(
     }
 
     suspend fun getEpisode(id: Int): EpisodeData {
+//        if (USE_SPEAK_DB) return repoSpeak.getEpisode(id)
         return api.getEpisode(id)
     }
 
@@ -504,7 +505,7 @@ class BackendService(
     }
 
     suspend fun getEpisodeInfo(episodeId: Int): EpisodeInfoData {
-        //if(USE_SPEAK_DB) return repoSpeak.getEpisodeInfoData(episodeId)
+        if(USE_SPEAK_DB) return repoSpeak.getEpisodeInfoData(episodeId)
         return api.getEpisodeInfo(episodeId)
     }
 
@@ -1722,6 +1723,8 @@ class BackendService(
                         )
                     )
                 }
+
+                // Save datas of Episode before into main course(training, pronunciation, tips etc)
                 val episodeInfoData = api.getEpisodeInfo(data.id)
                 repo.saveEpisodeInfoDataInfo(
                     EpisodeInfoDataInfo(
@@ -1742,7 +1745,6 @@ class BackendService(
                             oscarQuality = progress.oscarQuality,
                         )
                     )
-
                     progress.segmentsProgress.orEmpty().forEach { segmentProgress ->
                         repo.saveSegmentProgressInfo(
                             SegmentProgressInfo(
@@ -1755,6 +1757,10 @@ class BackendService(
                         )
                     }
                 }
+
+                // Save datas of each main course
+                val episodeData = api.getEpisode(data.id)
+
             }
         }
 
