@@ -2,6 +2,8 @@ package com.lolaspeak.lolaspeak.database.entity.episodes
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.lolaspeak.lolaspeak.networking.model.episodes.Benefit
+import com.lolaspeak.lolaspeak.networking.model.episodes.CourseData
 
 @Entity(tableName = "course_data_info")
 data class CourseDataInfo(

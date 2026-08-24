@@ -1,11 +1,16 @@
 package com.lolaspeak.lolaspeak.database.entity.episodeinfo
 
-import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgress
+import androidx.room.Embedded
+import androidx.room.Relation
+import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgressInfo
+
 
 data class EpisodeInfoProgress(
-    val pronunciationQuality: Float?,
-    val tipsPassed: Int?,
-    val trainingQuality: Float?,
-    val oscarQuality: Float?,
-    val segmentsProgress: List<SegmentProgress>?
+    @Embedded
+    val episodeInfoProgress: EpisodeInfoProgressInfo,
+    @Relation(
+        parentColumn = "episodeId",
+        entityColumn = "episodeInfoProgressId"
+    )
+    val segmentsProgress: List<SegmentProgressInfo>?
 )

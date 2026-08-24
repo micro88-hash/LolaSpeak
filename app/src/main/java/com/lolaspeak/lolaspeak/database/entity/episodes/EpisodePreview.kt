@@ -6,10 +6,10 @@ import androidx.room.Relation
 
 data class EpisodePreview(
     @Embedded
-    val episodsInfo: EpisodeInfo,
+    val episodesInfo: EpisodeInfo,
     @Relation(
         parentColumn = "id",
         entityColumn = "episodeId"
     )
-    val progress: EpisodeProgress?,
+    val progress: EpisodeProgress? = null,
 )

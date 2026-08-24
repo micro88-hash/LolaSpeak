@@ -5,7 +5,14 @@ import com.google.gson.GsonBuilder
 import com.lolaspeak.lolaspeak.database.BackendDatabase
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseContent
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoDataInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.episodes.Benefits
+import com.lolaspeak.lolaspeak.database.entity.episodes.CourseDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodes.Courses
+import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodeInfo
+import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodePreview
+import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodeProgress
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarProgram
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarProgramPractice
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTheory
@@ -14,10 +21,10 @@ import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarRepository
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopic
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItem
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItemData
+import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.TranscriptionElementInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.toPronunciationProgressEntity
-import com.lolaspeak.lolaspeak.database.entity.pronunciation.toPronunciationPhraseEntity
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingCategoryInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.FreeSpeakingItemMap
@@ -133,7 +140,6 @@ import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationProgr
 import com.lolaspeak.lolaspeak.networking.model.purchases.PersonalOffersData
 import com.lolaspeak.lolaspeak.networking.model.purchases.SubscriptionInfoData
 import com.lolaspeak.lolaspeak.networking.model.recent.RecentData
-import com.lolaspeak.lolaspeak.networking.model.speak.Course
 import com.lolaspeak.lolaspeak.networking.model.speak.CoursesResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingByTopicsResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingCategoryTopicsResponse
@@ -485,6 +491,7 @@ class BackendService(
      *****/
 
     suspend fun getCourse(id: Int): CourseData {
+        if (USE_SPEAK_DB) return repoSpeak.getCourse(id)
         return api.getCourse(id)
     }
 
@@ -497,6 +504,7 @@ class BackendService(
     }
 
     suspend fun getEpisodeInfo(episodeId: Int): EpisodeInfoData {
+        //if(USE_SPEAK_DB) return repoSpeak.getEpisodeInfoData(episodeId)
         return api.getEpisodeInfo(episodeId)
     }
 
@@ -1654,9 +1662,100 @@ class BackendService(
                 Courses(
                     id = course.id,
                     titleImage = course.titleImage ?: "",
-                    episodeCounts = course.episodesCount
+                    episodeCounts = course.episodesCount,
+                    coverImage = course.coverImage,
+//                    lastActivityDate = Date             Need to update when make an activity
                 )
             )
+            val courseData = api.getCourse(course.id)
+            val courseDataInfo = CourseDataInfo(
+                courseId = courseData.id,
+                title = courseData.title,
+                description = courseData.description,
+                englishLevel = courseData.englishLevel,
+                background = courseData.background,
+                background_136_192 = courseData.background_136_192,
+                courseCoverImage_136_192 = courseData.courseCoverImage_136_192,
+                courseStatsAdvancedVocabulary = courseData.courseStatsAdvancedVocabulary,
+                courseStatsIdioms = courseData.courseStatsIdioms,
+                courseStatsPhrasalVerbs = courseData.courseStatsPhrasalVerbs,
+                courseStatsSlang = courseData.courseStatsSlang,
+                courseStatsTotalWords = courseData.courseStatsTotalWords,
+                overviewCoverImage_375_280 = courseData.overviewCoverImage_375_280,
+                overviewTitleImage_280_120 = courseData.overviewTitleImage_280_120,
+                courseTitleImage_190_80 = courseData.courseTitleImage_190_80,
+                hasOscar = courseData.hasOscar,
+                nextEpisodePosition = courseData.nextEpisodePosition,
+                shareImage = courseData.shareImage,
+            )
+            repo.saveCourseDataInfo(courseDataInfo)
+
+            courseData.benefits.forEach { data ->
+                val benefit = Benefits(
+                    id = data.id,
+                    courseId = course.id,
+                    image = data.image,
+                    description = data.description,
+                )
+                repoSpeak.saveBenefits(benefit)
+            }
+
+            courseData.episodes.forEach { data ->
+                val episodeInfo = EpisodeInfo(
+                    id = data.id,
+                    courseId = course.id,
+                    name = data.name,
+                    duration = data.duration,
+                    cover = data.cover,
+                    tipsCount = data.tipsCount,
+                    available = data.available
+                )
+                repo.saveEpisodeInfo(episodeInfo)
+                if (data.progress != null) {
+                    repo.saveEpisodeProgress(
+                        EpisodeProgress(
+                            episodeId = data.id,
+                            trainingQuality = data.progress.trainingQuality,
+                            oscarQuality = data.progress.oscarQuality,
+                            tipsPassed = data.progress.tipsPassed,
+                            pronunciationQuality = data.progress.pronunciationQuality,
+                        )
+                    )
+                }
+                val episodeInfoData = api.getEpisodeInfo(data.id)
+                repo.saveEpisodeInfoDataInfo(
+                    EpisodeInfoDataInfo(
+                        episodeId = episodeInfoData.id,
+                        name = episodeInfoData.name,
+                        courseId = episodeInfoData.courseId,
+                        courseTitle = episodeInfoData.courseTitle,
+                        tipsCount = episodeInfoData.tipsCount,
+                    )
+                )
+                episodeInfoData.progress?.let { progress ->
+                    repo.saveEpisodeInfoProgressInfo(
+                        EpisodeInfoProgressInfo(
+                            episodeId = episodeInfoData.id,
+                            pronunciationQuality = progress.pronunciationQuality,
+                            tipsPassed = progress.tipsPassed,
+                            trainingQuality = progress.trainingQuality,
+                            oscarQuality = progress.oscarQuality,
+                        )
+                    )
+
+                    progress.segmentsProgress.orEmpty().forEach { segmentProgress ->
+                        repo.saveSegmentProgressInfo(
+                            SegmentProgressInfo(
+                                episodeInfoProgressId = episodeInfoData.id,
+                                    segmentId = segmentProgress.segmentId,
+                                    file = segmentProgress.file,
+                                    recognizedText = segmentProgress.recognizedText,
+                                    quality = segmentProgress.quality,
+                            )
+                        )
+                    }
+                }
+            }
         }
 
     }

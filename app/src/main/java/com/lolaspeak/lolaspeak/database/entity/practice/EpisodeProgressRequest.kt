@@ -5,6 +5,6 @@ data class EpisodeProgressRequest(
     val episodeID: Int,
     val trainingQuality: Float? = null,
     val oscarQuality: Float? = null,
-    val segmentProgressList: List<SegmentProgress>? = null,
+    val segmentProgressInfoList: List<SegmentProgressInfo>? = null,
     val journeyUnitId: Int? = null,
 )

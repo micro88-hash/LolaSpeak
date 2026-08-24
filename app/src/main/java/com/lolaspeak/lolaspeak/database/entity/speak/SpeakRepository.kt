@@ -7,7 +7,20 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseProgress
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoDataInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.episodes.Benefits
+import com.lolaspeak.lolaspeak.database.entity.episodes.CourseDataEntity
+import com.lolaspeak.lolaspeak.database.entity.episodes.CourseDataInfo
+import com.lolaspeak.lolaspeak.database.entity.episodes.toBenefitEntity
 import com.lolaspeak.lolaspeak.database.entity.episodes.Courses
+import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodeInfo
+import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodeProgress
+import com.lolaspeak.lolaspeak.database.entity.episodes.toCourseDataEntity
+import com.lolaspeak.lolaspeak.database.entity.episodes.toCourseEntity
+import com.lolaspeak.lolaspeak.database.entity.episodes.toEpisodePreviewEntity
+import com.lolaspeak.lolaspeak.database.entity.episodes.toEpisodePreviewProgressEntity
+import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationProgress
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.TranscriptionElementInfo
@@ -21,8 +34,11 @@ import com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatPhraseProgressR
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingChatDetails
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingProgressResponse
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
+import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoData
+import com.lolaspeak.lolaspeak.networking.model.episodes.CourseData
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PhrasesPackSource
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationPhrasesData
+import com.lolaspeak.lolaspeak.networking.model.speak.Course
 import com.lolaspeak.lolaspeak.networking.model.speak.CoursesResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingByTopicsResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingCategoryTopicsResponse
@@ -33,12 +49,8 @@ import com.lolaspeak.lolaspeak.networking.model.speak.ReadingChatsResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.SpeakResponse
 
 
-class SpeakRepository (private val db: BackendDatabase) {
+class SpeakRepository(private val db: BackendDatabase) {
     private val dao: SpeakDataDao by lazy { db.speakDataDao() }
-
-    suspend fun getCourses(): CoursesResponse {
-        throw RuntimeException("still never implemented getCourses()")
-    }
 
     suspend fun getSpeakData(): SpeakResponse {
         throw RuntimeException("still never implemented getSpeakData()")
@@ -79,12 +91,15 @@ class SpeakRepository (private val db: BackendDatabase) {
             // NOTE: generate a new chat room id
             dao.putFreeSpeakingItemChatMap(FreeSpeakingItemChatMap(itemId = topicId))
         }
-        val map = dao.getFreeSpeakingItemChatMap(topicId) ?: throw RuntimeException("creating chat room failed")
-        var details = dao.getFreeSpeakingChatDetails(map.chatId) ?: throw IllegalArgumentException("creating chat room id is not allowed (itemId=$topicId)")
+        val map = dao.getFreeSpeakingItemChatMap(topicId)
+            ?: throw RuntimeException("creating chat room failed")
+        var details = dao.getFreeSpeakingChatDetails(map.chatId)
+            ?: throw IllegalArgumentException("creating chat room id is not allowed (itemId=$topicId)")
         if (details.messages.isNullOrEmpty()) {
             val nextMsg = generateNextMessage(map.chatId)
             dao.saveFreeSpeakingChat(nextMsg)
-            details = dao.getFreeSpeakingChatDetails(map.chatId) ?: throw IllegalArgumentException("creating chat room id is not allowed (itemId=$topicId)")
+            details = dao.getFreeSpeakingChatDetails(map.chatId)
+                ?: throw IllegalArgumentException("creating chat room id is not allowed (itemId=$topicId)")
         }
         return details.toModel()
     }
@@ -118,7 +133,8 @@ class SpeakRepository (private val db: BackendDatabase) {
         val nextMsg = generateNextMessage(chatId)
         dao.saveFreeSpeakingChat(nextMsg)
 
-        val chat = dao.getFreeSpeakingChatDetails(chatId) ?: throw IllegalArgumentException("chat room id is invalid: $chatId")
+        val chat = dao.getFreeSpeakingChatDetails(chatId)
+            ?: throw IllegalArgumentException("chat room id is invalid: $chatId")
 
         val userMsgs = chat.messages?.filter { it.isUserPhrase }
         var sumQuality = 0f
@@ -250,7 +266,7 @@ class SpeakRepository (private val db: BackendDatabase) {
      * */
 
     private fun String?.toCefrScore(): Int {
-        return when(this) {
+        return when (this) {
             "A1" -> 1
             "A2" -> 2
             "B1" -> 3
@@ -260,6 +276,7 @@ class SpeakRepository (private val db: BackendDatabase) {
             else -> 3
         }
     }
+
     private fun Float.toCefrLevel(): String {
         return when {
             this < 1.5 -> "A1"
@@ -274,18 +291,23 @@ class SpeakRepository (private val db: BackendDatabase) {
     private suspend fun generateNextMessage(chatId: Int): FreeSpeakingChatMessage {
         // TODO: check chat task completed or not
         // TODO: generate a new ai message from ai task and make a response
-        val chat = dao.getFreeSpeakingChatDetails(chatId) ?: throw IllegalArgumentException("chat room id is invalid: $chatId")
+        val chat = dao.getFreeSpeakingChatDetails(chatId)
+            ?: throw IllegalArgumentException("chat room id is invalid: $chatId")
         return if (chat.completed) {
-            val task = if ((chat.messages?.count { it.isUserPhrase } ?: 0) < (chat.maxUsersPhraseCount ?: 1000)) {
-                mutableListOf(
-                    "Say a polite goodbye to someone.",
-                    "Write a polite goodbye message.")
-                    .shuffled()
-                    .first()
-            } else {
-                "Say thank you politely."
-            }
-            val nextMessage = "I had a wonderful time chatting with you. Hope you have a great weekend!"
+            val task =
+                if ((chat.messages?.count { it.isUserPhrase } ?: 0) < (chat.maxUsersPhraseCount
+                        ?: 1000)) {
+                    mutableListOf(
+                        "Say a polite goodbye to someone.",
+                        "Write a polite goodbye message."
+                    )
+                        .shuffled()
+                        .first()
+                } else {
+                    "Say thank you politely."
+                }
+            val nextMessage =
+                "I had a wonderful time chatting with you. Hope you have a great weekend!"
             FreeSpeakingChatMessage(
                 isUserPhrase = false,
                 chatId = chatId,
@@ -337,6 +359,7 @@ class SpeakRepository (private val db: BackendDatabase) {
     suspend fun saveFreeSpeakingProgramSectionInfo(entity: FreeSpeakingProgramSectionInfo) {
         dao.saveFreeSpeakingProgramSectionInfo(entity)
     }
+
     suspend fun saveFreeSpeakingCategoryInfo(entity: FreeSpeakingCategoryInfo) {
         dao.saveFreeSpeakingCategoryInfo(entity)
     }
@@ -393,6 +416,7 @@ class SpeakRepository (private val db: BackendDatabase) {
     suspend fun savePackInfo(entity: PhrasePackInfo) {
         dao.savePackInfo(entity)
     }
+
     suspend fun savePronunciationPhrase(entity: PronunciationPhraseInfo) {
         dao.savePronunciationPhrase(entity)
     }
@@ -409,7 +433,12 @@ class SpeakRepository (private val db: BackendDatabase) {
         dao.saveCategoryMap(entity)
     }
 
-    suspend fun getPhrasesByPack(packId: Int, source: PhrasesPackSource?): PronunciationPhrasesData {
+    //SHS made pronunciation Phrase
+
+    suspend fun getPhrasesByPack(
+        packId: Int,
+        source: PhrasesPackSource?
+    ): PronunciationPhrasesData {
         val pronunciationPhrasePacks = dao.getPhrasesByPack(packId)
         val temp = pronunciationPhrasePacks.map {
             it.info.toPronunciationPhraseEntity(it.progress?.toModel())
@@ -423,6 +452,7 @@ class SpeakRepository (private val db: BackendDatabase) {
             transcriptionElements = transcriptionElement
         )
     }
+
     suspend fun getPhrasePacks(): PhrasePacksResponse {
         val phrasePacksInfo = dao.getAllPhrasePacks()
         val phrasePacks = phrasePacksInfo.map { pack ->
@@ -442,14 +472,75 @@ class SpeakRepository (private val db: BackendDatabase) {
         )
     }
 
-
     suspend fun savePhraseProgress(data: PronunciationProgress) {
         dao.savePronunciationProgress(data)
     }
-
 
     //SHS made for episodes
     suspend fun saveCourse(data: Courses) {
         dao.saveCourse(data)
     }
+
+    suspend fun saveEpisodeInfo(data: EpisodeInfo) {
+        dao.saveEpisodeInfo(data)
+    }
+
+    suspend fun saveCourseDataInfo(data: CourseDataInfo) {
+        dao.saveCourseDataInfo(data)
+    }
+
+    suspend fun saveEpisodeProgress(data: EpisodeProgress) {
+        dao.saveEpisodeProgress(data)
+    }
+    suspend fun saveEpisodeInfoDataInfo(data: EpisodeInfoDataInfo) {
+        dao.saveEpisodeInfoDataInfo(data)
+    }
+
+    suspend fun saveEpisodeInfoProgressInfo(data: EpisodeInfoProgressInfo) {
+        dao.saveEpisodeInfoProgressInfo(data)
+    }
+    suspend fun saveSegmentProgressInfo(data: SegmentProgressInfo) {
+        dao.saveSegmentProgressInfo(data)
+    }
+
+    suspend fun saveBenefits(data: Benefits) {
+        dao.saveBenefits(data)
+    }
+
+    suspend fun getCourses(): CoursesResponse {
+        val courses: List<Course> = dao.getAllCourses().map { course ->
+            course.toCourseEntity()
+        }
+        return CoursesResponse(courses)
+    }
+
+    suspend fun getCourse(courseId: Int): CourseData {
+        val courseData = dao.getCourseById(courseId)
+        val benefits = dao.getBenifits(courseId).map { benefit ->
+            benefit.toBenefitEntity()
+        }
+        val episodes = dao.getEpisodePreviews(courseId).map {
+            it.episodesInfo.toEpisodePreviewEntity(
+                it.progress?.toEpisodePreviewProgressEntity()
+            )
+        }
+        val value = CourseDataEntity(
+            courseData = courseData,
+            benefits = benefits,
+            episodes = episodes
+        )
+
+        return value.toCourseDataEntity(
+            benefits = benefits,
+            episodes = episodes
+        )
+    }
+
+    suspend fun getEpisodeInfoProgressInfoById(episodeId: Int): EpisodeInfoProgressInfo {
+        return dao.getEpisodeInfoProgressInfoById(episodeId)
+    }
+
+//    suspend fun getEpisodeInfoData(episodeId: Int): EpisodeInfoData {
+//        val episodeInfoData = dao.getEpisodeInfoData(episodeId)
+//    }
 }

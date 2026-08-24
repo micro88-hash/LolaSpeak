@@ -2,6 +2,7 @@ package com.lolaspeak.lolaspeak.database.entity.episodes
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.lolaspeak.lolaspeak.networking.model.episodes.EpisodePreviewProgress
 
 @Entity(tableName = "episode_progress")
 data class EpisodeProgress(
@@ -12,4 +13,11 @@ data class EpisodeProgress(
     val oscarQuality: Float?,
     val tipsPassed: Int,
     val pronunciationQuality: Float?
+)
+
+fun EpisodeProgress.toEpisodePreviewProgressEntity() = EpisodePreviewProgress(
+    trainingQuality = trainingQuality,
+    oscarQuality = oscarQuality,
+    tipsPassed = tipsPassed,
+    pronunciationQuality = pronunciationQuality
 )

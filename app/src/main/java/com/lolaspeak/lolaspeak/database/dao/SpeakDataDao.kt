@@ -13,7 +13,15 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatDeta
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ReadingChatDetails
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoDataInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.episodes.Benefits
+import com.lolaspeak.lolaspeak.database.entity.episodes.CourseDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodes.Courses
+import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodeInfo
+import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodePreview
+import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodeProgress
+import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhrase
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationProgress
@@ -342,4 +350,46 @@ interface SpeakDataDao {
     //SHS made for episodes
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveCourse(entity: Courses)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveEpisodeInfo(entity: EpisodeInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveCourseDataInfo(entity: CourseDataInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveEpisodeProgress(entity: EpisodeProgress)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveEpisodeInfoDataInfo(entity: EpisodeInfoDataInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveEpisodeInfoProgressInfo(entity: EpisodeInfoProgressInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveSegmentProgressInfo(entity: SegmentProgressInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveBenefits(entity: Benefits)
+
+    @Query("SELECT * from courses")
+    suspend fun getAllCourses(): List<Courses>
+
+    @Query("SELECT * from course_data_info WHERE courseId=:courseId")
+    suspend fun getCourseById(courseId: Int): CourseDataInfo
+
+    @Query("SELECT * from benefits WHERE courseId=:courseId")
+    suspend fun getBenifits(courseId: Int): List<Benefits>
+
+    @Query("SELECT * from episode_info_progress_info WHERE episodeId=:episodeId")
+    suspend fun getEpisodeInfoProgressInfoById(episodeId: Int): EpisodeInfoProgressInfo
+
+    @Transaction
+    @Query("SELECT * from episode_info WHERE courseId=:courseId")
+    suspend fun getEpisodePreviews(courseId: Int): List<EpisodePreview>
+
+//    @Query("SELECT * from episode_info WHERE id=:episodeId")
+//    suspend fun getEpisodePreviews(episodeId: Int): List<EpisodePreview>
+
+
 }
