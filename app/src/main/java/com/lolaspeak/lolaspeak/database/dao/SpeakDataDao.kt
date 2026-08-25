@@ -13,9 +13,13 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatDeta
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ReadingChatDetails
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.AlignedTextItemInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeDataInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoData
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.SegmentDataInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.SegmentPronunciationDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodes.Benefits
 import com.lolaspeak.lolaspeak.database.entity.episodes.CourseDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodes.Courses
@@ -387,6 +391,18 @@ interface SpeakDataDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveSegmentProgressInfo(entity: SegmentProgressInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveEpisodeDataInfoInfo(entity: EpisodeDataInfoInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveSegmentDataInfoInfo(entity: SegmentDataInfoInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveAlignedTextItemInfo(entity: AlignedTextItemInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveSegmentPronunciationDataInfo(entity: SegmentPronunciationDataInfo)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveBenefits(entity: Benefits)

@@ -5,8 +5,12 @@ import com.google.gson.GsonBuilder
 import com.lolaspeak.lolaspeak.database.BackendDatabase
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseContent
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.AlignedTextItemInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeDataInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.SegmentDataInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.SegmentPronunciationDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodes.Benefits
 import com.lolaspeak.lolaspeak.database.entity.episodes.CourseDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodes.Courses
@@ -1758,9 +1762,65 @@ class BackendService(
                     }
                 }
 
-                // Save datas of each main course
+                // Save datas of each main course (trainning etc)
                 val episodeData = api.getEpisode(data.id)
+                repo.saveEpisodeDataInfoInfo(
+                    EpisodeDataInfoInfo(
+                        episodeId = episodeData.id,
+                        name = episodeData.name,
+                        duration = episodeData.duration,
+                        video = episodeData.video,
+                        readAndSpeakOnly = episodeData.readAndSpeakOnly,
+                        originalSoundTrack = episodeData.originalSoundTrack,
+                        originalSoundTrackWithoutNative = episodeData.originalSoundTrackWithoutNative,
+                        courseTitle = episodeData.courseTitle,
+                        courseEpisodesCount = episodeData.courseEpisodesCount,
+                        courseEpisodesOscarFinishedCount = episodeData.courseEpisodesOscarFinishedCount,
+                        lastOscarQuality = episodeData.lastOscarQuality,
+                        nativeVideo = episodeData.nativeVideo,
+                    )
+                )
+                episodeData.timeline.forEach { data ->
 
+                    val listenAndSpeakString = data.listenAndSpeak?.joinToString(",").orEmpty()
+                    val hiddenWordsString = data.hiddenWords?.joinToString(",").orEmpty()
+                    repo.saveSegmentDataInfoInfo(
+                        SegmentDataInfoInfo(
+                            id = data.id,
+                            episodeId = episodeData.id,
+                            startTime = data.startTime,
+                            endTime = data.endTime,
+                            recognition = data.recognition,
+                            position = data.position,
+                            subtitlesSource = data.subtitlesSource,
+                            subtitlesAudio = data.subtitlesAudio,
+                            wizardID = data.wizardID,
+                            subtitlesTarget = data.subtitlesTarget,
+                            listenAndSpeak = listenAndSpeakString,
+                            hiddenWords = hiddenWordsString
+                        )
+                    )
+                    data.alignedText.orEmpty().forEach { textItem ->
+                        repo.saveAlignedTextItemInfo(
+                            AlignedTextItemInfo(
+                                segmentId = data.id,
+                                start = textItem.start,
+                                end = textItem.end,
+                                word = textItem.word
+                            )
+                        )
+                    }
+                    data.pronunciation?.let {
+                        repo.saveSegmentPronunciationDataInfo(
+                            SegmentPronunciationDataInfo(
+                                id = data.pronunciation.id,
+                                segmentId = data.id,
+                                text = data.pronunciation.text,
+                                transcription = data.pronunciation.transcription
+                            )
+                        )
+                    }
+                }
             }
         }
 

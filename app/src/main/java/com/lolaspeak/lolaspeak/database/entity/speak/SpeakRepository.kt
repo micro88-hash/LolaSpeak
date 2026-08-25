@@ -7,8 +7,12 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseProgress
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.AlignedTextItemInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeDataInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.SegmentDataInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.SegmentPronunciationDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodes.Benefits
 import com.lolaspeak.lolaspeak.database.entity.episodes.CourseDataEntity
 import com.lolaspeak.lolaspeak.database.entity.episodes.CourseDataInfo
@@ -503,6 +507,18 @@ class SpeakRepository(private val db: BackendDatabase) {
     }
     suspend fun saveSegmentProgressInfo(data: SegmentProgressInfo) {
         dao.saveSegmentProgressInfo(data)
+    }
+    suspend fun saveEpisodeDataInfoInfo(data: EpisodeDataInfoInfo) {
+        dao.saveEpisodeDataInfoInfo(data)
+    }
+    suspend fun saveSegmentDataInfoInfo(data: SegmentDataInfoInfo) {
+        dao.saveSegmentDataInfoInfo(data)
+    }
+    suspend fun saveAlignedTextItemInfo(data: AlignedTextItemInfo) {
+        dao.saveAlignedTextItemInfo(data)
+    }
+    suspend fun saveSegmentPronunciationDataInfo(data: SegmentPronunciationDataInfo) {
+        dao.saveSegmentPronunciationDataInfo(data)
     }
 
     suspend fun saveBenefits(data: Benefits) {

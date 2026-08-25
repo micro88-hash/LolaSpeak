@@ -13,8 +13,12 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseProgress
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.AlignedTextItemInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeDataInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.SegmentDataInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.SegmentPronunciationDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodes.Benefits
 import com.lolaspeak.lolaspeak.database.entity.episodes.CourseDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodes.Courses
@@ -72,7 +76,8 @@ import java.io.File
         PhrasePackCategoryMap::class, PronunciationPhraseInfo::class,
         PronunciationProgress::class, TranscriptionElementInfo::class,
         EpisodeInfo::class, EpisodeProgress::class, Benefits::class, CourseDataInfo::class, Courses::class,
-        EpisodeInfoDataInfo::class, EpisodeInfoProgressInfo::class, SegmentProgressInfo::class
+        EpisodeInfoDataInfo::class, EpisodeInfoProgressInfo::class, SegmentProgressInfo::class,
+        EpisodeDataInfoInfo::class, SegmentPronunciationDataInfo::class, SegmentDataInfoInfo::class, AlignedTextItemInfo::class,
     ],
     version = 1,
     exportSchema = false,
