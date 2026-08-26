@@ -1,13 +1,11 @@
 package com.lolaspeak.lolaspeak.database.entity.episodeinfo
 
 import androidx.room.Embedded
-import androidx.room.Entity
 import androidx.room.Relation
-
-@Entity(tableName = "segment_data_info")
-data class SegmentDataInfo (
+data class SegmentDataInfo(
     @Embedded
     val segmentDataInfoInfo: SegmentDataInfoInfo,
+
     @Relation(
         parentColumn = "id",
         entityColumn = "segmentId"
@@ -18,5 +16,5 @@ data class SegmentDataInfo (
         parentColumn = "id",
         entityColumn = "segmentId"
     )
-    val prounciation: SegmentPronunciationDataInfo?
+    val pronunciation: SegmentPronunciationDataInfo?
 )

@@ -3,7 +3,6 @@ package com.lolaspeak.lolaspeak.database.entity.episodeinfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgressInfo
 
 @Entity(
     tableName = "episode_info_progress_info",
@@ -19,4 +18,5 @@ data class EpisodeInfoProgressInfo(
     val tipsPassed: Int? = 0,
     val trainingQuality: Float? = 0f,
     val oscarQuality: Float? = 0f,
+    val journeyUnitId: Int? = null,
 )

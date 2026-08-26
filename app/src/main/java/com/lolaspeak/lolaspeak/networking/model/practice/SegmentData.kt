@@ -21,9 +21,9 @@ data class SegmentData(
     @SerializedName("subtitles_source")
     val subtitlesSource: String,
     @SerializedName("subtitles_audio")
-    val subtitlesAudio: String?,
+    val subtitlesAudio: String? = "",
     @SerializedName("wizard_id")
-    val wizardID: String?,
+    val wizardID: String? = "",
     @SerializedName("hidden_words")
     val hiddenWords: List<String>?,
     @SerializedName("listen_and_speak")

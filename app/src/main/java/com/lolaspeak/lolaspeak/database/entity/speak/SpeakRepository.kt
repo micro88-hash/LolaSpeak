@@ -8,11 +8,16 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseProgress
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.AlignedTextItemInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeDataInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.PhrasePackEpisodeMap
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.SegmentDataInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.SegmentPronunciationDataInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.toAlignedTextEntity
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.toEpisodeDataInfoEntity
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.toSegmentPronunciationDataInfoEntity
 import com.lolaspeak.lolaspeak.database.entity.episodes.Benefits
 import com.lolaspeak.lolaspeak.database.entity.episodes.CourseDataEntity
 import com.lolaspeak.lolaspeak.database.entity.episodes.CourseDataInfo
@@ -38,10 +43,14 @@ import com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatDetails
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.ChatPhraseProgressResponse
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingChatDetails
 import com.lolaspeak.lolaspeak.networking.model.chatpractice.FreeSpeakingProgressResponse
+import com.lolaspeak.lolaspeak.networking.model.common.AlignedTextItem
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoData
 import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoProgress
 import com.lolaspeak.lolaspeak.networking.model.episodes.CourseData
+import com.lolaspeak.lolaspeak.networking.model.practice.EpisodeData
+import com.lolaspeak.lolaspeak.networking.model.practice.EpisodeProgressRequest
+import com.lolaspeak.lolaspeak.networking.model.practice.SegmentData
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PhrasesPackSource
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationPhrasesData
 import com.lolaspeak.lolaspeak.networking.model.speak.Course
@@ -53,6 +62,7 @@ import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingProgramRespons
 import com.lolaspeak.lolaspeak.networking.model.speak.PhrasePacksResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.ReadingChatsResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.SpeakResponse
+import kotlin.collections.orEmpty
 
 
 class SpeakRepository(private val db: BackendDatabase) {
@@ -439,6 +449,10 @@ class SpeakRepository(private val db: BackendDatabase) {
         dao.saveCategoryMap(entity)
     }
 
+    suspend fun saveEpisodePhraseMap(entity: PhrasePackEpisodeMap) {
+        dao.saveEpisodePhraseMap(entity)
+    }
+
     //SHS made pronunciation Phrase
 
     suspend fun getPhrasesByPack(
@@ -482,6 +496,7 @@ class SpeakRepository(private val db: BackendDatabase) {
         dao.savePronunciationProgress(data)
     }
 
+
     //SHS made for episodes
     suspend fun saveCourse(data: Courses) {
         dao.saveCourse(data)
@@ -498,6 +513,7 @@ class SpeakRepository(private val db: BackendDatabase) {
     suspend fun saveEpisodeProgress(data: EpisodeProgress) {
         dao.saveEpisodeProgress(data)
     }
+
     suspend fun saveEpisodeInfoDataInfo(data: EpisodeInfoDataInfo) {
         dao.saveEpisodeInfoDataInfo(data)
     }
@@ -505,24 +521,74 @@ class SpeakRepository(private val db: BackendDatabase) {
     suspend fun saveEpisodeInfoProgressInfo(data: EpisodeInfoProgressInfo) {
         dao.saveEpisodeInfoProgressInfo(data)
     }
+
     suspend fun saveSegmentProgressInfo(data: SegmentProgressInfo) {
         dao.saveSegmentProgressInfo(data)
     }
+
     suspend fun saveEpisodeDataInfoInfo(data: EpisodeDataInfoInfo) {
         dao.saveEpisodeDataInfoInfo(data)
     }
+
     suspend fun saveSegmentDataInfoInfo(data: SegmentDataInfoInfo) {
         dao.saveSegmentDataInfoInfo(data)
     }
+
     suspend fun saveAlignedTextItemInfo(data: AlignedTextItemInfo) {
         dao.saveAlignedTextItemInfo(data)
     }
+
     suspend fun saveSegmentPronunciationDataInfo(data: SegmentPronunciationDataInfo) {
         dao.saveSegmentPronunciationDataInfo(data)
     }
 
     suspend fun saveBenefits(data: Benefits) {
         dao.saveBenefits(data)
+    }
+
+    suspend fun saveEpisodeInfoProgress(request: EpisodeProgressRequest) {
+        val episodeInfoProgress = dao.getEpisodeInfoProgressInfoById(request.episodeID)
+        val newEpisodeInfoProgress = EpisodeInfoProgressInfo(
+            episodeId = request.episodeID,
+            trainingQuality = request.trainingQuality
+                ?: episodeInfoProgress.episodeInfoProgress.trainingQuality,
+            oscarQuality = request.oscarQuality
+                ?: episodeInfoProgress.episodeInfoProgress.oscarQuality,
+            journeyUnitId = request.journeyUnitId
+                ?: episodeInfoProgress.episodeInfoProgress.journeyUnitId
+        )
+        dao.updateEpisodeInfoProgress(
+            episodeId = newEpisodeInfoProgress.episodeId,
+            pronunciationQuality = newEpisodeInfoProgress.pronunciationQuality,
+            tipsPassed = newEpisodeInfoProgress.tipsPassed,
+            trainingQuality = newEpisodeInfoProgress.trainingQuality,
+            oscarQuality = newEpisodeInfoProgress.oscarQuality,
+            journeyUnitId = newEpisodeInfoProgress.journeyUnitId
+        )
+        if (episodeInfoProgress.segmentsProgress == null) {
+            request.segmentProgressList.orEmpty().forEach { segmentProgress ->
+                dao.saveSegmentProgressInfo(
+                    SegmentProgressInfo(
+                        episodeInfoProgressId = request.episodeID,
+                        segmentId = segmentProgress.segmentId,
+                        file = segmentProgress.file,
+                        recognizedText = segmentProgress.recognizedText,
+                        quality = segmentProgress.quality,
+                    )
+                )
+            }
+        } else {
+            episodeInfoProgress.segmentsProgress.forEachIndexed { index, info ->
+                request.segmentProgressList?.get(index)?.let { segmentProgress ->
+                    dao.updateSegmentProgressInfo(
+                        segmentId = segmentProgress.segmentId,
+                        file = segmentProgress.file,
+                        recognizedText = segmentProgress.recognizedText,
+                        quality = segmentProgress.quality
+                    )
+                }
+            }
+        }
     }
 
     suspend fun getCourses(): CoursesResponse {
@@ -554,8 +620,19 @@ class SpeakRepository(private val db: BackendDatabase) {
         )
     }
 
-    suspend fun getEpisodeInfoProgressInfoById(episodeId: Int): EpisodeInfoProgressInfo {
-        return dao.getEpisodeInfoProgressInfoById(episodeId)
+    suspend fun getPhrasesByEpisode(episodeId: Int): PronunciationPhrasesData {
+        val phrasesIds = dao.getPhraseIdsByEpisodeId(episodeId)
+        val phrasesDatas = dao.getPhrasesByPack(phrasesIds)
+        val data = phrasesDatas.map {
+            it.info.toPronunciationPhraseEntity(it.progress?.toModel())
+        }
+        val transcriptionElement = dao.getTranscriptionElement().map {
+            it.toTranscriptionElementEntity()
+        }
+        return PronunciationPhrasesData(
+            data = data,
+            transcriptionElements = transcriptionElement
+        )
     }
 
     suspend fun getEpisodeInfoData(episodeId: Int): EpisodeInfoData {
@@ -583,5 +660,34 @@ class SpeakRepository(private val db: BackendDatabase) {
             tipsCount = episodeInfoData.episodeInfoData.tipsCount,
             progress = progress
         )
+    }
+
+    suspend fun getEpisode(episodeId: Int): EpisodeData {
+        val episodeDataInfo = requireNotNull(
+            dao.getEpisodeDataInfo(episodeId)
+        )
+        val timeLine = episodeDataInfo.timeLine.map { segmentDataInfo ->
+            val alignedText = segmentDataInfo.alignedText.orEmpty().map {
+                it.toAlignedTextEntity()
+            }
+            val segmentPronunciationData =
+                segmentDataInfo.pronunciation?.toSegmentPronunciationDataInfoEntity()
+            SegmentData(
+                id = segmentDataInfo.segmentDataInfoInfo.episodeId,
+                startTime = segmentDataInfo.segmentDataInfoInfo.startTime,
+                endTime = segmentDataInfo.segmentDataInfoInfo.endTime,
+                recognition = segmentDataInfo.segmentDataInfoInfo.recognition,
+                position = segmentDataInfo.segmentDataInfoInfo.position,
+                subtitlesSource = segmentDataInfo.segmentDataInfoInfo.subtitlesSource,
+                subtitlesAudio = segmentDataInfo.segmentDataInfoInfo.subtitlesAudio,
+                wizardID = segmentDataInfo.segmentDataInfoInfo.wizardID,
+                hiddenWords = segmentDataInfo.segmentDataInfoInfo.hiddenWordsList,
+                listenAndSpeak = segmentDataInfo.segmentDataInfoInfo.listenAndSpeakList,
+                subtitlesTarget = segmentDataInfo.segmentDataInfoInfo.subtitlesTarget,
+                pronunciation = segmentPronunciationData,
+                alignedText = alignedText
+            )
+        }
+        return episodeDataInfo.toEpisodeDataInfoEntity(timeLine)
     }
 }

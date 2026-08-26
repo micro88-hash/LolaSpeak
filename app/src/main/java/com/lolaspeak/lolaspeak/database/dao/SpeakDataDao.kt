@@ -14,10 +14,13 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMess
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ReadingChatDetails
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.AlignedTextItemInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeDataInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoData
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoDataInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoProgress
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.PhrasePackEpisodeMap
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.SegmentDataInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.SegmentPronunciationDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodes.Benefits
@@ -49,6 +52,7 @@ import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatProgress
 import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatWithProgress
 import com.lolaspeak.lolaspeak.database.entity.speak.SpeakPhrasesPacksCategory
 import com.lolaspeak.lolaspeak.modules.readingchats.model.ChatDifficulty
+import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationPhrasesData
 import java.security.InvalidParameterException
 
 @Dao
@@ -360,6 +364,12 @@ interface SpeakDataDao {
         packId: Int
     ): List<PronunciationPhrase>
 
+    @Transaction
+    @Query("SELECT * FROM pronunciation_phrase_info WHERE packId IN (:packIds)")
+    suspend fun getPhrasesByPack(
+        packIds: List<Int>
+    ): List<PronunciationPhrase>
+
     @Query("SELECT * FROM transcription_element")
     suspend fun getTranscriptionElement(): List<TranscriptionElementInfo>
 
@@ -393,6 +403,18 @@ interface SpeakDataDao {
     suspend fun saveSegmentProgressInfo(entity: SegmentProgressInfo)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveEpisodePhraseMap(entity: PhrasePackEpisodeMap)
+
+
+    @Query("UPDATE segment_progress_info SET file = :file, recognizedText = :recognizedText, quality = :quality WHERE segmentId = :segmentId")
+    suspend fun updateSegmentProgressInfo(
+        segmentId: Int,
+        file: String?,
+        recognizedText: String,
+        quality: Float
+    ): Int
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveEpisodeDataInfoInfo(entity: EpisodeDataInfoInfo)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -417,7 +439,18 @@ interface SpeakDataDao {
     suspend fun getBenifits(courseId: Int): List<Benefits>
 
     @Query("SELECT * from episode_info_progress_info WHERE episodeId=:episodeId")
-    suspend fun getEpisodeInfoProgressInfoById(episodeId: Int): EpisodeInfoProgressInfo
+    suspend fun getEpisodeInfoProgressInfoById(episodeId: Int): EpisodeInfoProgress
+
+
+    @Query("UPDATE episode_info_progress_info SET pronunciationQuality = :pronunciationQuality, tipsPassed = :tipsPassed, trainingQuality = :trainingQuality, oscarQuality = :oscarQuality, journeyUnitId = :journeyUnitId WHERE episodeId = :episodeId")
+    suspend fun updateEpisodeInfoProgress(
+        episodeId: Int,
+        pronunciationQuality: Float?,
+        tipsPassed: Int?,
+        trainingQuality: Float?,
+        oscarQuality: Float?,
+        journeyUnitId: Int?
+    ): Int
 
     @Transaction
     @Query("SELECT * from episode_info WHERE courseId=:courseId")
@@ -426,6 +459,14 @@ interface SpeakDataDao {
     @Transaction
     @Query("SELECT * FROM episode_info_data_info WHERE episodeId = :episodeId")
     suspend fun getEpisodeInfoData(episodeId: Int): EpisodeInfoData?
+
+
+    @Transaction
+    @Query("SELECT * FROM episode_data_info_info WHERE episodeId = :episodeId")
+    suspend fun getEpisodeDataInfo(episodeId: Int): EpisodeDataInfo?
+
+    @Query("SELECT packId FROM phrase_pack_episode_map WHERE episodeId = :episodeId")
+    suspend fun getPhraseIdsByEpisodeId(episodeId: Int): List<Int>
 
 //    @Query("SELECT * from episode_info WHERE id=:episodeId")
 //    suspend fun getEpisodePreviews(episodeId: Int): List<EpisodePreview>

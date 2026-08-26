@@ -3,6 +3,7 @@ package com.lolaspeak.lolaspeak.database.entity.episodeinfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.lolaspeak.lolaspeak.networking.model.common.AlignedTextItem
 
 @Entity(
     tableName = "aligned_text_item_info",
@@ -17,4 +18,10 @@ data class AlignedTextItemInfo (
     val start: Float,
     val end: Float,
     val word: String
+)
+
+fun AlignedTextItemInfo.toAlignedTextEntity() = AlignedTextItem(
+    start = start,
+    end = end,
+    word = word
 )
