@@ -6,6 +6,7 @@ import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
 import com.lolaspeak.lolaspeak.networking.model.common.AlignedTextItem
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationResult
+import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgress
 import com.lolaspeak.lolaspeak.services.grammar.model.GrammarResult
 
 class GrammarConverter {
@@ -149,6 +150,22 @@ class GrammarConverter {
     fun toAlignedText(value: String?): List<AlignedTextItem>? {
         return value?.let {
             val type = object : TypeToken<List<AlignedTextItem>>() {}.type
+            Gson().fromJson(value, type)
+        }
+    }
+
+    @TypeConverter
+    fun fromSegmentProgressList(items: List<SegmentProgress>?): String? {
+        return items?.let {
+            val gson = GsonBuilder().serializeNulls().create()
+            try { gson.toJson(it) } catch (_: Exception) { null }
+        }
+    }
+
+    @TypeConverter
+    fun toSegmentProgressList(value: String?): List<SegmentProgress>? {
+        return value?.let {
+            val type = object : TypeToken<List<SegmentProgress>>() {}.type
             Gson().fromJson(value, type)
         }
     }

@@ -13,6 +13,7 @@ import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseProgress
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingChatMessage
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.FreeSpeakingItemChatMap
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoProgress
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarCefrLevel
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarHistory
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarProgram
@@ -53,9 +54,10 @@ import java.io.File
         FreeSpeakingItemMap::class, ReadingChatPartnerInfo::class,
         ReadingChat::class, ChatPhraseContent::class,
         ChatPhraseInfo::class, ChatPhraseProgress::class,
-        ReadingChatProgress::class, PrivateFreeSpeakingTempAiTask::class
+        ReadingChatProgress::class, PrivateFreeSpeakingTempAiTask::class,
+        EpisodeInfoProgress::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
@@ -90,7 +92,9 @@ abstract class BackendDatabase : RoomDatabase() {
                 context.applicationContext,
                 BackendDatabase::class.java,
                 databaseFile.absolutePath,
-            ).build()
+            )
+                .fallbackToDestructiveMigration()
+                .build()
         }
     }
 }
