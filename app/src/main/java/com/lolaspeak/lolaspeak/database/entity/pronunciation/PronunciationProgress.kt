@@ -21,6 +21,7 @@ data class PronunciationProgress(
     val pronunciationQuality: Float = 0f,
     val fluencyQuality: Float = 0f,
     val intonationQuality: Float = 0f,
+//    val charsPerSecond: Float = 0f,
     val audioFile: String?,
     val results: List<PronunciationResult>?,
     val phonemesProbabilities: List<Float>?,
@@ -44,6 +45,7 @@ fun PronunciationProgressRequestData.toPronunciationProgressEntity() = Pronuncia
     intonationQuality = intonationQuality,
     audioFile = audioFile,
     results = results,
+//    charsPerSecond = charsPerSecond,
     phonemesProbabilities = phonemesProbabilities,
     englishLevel = englishLevel,
 )

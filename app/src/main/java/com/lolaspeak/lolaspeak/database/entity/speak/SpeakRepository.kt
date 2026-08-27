@@ -437,10 +437,6 @@ class SpeakRepository(private val db: BackendDatabase) {
         dao.savePronunciationPhrase(entity)
     }
 
-    suspend fun savePronunciationProgress(entity: PronunciationProgress) {
-        dao.savePronunciationProgress(entity)
-    }
-
     suspend fun saveTranscriptionElements(entity: TranscriptionElementInfo) {
         dao.saveTranscriptionElements(entity)
     }
@@ -493,7 +489,8 @@ class SpeakRepository(private val db: BackendDatabase) {
     }
 
     suspend fun savePhraseProgress(data: PronunciationProgress) {
-        dao.savePronunciationProgress(data)
+        val savedId = dao.savePronunciationProgress(data)
+        val temp = savedId
     }
 
 
@@ -642,7 +639,7 @@ class SpeakRepository(private val db: BackendDatabase) {
 
         val progress = episodeInfoData.progress?.let { progress ->
             EpisodeInfoProgress(
-                pronunciationQuality = progress.episodeInfoProgress.pronunciationQuality,
+                pronunciationQuality = progress.episodeInfoProgress.pronunciationQuality,               // Need to calculate.
                 tipsPassed = progress.episodeInfoProgress.tipsPassed,
                 trainingQuality = progress.episodeInfoProgress.trainingQuality,
                 oscarQuality = progress.episodeInfoProgress.oscarQuality,

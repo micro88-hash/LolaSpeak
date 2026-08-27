@@ -524,6 +524,7 @@ class BackendService(
     }
 
     suspend fun getEpisodeTips(episodeId: Int): TipsData {
+//        if (USE_SPEAK_DB) repoSpeak.getEpisodeTips(episodeId)
         return api.getEpisodeTips(episodeId)
     }
 
@@ -565,7 +566,8 @@ class BackendService(
      *****/
 
     suspend fun savePhraseProgress(data: PronunciationProgressRequestData) {
-        if (USE_SPEAK_DB) return repoSpeak.savePhraseProgress(data.toPronunciationProgressEntity())
+        if (USE_SPEAK_DB)
+            return repoSpeak.savePhraseProgress(data.toPronunciationProgressEntity())
         return api.savePhraseProgress(data)
     }
 

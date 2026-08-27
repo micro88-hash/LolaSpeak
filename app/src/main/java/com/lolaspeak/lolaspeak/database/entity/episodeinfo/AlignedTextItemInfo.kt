@@ -6,12 +6,12 @@ import androidx.room.PrimaryKey
 import com.lolaspeak.lolaspeak.networking.model.common.AlignedTextItem
 
 @Entity(
-    tableName = "aligned_text_item_info",
+    tableName = "tip_aligned_text_item_info",
     indices = [
         Index("segmentId")
     ]
 )
-data class AlignedTextItemInfo (
+data class TipAlignedTextItemInfo (
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val segmentId: Int,                                  // Added for relation
@@ -20,7 +20,7 @@ data class AlignedTextItemInfo (
     val word: String
 )
 
-fun AlignedTextItemInfo.toAlignedTextEntity() = AlignedTextItem(
+fun TipAlignedTextItemInfo.toAlignedTextEntity() = AlignedTextItem(
     start = start,
     end = end,
     word = word

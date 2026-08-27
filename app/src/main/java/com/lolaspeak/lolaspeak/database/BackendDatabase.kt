@@ -55,6 +55,7 @@ import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChat
 import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatPartnerInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatProgress
 import com.lolaspeak.lolaspeak.database.entity.speak.SpeakPhrasesPacksCategory
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipDataInfoInfo
 import java.io.File
 
 @Database(
@@ -78,7 +79,8 @@ import java.io.File
         PronunciationProgress::class, TranscriptionElementInfo::class,
         EpisodeInfo::class, EpisodeProgress::class, Benefits::class, CourseDataInfo::class, Courses::class,
         EpisodeInfoDataInfo::class, EpisodeInfoProgressInfo::class, SegmentProgressInfo::class,
-        EpisodeDataInfoInfo::class, SegmentPronunciationDataInfo::class, SegmentDataInfoInfo::class, AlignedTextItemInfo::class, PhrasePackEpisodeMap::class
+        EpisodeDataInfoInfo::class, SegmentPronunciationDataInfo::class, SegmentDataInfoInfo::class, AlignedTextItemInfo::class, PhrasePackEpisodeMap::class,
+        TipDataInfoInfo::class
     ],
     version = 1,
     exportSchema = false,

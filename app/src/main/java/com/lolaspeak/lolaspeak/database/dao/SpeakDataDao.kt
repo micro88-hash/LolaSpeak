@@ -350,7 +350,7 @@ interface SpeakDataDao {
     suspend fun savePronunciationPhrase(entity: PronunciationPhraseInfo)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun savePronunciationProgress(entity: PronunciationProgress)
+    suspend fun savePronunciationProgress(entity: PronunciationProgress): Long
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveTranscriptionElements(entity: TranscriptionElementInfo)

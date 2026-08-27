@@ -1,0 +1,14 @@
+package com.lolaspeak.lolaspeak.database.entity.episodetips
+
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "tip_data_info_info")
+data class TipDataInfoInfo(
+    @PrimaryKey(autoGenerate = true)
+    val id: Int = 0,
+    val episodeId: Int,
+    val name: String,
+    val duration: Float,
+    val video: String? = ""
+)
