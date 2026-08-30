@@ -22,7 +22,7 @@ data class TipSegmentPronunciationDataInfo (
     val transcription: String
 )
 
-fun TipSegmentPronunciationDataInfo.toSegmentPronunciationDataInfoEntity() = SegmentPronunciationData(
+fun TipSegmentPronunciationDataInfo.toTipSegmentPronunciationDataInfoEntity() = SegmentPronunciationData(
     id = id,
     text = text,
     transcription = transcription

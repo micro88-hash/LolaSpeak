@@ -25,6 +25,7 @@ import com.lolaspeak.lolaspeak.database.entity.episodes.CourseDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodes.Courses
 import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodeInfo
 import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodeProgress
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipAlignedTextItemInfo
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarCefrLevel
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarHistory
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarProgram
@@ -56,6 +57,9 @@ import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatPartnerInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatProgress
 import com.lolaspeak.lolaspeak.database.entity.speak.SpeakPhrasesPacksCategory
 import com.lolaspeak.lolaspeak.database.entity.episodetips.TipDataInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentDataInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentPronunciationDataInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipsDataInfo
 import java.io.File
 
 @Database(
@@ -80,9 +84,9 @@ import java.io.File
         EpisodeInfo::class, EpisodeProgress::class, Benefits::class, CourseDataInfo::class, Courses::class,
         EpisodeInfoDataInfo::class, EpisodeInfoProgressInfo::class, SegmentProgressInfo::class,
         EpisodeDataInfoInfo::class, SegmentPronunciationDataInfo::class, SegmentDataInfoInfo::class, AlignedTextItemInfo::class, PhrasePackEpisodeMap::class,
-        TipDataInfoInfo::class
+        TipDataInfoInfo::class, TipsDataInfo::class, TipSegmentDataInfoInfo::class, TipSegmentPronunciationDataInfo::class, TipAlignedTextItemInfo::class,
     ],
-    version = 1,
+    version = 3,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)

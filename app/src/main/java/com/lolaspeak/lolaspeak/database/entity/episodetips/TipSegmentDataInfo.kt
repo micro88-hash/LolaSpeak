@@ -2,8 +2,6 @@ package com.lolaspeak.lolaspeak.database.entity.episodetips
 
 import androidx.room.Embedded
 import androidx.room.Relation
-import com.lolaspeak.lolaspeak.database.entity.episodeinfo.SegmentPronunciationDataInfo
-import com.lolaspeak.lolaspeak.database.entity.episodeinfo.TipAlignedTextItemInfo
 
 data class TipSegmentDataInfo(
     @Embedded
@@ -19,5 +17,5 @@ data class TipSegmentDataInfo(
         parentColumn = "id",
         entityColumn = "segmentId"
     )
-    val pronunciation: TipSegmentPronunciationDataInfo?
+    val pronunciation: TipSegmentPronunciationDataInfo? = null
 )

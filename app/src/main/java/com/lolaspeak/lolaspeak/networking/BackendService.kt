@@ -18,6 +18,11 @@ import com.lolaspeak.lolaspeak.database.entity.episodes.Courses
 import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodeInfo
 import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodePreview
 import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodeProgress
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipAlignedTextItemInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipDataInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentDataInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentPronunciationDataInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipsDataInfo
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarProgram
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarProgramPractice
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTheory
@@ -524,7 +529,7 @@ class BackendService(
     }
 
     suspend fun getEpisodeTips(episodeId: Int): TipsData {
-//        if (USE_SPEAK_DB) repoSpeak.getEpisodeTips(episodeId)
+        if (USE_SPEAK_DB) return repoSpeak.getEpisodeTips(episodeId)
         return api.getEpisodeTips(episodeId)
     }
 
@@ -537,6 +542,7 @@ class BackendService(
     }
 
     suspend fun saveTipProgress(data: TipsProgressRequestData) {
+        if (USE_SPEAK_DB) repoSpeak.saveTipProgress(data)
         return api.saveTipProgress(data)
     }
 
@@ -545,6 +551,7 @@ class BackendService(
      *****/
 
     suspend fun checkCourseIsCompleted(courseId: Int): CourseCompletedInfo {
+        if (USE_SPEAK_DB) return repoSpeak.checkCourseIsCompleted(courseId)
         return api.checkCourseIsCompleted(courseId)
     }
 
@@ -1322,7 +1329,7 @@ class BackendService(
             //saveGrammar()
             //saveSpeak()
 //            savePronunciation()
-//            saveEpisodes()
+            saveEpisodes()
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
         }
     }
@@ -1668,7 +1675,7 @@ class BackendService(
         val repo = repoSpeak
         val data = api.getCourses()
         data.courses.forEach { course ->
-            if (course.id == 14) {
+            if (course.id == 3 || course.id == 11 || course.id == 8) {
                 repo.saveCourse(
                     Courses(
                         id = course.id,
@@ -1827,6 +1834,69 @@ class BackendService(
                                 )
                             )
                         }
+                    }
+
+                    // SHS made save Episode Tips
+                    val episodeTips = api.getEpisodeTips(episodeData.id)
+                    episodeTips.tips.forEach { tip ->
+                        repo.saveEpisodeTipsDataInfo(
+                            TipsDataInfo(
+                                id = tip.id,
+                                episodeId = episodeData.id,
+                                episodeName = episodeTips.episodeName,
+                                name = episodeTips.nextVideo?.name,
+                                packTitle = episodeTips.nextVideo?.packTitle,
+                                coverImage = episodeTips.nextVideo?.coverImage
+                            )
+                        )
+                        repo.saveTipDataInfoInfo(
+                            TipDataInfoInfo(
+                                tipId = tip.id,
+                                name = tip.name,
+                                duration = tip.duration,
+                                video = tip.video
+                            )
+                        )
+                        tip.timeline.forEach { data ->
+                                val listenAndSpeakString = data.listenAndSpeak?.joinToString(",").orEmpty()
+                                val hiddenWordsString = data.hiddenWords?.joinToString(",").orEmpty()
+                                repo.saveTipSegmentDataInfoInfo(
+                                    TipSegmentDataInfoInfo(
+                                        id = data.id,
+                                        tipId = tip.id,
+                                        startTime = data.startTime,
+                                        endTime = data.endTime,
+                                        recognition = data.recognition,
+                                        position = data.position,
+                                        subtitlesSource = data.subtitlesSource,
+                                        subtitlesAudio = data.subtitlesAudio,
+                                        wizardID = data.wizardID,
+                                        subtitlesTarget = data.subtitlesTarget,
+                                        listenAndSpeak = listenAndSpeakString,
+                                        hiddenWords = hiddenWordsString
+                                    )
+                                )
+                                data.alignedText.orEmpty().forEach { textItem ->
+                                    repo.saveTipAlignedTextItemInfo(
+                                        TipAlignedTextItemInfo(
+                                            segmentId = data.id,
+                                            start = textItem.start,
+                                            end = textItem.end,
+                                            word = textItem.word
+                                        )
+                                    )
+                                }
+                                data.pronunciation?.let {
+                                    repo.saveTipSegmentPronunciationDataInfo(
+                                        TipSegmentPronunciationDataInfo(
+                                            id = data.pronunciation.id,
+                                            segmentId = data.id,
+                                            text = data.pronunciation.text,
+                                            transcription = data.pronunciation.transcription
+                                        )
+                                    )
+                                }
+                            }
                     }
                 }
             }

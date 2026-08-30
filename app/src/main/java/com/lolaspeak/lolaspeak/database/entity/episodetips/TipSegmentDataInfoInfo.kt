@@ -1,15 +1,18 @@
 package com.lolaspeak.lolaspeak.database.entity.episodetips
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.google.gson.annotations.SerializedName
 import kotlin.collections.joinToString
 
-@Entity(tableName = "segment_data_info_info")
+@Entity(
+    tableName = "tip_segment_data_info_info"
+)
 data class TipSegmentDataInfoInfo (
     @PrimaryKey
     val id: Int,
-    val episodeId: Int,                     // Added for relation
+    val tipId: Int,                     // Added for relation
     val startTime: Int,
     val endTime: Int,
     val recognition: Boolean,

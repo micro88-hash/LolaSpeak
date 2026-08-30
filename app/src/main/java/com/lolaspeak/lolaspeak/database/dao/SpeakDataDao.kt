@@ -29,6 +29,13 @@ import com.lolaspeak.lolaspeak.database.entity.episodes.Courses
 import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodeInfo
 import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodePreview
 import com.lolaspeak.lolaspeak.database.entity.episodes.EpisodeProgress
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipAlignedTextItemInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipDataInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipDataInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentDataInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentPronunciationDataInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipsData
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipsDataInfo
 import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhrase
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
@@ -427,6 +434,21 @@ interface SpeakDataDao {
     suspend fun saveSegmentPronunciationDataInfo(entity: SegmentPronunciationDataInfo)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveEpisodeTipsDataInfo(entity: TipsDataInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveTipDataInfoInfo(entity: TipDataInfoInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveTipSegmentDataInfoInfo(entity: TipSegmentDataInfoInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveTipAlignedTextItemInfo(entity: TipAlignedTextItemInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveTipSegmentPronunciationDataInfo(entity: TipSegmentPronunciationDataInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveBenefits(entity: Benefits)
 
     @Query("SELECT * from courses")
@@ -465,8 +487,19 @@ interface SpeakDataDao {
     @Query("SELECT * FROM episode_data_info_info WHERE episodeId = :episodeId")
     suspend fun getEpisodeDataInfo(episodeId: Int): EpisodeDataInfo?
 
+    @Transaction
+    @Query("SELECT * FROM tips_data_info WHERE episodeId = :episodeId")
+    suspend fun getEpisodeTips(episodeId: Int): List<TipsDataInfo>
+
+    @Transaction
+    @Query("SELECT * FROM tip_data_info_info WHERE tipId = :tipId")
+    suspend fun getTipDataInfo(tipId: Int): TipDataInfo
+
     @Query("SELECT packId FROM phrase_pack_episode_map WHERE episodeId = :episodeId")
     suspend fun getPhraseIdsByEpisodeId(episodeId: Int): List<Int>
+
+    @Query("UPDATE tip_data_info_info SET completed = :completed WHERE tipId = :tipId")
+    suspend fun saveTipProgress(tipId: Int, completed: Boolean): Int
 
 //    @Query("SELECT * from episode_info WHERE id=:episodeId")
 //    suspend fun getEpisodePreviews(episodeId: Int): List<EpisodePreview>

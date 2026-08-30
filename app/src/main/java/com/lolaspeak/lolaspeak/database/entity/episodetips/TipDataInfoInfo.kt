@@ -7,8 +7,9 @@ import androidx.room.PrimaryKey
 data class TipDataInfoInfo(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
-    val episodeId: Int,
+    val tipId: Int,
     val name: String,
     val duration: Float,
-    val video: String? = ""
+    val video: String? = "",
+    val completed: Boolean? = false             // after tip passed they should update.
 )

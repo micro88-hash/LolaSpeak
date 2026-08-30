@@ -29,6 +29,14 @@ import com.lolaspeak.lolaspeak.database.entity.episodes.toCourseDataEntity
 import com.lolaspeak.lolaspeak.database.entity.episodes.toCourseEntity
 import com.lolaspeak.lolaspeak.database.entity.episodes.toEpisodePreviewEntity
 import com.lolaspeak.lolaspeak.database.entity.episodes.toEpisodePreviewProgressEntity
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipAlignedTextItemInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipDataInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentDataInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentPronunciationDataInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.TipsDataInfo
+import com.lolaspeak.lolaspeak.database.entity.episodetips.toTipAlignedTextEntity
+import com.lolaspeak.lolaspeak.database.entity.episodetips.toTipDataInfoEntity
+import com.lolaspeak.lolaspeak.database.entity.episodetips.toTipSegmentPronunciationDataInfoEntity
 import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.practice.toSegmentProgressEntity
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
@@ -48,11 +56,15 @@ import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoData
 import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoProgress
 import com.lolaspeak.lolaspeak.networking.model.episodes.CourseData
+import com.lolaspeak.lolaspeak.networking.model.episodetips.TipsData
+import com.lolaspeak.lolaspeak.networking.model.episodetips.TipsNextVideo
 import com.lolaspeak.lolaspeak.networking.model.practice.EpisodeData
 import com.lolaspeak.lolaspeak.networking.model.practice.EpisodeProgressRequest
 import com.lolaspeak.lolaspeak.networking.model.practice.SegmentData
+import com.lolaspeak.lolaspeak.networking.model.progress.CourseCompletedInfo
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PhrasesPackSource
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationPhrasesData
+import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationProgressRequestData
 import com.lolaspeak.lolaspeak.networking.model.speak.Course
 import com.lolaspeak.lolaspeak.networking.model.speak.CoursesResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingByTopicsResponse
@@ -62,6 +74,7 @@ import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingProgramRespons
 import com.lolaspeak.lolaspeak.networking.model.speak.PhrasePacksResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.ReadingChatsResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.SpeakResponse
+import com.lolaspeak.lolaspeak.networking.model.tips.TipsProgressRequestData
 import kotlin.collections.orEmpty
 
 
@@ -543,6 +556,26 @@ class SpeakRepository(private val db: BackendDatabase) {
         dao.saveBenefits(data)
     }
 
+    suspend fun saveEpisodeTipsDataInfo(data: TipsDataInfo) {
+        dao.saveEpisodeTipsDataInfo(data)
+    }
+
+    suspend fun saveTipDataInfoInfo(data: TipDataInfoInfo) {
+        dao.saveTipDataInfoInfo(data)
+    }
+
+    suspend fun saveTipSegmentDataInfoInfo(data: TipSegmentDataInfoInfo) {
+        dao.saveTipSegmentDataInfoInfo(data)
+    }
+
+    suspend fun saveTipAlignedTextItemInfo(data: TipAlignedTextItemInfo) {
+        dao.saveTipAlignedTextItemInfo(data)
+    }
+
+    suspend fun saveTipSegmentPronunciationDataInfo(data: TipSegmentPronunciationDataInfo) {
+        dao.saveTipSegmentPronunciationDataInfo(data)
+    }
+
     suspend fun saveEpisodeInfoProgress(request: EpisodeProgressRequest) {
         val episodeInfoProgress = dao.getEpisodeInfoProgressInfoById(request.episodeID)
         val newEpisodeInfoProgress = EpisodeInfoProgressInfo(
@@ -686,5 +719,63 @@ class SpeakRepository(private val db: BackendDatabase) {
             )
         }
         return episodeDataInfo.toEpisodeDataInfoEntity(timeLine)
+    }
+
+    suspend fun getEpisodeTips(episodeId: Int): TipsData {
+        val tipsDataInfo = dao.getEpisodeTips(episodeId)
+        val tips = tipsDataInfo.map { tipDataInfo ->
+            val tipsDataInfo = dao.getTipDataInfo(tipDataInfo.id)
+            val timeLine = tipsDataInfo.timeLine.map { tipDataInfo ->
+                val alignedText = tipDataInfo.alignedText.orEmpty().map {
+                    it.toTipAlignedTextEntity()
+                }
+                val segmentPronunciationData =
+                    tipDataInfo.pronunciation?.toTipSegmentPronunciationDataInfoEntity()
+                SegmentData(
+                    id = tipDataInfo.segmentDataInfoInfo.id,
+                    startTime = tipDataInfo.segmentDataInfoInfo.startTime,
+                    endTime = tipDataInfo.segmentDataInfoInfo.endTime,
+                    recognition = tipDataInfo.segmentDataInfoInfo.recognition,
+                    position = tipDataInfo.segmentDataInfoInfo.position,
+                    subtitlesSource = tipDataInfo.segmentDataInfoInfo.subtitlesSource,
+                    subtitlesAudio = tipDataInfo.segmentDataInfoInfo.subtitlesAudio,
+                    wizardID = tipDataInfo.segmentDataInfoInfo.wizardID,
+                    hiddenWords = tipDataInfo.segmentDataInfoInfo.hiddenWordsList,
+                    listenAndSpeak = tipDataInfo.segmentDataInfoInfo.listenAndSpeakList,
+                    subtitlesTarget = tipDataInfo.segmentDataInfoInfo.subtitlesTarget,
+                    pronunciation = segmentPronunciationData,
+                    alignedText = alignedText
+                )
+            }
+            tipsDataInfo.toTipDataInfoEntity(timeLine)
+        }
+        val name = tipsDataInfo[0].name
+        val packTitle = tipsDataInfo[0].packTitle
+
+        val nextVideo = if (
+            name.isNullOrEmpty() || packTitle.isNullOrEmpty()
+        ) {
+            null
+        } else {
+            TipsNextVideo(
+                id = tipsDataInfo[0].id,
+                name = name,
+                packTitle = packTitle,
+                coverImage = tipsDataInfo[0].coverImage
+            )
+        }
+        return TipsData(
+            episodeName = tipsDataInfo[0].episodeName,
+            tips = tips,
+            nextVideo = nextVideo
+        )
+    }
+    suspend fun saveTipProgress(data: TipsProgressRequestData) {
+        dao.saveTipProgress(tipId = data.tipId, completed = data.completed)
+    }
+
+    suspend fun checkCourseIsCompleted(courseId: Int): CourseCompletedInfo {
+
+        return CourseCompletedInfo(true)
     }
 }
