@@ -1329,6 +1329,7 @@ class BackendService(
             //saveGrammar()
             //saveSpeak()
 //            savePronunciation()
+//            saveAllPhrasePacks()
             saveEpisodes()
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
         }
@@ -1675,7 +1676,7 @@ class BackendService(
         val repo = repoSpeak
         val data = api.getCourses()
         data.courses.forEach { course ->
-            if (course.id == 3 || course.id == 11 || course.id == 8) {
+            if (course.id == 13 || course.id == 9 || course.id == 3 || course.id == 11 || course.id == 8) {
                 repo.saveCourse(
                     Courses(
                         id = course.id,
@@ -1917,15 +1918,16 @@ class BackendService(
                     episodeId = episodeId
                 )
             )
+            val temp = pack.transcription ?: ""
             repo.savePronunciationPhrase(
                 PronunciationPhraseInfo(
                     id = pack.id,
-                    packId = pack.id,
+                    packId = episodeId,
                     position = pack.position,
                     text = pack.text,
                     coverImage = pack.coverImage,
                     coverVideo = pack.coverVideo,
-                    transcription = pack.transcription,
+                    transcription = temp,
                     audio = pack.audio,
                     translation = pack.translation
                 )
@@ -1943,6 +1945,43 @@ class BackendService(
                     example = element.example
                 )
             )
+        }
+    }
+
+    suspend fun saveAllPhrasePacks() {
+        val repo = repoSpeak
+
+        for (i in 264..495) {
+            val itemResp = api.getPhrasesByPack(i, PhrasesPackSource.SPEAK)
+            itemResp.data.forEach { phrase ->
+                val temp = phrase.transcription ?: ""
+                repo.savePronunciationPhrase(
+                    PronunciationPhraseInfo(
+                        id = phrase.id,
+                        packId = i,
+                        position = phrase.position,
+                        text = phrase.text,
+                        coverImage = phrase.coverImage,
+                        coverVideo = phrase.coverVideo,
+                        transcription = temp,
+                        audio = phrase.audio,
+                        translation = phrase.translation
+                    )
+                )
+            }
+
+            itemResp.transcriptionElements.forEach { element ->
+                repo.saveTranscriptionElements(
+                    TranscriptionElementInfo(
+                        symb = element.symb,
+                        audio = element.audio,
+                        watchVideoId = element.watchVideoId,
+                        watchVideoCover = element.watchVideoCover,
+                        watchImageCover = element.watchImageCover,
+                        example = element.example
+                    )
+                )
+            }
         }
     }
 
@@ -1984,6 +2023,7 @@ class BackendService(
             }
 
             itemResp.data.forEach { phrase ->
+                val temp = phrase.transcription ?: ""
                 repo.savePronunciationPhrase(
                     PronunciationPhraseInfo(
                         id = phrase.id,
@@ -1992,7 +2032,7 @@ class BackendService(
                         text = phrase.text,
                         coverImage = phrase.coverImage,
                         coverVideo = phrase.coverVideo,
-                        transcription = phrase.transcription,
+                        transcription = temp,
                         audio = phrase.audio,
                         translation = phrase.translation
                     )
