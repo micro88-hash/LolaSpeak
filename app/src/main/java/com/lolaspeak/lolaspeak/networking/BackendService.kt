@@ -31,6 +31,8 @@ import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarRepository
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopic
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItem
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItemData
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoProgress
 import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.TranscriptionElementInfo
@@ -1053,6 +1055,7 @@ class BackendService(
     }
 
     suspend fun getJourneysV4(): JourneyResponseV4 {
+        if (USE_SPEAK_DB) repoSpeak.getJourneysV4()
         return api.getJourneysV4()
     }
 
@@ -1069,10 +1072,12 @@ class BackendService(
     }
 
     suspend fun getJourneysSections(): JourneySectionsResponse {
+        if (USE_SPEAK_DB) repoSpeak.getJourneysSections()
         return api.getJourneysSections()
     }
 
     suspend fun getJourneysV4(sectionId: Int): JourneyResponseV4 {
+        if (USE_SPEAK_DB) repoSpeak.getJourneysV4()
         return api.getJourneysV4(sectionId)
     }
 
@@ -1326,11 +1331,12 @@ class BackendService(
         }
         mutex.withLock {
             Log.e(TAG, "actionStart: ~~~~~  STARTED ~~~~~")
-            //saveGrammar()
-            //saveSpeak()
+//            saveGrammar()
+//            saveSpeak()
 //            savePronunciation()
 //            saveAllPhrasePacks()
-            saveEpisodes()
+//            saveEpisodes()
+            saveJourneys()
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
         }
     }
@@ -1676,7 +1682,7 @@ class BackendService(
         val repo = repoSpeak
         val data = api.getCourses()
         data.courses.forEach { course ->
-            if (course.id == 13 || course.id == 9 || course.id == 3 || course.id == 11 || course.id == 8) {
+//            if (course.id == 13 || course.id == 9 || course.id == 3 || course.id == 11 || course.id == 8) {
                 repo.saveCourse(
                     Courses(
                         id = course.id,
@@ -1901,8 +1907,7 @@ class BackendService(
                     }
                 }
             }
-        }
-
+//        }
     }
 
     suspend fun saveEpisodePronunciation(episodeId: Int) {
@@ -1951,7 +1956,7 @@ class BackendService(
     suspend fun saveAllPhrasePacks() {
         val repo = repoSpeak
 
-        for (i in 264..495) {
+        for (i in 426..495) {
             val itemResp = api.getPhrasesByPack(i, PhrasesPackSource.SPEAK)
             itemResp.data.forEach { phrase ->
                 val temp = phrase.transcription ?: ""
@@ -2090,6 +2095,32 @@ class BackendService(
                 name = phrase.content.name,
             )
         )
+    }
+
+    suspend fun saveJourneys() {
+        val repo = repoSpeak
+        val journeySections = api.getJourneysSections()
+        journeySections.journeySections.forEach { journeySection ->
+            repo.saveJourneySectionsItemInfoInfo(
+                JourneySectionsItemInfoInfo(
+                    sectionId = journeySection.id,
+                    name = journeySection.name,
+                    position = journeySection.position,
+                    image = journeySection.image,
+                    description = journeySection.description,
+                )
+            )
+            repo.saveJourneySectionsItemInfoProgress(
+                JourneySectionsItemInfoProgress(
+                    id = journeySection.id,
+                    total = journeySection.progress.total,
+                    completed = journeySection.progress.completed,
+                    isCompleted = journeySection.progress.isCompleted,
+                )
+            )
+            val journeyResponse = api.getJourneysV4(journeySection.id)
+
+        }
     }
 
     companion object {

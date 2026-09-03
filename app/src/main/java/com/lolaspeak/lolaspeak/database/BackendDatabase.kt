@@ -60,6 +60,8 @@ import com.lolaspeak.lolaspeak.database.entity.episodetips.TipDataInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentDataInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentPronunciationDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodetips.TipsDataInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoProgress
 import java.io.File
 
 @Database(
@@ -85,6 +87,7 @@ import java.io.File
         EpisodeInfoDataInfo::class, EpisodeInfoProgressInfo::class, SegmentProgressInfo::class,
         EpisodeDataInfoInfo::class, SegmentPronunciationDataInfo::class, SegmentDataInfoInfo::class, AlignedTextItemInfo::class, PhrasePackEpisodeMap::class,
         TipDataInfoInfo::class, TipsDataInfo::class, TipSegmentDataInfoInfo::class, TipSegmentPronunciationDataInfo::class, TipAlignedTextItemInfo::class,
+        JourneySectionsItemInfoInfo::class, JourneySectionsItemInfoProgress::class
     ],
     version = 1,
     exportSchema = false,

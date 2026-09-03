@@ -37,6 +37,8 @@ import com.lolaspeak.lolaspeak.database.entity.episodetips.TipsDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodetips.toTipAlignedTextEntity
 import com.lolaspeak.lolaspeak.database.entity.episodetips.toTipDataInfoEntity
 import com.lolaspeak.lolaspeak.database.entity.episodetips.toTipSegmentPronunciationDataInfoEntity
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoProgress
 import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.practice.toSegmentProgressEntity
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
@@ -777,5 +779,21 @@ class SpeakRepository(private val db: BackendDatabase) {
     suspend fun checkCourseIsCompleted(courseId: Int): CourseCompletedInfo {
 
         return CourseCompletedInfo(true)
+    }
+
+    // SHS made for Journey
+
+    suspend fun saveJourneySectionsItemInfoInfo(data: JourneySectionsItemInfoInfo) {
+        dao.saveJourneySectionsItemInfoInfo(data)
+    }
+
+    suspend fun saveJourneySectionsItemInfoProgress(data: JourneySectionsItemInfoProgress) {
+        dao.saveJourneySectionsItemInfoProgress(data)
+    }
+    suspend fun getJourneysV4() {
+
+    }
+    suspend fun getJourneysSections() {
+
     }
 }

@@ -1,12 +1,10 @@
 package com.lolaspeak.lolaspeak.database.entity.journey_v4
 
+import androidx.room.Embedded
+import androidx.room.Relation
+
 
 data class JourneyResponseV4(
-    val journeySections: JourneySectionsData,
-    val inboxStatus: String,
-    val hasRecentActivity: Boolean,
-    val streaksCount: Int,
-    val streakActivated: Boolean,
-    val congratulationNeeded: Boolean,
-    val unitsPassedCount: Int
+    val journeySections: JourneySectionsDataInfo,
+    val journeyResponseInfo: JourneyResponseInfo
 )

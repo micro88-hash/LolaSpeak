@@ -36,6 +36,8 @@ import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentDataInfoInf
 import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentPronunciationDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodetips.TipsData
 import com.lolaspeak.lolaspeak.database.entity.episodetips.TipsDataInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoProgress
 import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhrase
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
@@ -504,5 +506,12 @@ interface SpeakDataDao {
 //    @Query("SELECT * from episode_info WHERE id=:episodeId")
 //    suspend fun getEpisodePreviews(episodeId: Int): List<EpisodePreview>
 
+    // SHS made Journey
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveJourneySectionsItemInfoInfo(entity: JourneySectionsItemInfoInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveJourneySectionsItemInfoProgress(entity: JourneySectionsItemInfoProgress)
 
 }
