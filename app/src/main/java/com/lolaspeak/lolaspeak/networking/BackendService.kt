@@ -31,6 +31,12 @@ import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarRepository
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopic
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItem
 import com.lolaspeak.lolaspeak.database.entity.grammar.GrammarTopicExerciseItemData
+import com.lolaspeak.lolaspeak.database.entity.journey.JourneySectionInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.journey.JourneyUnitInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.journey.JourneyUnitItemInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneyNextSectionInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneyResponseInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsDataInfoAllowed
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoProgress
 import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgressInfo
@@ -1055,7 +1061,7 @@ class BackendService(
     }
 
     suspend fun getJourneysV4(): JourneyResponseV4 {
-        if (USE_SPEAK_DB) repoSpeak.getJourneysV4()
+        if(USE_SPEAK_DB) return repoSpeak.getJourneysV4()
         return api.getJourneysV4()
     }
 
@@ -1072,7 +1078,7 @@ class BackendService(
     }
 
     suspend fun getJourneysSections(): JourneySectionsResponse {
-        if (USE_SPEAK_DB) repoSpeak.getJourneysSections()
+        if(USE_SPEAK_DB) return repoSpeak.getJourneysSections()
         return api.getJourneysSections()
     }
 
@@ -1336,7 +1342,7 @@ class BackendService(
 //            savePronunciation()
 //            saveAllPhrasePacks()
 //            saveEpisodes()
-            saveJourneys()
+//            saveJourneys()
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
         }
     }
@@ -1736,17 +1742,17 @@ class BackendService(
                         available = data.available
                     )
                     repo.saveEpisodeInfo(episodeInfo)
-                    if (data.progress != null) {
-                        repo.saveEpisodeProgress(
-                            EpisodeProgress(
-                                episodeId = data.id,
-                                trainingQuality = data.progress.trainingQuality,
-                                oscarQuality = data.progress.oscarQuality,
-                                tipsPassed = data.progress.tipsPassed,
-                                pronunciationQuality = data.progress.pronunciationQuality,
-                            )
-                        )
-                    }
+//                    if (data.progress != null) {
+//                        repo.saveEpisodeProgress(
+//                            EpisodeProgress(
+//                                episodeId = data.id,
+//                                trainingQuality = data.progress.trainingQuality,
+//                                oscarQuality = data.progress.oscarQuality,
+//                                tipsPassed = data.progress.tipsPassed,
+//                                pronunciationQuality = data.progress.pronunciationQuality,
+//                            )
+//                        )
+//                    }
 
                     // Save datas of Episode before into main course(training, pronunciation, tips etc)
                     val episodeInfoData = api.getEpisodeInfo(data.id)
@@ -1764,7 +1770,7 @@ class BackendService(
                             EpisodeInfoProgressInfo(
                                 episodeId = episodeInfoData.id,
                                 pronunciationQuality = progress.pronunciationQuality,
-                                tipsPassed = progress.tipsPassed,
+                                tipsPassed = progress.tipsPassed ?: 0,
                                 trainingQuality = progress.trainingQuality,
                                 oscarQuality = progress.oscarQuality,
                             )
@@ -1956,7 +1962,7 @@ class BackendService(
     suspend fun saveAllPhrasePacks() {
         val repo = repoSpeak
 
-        for (i in 426..495) {
+        for (i in 91..426) {
             val itemResp = api.getPhrasesByPack(i, PhrasesPackSource.SPEAK)
             itemResp.data.forEach { phrase ->
                 val temp = phrase.transcription ?: ""
@@ -2119,7 +2125,77 @@ class BackendService(
                 )
             )
             val journeyResponse = api.getJourneysV4(journeySection.id)
-
+            repo.saveJourneyResponseInfo(
+                JourneyResponseInfo(
+                    id = journeySection.id,
+                    inboxStatus = journeyResponse.inboxStatus,
+                    hasRecentActivity = journeyResponse.hasRecentActivity,
+                    streaksCount = journeyResponse.streaksCount,
+                    streakActivated = journeyResponse.streakActivated,
+                    congratulationNeeded = journeyResponse.congratulationNeeded,
+                    unitsPassedCount = journeyResponse.unitsPassedCount
+                )
+            )
+            repo.saveJourneySectionInfoInfo(
+                JourneySectionInfoInfo(
+                    id = journeyResponse.journeySections.currentSection.id,
+                    sectionId = journeySection.id,
+                    name = journeyResponse.journeySections.currentSection.name,
+                    position = journeyResponse.journeySections.currentSection.position,
+                    image = journeyResponse.journeySections.currentSection.image,
+                )
+            )
+            journeyResponse.journeySections.currentSection.units.forEach { unit ->
+                repo.saveJourneyUnitInfoInfo(
+                    JourneyUnitInfoInfo(
+                        id = unit.id,
+                        sectionId = journeySection.id,
+                        name = unit.name,
+                        completed = unit.completed
+                    )
+                )
+                unit.items.forEach { item ->
+                    repo.saveJourneyUnitItemInfo(
+                        JourneyUnitItemInfo(
+                            id = item.id,
+                            itemId = item.itemId,
+                            unitId = unit.id,
+                            type = item.type,
+                            state = item.state,
+                            coverImage = item.coverImage,
+                            coverVideo = item.coverVideo,
+                            largePreviewImage = item.largePreviewImage,
+                            largePreviewVideo = item.largePreviewVideo,
+                            isLoscarMode = item.isLoscarMode,
+                            courseId = item.courseId,
+                            englishLevel = item.englishLevel,
+                            isGuidedSpeaking = item.isGuidedSpeaking,
+                            started = item.started,
+                            useReadAndSpeakMode = item.useReadAndSpeakMode,
+                            improveEpisodesPronunciation = item.improveEpisodesPronunciation,
+                        )
+                    )
+                }
+            }
+            if (journeyResponse.journeySections.nextSection != null) {
+                repo.saveJourneyNextSectionInfo(
+                    JourneyNextSectionInfo(
+                        id = journeyResponse.journeySections.nextSection.id,
+                        sectionId = journeySection.id,
+                        name = journeyResponse.journeySections.nextSection.name,
+                        position = journeyResponse.journeySections.nextSection.position,
+                        image = journeyResponse.journeySections.nextSection.image,
+                        description = journeyResponse.journeySections.nextSection.description,
+                        numberOfItems = journeyResponse.journeySections.nextSection.numberOfItems,
+                    )
+                )
+            }
+            repo.saveJourneySectionsDataInfoAllowed(
+                JourneySectionsDataInfoAllowed(
+                    id = journeySection.id,
+                    itemTypesDisablingAllowed = journeyResponse.journeySections.itemTypesDisablingAllowed
+                )
+            )
         }
     }
 

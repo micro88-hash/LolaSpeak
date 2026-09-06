@@ -36,6 +36,14 @@ import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentDataInfoInf
 import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentPronunciationDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodetips.TipsData
 import com.lolaspeak.lolaspeak.database.entity.episodetips.TipsDataInfo
+import com.lolaspeak.lolaspeak.database.entity.journey.JourneySectionInfo
+import com.lolaspeak.lolaspeak.database.entity.journey.JourneySectionInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.journey.JourneyUnitInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.journey.JourneyUnitItemInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneyNextSectionInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneyResponseInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsDataInfoAllowed
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfo
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoProgress
 import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgressInfo
@@ -463,7 +471,10 @@ interface SpeakDataDao {
     suspend fun getBenifits(courseId: Int): List<Benefits>
 
     @Query("SELECT * from episode_info_progress_info WHERE episodeId=:episodeId")
-    suspend fun getEpisodeInfoProgressInfoById(episodeId: Int): EpisodeInfoProgress
+    suspend fun getEpisodeInfoProgressById(episodeId: Int): EpisodeInfoProgress
+
+    @Query("SELECT * from episode_info_progress_info WHERE episodeId=:episodeId")
+    suspend fun getEpisodeInfoProgressInfoById(episodeId: Int): EpisodeInfoProgressInfo
 
 
     @Query("UPDATE episode_info_progress_info SET pronunciationQuality = :pronunciationQuality, tipsPassed = :tipsPassed, trainingQuality = :trainingQuality, oscarQuality = :oscarQuality, journeyUnitId = :journeyUnitId WHERE episodeId = :episodeId")
@@ -514,4 +525,38 @@ interface SpeakDataDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveJourneySectionsItemInfoProgress(entity: JourneySectionsItemInfoProgress)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveJourneyResponseInfo(entity: JourneyResponseInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveJourneySectionInfoInfo(entity: JourneySectionInfoInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveJourneyUnitInfoInfo(entity: JourneyUnitInfoInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveJourneyUnitItemInfo(entity: JourneyUnitItemInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveJourneyNextSectionInfo(entity: JourneyNextSectionInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveJourneySectionsDataInfoAllowed(entity: JourneySectionsDataInfoAllowed)
+
+    @Query("SELECT * FROM journey_response_info WHERE id = :sectionId")
+    suspend fun getJourneyResponseInfo(sectionId: Int): JourneyResponseInfo
+
+    @Query("SELECT * FROM journey_next_section_info WHERE sectionId = :sectionId")
+    suspend fun getJourneyNextSectionInfo(sectionId: Int): JourneyNextSectionInfo
+
+    @Query("SELECT * FROM journey_sections_data_info_allowed WHERE id = :sectionId")
+    suspend fun getJourneySectionsDataInfoAllowed(sectionId: Int): JourneySectionsDataInfoAllowed
+
+    @Transaction
+    @Query("SELECT * FROM journey_section_info_info WHERE id = :sectionId")
+    suspend fun getJourneySectionInfo(sectionId: Int): JourneySectionInfo
+
+    @Transaction
+    @Query("SELECT * FROM journey_sections_item_info_info")
+    suspend fun getJourneySectionsItemInfo(): List<JourneySectionsItemInfo>
 }

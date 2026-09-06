@@ -3,6 +3,7 @@ package com.lolaspeak.lolaspeak.database.entity.journey
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.lolaspeak.lolaspeak.networking.model.journey.JourneyUnitItem
 
 @Entity(tableName = "journey_unit_item_info")
 data class JourneyUnitItemInfo(
@@ -23,4 +24,22 @@ data class JourneyUnitItemInfo(
     val started: Boolean? = false,
     val useReadAndSpeakMode: Boolean? = false,
     val improveEpisodesPronunciation: Boolean? = false
+)
+
+fun JourneyUnitItemInfo.toJourneyUnitItemInfoModel() = JourneyUnitItem(
+    id = id,
+    itemId = itemId,
+    type = type,
+    state = state,
+    coverImage = coverImage,
+    coverVideo = coverVideo,
+    largePreviewImage = largePreviewImage,
+    largePreviewVideo = largePreviewVideo,
+    isLoscarMode = isLoscarMode,
+    courseId = courseId,
+    englishLevel = englishLevel,
+    isGuidedSpeaking = isGuidedSpeaking,
+    started = started,
+    useReadAndSpeakMode = useReadAndSpeakMode,
+    improveEpisodesPronunciation = improveEpisodesPronunciation,
 )

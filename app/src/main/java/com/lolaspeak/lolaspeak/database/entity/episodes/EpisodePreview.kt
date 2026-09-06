@@ -2,6 +2,7 @@ package com.lolaspeak.lolaspeak.database.entity.episodes
 
 import androidx.room.Embedded
 import androidx.room.Relation
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.EpisodeInfoProgressInfo
 
 
 data class EpisodePreview(
@@ -11,5 +12,5 @@ data class EpisodePreview(
         parentColumn = "id",
         entityColumn = "episodeId"
     )
-    val progress: EpisodeProgress? = null,
+    val progress: EpisodeInfoProgressInfo? = null,
 )

@@ -60,6 +60,12 @@ import com.lolaspeak.lolaspeak.database.entity.episodetips.TipDataInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentDataInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.episodetips.TipSegmentPronunciationDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodetips.TipsDataInfo
+import com.lolaspeak.lolaspeak.database.entity.journey.JourneySectionInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.journey.JourneyUnitInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.journey.JourneyUnitItemInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneyNextSectionInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneyResponseInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsDataInfoAllowed
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoProgress
 import java.io.File
@@ -87,9 +93,9 @@ import java.io.File
         EpisodeInfoDataInfo::class, EpisodeInfoProgressInfo::class, SegmentProgressInfo::class,
         EpisodeDataInfoInfo::class, SegmentPronunciationDataInfo::class, SegmentDataInfoInfo::class, AlignedTextItemInfo::class, PhrasePackEpisodeMap::class,
         TipDataInfoInfo::class, TipsDataInfo::class, TipSegmentDataInfoInfo::class, TipSegmentPronunciationDataInfo::class, TipAlignedTextItemInfo::class,
-        JourneySectionsItemInfoInfo::class, JourneySectionsItemInfoProgress::class
+        JourneySectionsItemInfoInfo::class, JourneySectionsItemInfoProgress::class, JourneyResponseInfo::class, JourneySectionInfoInfo::class, JourneyUnitInfoInfo::class, JourneyUnitItemInfo::class, JourneyNextSectionInfo::class, JourneySectionsDataInfoAllowed::class
     ],
-    version = 1,
+    version = 3,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)

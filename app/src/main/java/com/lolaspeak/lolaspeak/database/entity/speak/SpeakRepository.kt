@@ -17,6 +17,7 @@ import com.lolaspeak.lolaspeak.database.entity.episodeinfo.SegmentDataInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.SegmentPronunciationDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.toAlignedTextEntity
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.toEpisodeDataInfoEntity
+import com.lolaspeak.lolaspeak.database.entity.episodeinfo.toEpisodePreviewProgressEntity
 import com.lolaspeak.lolaspeak.database.entity.episodeinfo.toSegmentPronunciationDataInfoEntity
 import com.lolaspeak.lolaspeak.database.entity.episodes.Benefits
 import com.lolaspeak.lolaspeak.database.entity.episodes.CourseDataEntity
@@ -37,8 +38,19 @@ import com.lolaspeak.lolaspeak.database.entity.episodetips.TipsDataInfo
 import com.lolaspeak.lolaspeak.database.entity.episodetips.toTipAlignedTextEntity
 import com.lolaspeak.lolaspeak.database.entity.episodetips.toTipDataInfoEntity
 import com.lolaspeak.lolaspeak.database.entity.episodetips.toTipSegmentPronunciationDataInfoEntity
+import com.lolaspeak.lolaspeak.database.entity.journey.JourneySectionInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.journey.JourneyUnitInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.journey.JourneyUnitItemInfo
+import com.lolaspeak.lolaspeak.database.entity.journey.toJourneySectionInfoModel
+import com.lolaspeak.lolaspeak.database.entity.journey.toJourneyUnitInfoModel
+import com.lolaspeak.lolaspeak.database.entity.journey.toJourneyUnitItemInfoModel
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneyNextSectionInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneyResponseInfo
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsDataInfoAllowed
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoProgress
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.toJourneyNextSectionInfoModel
+import com.lolaspeak.lolaspeak.database.entity.journey_v4.toJourneySectionsItemInfoModel
 import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.practice.toSegmentProgressEntity
 import com.lolaspeak.lolaspeak.database.entity.pronunciation.PronunciationPhraseInfo
@@ -60,6 +72,9 @@ import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoProgress
 import com.lolaspeak.lolaspeak.networking.model.episodes.CourseData
 import com.lolaspeak.lolaspeak.networking.model.episodetips.TipsData
 import com.lolaspeak.lolaspeak.networking.model.episodetips.TipsNextVideo
+import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneyResponseV4
+import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneySectionsData
+import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneySectionsResponse
 import com.lolaspeak.lolaspeak.networking.model.practice.EpisodeData
 import com.lolaspeak.lolaspeak.networking.model.practice.EpisodeProgressRequest
 import com.lolaspeak.lolaspeak.networking.model.practice.SegmentData
@@ -579,7 +594,7 @@ class SpeakRepository(private val db: BackendDatabase) {
     }
 
     suspend fun saveEpisodeInfoProgress(request: EpisodeProgressRequest) {
-        val episodeInfoProgress = dao.getEpisodeInfoProgressInfoById(request.episodeID)
+        val episodeInfoProgress = dao.getEpisodeInfoProgressById(request.episodeID)
         val newEpisodeInfoProgress = EpisodeInfoProgressInfo(
             episodeId = request.episodeID,
             trainingQuality = request.trainingQuality
@@ -587,7 +602,8 @@ class SpeakRepository(private val db: BackendDatabase) {
             oscarQuality = request.oscarQuality
                 ?: episodeInfoProgress.episodeInfoProgress.oscarQuality,
             journeyUnitId = request.journeyUnitId
-                ?: episodeInfoProgress.episodeInfoProgress.journeyUnitId
+                ?: episodeInfoProgress.episodeInfoProgress.journeyUnitId,
+            tipsPassed = episodeInfoProgress.episodeInfoProgress.tipsPassed
         )
         dao.updateEpisodeInfoProgress(
             episodeId = newEpisodeInfoProgress.episodeId,
@@ -772,6 +788,7 @@ class SpeakRepository(private val db: BackendDatabase) {
             nextVideo = nextVideo
         )
     }
+
     suspend fun saveTipProgress(data: TipsProgressRequestData) {
         dao.saveTipProgress(tipId = data.tipId, completed = data.completed)
     }
@@ -790,10 +807,63 @@ class SpeakRepository(private val db: BackendDatabase) {
     suspend fun saveJourneySectionsItemInfoProgress(data: JourneySectionsItemInfoProgress) {
         dao.saveJourneySectionsItemInfoProgress(data)
     }
-    suspend fun getJourneysV4() {
 
+    suspend fun saveJourneyResponseInfo(data: JourneyResponseInfo) {
+        dao.saveJourneyResponseInfo(data)
     }
-    suspend fun getJourneysSections() {
 
+    suspend fun saveJourneySectionInfoInfo(data: JourneySectionInfoInfo) {
+        dao.saveJourneySectionInfoInfo(data)
+    }
+
+    suspend fun saveJourneyUnitInfoInfo(data: JourneyUnitInfoInfo) {
+        dao.saveJourneyUnitInfoInfo(data)
+    }
+
+    suspend fun saveJourneyUnitItemInfo(data: JourneyUnitItemInfo) {
+        dao.saveJourneyUnitItemInfo(data)
+    }
+
+    suspend fun saveJourneyNextSectionInfo(data: JourneyNextSectionInfo) {
+        dao.saveJourneyNextSectionInfo(data)
+    }
+
+    suspend fun saveJourneySectionsDataInfoAllowed(data: JourneySectionsDataInfoAllowed) {
+        dao.saveJourneySectionsDataInfoAllowed(data)
+    }
+
+    suspend fun getJourneysV4(): JourneyResponseV4 {
+        val sectionId = 35
+        val journeyResponseInfo = dao.getJourneyResponseInfo(sectionId)
+        val nextSection = dao.getJourneyNextSectionInfo(sectionId)
+        val itemTypesDisablingAllowed = dao.getJourneySectionsDataInfoAllowed(sectionId)
+        val currentSection = dao.getJourneySectionInfo(sectionId)
+        val units = currentSection.units.map { unit ->
+            val items = unit.items.map { item ->
+                item.toJourneyUnitItemInfoModel()
+            }
+            unit.toJourneyUnitInfoModel(items)
+        }
+        val journeySectionsData = JourneySectionsData(
+            currentSection = currentSection.toJourneySectionInfoModel(units),
+            nextSection = nextSection.toJourneyNextSectionInfoModel(),
+            itemTypesDisablingAllowed = itemTypesDisablingAllowed.itemTypesDisablingAllowed
+        )
+        return JourneyResponseV4(
+            journeySections = journeySectionsData,
+            inboxStatus = journeyResponseInfo.inboxStatus,
+            hasRecentActivity = journeyResponseInfo.hasRecentActivity,
+            streaksCount = journeyResponseInfo.streaksCount,
+            streakActivated = journeyResponseInfo.streakActivated,
+            congratulationNeeded = journeyResponseInfo.congratulationNeeded,
+            unitsPassedCount = journeyResponseInfo.unitsPassedCount             // need to caculate after DB finished
+        )
+    }
+
+    suspend fun getJourneysSections(): JourneySectionsResponse {
+        val journeySections = dao.getJourneySectionsItemInfo()
+        return JourneySectionsResponse(journeySections = journeySections.map { journeySection ->
+            journeySection.toJourneySectionsItemInfoModel()
+        })
     }
 }

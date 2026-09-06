@@ -2,6 +2,7 @@ package com.lolaspeak.lolaspeak.database.entity.journey
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+
 @Entity(tableName = "journey_section_info_info")
 class JourneySectionInfoInfo(
     @PrimaryKey
