@@ -1,11 +1,16 @@
 package com.lolaspeak.lolaspeak.database.entity.words.main
 
+import androidx.room.Embedded
+import androidx.room.Relation
 
 data class WordsCategory(
-    val id: Int,
-    val title: String,
-    val position: Int,
-    val translation: String,
-    val availableForFree: Boolean,
-    val packs: List<WordsBuildInPack>
+    @Embedded
+    val wordsCategory: WordsCategoryInfo,
+
+    @Relation(
+        entity = WordsBuildInPackInfoInfo::class,
+        parentColumn = "packId",
+        entityColumn = "wordsBuildPackId"
+    )
+    val packs: List<WordsBuildInPackInfo> = emptyList()
 )

@@ -8,6 +8,7 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.lolaspeak.lolaspeak.database.dao.GrammarDataDao
 import com.lolaspeak.lolaspeak.database.dao.SpeakDataDao
+import com.lolaspeak.lolaspeak.database.dao.WordsDataDao
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseContent
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseProgress
@@ -103,6 +104,7 @@ abstract class BackendDatabase : RoomDatabase() {
 
     abstract fun grammarDataDao(): GrammarDataDao
     abstract fun speakDataDao(): SpeakDataDao
+    abstract fun wordsDataDao(): WordsDataDao
 
     companion object {
         private const val DATABASE_NAME = "backend.db"

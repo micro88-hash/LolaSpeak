@@ -1,20 +1,37 @@
 package com.lolaspeak.lolaspeak.database.entity.words.main
 
+import androidx.room.Embedded
+import androidx.room.Relation
 
 data class WordsDataResponse(
-    val totalCompleted: Int,
-    val totalTodayCompleted: Int,
-    val totalInProgress: Int,
-    val totalTodayInProgress: Int,
-    val unspeakableWordsCount: Int,
-    val successTrainCount: Int,
-    val secondsNextPractice: Long,
-    val practiceAvailable: Boolean,
-    val wordsFavCount: Int,
-    val offsets: List<WordsOffset>,
-    val categories: List<WordsCategory>,
-    val achievements: List<WordsAchievement>,
-    val userPacks: List<WordsUserPack>,
-    val favoritesPack: WordsFavoritesPack,
-    val isVocabularyTestCompleted: Boolean
+    @Embedded
+    val wordsDataResponse: WordsDataResponseInfo,
+
+    @Relation(
+        entity = WordsOffsetInfo::class,
+        parentColumn = "id",
+        entityColumn = "wordsPackId"
+    )
+    val offsets: List<WordsOffsetInfo> = emptyList(),
+
+    @Relation(
+        entity = WordsCategoryInfo::class,
+        parentColumn = "id",
+        entityColumn = "packId"
+    )
+    val categories: List<WordsCategory> = emptyList(),
+
+    @Relation(
+        entity = WordsAchievementInfo::class,
+        parentColumn = "id",
+        entityColumn = "packId"
+    )
+    val achievements: List<WordsAchievementInfo> = emptyList(),
+
+    @Relation(
+        entity = WordsUserPackInfoInfo::class,
+        parentColumn = "id",
+        entityColumn = "packId"
+    )
+    val userPacks: List<WordsUserPackInfo> = emptyList()
 )

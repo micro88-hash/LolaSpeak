@@ -55,6 +55,7 @@ import com.lolaspeak.lolaspeak.database.entity.speak.ReadingChatPartnerInfo
 import com.lolaspeak.lolaspeak.database.entity.speak.SpeakPhrasesPacksCategory
 import com.lolaspeak.lolaspeak.database.entity.speak.SpeakRepository
 import com.lolaspeak.lolaspeak.database.entity.speak.toEntity
+import com.lolaspeak.lolaspeak.database.entity.words.WordsRepository
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.FreeSpeakingChatProgressRequestParams
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.RegularChatProgressRequestParams
 import com.lolaspeak.lolaspeak.modules.readingchats.model.ChatDifficulty
@@ -228,6 +229,8 @@ class BackendService(
     private val USE_OWN_ENGINE get() = false
     private val repoGrammar by lazy { GrammarRepository(db) }
     private val repoSpeak by lazy { SpeakRepository(db) }
+
+    private val repoWords by lazy { WordsRepository(db) }
 
     /*****
      * Health & Main Module
@@ -1061,7 +1064,7 @@ class BackendService(
     }
 
     suspend fun getJourneysV4(): JourneyResponseV4 {
-        if(USE_SPEAK_DB) return repoSpeak.getJourneysV4()
+        if (USE_SPEAK_DB) return repoSpeak.getJourneysV4()
         return api.getJourneysV4()
     }
 
@@ -1078,7 +1081,7 @@ class BackendService(
     }
 
     suspend fun getJourneysSections(): JourneySectionsResponse {
-        if(USE_SPEAK_DB) return repoSpeak.getJourneysSections()
+        if (USE_SPEAK_DB) return repoSpeak.getJourneysSections()
         return api.getJourneysSections()
     }
 
@@ -1174,6 +1177,7 @@ class BackendService(
     }
 
     suspend fun getWordsData(): WordsDataResponse {
+//        if(USE_SPEAK_DB) repoSpeak.getWordsData()
         return api.getWordsData()
     }
 
@@ -1343,6 +1347,7 @@ class BackendService(
 //            saveAllPhrasePacks()
 //            saveEpisodes()
 //            saveJourneys()
+            saveWords()
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
         }
     }
@@ -1689,59 +1694,59 @@ class BackendService(
         val data = api.getCourses()
         data.courses.forEach { course ->
 //            if (course.id == 13 || course.id == 9 || course.id == 3 || course.id == 11 || course.id == 8) {
-                repo.saveCourse(
-                    Courses(
-                        id = course.id,
-                        titleImage = course.titleImage ?: "",
-                        episodeCounts = course.episodesCount,
-                        coverImage = course.coverImage,
+            repo.saveCourse(
+                Courses(
+                    id = course.id,
+                    titleImage = course.titleImage ?: "",
+                    episodeCounts = course.episodesCount,
+                    coverImage = course.coverImage,
 //                    lastActivityDate = Date             Need to update when make an activity
-                    )
                 )
-                val courseData = api.getCourse(course.id)
-                val courseDataInfo = CourseDataInfo(
-                    courseId = courseData.id,
-                    title = courseData.title,
-                    description = courseData.description,
-                    englishLevel = courseData.englishLevel,
-                    background = courseData.background,
-                    background_136_192 = courseData.background_136_192,
-                    courseCoverImage_136_192 = courseData.courseCoverImage_136_192,
-                    courseStatsAdvancedVocabulary = courseData.courseStatsAdvancedVocabulary,
-                    courseStatsIdioms = courseData.courseStatsIdioms,
-                    courseStatsPhrasalVerbs = courseData.courseStatsPhrasalVerbs,
-                    courseStatsSlang = courseData.courseStatsSlang,
-                    courseStatsTotalWords = courseData.courseStatsTotalWords,
-                    overviewCoverImage_375_280 = courseData.overviewCoverImage_375_280,
-                    overviewTitleImage_280_120 = courseData.overviewTitleImage_280_120,
-                    courseTitleImage_190_80 = courseData.courseTitleImage_190_80,
-                    hasOscar = courseData.hasOscar,
-                    nextEpisodePosition = courseData.nextEpisodePosition,
-                    shareImage = courseData.shareImage,
+            )
+            val courseData = api.getCourse(course.id)
+            val courseDataInfo = CourseDataInfo(
+                courseId = courseData.id,
+                title = courseData.title,
+                description = courseData.description,
+                englishLevel = courseData.englishLevel,
+                background = courseData.background,
+                background_136_192 = courseData.background_136_192,
+                courseCoverImage_136_192 = courseData.courseCoverImage_136_192,
+                courseStatsAdvancedVocabulary = courseData.courseStatsAdvancedVocabulary,
+                courseStatsIdioms = courseData.courseStatsIdioms,
+                courseStatsPhrasalVerbs = courseData.courseStatsPhrasalVerbs,
+                courseStatsSlang = courseData.courseStatsSlang,
+                courseStatsTotalWords = courseData.courseStatsTotalWords,
+                overviewCoverImage_375_280 = courseData.overviewCoverImage_375_280,
+                overviewTitleImage_280_120 = courseData.overviewTitleImage_280_120,
+                courseTitleImage_190_80 = courseData.courseTitleImage_190_80,
+                hasOscar = courseData.hasOscar,
+                nextEpisodePosition = courseData.nextEpisodePosition,
+                shareImage = courseData.shareImage,
+            )
+            repo.saveCourseDataInfo(courseDataInfo)
+
+            courseData.benefits.forEach { data ->
+                val benefit = Benefits(
+                    id = data.id,
+                    courseId = course.id,
+                    image = data.image,
+                    description = data.description,
                 )
-                repo.saveCourseDataInfo(courseDataInfo)
+                repoSpeak.saveBenefits(benefit)
+            }
 
-                courseData.benefits.forEach { data ->
-                    val benefit = Benefits(
-                        id = data.id,
-                        courseId = course.id,
-                        image = data.image,
-                        description = data.description,
-                    )
-                    repoSpeak.saveBenefits(benefit)
-                }
-
-                courseData.episodes.forEach { data ->
-                    val episodeInfo = EpisodeInfo(
-                        id = data.id,
-                        courseId = course.id,
-                        name = data.name,
-                        duration = data.duration,
-                        cover = data.cover,
-                        tipsCount = data.tipsCount,
-                        available = data.available
-                    )
-                    repo.saveEpisodeInfo(episodeInfo)
+            courseData.episodes.forEach { data ->
+                val episodeInfo = EpisodeInfo(
+                    id = data.id,
+                    courseId = course.id,
+                    name = data.name,
+                    duration = data.duration,
+                    cover = data.cover,
+                    tipsCount = data.tipsCount,
+                    available = data.available
+                )
+                repo.saveEpisodeInfo(episodeInfo)
 //                    if (data.progress != null) {
 //                        repo.saveEpisodeProgress(
 //                            EpisodeProgress(
@@ -1754,67 +1759,129 @@ class BackendService(
 //                        )
 //                    }
 
-                    // Save datas of Episode before into main course(training, pronunciation, tips etc)
-                    val episodeInfoData = api.getEpisodeInfo(data.id)
-                    repo.saveEpisodeInfoDataInfo(
-                        EpisodeInfoDataInfo(
+                // Save datas of Episode before into main course(training, pronunciation, tips etc)
+                val episodeInfoData = api.getEpisodeInfo(data.id)
+                repo.saveEpisodeInfoDataInfo(
+                    EpisodeInfoDataInfo(
+                        episodeId = episodeInfoData.id,
+                        name = episodeInfoData.name,
+                        courseId = episodeInfoData.courseId,
+                        courseTitle = episodeInfoData.courseTitle,
+                        tipsCount = episodeInfoData.tipsCount,
+                    )
+                )
+                episodeInfoData.progress?.let { progress ->
+                    repo.saveEpisodeInfoProgressInfo(
+                        EpisodeInfoProgressInfo(
                             episodeId = episodeInfoData.id,
-                            name = episodeInfoData.name,
-                            courseId = episodeInfoData.courseId,
-                            courseTitle = episodeInfoData.courseTitle,
-                            tipsCount = episodeInfoData.tipsCount,
+                            pronunciationQuality = progress.pronunciationQuality,
+                            tipsPassed = progress.tipsPassed ?: 0,
+                            trainingQuality = progress.trainingQuality,
+                            oscarQuality = progress.oscarQuality,
                         )
                     )
-                    episodeInfoData.progress?.let { progress ->
-                        repo.saveEpisodeInfoProgressInfo(
-                            EpisodeInfoProgressInfo(
-                                episodeId = episodeInfoData.id,
-                                pronunciationQuality = progress.pronunciationQuality,
-                                tipsPassed = progress.tipsPassed ?: 0,
-                                trainingQuality = progress.trainingQuality,
-                                oscarQuality = progress.oscarQuality,
+                    progress.segmentsProgress.orEmpty().forEach { segmentProgress ->
+                        repo.saveSegmentProgressInfo(
+                            SegmentProgressInfo(
+                                episodeInfoProgressId = episodeInfoData.id,
+                                segmentId = segmentProgress.segmentId,
+                                file = segmentProgress.file,
+                                recognizedText = segmentProgress.recognizedText,
+                                quality = segmentProgress.quality,
                             )
                         )
-                        progress.segmentsProgress.orEmpty().forEach { segmentProgress ->
-                            repo.saveSegmentProgressInfo(
-                                SegmentProgressInfo(
-                                    episodeInfoProgressId = episodeInfoData.id,
-                                    segmentId = segmentProgress.segmentId,
-                                    file = segmentProgress.file,
-                                    recognizedText = segmentProgress.recognizedText,
-                                    quality = segmentProgress.quality,
-                                )
-                            )
-                        }
                     }
+                }
 
-                    // Save datas of each main course (trainning etc)
-                    val episodeData = api.getEpisode(data.id)
-                    saveEpisodePronunciation(episodeData.id)
-                    repo.saveEpisodeDataInfoInfo(
-                        EpisodeDataInfoInfo(
+                // Save datas of each main course (trainning etc)
+                val episodeData = api.getEpisode(data.id)
+                saveEpisodePronunciation(episodeData.id)
+                repo.saveEpisodeDataInfoInfo(
+                    EpisodeDataInfoInfo(
+                        episodeId = episodeData.id,
+                        name = episodeData.name,
+                        duration = episodeData.duration,
+                        video = episodeData.video,
+                        readAndSpeakOnly = episodeData.readAndSpeakOnly,
+                        originalSoundTrack = episodeData.originalSoundTrack,
+                        originalSoundTrackWithoutNative = episodeData.originalSoundTrackWithoutNative,
+                        courseTitle = episodeData.courseTitle,
+                        courseEpisodesCount = episodeData.courseEpisodesCount,
+                        courseEpisodesOscarFinishedCount = episodeData.courseEpisodesOscarFinishedCount,
+                        lastOscarQuality = episodeData.lastOscarQuality,
+                        nativeVideo = episodeData.nativeVideo,
+                    )
+                )
+                episodeData.timeline.forEach { data ->
+
+                    val listenAndSpeakString = data.listenAndSpeak?.joinToString(",").orEmpty()
+                    val hiddenWordsString = data.hiddenWords?.joinToString(",").orEmpty()
+                    repo.saveSegmentDataInfoInfo(
+                        SegmentDataInfoInfo(
+                            id = data.id,
                             episodeId = episodeData.id,
-                            name = episodeData.name,
-                            duration = episodeData.duration,
-                            video = episodeData.video,
-                            readAndSpeakOnly = episodeData.readAndSpeakOnly,
-                            originalSoundTrack = episodeData.originalSoundTrack,
-                            originalSoundTrackWithoutNative = episodeData.originalSoundTrackWithoutNative,
-                            courseTitle = episodeData.courseTitle,
-                            courseEpisodesCount = episodeData.courseEpisodesCount,
-                            courseEpisodesOscarFinishedCount = episodeData.courseEpisodesOscarFinishedCount,
-                            lastOscarQuality = episodeData.lastOscarQuality,
-                            nativeVideo = episodeData.nativeVideo,
+                            startTime = data.startTime,
+                            endTime = data.endTime,
+                            recognition = data.recognition,
+                            position = data.position,
+                            subtitlesSource = data.subtitlesSource,
+                            subtitlesAudio = data.subtitlesAudio,
+                            wizardID = data.wizardID,
+                            subtitlesTarget = data.subtitlesTarget,
+                            listenAndSpeak = listenAndSpeakString,
+                            hiddenWords = hiddenWordsString
                         )
                     )
-                    episodeData.timeline.forEach { data ->
+                    data.alignedText.orEmpty().forEach { textItem ->
+                        repo.saveAlignedTextItemInfo(
+                            AlignedTextItemInfo(
+                                segmentId = data.id,
+                                start = textItem.start,
+                                end = textItem.end,
+                                word = textItem.word
+                            )
+                        )
+                    }
+                    data.pronunciation?.let {
+                        repo.saveSegmentPronunciationDataInfo(
+                            SegmentPronunciationDataInfo(
+                                id = data.pronunciation.id,
+                                segmentId = data.id,
+                                text = data.pronunciation.text,
+                                transcription = data.pronunciation.transcription
+                            )
+                        )
+                    }
+                }
 
+                // SHS made save Episode Tips
+                val episodeTips = api.getEpisodeTips(episodeData.id)
+                episodeTips.tips.forEach { tip ->
+                    repo.saveEpisodeTipsDataInfo(
+                        TipsDataInfo(
+                            id = tip.id,
+                            episodeId = episodeData.id,
+                            episodeName = episodeTips.episodeName,
+                            name = episodeTips.nextVideo?.name,
+                            packTitle = episodeTips.nextVideo?.packTitle,
+                            coverImage = episodeTips.nextVideo?.coverImage
+                        )
+                    )
+                    repo.saveTipDataInfoInfo(
+                        TipDataInfoInfo(
+                            tipId = tip.id,
+                            name = tip.name,
+                            duration = tip.duration,
+                            video = tip.video
+                        )
+                    )
+                    tip.timeline.forEach { data ->
                         val listenAndSpeakString = data.listenAndSpeak?.joinToString(",").orEmpty()
                         val hiddenWordsString = data.hiddenWords?.joinToString(",").orEmpty()
-                        repo.saveSegmentDataInfoInfo(
-                            SegmentDataInfoInfo(
+                        repo.saveTipSegmentDataInfoInfo(
+                            TipSegmentDataInfoInfo(
                                 id = data.id,
-                                episodeId = episodeData.id,
+                                tipId = tip.id,
                                 startTime = data.startTime,
                                 endTime = data.endTime,
                                 recognition = data.recognition,
@@ -1828,8 +1895,8 @@ class BackendService(
                             )
                         )
                         data.alignedText.orEmpty().forEach { textItem ->
-                            repo.saveAlignedTextItemInfo(
-                                AlignedTextItemInfo(
+                            repo.saveTipAlignedTextItemInfo(
+                                TipAlignedTextItemInfo(
                                     segmentId = data.id,
                                     start = textItem.start,
                                     end = textItem.end,
@@ -1838,8 +1905,8 @@ class BackendService(
                             )
                         }
                         data.pronunciation?.let {
-                            repo.saveSegmentPronunciationDataInfo(
-                                SegmentPronunciationDataInfo(
+                            repo.saveTipSegmentPronunciationDataInfo(
+                                TipSegmentPronunciationDataInfo(
                                     id = data.pronunciation.id,
                                     segmentId = data.id,
                                     text = data.pronunciation.text,
@@ -1848,71 +1915,9 @@ class BackendService(
                             )
                         }
                     }
-
-                    // SHS made save Episode Tips
-                    val episodeTips = api.getEpisodeTips(episodeData.id)
-                    episodeTips.tips.forEach { tip ->
-                        repo.saveEpisodeTipsDataInfo(
-                            TipsDataInfo(
-                                id = tip.id,
-                                episodeId = episodeData.id,
-                                episodeName = episodeTips.episodeName,
-                                name = episodeTips.nextVideo?.name,
-                                packTitle = episodeTips.nextVideo?.packTitle,
-                                coverImage = episodeTips.nextVideo?.coverImage
-                            )
-                        )
-                        repo.saveTipDataInfoInfo(
-                            TipDataInfoInfo(
-                                tipId = tip.id,
-                                name = tip.name,
-                                duration = tip.duration,
-                                video = tip.video
-                            )
-                        )
-                        tip.timeline.forEach { data ->
-                                val listenAndSpeakString = data.listenAndSpeak?.joinToString(",").orEmpty()
-                                val hiddenWordsString = data.hiddenWords?.joinToString(",").orEmpty()
-                                repo.saveTipSegmentDataInfoInfo(
-                                    TipSegmentDataInfoInfo(
-                                        id = data.id,
-                                        tipId = tip.id,
-                                        startTime = data.startTime,
-                                        endTime = data.endTime,
-                                        recognition = data.recognition,
-                                        position = data.position,
-                                        subtitlesSource = data.subtitlesSource,
-                                        subtitlesAudio = data.subtitlesAudio,
-                                        wizardID = data.wizardID,
-                                        subtitlesTarget = data.subtitlesTarget,
-                                        listenAndSpeak = listenAndSpeakString,
-                                        hiddenWords = hiddenWordsString
-                                    )
-                                )
-                                data.alignedText.orEmpty().forEach { textItem ->
-                                    repo.saveTipAlignedTextItemInfo(
-                                        TipAlignedTextItemInfo(
-                                            segmentId = data.id,
-                                            start = textItem.start,
-                                            end = textItem.end,
-                                            word = textItem.word
-                                        )
-                                    )
-                                }
-                                data.pronunciation?.let {
-                                    repo.saveTipSegmentPronunciationDataInfo(
-                                        TipSegmentPronunciationDataInfo(
-                                            id = data.pronunciation.id,
-                                            segmentId = data.id,
-                                            text = data.pronunciation.text,
-                                            transcription = data.pronunciation.transcription
-                                        )
-                                    )
-                                }
-                            }
-                    }
                 }
             }
+        }
 //        }
     }
 
@@ -2197,6 +2202,12 @@ class BackendService(
                 )
             )
         }
+    }
+
+    suspend fun saveWords() {
+        val repoWords = repoWords
+        val wordsData = api.getWordsData()
+        
     }
 
     companion object {

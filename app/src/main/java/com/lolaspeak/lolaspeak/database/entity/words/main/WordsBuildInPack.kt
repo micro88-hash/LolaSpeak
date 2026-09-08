@@ -1,14 +1,16 @@
 package com.lolaspeak.lolaspeak.database.entity.words.main
 
+import androidx.room.Embedded
+import androidx.room.Relation
 
-data class WordsBuildInPack(
-    val id: Int,
-    val title: String,
-    val cover: String?,
-    val position: Int,
-    val translation: String,
-    val wordsCount: Int,
-    val progress: WordsPackProgress,
-    val availableForFree: Boolean,
-    val englishLevel: String?
+data class WordsBuildInPackInfo(
+    @Embedded
+    val wordsBuildInPackInfo: WordsBuildInPackInfoInfo,
+
+    @Relation(
+        entity = WordsPackProgressInfo::class,
+        parentColumn = "id",
+        entityColumn = "packId"
+    )
+    val progress: WordsPackProgressInfo? = null
 )
