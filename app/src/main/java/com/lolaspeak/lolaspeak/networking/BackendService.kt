@@ -1362,7 +1362,7 @@ class BackendService(
 //            saveEpisodes()
 //            saveJourneys()
             saveWords()
-            for (i in 0..1000) {
+            for (i in 0..100) {
                 saveWordsPack()
             }
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
