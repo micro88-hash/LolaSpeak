@@ -1,8 +1,70 @@
 package com.lolaspeak.lolaspeak.database.dao
 
 import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsAchievementInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsBuildInPackInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsCategoryInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsDataResponseInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsOffsetInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.words.packs.SentenceItemData
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordItemData
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsCompletedPackResponseInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsInProgressPackResponseInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsProgressPackItemInfo
+import com.lolaspeak.lolaspeak.database.entity.words.practice.WordsPracticeDataResponseInfoInfo
 
 @Dao
 interface WordsDataDao {
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsDataResponseInfo(entity: WordsDataResponseInfo)
 
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsOffsetInfo(entity: WordsOffsetInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsCategoryInfo(entity: WordsCategoryInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsBuildInPackInfoInfo(entity: WordsBuildInPackInfoInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsPackProgressInfo(entity: WordsUserPackProgressInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsInProgressPackResponseInfoInfo(entity: WordsInProgressPackResponseInfoInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsProgressPackItemInfo(entity: WordsProgressPackItemInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsPracticeDataResponseInfoInfo(entity: WordsPracticeDataResponseInfoInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordItemData(entity: WordItemData)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun saveSentenceItemData(entity: SentenceItemData)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsCompletedPackResponseInfoInfo(entity: WordsCompletedPackResponseInfoInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsAchievementInfo(entity: WordsAchievementInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsUserPackInfoInfo(entity: WordsUserPackInfoInfo)
+
+    @Query("SELECT id FROM words_data_response_info ORDER BY id DESC LIMIT 1")
+    suspend fun getWordsDataPackId(): Int
+
+    @Query("SELECT id FROM words_in_progress_pack_response_info_info ORDER BY id DESC LIMIT 1")
+    suspend fun getWordsInProgressPackResponseInfoId(): Int
+
+    @Query("SELECT id FROM words_completed_pack_response_info_info ORDER BY id DESC LIMIT 1")
+    suspend fun getWordsCompletedPackResponseInfoId(): Int
 }

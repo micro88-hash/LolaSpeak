@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
 class WordsBuildInPackInfoInfo(
     @PrimaryKey
     val id: Int,
-    val wordsBuildPackId: Int,
+    val wordsCategoryInfoId: Int,           // added for relation
     val title: String,
     val cover: String?,
     val position: Int,

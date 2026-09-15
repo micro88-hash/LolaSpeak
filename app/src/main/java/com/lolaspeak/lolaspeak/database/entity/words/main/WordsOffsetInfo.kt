@@ -3,10 +3,11 @@ package com.lolaspeak.lolaspeak.database.entity.words.main
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
+import com.lolaspeak.lolaspeak.database.entity.words.WordsConverters
 
 
 @Entity(tableName = "words_offset_info")
-@TypeConverters(WordsOffsetConverters::class)
+@TypeConverters(WordsConverters::class)
 data class WordsOffsetInfo(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,

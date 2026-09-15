@@ -8,9 +8,9 @@ data class WordsUserPackInfo(
     val wordsUserPackInfo: WordsUserPackInfoInfo,
 
     @Relation(
-        entity = WordsPackProgressInfo::class,
-        parentColumn = "packId",
-        entityColumn = "packId"
+        entity = WordsUserPackProgressInfo::class,
+        parentColumn = "id",
+        entityColumn = "wordsUserPackInfoId"
     )
-    val progress: WordsPackProgressInfo? = null
+    val progress: WordsUserPackProgressInfo? = null
 )

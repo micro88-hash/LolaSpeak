@@ -5,8 +5,8 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "words_user_pack_info_info")
 class WordsUserPackInfoInfo(
-    @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
+    @PrimaryKey
+    val id: Int,
     val packId: Int,
     val title: String,
     val emoji: String? = "",

@@ -1,8 +1,8 @@
-package com.lolaspeak.lolaspeak.database.entity.words.main
+package com.lolaspeak.lolaspeak.database.entity.words
 
 import androidx.room.TypeConverter
 
-class WordsOffsetConverters {
+class WordsConverters {
 
     @TypeConverter
     fun fromStringList(value: List<String>?): String? {

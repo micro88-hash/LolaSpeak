@@ -8,5 +8,5 @@ data class WordsUpdateDataResponse(
     val totalTodayInProgress: Int,
     val unspeakableWordsCount: Int,
     val successTrainCount: Int,
-    val offsets: List<WordsOffset>
+    val offsets: List<WordsOffsetInfo>
 )

@@ -1,24 +1,17 @@
 package com.lolaspeak.lolaspeak.database.entity.words.practice
 
+import androidx.room.Embedded
 import androidx.room.Entity
-import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordsPracticeItemKind
+import androidx.room.Relation
 
 @Entity(tableName = "words_practice_item")
 data class WordsPracticeItem(
-    val id: Int,
-    val name: String,   // added from api
-    /**
-     * kind of [WordsPracticeItemKind]:
-     *    "TRANSLATE_SINGLE_CHOICE"
-     *    "LISTEN_SINGLE_CHOICE"
-     *    "FILL_IN_BLANKS"
-     *    "TRANSLATE_PUZZLE"
-     *    "LISTEN_PUZZLE"
-     *    "TRANSLATE_PAIRS"
-     *    "LISTEN_PAIRS"
-     *    "READ_SPEAK"
-     *    "TRANSLATE_SPEAK"
-     * */
-    val type: String,
-    //val data: WordsPracticeItemData?
+    @Embedded
+    val wordsPracticeItem: WordsPracticeItemInfo,
+    @Relation(
+        entity = WordsPracticeItemDataInfoInfo::class,
+        parentColumn = "id",
+        entityColumn = "correctId"
+    )
+    val data: WordsPracticeItemDataInfo?
 )

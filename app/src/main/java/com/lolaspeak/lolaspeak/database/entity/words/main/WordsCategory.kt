@@ -10,7 +10,7 @@ data class WordsCategory(
     @Relation(
         entity = WordsBuildInPackInfoInfo::class,
         parentColumn = "packId",
-        entityColumn = "wordsBuildPackId"
+        entityColumn = "wordsCategoryInfoId"
     )
     val packs: List<WordsBuildInPackInfo> = emptyList()
 )

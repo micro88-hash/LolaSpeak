@@ -69,6 +69,22 @@ import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneyResponseInfo
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsDataInfoAllowed
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoProgress
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsAchievementInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsBuildInPackInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsBuildInPackInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsBuildInPackProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsCategoryInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsDataResponseInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsOffsetInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.words.packs.SentenceItemData
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordItemData
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsCompletedPackResponseInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsInProgressPackResponseInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsProgressPackItemInfo
+import com.lolaspeak.lolaspeak.database.entity.words.practice.WordsPracticeDataResponseInfoInfo
+import com.lolaspeak.lolaspeak.networking.model.words.main.WordsAchievement
 import java.io.File
 
 @Database(
@@ -94,9 +110,12 @@ import java.io.File
         EpisodeInfoDataInfo::class, EpisodeInfoProgressInfo::class, SegmentProgressInfo::class,
         EpisodeDataInfoInfo::class, SegmentPronunciationDataInfo::class, SegmentDataInfoInfo::class, AlignedTextItemInfo::class, PhrasePackEpisodeMap::class,
         TipDataInfoInfo::class, TipsDataInfo::class, TipSegmentDataInfoInfo::class, TipSegmentPronunciationDataInfo::class, TipAlignedTextItemInfo::class,
-        JourneySectionsItemInfoInfo::class, JourneySectionsItemInfoProgress::class, JourneyResponseInfo::class, JourneySectionInfoInfo::class, JourneyUnitInfoInfo::class, JourneyUnitItemInfo::class, JourneyNextSectionInfo::class, JourneySectionsDataInfoAllowed::class
+        JourneySectionsItemInfoInfo::class, JourneySectionsItemInfoProgress::class, JourneyResponseInfo::class, JourneySectionInfoInfo::class, JourneyUnitInfoInfo::class, JourneyUnitItemInfo::class, JourneyNextSectionInfo::class, JourneySectionsDataInfoAllowed::class,
+        WordsDataResponseInfo::class, WordsOffsetInfo::class, WordsCategoryInfo::class, WordsAchievementInfo::class, WordsUserPackInfoInfo::class, WordsUserPackProgressInfo::class, WordsBuildInPackProgressInfo::class, WordsBuildInPackInfoInfo::class,
+        WordsInProgressPackResponseInfoInfo::class,  WordsProgressPackItemInfo::class ,
+        SentenceItemData::class, WordItemData::class, WordsPracticeDataResponseInfoInfo::class, WordsCompletedPackResponseInfoInfo::class
     ],
-    version = 3,
+    version = 1,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
