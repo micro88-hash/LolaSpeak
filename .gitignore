@@ -45,3 +45,17 @@ render.experimental.xml
 
 # Android Profiling
 *.hprof
+app/src/main/res/raw/explosion.mp4
+app/src/main/res/raw/explosion_with_audio.mp4
+app/src/main/res/raw/expressive_audio_example.wav
+app/src/main/res/raw/filling_progress.mp3
+app/src/main/res/raw/fire_sound.mp3
+app/src/main/res/raw/first_launch_good_hands.mp4
+app/src/main/res/raw/first_launch_good_hands_loop.mp4
+app/src/main/res/raw/first_launch_personalizing_video.mp4
+app/src/main/res/raw/fluent_audio_example.wav
+app/src/main/res/raw/gift_12_months_image.jpg
+app/src/main/res/raw/gift_3_months_image.jpg
+app/src/main/res/raw/mistake_sound.wav
+app/src/main/res/raw/monotone_audio_example.wav
+app/src/main/res/raw/onboarding_graph.mp4
