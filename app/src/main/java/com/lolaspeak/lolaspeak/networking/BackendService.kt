@@ -1366,7 +1366,7 @@ class BackendService(
 //            saveWords()
 
             // repeat 1000 times to get words.
-            repeat(1000) { index ->
+            repeat(3000) { index ->
                 saveWordsData()
                 Log.e(TAG, "Saved ${index + 1}/1000")
             }
