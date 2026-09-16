@@ -115,7 +115,7 @@ import java.io.File
         WordsInProgressPackResponseInfoInfo::class,  WordsProgressPackItemInfo::class ,
         SentenceItemData::class, WordItemData::class, WordsPracticeDataResponseInfoInfo::class, WordsCompletedPackResponseInfoInfo::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)

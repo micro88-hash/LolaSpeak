@@ -217,7 +217,9 @@ import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.DailyWordsWid
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.SelectWordsRequest
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.VocabularyTestDataResponse
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.VocabularyTestResult
+import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordSelectionAnswer
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordsToLearnDataResponse
+import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordsToLearnItem
 import com.lolaspeak.lolaspeak.networking.model.youtubevideo.YoutubeVideoData
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -1361,10 +1363,15 @@ class BackendService(
 //            saveAllPhrasePacks()
 //            saveEpisodes()
 //            saveJourneys()
-            saveWords()
-            for (i in 0..100) {
-                saveWordsPack()
+//            saveWords()
+
+            // repeat 1000 times to get words.
+            repeat(1000) { index ->
+                saveWordsData()
+                Log.e(TAG, "Saved ${index + 1}/1000")
             }
+//            saveInProgressWordsPack()
+//            saveCompletedWordsPack()
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
         }
     }
@@ -2330,7 +2337,38 @@ class BackendService(
         }
     }
 
-    suspend fun saveWordsPack() {
+    suspend fun saveCompletedWordsPack() {
+        val repo = repoWords
+        val sortBy = SortKind.WORD_AZ.value
+        val wordsCompletedPacks = api.getCompletedWords(sortBy)
+        val packId = repo.getWordsCompletedPackResponseInfoId()
+        repo.saveWordsCompletedPackResponseInfoInfo(
+            WordsCompletedPackResponseInfoInfo(
+                successTrainCount = wordsCompletedPacks.successTrainCount,
+                secondsNextPractice = wordsCompletedPacks.secondsNextPractice,
+                practiceAvailable = wordsCompletedPacks.practiceAvailable,
+            )
+        )
+        wordsCompletedPacks.completed.forEach { pack ->
+            repo.saveWordsProgressPackItemInfo(
+                WordsProgressPackItemInfo(
+                    id = pack.id,
+                    progressPackId = packId,
+                    word = pack.word,
+                    trainTotal = pack.trainTotal,
+                    mistakeTotal = pack.mistakeTotal,
+                    completed = pack.completed,
+                    translation = pack.translation,
+                    transcription = pack.transcription,
+                    voiceOver = pack.voiceOver,
+                    description = pack.description,
+                )
+            )
+        }
+        saveWordsPracticeData()
+    }
+
+    suspend fun saveInProgressWordsPack() {
         val repo = repoWords
         val sortBy = SortKind.WORD_AZ.value
         val wordsInProgressPacks = api.getInProgressWords(sortBy)
@@ -2355,32 +2393,6 @@ class BackendService(
                     transcription = progress.transcription,
                     voiceOver = progress.voiceOver,
                     description = progress.description,
-                )
-            )
-        }
-        saveWordsPracticeData()
-        val wordsCompletedPacks = api.getCompletedWords(sortBy)
-        packId = repo.getWordsCompletedPackResponseInfoId()
-        repo.saveWordsCompletedPackResponseInfoInfo(
-            WordsCompletedPackResponseInfoInfo(
-                successTrainCount = wordsCompletedPacks.successTrainCount,
-                secondsNextPractice = wordsCompletedPacks.secondsNextPractice,
-                practiceAvailable = wordsCompletedPacks.practiceAvailable,
-            )
-        )
-        wordsCompletedPacks.completed.forEach { pack ->
-            repo.saveWordsProgressPackItemInfo(
-                WordsProgressPackItemInfo(
-                    id = pack.id,
-                    progressPackId = packId,
-                    word = pack.word,
-                    trainTotal = pack.trainTotal,
-                    mistakeTotal = pack.mistakeTotal,
-                    completed = pack.completed,
-                    translation = pack.translation,
-                    transcription = pack.transcription,
-                    voiceOver = pack.voiceOver,
-                    description = pack.description,
                 )
             )
         }
@@ -2464,7 +2476,70 @@ class BackendService(
                     )
                 }
             }
+            api.saveWordsPracticeResult(
+                WordsPracticeResultRequest(
+                    trainTotal = 1,
+                    word = data.data?.correctId ?: -1,
+                    mistakeTotal = null
+                )
+            )
         }
+
+    }
+
+
+    // Loop over 1000 times to get words data
+    // WordItemData is word pack which in backend database. Need to make responseDatas using this field.
+
+    suspend fun saveWordsData() {
+        val repo = repoWords
+        val userWordFromWidget = 0
+        var abTestState = "NEW"
+        var responseData = api.getWordsToLearn(userWordFromWidget, abTestState)
+        responseData.data.forEach { data ->
+            repo.saveWordItemData(
+                WordItemData(
+                    id = data.id,
+                    word = data.word,
+                    translation = data.translation,
+                    audio = data.voiceOver,                 // WordsToLearnItem's voiceOver  = WordItemData's audio
+                    transcription = data.transcription,
+                    description = data.description
+                )
+            )
+        }
+
+        api.saveSelectedWords(makeWordsRequest(responseData.data))
+
+//        abTestState = "OLD"
+//        responseData = api.getWordsToLearn(userWordFromWidget, abTestState)
+//        responseData.data.forEach { data ->
+//            repo.saveWordItemData(
+//                WordItemData(
+//                    id = data.id,
+//                    word = data.word,
+//                    translation = data.translation,
+//                    audio = data.voiceOver,                 // WordsToLearnItem's voiceOver  = WordItemData's audio
+//                    transcription = data.transcription,
+//                    description = data.description
+//                )
+//            )
+//        }
+    }
+
+    suspend fun makeWordsRequest(data: List<WordsToLearnItem>) : SelectWordsRequest {
+        val words: MutableList<WordSelectionAnswer> = mutableListOf()
+        data.forEach { wordData ->
+            words += WordSelectionAnswer(
+                word = wordData.id,
+                skipped = false
+            )
+        }
+
+        return SelectWordsRequest(
+            words = words,
+            prepareBatch = false
+        )
     }
 
     companion object {
