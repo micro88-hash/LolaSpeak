@@ -1366,14 +1366,18 @@ class BackendService(
 //            saveWords()
 
             // repeat 1000 times to get words.
-            repeat(3000) { index ->
-                saveWordsData()
-                Log.e(TAG, "Saved ${index + 1}/1000")
-            }
-//            repeat(100) { index ->
-//                saveInProgressWordsPack()
+//            repeat(3000) { index ->
+//                saveWordsData()
 //                Log.e(TAG, "Saved ${index + 1}/1000")
 //            }
+            repeat(1000) { index ->
+                saveInProgressWordsPack()
+                Log.e(TAG, "In Progress ${index + 1}/1000")
+            }
+            repeat(1000) { index ->
+                saveCompletedWordsPack()
+                Log.e(TAG, "Completed ${index + 1}/1000")
+            }
 //            saveInProgressWordsPack()
 //            saveCompletedWordsPack()
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
@@ -2498,9 +2502,10 @@ class BackendService(
     suspend fun saveWordsData() {
         val repo = repoWords
         val userWordFromWidget = 0
-        var abTestState = "NEW"
+        var abTestState = "OLD"
         var responseData = api.getWordsToLearn(userWordFromWidget, abTestState)
         responseData.data.forEach { data ->
+            Log.e(TAG, "Saved Word: {$data.word}")
             repo.saveWordItemData(
                 WordItemData(
                     id = data.id,
