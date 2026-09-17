@@ -2,7 +2,6 @@ package com.lolaspeak.lolaspeak.database.entity.words.packs
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import androidx.room.TypeConverter
 import androidx.room.TypeConverters
 import com.lolaspeak.lolaspeak.database.entity.words.WordsConverters
 

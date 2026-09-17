@@ -1370,6 +1370,10 @@ class BackendService(
                 saveWordsData()
                 Log.e(TAG, "Saved ${index + 1}/1000")
             }
+//            repeat(100) { index ->
+//                saveInProgressWordsPack()
+//                Log.e(TAG, "Saved ${index + 1}/1000")
+//            }
 //            saveInProgressWordsPack()
 //            saveCompletedWordsPack()
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
