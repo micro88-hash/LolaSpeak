@@ -230,6 +230,7 @@ import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import kotlin.collections.set
+import kotlin.text.contains
 
 
 /**
@@ -1370,19 +1371,42 @@ class BackendService(
 //                saveWordsData()
 //                Log.e(TAG, "Saved ${index + 1}/1000")
 //            }
-            repeat(1000) { index ->
-                saveInProgressWordsPack()
-                Log.e(TAG, "In Progress ${index + 1}/1000")
-            }
-            repeat(1000) { index ->
-                saveCompletedWordsPack()
-                Log.e(TAG, "Completed ${index + 1}/1000")
-            }
+//            repeat(1000) { index ->
+//                saveInProgressWordsPack()
+//                Log.e(TAG, "In Progress ${index + 1}/1000")
+//            }
+//            repeat(2) { index ->
+//                saveCompletedWordsPack()
+//                Log.e(TAG, "Completed ${index + 1}/2")
+//            }
 //            saveInProgressWordsPack()
-//            saveCompletedWordsPack()
+            saveCompletedWordsPack()
+//            createCategory()
+
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
         }
     }
+
+//    suspend fun createCategory() {
+//        val repo = repoWords
+//        val request = WordsUserPackDataRequest(
+//            emoji = "😊",
+//            title = "test2"
+//        )
+//        val wordsIds = repo.getSmallestSentenceIds()
+//        wordsIds.forEach { wordId ->
+//            api.addWordToCollection(response.categoryId, AddWordToCollectionRequest(wordId = wordId))
+//        }
+//        val response = api.createWordsUserPack(request)
+//        var collectionResponse =
+//
+//        collectionResponse =
+//            api.addWordToCollection(response.categoryId, AddWordToCollectionRequest(wordId = 6330))
+//        collectionResponse =
+//            api.addWordToCollection(response.categoryId, AddWordToCollectionRequest(wordId = 6331))
+//        collectionResponse =
+//            api.addWordToCollection(response.categoryId, AddWordToCollectionRequest(wordId = 6332))
+//    }
 
     suspend fun saveGrammar() {
         val repo = repoGrammar
@@ -2373,7 +2397,23 @@ class BackendService(
                 )
             )
         }
+
         saveWordsPracticeData()
+
+        repeat(2000) { index ->
+            val repo = repoWords
+            val wordIds = repo.getWordIds(index * 4)
+            Log.e(TAG, "wordIds = $wordIds")
+            if (wordIds.isEmpty()) {
+                return@repeat
+            }
+
+            repeat(100) { index ->
+                saveWordsPracticeData(wordIds)
+                Log.e(TAG, "saveWordsPracticeData counts: ${index + 1}/100")
+            }
+        }
+
     }
 
     suspend fun saveInProgressWordsPack() {
@@ -2404,7 +2444,9 @@ class BackendService(
                 )
             )
         }
-        saveWordsPracticeData()
+        repeat(1000) { index ->
+            saveWordsPracticeData(index)
+        }
     }
 
     // save in_progress & completed practice data
@@ -2412,7 +2454,7 @@ class BackendService(
         val repo = repoWords
         val inProgressPracticeData = api.startWordsPractice(
             WordsPracticeRequest(
-                WordsCollectionKind.IN_PROGRESS
+                WordsCollectionKind.COMPLETED
             )
         )
         repo.saveWordsPracticeDataResponseInfoInfo(
@@ -2468,19 +2510,116 @@ class BackendService(
             if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.FILL_IN_BLANKS) {
                 if (data.data != null) {
                     data.data.options.forEach { option ->
+                        repo.saveWordItemData(
+                            WordItemData(
+                                id = option.id,
+                                word = option.word,
+                                translation = option.translation,
+                                audio = option.audio,
+                            )
+                        )
+                    }
+                    repo.saveSentenceItemData(
+                        SentenceItemData(
+                            wordPackId = data.data.correctId ?: -1,
+                            sentence = data.data.sentence,
+                            sentence2 = data.data.sentence,
+                            translation = data.data.translation,
+                            audio = data.data.audio,
+                        )
+                    )
+                }
+            }
+            api.saveWordsPracticeResult(
+                WordsPracticeResultRequest(
+                    trainTotal = 1,
+                    word = data.data?.correctId ?: -1,
+                    mistakeTotal = null
+                )
+            )
+        }
+    }
+
+
+    suspend fun saveWordsPracticeData(packId: Int) {
+        val repo = repoWords
+        val inProgressPracticeData = api.startWordsPractice(
+            WordsPracticeRequest(
+                packId = packId,
+                wordsType = WordsCollectionKind.PACKS
+            )
+        )
+        repo.saveWordsPracticeDataResponseInfoInfo(
+            WordsPracticeDataResponseInfoInfo(
+                wordsInProgressTotal = inProgressPracticeData.wordsInProgressTotal,
+                wordsLearnedTotal = inProgressPracticeData.wordsLearnedTotal,
+            )
+        )
+        Log.e(TAG, "pack data counts: ${inProgressPracticeData.data.count()}")
+        inProgressPracticeData.data.forEach { data ->
+            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.LISTEN_PAIRS ||
+                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_SINGLE_CHOICE ||
+                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_PAIRS ||
+                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.LISTEN_PAIRS
+            ) {
+                data.data?.options?.forEach { option ->
+                    repo.saveWordItemData(
                         WordItemData(
                             id = option.id,
                             word = option.word,
                             translation = option.translation,
                             audio = option.audio,
                         )
-                    }
+                    )
+                }
+            }
+            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_SPEAK) {
+                data.data?.word?.let {
+                    repo.saveWordItemData(
+                        WordItemData(
+                            id = data.data.correctId,
+                            word = it,
+                            translation = data.data.translation,
+                            audio = data.data.audio,
+                        )
+                    )
+                }
+            }
+            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_PUZZLE ||
+                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.READ_SPEAK ||
+                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.LISTEN_PUZZLE
+            ) {
+                repo.saveSentenceItemData(
                     SentenceItemData(
-                        wordPackId = data.data.correctId ?: -1,
-                        sentence = data.data.sentence,
-                        sentence2 = data.data.sentence,
-                        translation = data.data.translation,
-                        audio = data.data.audio,
+                        wordPackId = data.data?.correctId ?: -1,
+                        sentence = data.data?.sentence,
+                        sentence2 = data.data?.sentence,
+                        translation = data.data?.translation,
+                        audio = data.data?.audio,
+                    )
+                )
+
+            }
+            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.FILL_IN_BLANKS) {
+                if (data.data != null) {
+                    data.data.options.forEach { option ->
+                        repo.saveWordItemData(
+                            WordItemData(
+                                id = option.id,
+                                word = option.word,
+                                translation = option.translation,
+                                audio = option.audio,
+                            )
+                        )
+                    }
+                    repo.saveSentenceItemData(
+                        SentenceItemData(
+                            wordPackId = data.data.correctId ?: -1,
+                            sentence = data.data.sentence,
+                            sentence2 = data.data.sentence,
+                            translation = data.data.translation,
+                            audio = data.data.audio,
+                        )
                     )
                 }
             }
@@ -2493,6 +2632,99 @@ class BackendService(
             )
         }
 
+    }
+
+    suspend fun saveWordsPracticeData(wordIds: List<Int>) {
+        val repo = repoWords
+
+        val inProgressPracticeData = api.startWordsPractice(
+            WordsPracticeRequest(
+                words = wordIds
+            )
+        )
+        repo.saveWordsPracticeDataResponseInfoInfo(
+            WordsPracticeDataResponseInfoInfo(
+                wordsInProgressTotal = inProgressPracticeData.wordsInProgressTotal,
+                wordsLearnedTotal = inProgressPracticeData.wordsLearnedTotal,
+            )
+        )
+        Log.e(TAG, "pack data counts: ${inProgressPracticeData.data.count()}")
+        inProgressPracticeData.data.forEach { data ->
+            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.LISTEN_PAIRS ||
+                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_SINGLE_CHOICE ||
+                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_PAIRS ||
+                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.LISTEN_PAIRS
+            ) {
+                data.data?.options?.forEach { option ->
+                    repo.saveWordItemData(
+                        WordItemData(
+                            id = option.id,
+                            word = option.word,
+                            translation = option.translation,
+                            audio = option.audio,
+                        )
+                    )
+                }
+            }
+            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_SPEAK) {
+                data.data?.word?.let {
+                    repo.saveWordItemData(
+                        WordItemData(
+                            id = data.data.correctId,
+                            word = it,
+                            translation = data.data.translation,
+                            audio = data.data.audio,
+                        )
+                    )
+                }
+            }
+            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_PUZZLE ||
+                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.READ_SPEAK ||
+                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.LISTEN_PUZZLE
+            ) {
+                repo.saveSentenceItemData(
+                    SentenceItemData(
+                        wordPackId = data.data?.correctId ?: -1,
+                        sentence = data.data?.sentence,
+                        sentence2 = data.data?.sentence,
+                        translation = data.data?.translation,
+                        audio = data.data?.audio,
+                    )
+                )
+
+            }
+            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.FILL_IN_BLANKS) {
+                if (data.data != null) {
+                    data.data.options.forEach { option ->
+                        repo.saveWordItemData(
+                            WordItemData(
+                                id = option.id,
+                                word = option.word,
+                                translation = option.translation,
+                                audio = option.audio,
+                            )
+                        )
+                    }
+
+                    repo.saveSentenceItemData(
+                        SentenceItemData(
+                            wordPackId = data.data.correctId,
+                            sentence = data.data.sentence,
+                            sentence2 = data.data.sentence,
+                            translation = data.data.translation,
+                            audio = data.data.audio,
+                        )
+                    )
+                }
+            }
+            api.saveWordsPracticeResult(
+                WordsPracticeResultRequest(
+                    trainTotal = 1,
+                    word = data.data?.correctId ?: -1,
+                    mistakeTotal = null
+                )
+            )
+        }
     }
 
 
@@ -2536,7 +2768,7 @@ class BackendService(
 //        }
     }
 
-    suspend fun makeWordsRequest(data: List<WordsToLearnItem>) : SelectWordsRequest {
+    suspend fun makeWordsRequest(data: List<WordsToLearnItem>): SelectWordsRequest {
         val words: MutableList<WordSelectionAnswer> = mutableListOf()
         data.forEach { wordData ->
             words += WordSelectionAnswer(

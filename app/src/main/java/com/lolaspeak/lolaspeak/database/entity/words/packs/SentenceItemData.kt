@@ -13,7 +13,7 @@ import androidx.room.PrimaryKey
         )
     ]
 )
-class SentenceItemData(
+data class SentenceItemData(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     val wordPackId: Int,

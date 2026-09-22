@@ -76,6 +76,10 @@ class WordsRepository(private val db: BackendDatabase) {
         return dao.getWordsDataPackId()
     }
 
+    suspend fun getSmallestSentenceIds(): List<Int> = dao.getSmallestSentenceIds()
+
+    suspend fun getWordIds(offset: Int): List<Int> = dao.getWordIds(offset)
+
     suspend fun getWordsInProgressPackResponseInfoId(): Int {
         return dao.getWordsInProgressPackResponseInfoId()
     }

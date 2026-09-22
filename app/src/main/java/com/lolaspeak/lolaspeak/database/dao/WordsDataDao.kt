@@ -47,7 +47,7 @@ interface WordsDataDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveWordItemData(entity: WordItemData)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveSentenceItemData(entity: SentenceItemData)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -67,4 +67,10 @@ interface WordsDataDao {
 
     @Query("SELECT id FROM words_completed_pack_response_info_info ORDER BY id DESC LIMIT 1")
     suspend fun getWordsCompletedPackResponseInfoId(): Int
+
+    @Query("SELECT id FROM word_item_data GROUP BY id ORDER BY COUNT(*) ASC, id ASC LIMIT 4")
+    suspend fun getSmallestSentenceIds(): List<Int>
+
+    @Query("SELECT id FROM word_item_data ORDER BY id ASC LIMIT 4 OFFSET :offset")
+    suspend fun getWordIds(offset: Int): List<Int>
 }
