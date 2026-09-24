@@ -2400,17 +2400,17 @@ class BackendService(
 
         saveWordsPracticeData()
 
-        repeat(2000) { index ->
+        repeat(800) { index ->
             val repo = repoWords
-            val wordIds = repo.getWordIds(index * 4)
+            val wordIds = repo.getWordIds(index * 10)
             Log.e(TAG, "wordIds = $wordIds")
             if (wordIds.isEmpty()) {
                 return@repeat
             }
 
-            repeat(100) { index ->
+            repeat(15) { index ->
                 saveWordsPracticeData(wordIds)
-                Log.e(TAG, "saveWordsPracticeData counts: ${index + 1}/100")
+                Log.e(TAG, "saveWordsPracticeData counts: ${index + 1}/15")
             }
         }
 

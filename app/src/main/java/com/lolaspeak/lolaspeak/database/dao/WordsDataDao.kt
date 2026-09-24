@@ -71,6 +71,6 @@ interface WordsDataDao {
     @Query("SELECT id FROM word_item_data GROUP BY id ORDER BY COUNT(*) ASC, id ASC LIMIT 4")
     suspend fun getSmallestSentenceIds(): List<Int>
 
-    @Query("SELECT id FROM word_item_data ORDER BY id ASC LIMIT 4 OFFSET :offset")
+    @Query("SELECT id FROM word_item_data ORDER BY id ASC LIMIT 10 OFFSET :offset")
     suspend fun getWordIds(offset: Int): List<Int>
 }
