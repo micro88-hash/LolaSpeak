@@ -13,8 +13,12 @@ import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackProgressI
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.words.packs.SentenceItemData
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordItemData
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsBuiltInPackItemInfo
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsBuiltInPackResponse
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsBuiltInPackResponseInfo
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsCompletedPackResponseInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsInProgressPackResponseInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsPackItemMap
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsProgressPackItemInfo
 import com.lolaspeak.lolaspeak.database.entity.words.practice.WordsPracticeDataResponseInfoInfo
 
@@ -34,6 +38,14 @@ interface WordsDataDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveWordsPackProgressInfo(entity: WordsUserPackProgressInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsBuiltInPackResponseInfo(entity: WordsBuiltInPackResponseInfo)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsBuiltInPackItemInfo(entity: WordsBuiltInPackItemInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsPackItemMap(entity: WordsPackItemMap)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveWordsInProgressPackResponseInfoInfo(entity: WordsInProgressPackResponseInfoInfo)
@@ -68,8 +80,14 @@ interface WordsDataDao {
     @Query("SELECT id FROM words_completed_pack_response_info_info ORDER BY id DESC LIMIT 1")
     suspend fun getWordsCompletedPackResponseInfoId(): Int
 
-    @Query("SELECT id FROM word_item_data GROUP BY id ORDER BY COUNT(*) ASC, id ASC LIMIT 4")
-    suspend fun getSmallestSentenceIds(): List<Int>
+    @Query("""
+    SELECT wordPackId
+    FROM sentence_item_data
+    GROUP BY wordPackId
+    ORDER BY COUNT(*) ASC, wordPackId ASC
+    LIMIT 10 OFFSET :offset
+""")
+    suspend fun getSmallestSentenceIds(offset: Int): List<Int>
 
     @Query("SELECT id FROM word_item_data ORDER BY id ASC LIMIT 10 OFFSET :offset")
     suspend fun getWordIds(offset: Int): List<Int>

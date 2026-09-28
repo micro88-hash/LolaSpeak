@@ -63,8 +63,11 @@ import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackProgressI
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.words.packs.SentenceItemData
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordItemData
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsBuiltInPackItemInfo
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsBuiltInPackResponseInfo
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsCompletedPackResponseInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsInProgressPackResponseInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsPackItemMap
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsProgressPackItemInfo
 import com.lolaspeak.lolaspeak.database.entity.words.practice.WordsPracticeDataResponseInfoInfo
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.FreeSpeakingChatProgressRequestParams
@@ -1364,7 +1367,7 @@ class BackendService(
 //            saveAllPhrasePacks()
 //            saveEpisodes()
 //            saveJourneys()
-//            saveWords()
+            saveWords()
 
             // repeat 1000 times to get words.
 //            repeat(3000) { index ->
@@ -1380,7 +1383,7 @@ class BackendService(
 //                Log.e(TAG, "Completed ${index + 1}/2")
 //            }
 //            saveInProgressWordsPack()
-            saveCompletedWordsPack()
+//            saveCompletedWordsPack()
 //            createCategory()
 
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
@@ -2263,6 +2266,7 @@ class BackendService(
     // SHS make for words
     suspend fun saveWords() {
         val repo = repoWords
+        val sortBy = SortKind.WORD_AZ.value
         val wordsData = api.getWordsData()
         repo.saveWordsDataResponseInfo(
             WordsDataResponseInfo(
@@ -2330,6 +2334,46 @@ class BackendService(
                         )
                     )
                 }
+                val wordsBuiltInPackResponse = api.getBuiltInWordsPack(packId, sortBy)
+                repo.saveWordsBuiltInPackResponse(
+                    WordsBuiltInPackResponseInfo(
+                        successTrainCount = wordsBuiltInPackResponse.successTrainCount,
+                        secondsNextPractice = wordsBuiltInPackResponse.secondsNextPractice,
+                        practiceAvailable = wordsBuiltInPackResponse.practiceAvailable,
+                    )
+                )
+                wordsBuiltInPackResponse.data.forEach { wordsBuiltInPackItem ->
+                    repo.saveWordsBuiltInPackItemInfo(
+                        WordsBuiltInPackItemInfo(
+                            id = wordsBuiltInPackItem.id,
+                            packId = wordsBuiltInPackItem.pack,
+                            wordId = wordsBuiltInPackItem.word.id,
+                            position = wordsBuiltInPackItem.position,
+                            mistakeTotal = wordsBuiltInPackItem.mistakeTotal,
+                            trainTotal = wordsBuiltInPackItem.trainTotal,
+                            completed = wordsBuiltInPackItem.completed,
+                        )
+                    )
+                    repo.saveWordsPackItemMap(
+                        WordsPackItemMap(
+                            wordId = wordsBuiltInPackItem.word.id,
+                            packId = wordsBuiltInPackItem.pack
+                        )
+                    )
+                    repo.saveWordItemData(
+                        WordItemData(
+                            id = wordsBuiltInPackItem.word.id,
+                            word = wordsBuiltInPackItem.word.text,
+//                            cefrLevel = wordsBuiltInPackItem.word.cefrLevel,      //cefr_level is existed in return value but data class hasn't got.
+                            // word has got their packId, I don't think no need cefr_level in words data.
+                            translation = wordsBuiltInPackItem.word.translation,
+                            audio = wordsBuiltInPackItem.word.voiceOver,
+                            transcription = wordsBuiltInPackItem.word.transcription,
+                            description = wordsBuiltInPackItem.word.description,
+                        )
+                    )
+                    saveWordsSentences(wordsBuiltInPackItem.pack)
+                }
             }
         }
         wordsData.achievements.forEach { achievement ->
@@ -2366,6 +2410,97 @@ class BackendService(
                     )
                 )
             }
+        }
+    }
+
+    suspend fun saveWordsSentences(packId: Int) {
+        val repo = repoWords
+        val inProgressPracticeData = api.startWordsPractice(
+            WordsPracticeRequest(
+                packId = packId,
+                wordsType = WordsCollectionKind.PACKS
+            )
+        )
+        repo.saveWordsPracticeDataResponseInfoInfo(
+            WordsPracticeDataResponseInfoInfo(
+                wordsInProgressTotal = inProgressPracticeData.wordsInProgressTotal,
+                wordsLearnedTotal = inProgressPracticeData.wordsLearnedTotal,
+            )
+        )
+        inProgressPracticeData.data.forEach { data ->
+            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.LISTEN_PAIRS ||
+                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_SINGLE_CHOICE ||
+                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_PAIRS ||
+                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.LISTEN_PAIRS
+            ) {
+                data.data?.options?.forEach { option ->
+                    repo.saveWordItemData(
+                        WordItemData(
+                            id = option.id,
+                            word = option.word,
+                            translation = option.translation,
+                            audio = option.audio,
+                        )
+                    )
+                }
+            }
+            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_SPEAK) {
+                data.data?.word?.let {
+                    repo.saveWordItemData(
+                        WordItemData(
+                            id = data.data.correctId,
+                            word = it,
+                            translation = data.data.translation,
+                            audio = data.data.audio,
+                        )
+                    )
+                }
+            }
+            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_PUZZLE ||
+                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.READ_SPEAK ||
+                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.LISTEN_PUZZLE
+            ) {
+                repo.saveSentenceItemData(
+                    SentenceItemData(
+                        wordPackId = data.data?.correctId ?: -1,
+                        sentence = data.data?.sentence,
+                        sentence2 = data.data?.sentence,
+                        translation = data.data?.translation,
+                        audio = data.data?.audio,
+                    )
+                )
+
+            }
+            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.FILL_IN_BLANKS) {
+                if (data.data != null) {
+                    data.data.options.forEach { option ->
+                        repo.saveWordItemData(
+                            WordItemData(
+                                id = option.id,
+                                word = option.word,
+                                translation = option.translation,
+                                audio = option.audio,
+                            )
+                        )
+                    }
+                    repo.saveSentenceItemData(
+                        SentenceItemData(
+                            wordPackId = data.data.correctId ?: -1,
+                            sentence = data.data.sentence,
+                            sentence2 = data.data.sentence,
+                            translation = data.data.translation,
+                            audio = data.data.audio,
+                        )
+                    )
+                }
+            }
+            api.saveWordsPracticeResult(
+                WordsPracticeResultRequest(
+                    trainTotal = 1,
+                    word = data.data?.correctId ?: -1,
+                    mistakeTotal = null
+                )
+            )
         }
     }
 
@@ -2413,7 +2548,6 @@ class BackendService(
                 Log.e(TAG, "saveWordsPracticeData counts: ${index + 1}/15")
             }
         }
-
     }
 
     suspend fun saveInProgressWordsPack() {

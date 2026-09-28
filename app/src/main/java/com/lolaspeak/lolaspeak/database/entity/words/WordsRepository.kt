@@ -11,8 +11,12 @@ import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackProgressI
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.words.packs.SentenceItemData
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordItemData
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsBuiltInPackItemInfo
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsBuiltInPackResponse
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsBuiltInPackResponseInfo
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsCompletedPackResponseInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsInProgressPackResponseInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsPackItemMap
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsProgressPackItemInfo
 import com.lolaspeak.lolaspeak.database.entity.words.practice.WordsPracticeDataResponseInfoInfo
 
@@ -38,6 +42,15 @@ class WordsRepository(private val db: BackendDatabase) {
 
     suspend fun saveWordsPackProgressInfo(data: WordsUserPackProgressInfo) {
         dao.saveWordsPackProgressInfo(data)
+    }
+    suspend fun saveWordsBuiltInPackResponse(data: WordsBuiltInPackResponseInfo) {
+        dao.saveWordsBuiltInPackResponseInfo(data)
+    }
+    suspend fun saveWordsBuiltInPackItemInfo(data: WordsBuiltInPackItemInfo) {
+        dao.saveWordsBuiltInPackItemInfo(data)
+    }
+    suspend fun saveWordsPackItemMap(data: WordsPackItemMap) {
+        dao.saveWordsPackItemMap(data)
     }
 
     suspend fun saveWordsInProgressPackResponseInfoInfo(data: WordsInProgressPackResponseInfoInfo) {

@@ -13,6 +13,7 @@ data class WordItemData(
     @PrimaryKey
     val id: Int,
     val word: String,
+    val cefrLevel: String? = "",
     val translation: String? = "",
     val audio: String? = "",
     val transcription: String? = "",            // this field is not useful in other response.

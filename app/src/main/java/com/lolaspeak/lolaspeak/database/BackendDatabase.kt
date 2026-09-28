@@ -82,6 +82,7 @@ import com.lolaspeak.lolaspeak.database.entity.words.packs.SentenceItemData
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordItemData
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsCompletedPackResponseInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsInProgressPackResponseInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsPackItemMap
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsProgressPackItemInfo
 import com.lolaspeak.lolaspeak.database.entity.words.practice.WordsPracticeDataResponseInfoInfo
 import com.lolaspeak.lolaspeak.networking.model.words.main.WordsAchievement
@@ -113,9 +114,10 @@ import java.io.File
         JourneySectionsItemInfoInfo::class, JourneySectionsItemInfoProgress::class, JourneyResponseInfo::class, JourneySectionInfoInfo::class, JourneyUnitInfoInfo::class, JourneyUnitItemInfo::class, JourneyNextSectionInfo::class, JourneySectionsDataInfoAllowed::class,
         WordsDataResponseInfo::class, WordsOffsetInfo::class, WordsCategoryInfo::class, WordsAchievementInfo::class, WordsUserPackInfoInfo::class, WordsUserPackProgressInfo::class, WordsBuildInPackProgressInfo::class, WordsBuildInPackInfoInfo::class,
         WordsInProgressPackResponseInfoInfo::class,  WordsProgressPackItemInfo::class ,
-        SentenceItemData::class, WordItemData::class, WordsPracticeDataResponseInfoInfo::class, WordsCompletedPackResponseInfoInfo::class
+        SentenceItemData::class, WordItemData::class, WordsPracticeDataResponseInfoInfo::class, WordsCompletedPackResponseInfoInfo::class,
+        WordsPackItemMap::class
     ],
-    version = 2,
+    version = 1,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
