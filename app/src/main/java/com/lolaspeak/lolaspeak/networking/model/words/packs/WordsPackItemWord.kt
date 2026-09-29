@@ -9,5 +9,7 @@ data class WordsPackItemWord(
     val text: String,
     @SerializedName("voice_over")
     val voiceOver: String?,
+    @SerializedName("cefr_level")           // added from api manually
+    val cefrLevel: String?,
     val description: List<String>?
 )

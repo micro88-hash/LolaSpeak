@@ -1368,6 +1368,7 @@ class BackendService(
 //            saveEpisodes()
 //            saveJourneys()
             saveWords()
+            saveWordsAndSentenceByPackId()
 
             // repeat 1000 times to get words.
 //            repeat(3000) { index ->
@@ -2266,7 +2267,6 @@ class BackendService(
     // SHS make for words
     suspend fun saveWords() {
         val repo = repoWords
-        val sortBy = SortKind.WORD_AZ.value
         val wordsData = api.getWordsData()
         repo.saveWordsDataResponseInfo(
             WordsDataResponseInfo(
@@ -2334,46 +2334,6 @@ class BackendService(
                         )
                     )
                 }
-                val wordsBuiltInPackResponse = api.getBuiltInWordsPack(packId, sortBy)
-                repo.saveWordsBuiltInPackResponse(
-                    WordsBuiltInPackResponseInfo(
-                        successTrainCount = wordsBuiltInPackResponse.successTrainCount,
-                        secondsNextPractice = wordsBuiltInPackResponse.secondsNextPractice,
-                        practiceAvailable = wordsBuiltInPackResponse.practiceAvailable,
-                    )
-                )
-                wordsBuiltInPackResponse.data.forEach { wordsBuiltInPackItem ->
-                    repo.saveWordsBuiltInPackItemInfo(
-                        WordsBuiltInPackItemInfo(
-                            id = wordsBuiltInPackItem.id,
-                            packId = wordsBuiltInPackItem.pack,
-                            wordId = wordsBuiltInPackItem.word.id,
-                            position = wordsBuiltInPackItem.position,
-                            mistakeTotal = wordsBuiltInPackItem.mistakeTotal,
-                            trainTotal = wordsBuiltInPackItem.trainTotal,
-                            completed = wordsBuiltInPackItem.completed,
-                        )
-                    )
-                    repo.saveWordsPackItemMap(
-                        WordsPackItemMap(
-                            wordId = wordsBuiltInPackItem.word.id,
-                            packId = wordsBuiltInPackItem.pack
-                        )
-                    )
-                    repo.saveWordItemData(
-                        WordItemData(
-                            id = wordsBuiltInPackItem.word.id,
-                            word = wordsBuiltInPackItem.word.text,
-//                            cefrLevel = wordsBuiltInPackItem.word.cefrLevel,      //cefr_level is existed in return value but data class hasn't got.
-                            // word has got their packId, I don't think no need cefr_level in words data.
-                            translation = wordsBuiltInPackItem.word.translation,
-                            audio = wordsBuiltInPackItem.word.voiceOver,
-                            transcription = wordsBuiltInPackItem.word.transcription,
-                            description = wordsBuiltInPackItem.word.description,
-                        )
-                    )
-                    saveWordsSentences(wordsBuiltInPackItem.pack)
-                }
             }
         }
         wordsData.achievements.forEach { achievement ->
@@ -2409,6 +2369,54 @@ class BackendService(
                         inProgress = userPack.progress.inProgress
                     )
                 )
+            }
+        }
+    }
+
+    suspend fun saveWordsAndSentenceByPackId() {
+        val repo = repoWords
+        val sortBy = SortKind.WORD_AZ.value
+
+        for (i in 194..492) {
+            val wordsBuiltInPackResponse = api.getBuiltInWordsPack(i, sortBy)
+            Log.e(TAG, "packId: $i")
+            repo.saveWordsBuiltInPackResponse(
+                WordsBuiltInPackResponseInfo(
+                    successTrainCount = wordsBuiltInPackResponse.successTrainCount,
+                    secondsNextPractice = wordsBuiltInPackResponse.secondsNextPractice,
+                    practiceAvailable = wordsBuiltInPackResponse.practiceAvailable,
+                )
+            )
+            wordsBuiltInPackResponse.data.forEach { wordsBuiltInPackItem ->
+                repo.saveWordsBuiltInPackItemInfo(
+                    WordsBuiltInPackItemInfo(
+                        id = wordsBuiltInPackItem.id,
+                        packId = wordsBuiltInPackItem.pack,
+                        wordId = wordsBuiltInPackItem.word.id,
+                        position = wordsBuiltInPackItem.position,
+                        mistakeTotal = wordsBuiltInPackItem.mistakeTotal,
+                        trainTotal = wordsBuiltInPackItem.trainTotal,
+                        completed = wordsBuiltInPackItem.completed,
+                    )
+                )
+                repo.saveWordsPackItemMap(
+                    WordsPackItemMap(
+                        wordId = wordsBuiltInPackItem.word.id,
+                        packId = wordsBuiltInPackItem.pack
+                    )
+                )
+                repo.saveWordItemData(
+                    WordItemData(
+                        id = wordsBuiltInPackItem.word.id,
+                        word = wordsBuiltInPackItem.word.text,
+                        cefrLevel = wordsBuiltInPackItem.word.cefrLevel,      //added manually
+                        translation = wordsBuiltInPackItem.word.translation,
+                        audio = wordsBuiltInPackItem.word.voiceOver,
+                        transcription = wordsBuiltInPackItem.word.transcription,
+                        description = wordsBuiltInPackItem.word.description,
+                    )
+                )
+                saveWordsSentences(wordsBuiltInPackItem.pack)
             }
         }
     }

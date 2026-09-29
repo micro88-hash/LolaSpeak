@@ -80,6 +80,8 @@ import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.words.packs.SentenceItemData
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordItemData
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsBuiltInPackItemInfo
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsBuiltInPackResponseInfo
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsCompletedPackResponseInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsInProgressPackResponseInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsPackItemMap
@@ -115,7 +117,7 @@ import java.io.File
         WordsDataResponseInfo::class, WordsOffsetInfo::class, WordsCategoryInfo::class, WordsAchievementInfo::class, WordsUserPackInfoInfo::class, WordsUserPackProgressInfo::class, WordsBuildInPackProgressInfo::class, WordsBuildInPackInfoInfo::class,
         WordsInProgressPackResponseInfoInfo::class,  WordsProgressPackItemInfo::class ,
         SentenceItemData::class, WordItemData::class, WordsPracticeDataResponseInfoInfo::class, WordsCompletedPackResponseInfoInfo::class,
-        WordsPackItemMap::class
+        WordsPackItemMap::class, WordsBuiltInPackResponseInfo::class, WordsBuiltInPackItemInfo::class
     ],
     version = 1,
     exportSchema = false,
