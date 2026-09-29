@@ -233,7 +233,8 @@ import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import kotlin.collections.set
-import kotlin.text.contains
+import kotlinx.coroutines.delay
+import retrofit2.HttpException
 
 
 /**
@@ -2377,138 +2378,171 @@ class BackendService(
         val repo = repoWords
         val sortBy = SortKind.WORD_AZ.value
 
-        for (i in 194..492) {
-            val wordsBuiltInPackResponse = api.getBuiltInWordsPack(i, sortBy)
-            Log.e(TAG, "packId: $i")
+        for (packId in 194..492) {
+            Log.d(TAG, "Processing packId: $packId")
+
+            val response = apiCallWithRetry {
+                api.getBuiltInWordsPack(packId, sortBy)
+            }
+
             repo.saveWordsBuiltInPackResponse(
                 WordsBuiltInPackResponseInfo(
-                    successTrainCount = wordsBuiltInPackResponse.successTrainCount,
-                    secondsNextPractice = wordsBuiltInPackResponse.secondsNextPractice,
-                    practiceAvailable = wordsBuiltInPackResponse.practiceAvailable,
+                    successTrainCount = response.successTrainCount,
+                    secondsNextPractice = response.secondsNextPractice,
+                    practiceAvailable = response.practiceAvailable
                 )
             )
-            wordsBuiltInPackResponse.data.forEach { wordsBuiltInPackItem ->
+
+            response.data.forEach { item ->
                 repo.saveWordsBuiltInPackItemInfo(
                     WordsBuiltInPackItemInfo(
-                        id = wordsBuiltInPackItem.id,
-                        packId = wordsBuiltInPackItem.pack,
-                        wordId = wordsBuiltInPackItem.word.id,
-                        position = wordsBuiltInPackItem.position,
-                        mistakeTotal = wordsBuiltInPackItem.mistakeTotal,
-                        trainTotal = wordsBuiltInPackItem.trainTotal,
-                        completed = wordsBuiltInPackItem.completed,
+                        id = item.id,
+                        packId = item.pack,
+                        wordId = item.word.id,
+                        position = item.position,
+                        mistakeTotal = item.mistakeTotal,
+                        trainTotal = item.trainTotal,
+                        completed = item.completed
                     )
                 )
+
                 repo.saveWordsPackItemMap(
                     WordsPackItemMap(
-                        wordId = wordsBuiltInPackItem.word.id,
-                        packId = wordsBuiltInPackItem.pack
+                        wordId = item.word.id,
+                        packId = item.pack
                     )
                 )
+
                 repo.saveWordItemData(
                     WordItemData(
-                        id = wordsBuiltInPackItem.word.id,
-                        word = wordsBuiltInPackItem.word.text,
-                        cefrLevel = wordsBuiltInPackItem.word.cefrLevel,      //added manually
-                        translation = wordsBuiltInPackItem.word.translation,
-                        audio = wordsBuiltInPackItem.word.voiceOver,
-                        transcription = wordsBuiltInPackItem.word.transcription,
-                        description = wordsBuiltInPackItem.word.description,
+                        id = item.word.id,
+                        word = item.word.text,
+                        cefrLevel = item.word.cefrLevel,
+                        translation = item.word.translation,
+                        audio = item.word.voiceOver,
+                        transcription = item.word.transcription,
+                        description = item.word.description
                     )
                 )
-                saveWordsSentences(wordsBuiltInPackItem.pack)
             }
+
+            // IMPORTANT: Process sentences once per pack,
+            // not once per word.
+            if (response.data.isNotEmpty()) {
+                apiCallWithRetry {
+                    saveWordsSentences(packId)
+                }
+            }
+
+            Log.d(TAG, "Finished packId: $packId")
         }
+
+        Log.d(TAG, "All word packs processed")
     }
 
     suspend fun saveWordsSentences(packId: Int) {
         val repo = repoWords
-        val inProgressPracticeData = api.startWordsPractice(
-            WordsPracticeRequest(
-                packId = packId,
-                wordsType = WordsCollectionKind.PACKS
+
+        val practiceData = apiCallWithRetry {
+            api.startWordsPractice(
+                WordsPracticeRequest(
+                    packId = packId,
+                    wordsType = WordsCollectionKind.PACKS
+                )
             )
-        )
+        }
+
         repo.saveWordsPracticeDataResponseInfoInfo(
             WordsPracticeDataResponseInfoInfo(
-                wordsInProgressTotal = inProgressPracticeData.wordsInProgressTotal,
-                wordsLearnedTotal = inProgressPracticeData.wordsLearnedTotal,
+                wordsInProgressTotal = practiceData.wordsInProgressTotal,
+                wordsLearnedTotal = practiceData.wordsLearnedTotal
             )
         )
-        inProgressPracticeData.data.forEach { data ->
-            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.LISTEN_PAIRS ||
-                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_SINGLE_CHOICE ||
-                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_PAIRS ||
-                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.LISTEN_PAIRS
-            ) {
-                data.data?.options?.forEach { option ->
-                    repo.saveWordItemData(
-                        WordItemData(
-                            id = option.id,
-                            word = option.word,
-                            translation = option.translation,
-                            audio = option.audio,
-                        )
-                    )
-                }
-            }
-            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_SPEAK) {
-                data.data?.word?.let {
-                    repo.saveWordItemData(
-                        WordItemData(
-                            id = data.data.correctId,
-                            word = it,
-                            translation = data.data.translation,
-                            audio = data.data.audio,
-                        )
-                    )
-                }
-            }
-            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.TRANSLATE_PUZZLE ||
-                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.READ_SPEAK ||
-                WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.LISTEN_PUZZLE
-            ) {
-                repo.saveSentenceItemData(
-                    SentenceItemData(
-                        wordPackId = data.data?.correctId ?: -1,
-                        sentence = data.data?.sentence,
-                        sentence2 = data.data?.sentence,
-                        translation = data.data?.translation,
-                        audio = data.data?.audio,
-                    )
-                )
 
-            }
-            if (WordsPracticeItemKind.parse(data.type) == WordsPracticeItemKind.FILL_IN_BLANKS) {
-                if (data.data != null) {
-                    data.data.options.forEach { option ->
+        practiceData.data.forEach { data ->
+            val kind = WordsPracticeItemKind.parse(data.type)
+
+            when (kind) {
+                WordsPracticeItemKind.LISTEN_PAIRS,
+                WordsPracticeItemKind.TRANSLATE_SINGLE_CHOICE,
+                WordsPracticeItemKind.TRANSLATE_PAIRS -> {
+                    data.data?.options?.forEach { option ->
                         repo.saveWordItemData(
                             WordItemData(
                                 id = option.id,
                                 word = option.word,
                                 translation = option.translation,
-                                audio = option.audio,
+                                audio = option.audio
                             )
                         )
                     }
+                }
+
+                WordsPracticeItemKind.TRANSLATE_SPEAK -> {
+                    data.data?.word?.let { word ->
+                        repo.saveWordItemData(
+                            WordItemData(
+                                id = data.data.correctId,
+                                word = word,
+                                translation = data.data.translation,
+                                audio = data.data.audio
+                            )
+                        )
+                    }
+                }
+
+                WordsPracticeItemKind.TRANSLATE_PUZZLE,
+                WordsPracticeItemKind.READ_SPEAK,
+                WordsPracticeItemKind.LISTEN_PUZZLE -> {
                     repo.saveSentenceItemData(
                         SentenceItemData(
-                            wordPackId = data.data.correctId ?: -1,
-                            sentence = data.data.sentence,
-                            sentence2 = data.data.sentence,
-                            translation = data.data.translation,
-                            audio = data.data.audio,
+                            wordPackId = data.data?.correctId ?: -1,
+                            sentence = data.data?.sentence,
+                            sentence2 = data.data?.sentence,
+                            translation = data.data?.translation,
+                            audio = data.data?.audio
                         )
                     )
                 }
+
+                WordsPracticeItemKind.FILL_IN_BLANKS -> {
+                    data.data?.let { itemData ->
+                        itemData.options.forEach { option ->
+                            repo.saveWordItemData(
+                                WordItemData(
+                                    id = option.id,
+                                    word = option.word,
+                                    translation = option.translation,
+                                    audio = option.audio
+                                )
+                            )
+                        }
+
+                        repo.saveSentenceItemData(
+                            SentenceItemData(
+                                wordPackId = itemData.correctId ?: -1,
+                                sentence = itemData.sentence,
+                                sentence2 = itemData.sentence,
+                                translation = itemData.translation,
+                                audio = itemData.audio
+                            )
+                        )
+                    }
+                }
+
+                else -> Unit
             }
-            api.saveWordsPracticeResult(
-                WordsPracticeResultRequest(
-                    trainTotal = 1,
-                    word = data.data?.correctId ?: -1,
-                    mistakeTotal = null
+
+            // This POST request can also hit the rate limit.
+            apiCallWithRetry {
+                api.saveWordsPracticeResult(
+                    WordsPracticeResultRequest(
+                        trainTotal = 1,
+                        word = data.data?.correctId ?: -1,
+                        mistakeTotal = null
+                    )
                 )
-            )
+            }
         }
     }
 
@@ -2927,5 +2961,45 @@ class BackendService(
 
     companion object {
         const val TAG = "BackendService"
+    }
+
+    private suspend fun <T> apiCallWithRetry(
+        maxRetries: Int = 5,
+        block: suspend () -> T
+    ): T {
+        var attempt = 0
+
+        while (true) {
+            // Keep a small gap between API requests.
+            delay(250)
+
+            try {
+                return block()
+            } catch (e: HttpException) {
+                if (e.code() != 429 || attempt >= maxRetries) {
+                    throw e
+                }
+
+                val retryAfterSeconds = e.response()
+                    ?.headers()
+                    ?.get("Retry-After")
+                    ?.toLongOrNull()
+
+                val backoffMillis = minOf(
+                    retryAfterSeconds?.times(1000L)
+                        ?: (1000L * (1L shl attempt)),
+                    60_000L
+                )
+
+                Log.w(
+                    TAG,
+                    "HTTP 429. Retry ${attempt + 1}/$maxRetries " +
+                            "after ${backoffMillis}ms"
+                )
+
+                delay(backoffMillis)
+                attempt++
+            }
+        }
     }
 }
