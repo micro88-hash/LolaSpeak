@@ -2556,7 +2556,7 @@ class BackendService(
                         SentenceItemData(
                             wordPackId = data.data?.correctId ?: -1,
                             sentence = data.data?.sentence,
-                            sentence2 = data.data?.sentence,
+                            sentence2 = data.data?.sentence2,
                             translation = data.data?.translation,
                             audio = data.data?.audio
                         )
@@ -2580,7 +2580,7 @@ class BackendService(
                             SentenceItemData(
                                 wordPackId = itemData.correctId ?: -1,
                                 sentence = itemData.sentence,
-                                sentence2 = itemData.sentence,
+                                sentence2 = itemData.sentence2,
                                 translation = itemData.translation,
                                 audio = itemData.audio
                             )
@@ -2734,7 +2734,7 @@ class BackendService(
                     SentenceItemData(
                         wordPackId = data.data?.correctId ?: -1,
                         sentence = data.data?.sentence,
-                        sentence2 = data.data?.sentence,
+                        sentence2 = data.data?.sentence2,
                         translation = data.data?.translation,
                         audio = data.data?.audio,
                     )
@@ -2757,7 +2757,7 @@ class BackendService(
                         SentenceItemData(
                             wordPackId = data.data.correctId ?: -1,
                             sentence = data.data.sentence,
-                            sentence2 = data.data.sentence,
+                            sentence2 = data.data.sentence2,
                             translation = data.data.translation,
                             audio = data.data.audio,
                         )
@@ -2827,7 +2827,7 @@ class BackendService(
                     SentenceItemData(
                         wordPackId = data.data?.correctId ?: -1,
                         sentence = data.data?.sentence,
-                        sentence2 = data.data?.sentence,
+                        sentence2 = data.data?.sentence2,
                         translation = data.data?.translation,
                         audio = data.data?.audio,
                     )
@@ -2850,7 +2850,7 @@ class BackendService(
                         SentenceItemData(
                             wordPackId = data.data.correctId ?: -1,
                             sentence = data.data.sentence,
-                            sentence2 = data.data.sentence,
+                            sentence2 = data.data.sentence2,
                             translation = data.data.translation,
                             audio = data.data.audio,
                         )
@@ -2920,7 +2920,7 @@ class BackendService(
                     SentenceItemData(
                         wordPackId = data.data?.correctId ?: -1,
                         sentence = data.data?.sentence,
-                        sentence2 = data.data?.sentence,
+                        sentence2 = data.data?.sentence2,
                         translation = data.data?.translation,
                         audio = data.data?.audio,
                     )
@@ -2944,7 +2944,7 @@ class BackendService(
                         SentenceItemData(
                             wordPackId = data.data.correctId,
                             sentence = data.data.sentence,
-                            sentence2 = data.data.sentence,
+                            sentence2 = data.data.sentence2,
                             translation = data.data.translation,
                             audio = data.data.audio,
                         )
