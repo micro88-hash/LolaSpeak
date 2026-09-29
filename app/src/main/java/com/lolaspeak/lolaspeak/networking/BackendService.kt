@@ -2378,66 +2378,124 @@ class BackendService(
         val repo = repoWords
         val sortBy = SortKind.WORD_AZ.value
 
-        for (packId in 194..492) {
-            Log.d(TAG, "Processing packId: $packId")
+        for (i in 231..492) {
 
-            val response = apiCallWithRetry {
-                api.getBuiltInWordsPack(packId, sortBy)
+            // 1. Fetch words for the current pack.
+            val wordsBuiltInPackResponse = try {
+                api.getBuiltInWordsPack(i, sortBy)
+            } catch (e: HttpException) {
+                Log.e(
+                    TAG,
+                    "HTTP ${e.code()} loading built-in words pack $i. Skipping pack.",
+                    e
+                )
+                continue
+            } catch (e: java.io.IOException) {
+                Log.e(
+                    TAG,
+                    "Network error loading built-in words pack $i. Skipping pack.",
+                    e
+                )
+                continue
+            } catch (e: Exception) {
+                Log.e(
+                    TAG,
+                    "Unexpected error loading built-in words pack $i. Skipping pack.",
+                    e
+                )
+                continue
             }
 
-            repo.saveWordsBuiltInPackResponse(
-                WordsBuiltInPackResponseInfo(
-                    successTrainCount = response.successTrainCount,
-                    secondsNextPractice = response.secondsNextPractice,
-                    practiceAvailable = response.practiceAvailable
-                )
-            )
+            Log.e(TAG, "Processing packId: $i")
 
-            response.data.forEach { item ->
-                repo.saveWordsBuiltInPackItemInfo(
-                    WordsBuiltInPackItemInfo(
-                        id = item.id,
-                        packId = item.pack,
-                        wordId = item.word.id,
-                        position = item.position,
-                        mistakeTotal = item.mistakeTotal,
-                        trainTotal = item.trainTotal,
-                        completed = item.completed
+            // 2. Save pack response metadata.
+            try {
+                repo.saveWordsBuiltInPackResponse(
+                    WordsBuiltInPackResponseInfo(
+                        successTrainCount =
+                            wordsBuiltInPackResponse.successTrainCount,
+                        secondsNextPractice =
+                            wordsBuiltInPackResponse.secondsNextPractice,
+                        practiceAvailable =
+                            wordsBuiltInPackResponse.practiceAvailable,
                     )
                 )
-
-                repo.saveWordsPackItemMap(
-                    WordsPackItemMap(
-                        wordId = item.word.id,
-                        packId = item.pack
-                    )
-                )
-
-                repo.saveWordItemData(
-                    WordItemData(
-                        id = item.word.id,
-                        word = item.word.text,
-                        cefrLevel = item.word.cefrLevel,
-                        translation = item.word.translation,
-                        audio = item.word.voiceOver,
-                        transcription = item.word.transcription,
-                        description = item.word.description
-                    )
-                )
+            } catch (e: Exception) {
+                Log.e(TAG, "Error saving metadata for pack $i", e)
             }
 
-            // IMPORTANT: Process sentences once per pack,
-            // not once per word.
-            if (response.data.isNotEmpty()) {
-                apiCallWithRetry {
-                    saveWordsSentences(packId)
+            // 3. Save all words belonging to this pack.
+            wordsBuiltInPackResponse.data.forEach { item ->
+                try {
+                    repo.saveWordsBuiltInPackItemInfo(
+                        WordsBuiltInPackItemInfo(
+                            id = item.id,
+                            packId = item.pack,
+                            wordId = item.word.id,
+                            position = item.position,
+                            mistakeTotal = item.mistakeTotal,
+                            trainTotal = item.trainTotal,
+                            completed = item.completed,
+                        )
+                    )
+
+                    repo.saveWordsPackItemMap(
+                        WordsPackItemMap(
+                            wordId = item.word.id,
+                            packId = item.pack
+                        )
+                    )
+
+                    repo.saveWordItemData(
+                        WordItemData(
+                            id = item.word.id,
+                            word = item.word.text,
+                            cefrLevel = item.word.cefrLevel,
+                            translation = item.word.translation,
+                            audio = item.word.voiceOver,
+                            transcription = item.word.transcription,
+                            description = item.word.description,
+                        )
+                    )
+
+                } catch (e: Exception) {
+                    Log.e(
+                        TAG,
+                        "Error saving word ${item.word.id} from pack $i",
+                        e
+                    )
                 }
             }
 
-            Log.d(TAG, "Finished packId: $packId")
+            // 4. Fetch and save practice/sentence data once per pack.
+            if (wordsBuiltInPackResponse.data.isNotEmpty()) {
+                try {
+                    saveWordsSentences(i)
+                } catch (e: HttpException) {
+                    Log.e(
+                        TAG,
+                        "HTTP ${e.code()} loading practice data for pack $i. Continuing.",
+                        e
+                    )
+                } catch (e: java.io.IOException) {
+                    Log.e(
+                        TAG,
+                        "Network error loading practice data for pack $i. Continuing.",
+                        e
+                    )
+                } catch (e: Exception) {
+                    Log.e(
+                        TAG,
+                        "Unexpected error loading practice data for pack $i. Continuing.",
+                        e
+                    )
+                }
+            }
+
+            Log.e(TAG, "Finished processing packId: $i")
         }
 
-        Log.d(TAG, "All word packs processed")
+        Log.e(TAG, "Finished processing all built-in word packs.")
     }
 
     suspend fun saveWordsSentences(packId: Int) {
