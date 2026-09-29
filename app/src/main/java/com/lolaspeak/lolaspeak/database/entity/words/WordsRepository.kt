@@ -76,7 +76,7 @@ class WordsRepository(private val db: BackendDatabase) {
         return dao.getWordsDataPackId()
     }
 
-    suspend fun getSmallestSentenceIds(): List<Int> = dao.getSmallestSentenceIds()
+    suspend fun getSmallestSentenceIds(offset: Int): List<Int> = dao.getSmallestSentenceIds(offset)
 
     suspend fun getWordIds(offset: Int): List<Int> = dao.getWordIds(offset)
 
