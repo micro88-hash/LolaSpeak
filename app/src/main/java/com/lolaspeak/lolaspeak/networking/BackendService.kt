@@ -2378,7 +2378,7 @@ class BackendService(
         val repo = repoWords
         val sortBy = SortKind.WORD_AZ.value
 
-        for (i in 231..492) {
+        for (i in 194..492) {
 
             // 1. Fetch words for the current pack.
             val wordsBuiltInPackResponse = try {

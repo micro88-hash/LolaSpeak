@@ -8,7 +8,7 @@ data class WordsPracticeItemData(
     val options: List<WordsPracticeItemOption>,
     val sentence: String?,
     @SerializedName("sentence2")
-    val sentence2: String?,         // added from api manually
+    val sentence2: String? = "",         // added from api manually
     val translation: String?,
     val audio: String?,
     val word: String?,
