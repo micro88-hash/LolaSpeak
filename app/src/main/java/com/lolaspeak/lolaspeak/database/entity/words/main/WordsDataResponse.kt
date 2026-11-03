@@ -33,5 +33,12 @@ data class WordsDataResponse(
         parentColumn = "id",
         entityColumn = "packId"
     )
-    val userPacks: List<WordsUserPackInfo> = emptyList()
+    val userPacks: List<WordsUserPackInfo> = emptyList(),
+
+    @Relation(
+        entity = WordsFavoritesPackProgressInfo::class,
+        parentColumn = "id",
+        entityColumn = "wordsPackId"
+    )
+    val favoritesPackProgress: WordsFavoritesPackProgressInfo? = null
 )

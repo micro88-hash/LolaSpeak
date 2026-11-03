@@ -55,9 +55,11 @@ import com.lolaspeak.lolaspeak.database.entity.speak.SpeakRepository
 import com.lolaspeak.lolaspeak.database.entity.speak.toEntity
 import com.lolaspeak.lolaspeak.database.entity.words.WordsRepository
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsAchievementInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsBuildInPackProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsBuildInPackInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsCategoryInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsDataResponseInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsFavoritesPackProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsOffsetInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackInfoInfo
@@ -1132,6 +1134,7 @@ class BackendService(
     }
 
     suspend fun getBuiltInWordsPack(packId: Int, sortBy: String?): WordsBuiltInPackResponse {
+        if (USE_SPEAK_DB) return repoWords.getBuiltInWordsPack(packId, sortBy)
         return api.getBuiltInWordsPack(packId, sortBy)
     }
 
@@ -1198,7 +1201,7 @@ class BackendService(
     }
 
     suspend fun getWordsData(): WordsDataResponse {
-        if(USE_SPEAK_DB) repoWords.getWordsData()
+        if (USE_SPEAK_DB) return repoWords.getWordsData()
         return api.getWordsData()
     }
 
@@ -2386,9 +2389,18 @@ class BackendService(
             )
         )
         val packId = repo.getWordsDataPackId()
+        repo.saveWordsFavoritesPackProgressInfo(
+            WordsFavoritesPackProgressInfo(
+                wordsPackId = packId,
+                total = wordsData.favoritesPack.progress.total,
+                completed = wordsData.favoritesPack.progress.completed,
+                inProgress = wordsData.favoritesPack.progress.inProgress
+            )
+        )
         wordsData.offsets.forEach { offset ->
             repo.saveWordsOffsetInfo(
                 WordsOffsetInfo(
+                    id = offset.id,
                     wordsPackId = packId,
                     title = offset.title,
                     lowerOffset = offset.lowerOffset,
@@ -2428,9 +2440,9 @@ class BackendService(
                     )
                 )
                 if (pack.progress != null) {
-                    repo.saveWordsPackProgressInfo(
-                        WordsUserPackProgressInfo(
-                            wordsUserPackInfoId = pack.id,
+                    repo.saveWordsBuildInPackProgressInfo(
+                        WordsBuildInPackProgressInfo(
+                            wordsBuildInPackInfoId = pack.id,
                             total = pack.progress.total,
                             completed = pack.progress.completed,
                             inProgress = pack.progress.inProgress,
@@ -2514,6 +2526,7 @@ class BackendService(
             try {
                 repo.saveWordsBuiltInPackResponse(
                     WordsBuiltInPackResponseInfo(
+                        packId = i,
                         successTrainCount =
                             wordsBuiltInPackResponse.successTrainCount,
                         secondsNextPractice =

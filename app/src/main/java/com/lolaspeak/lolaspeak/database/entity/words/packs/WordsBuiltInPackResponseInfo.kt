@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 data class WordsBuiltInPackResponseInfo(
     @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
+    val packId: Int,
     val successTrainCount: Int,
     val secondsForNextPractice: Int? = 0,
     val secondsNextPractice: Long,

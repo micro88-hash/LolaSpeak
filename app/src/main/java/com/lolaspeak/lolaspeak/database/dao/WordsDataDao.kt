@@ -4,16 +4,21 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsAchievementInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsBuildInPackInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsBuildInPackProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsCategoryInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsDataResponseInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsFavoritesPackProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsOffsetInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackInfoInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsDataResponse
 import com.lolaspeak.lolaspeak.database.entity.words.packs.SentenceItemData
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordItemData
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsBuiltInPackItemInfo
+import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsBuiltInPackItemWithWord
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsBuiltInPackResponse
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsBuiltInPackResponseInfo
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsCompletedPackResponseInfoInfo
@@ -40,7 +45,22 @@ interface WordsDataDao {
     suspend fun saveWordsPackProgressInfo(entity: WordsUserPackProgressInfo)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsBuildInPackProgressInfo(entity: WordsBuildInPackProgressInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun saveWordsFavoritesPackProgressInfo(entity: WordsFavoritesPackProgressInfo)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveWordsBuiltInPackResponseInfo(entity: WordsBuiltInPackResponseInfo)
+
+    @Transaction
+    @Query("SELECT * FROM words_built_in_pack_response_info WHERE packId = :packId ORDER BY id DESC LIMIT 1")
+    suspend fun getWordsBuiltInPackResponseInfo(packId: Int): WordsBuiltInPackResponseInfo?
+
+    @Transaction
+    @Query("SELECT * FROM words_built_in_pack_item_info WHERE packId = :packId ORDER BY position ASC, id ASC")
+    suspend fun getWordsBuiltInPackItems(packId: Int): List<WordsBuiltInPackItemWithWord>
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveWordsBuiltInPackItemInfo(entity: WordsBuiltInPackItemInfo)
 
@@ -73,6 +93,10 @@ interface WordsDataDao {
 
     @Query("SELECT id FROM words_data_response_info ORDER BY id DESC LIMIT 1")
     suspend fun getWordsDataPackId(): Int
+
+    @Transaction
+    @Query("SELECT * FROM words_data_response_info ORDER BY id DESC LIMIT 1")
+    suspend fun getWordsDataResponse(): WordsDataResponse?
 
     @Query("SELECT id FROM words_in_progress_pack_response_info_info ORDER BY id DESC LIMIT 1")
     suspend fun getWordsInProgressPackResponseInfoId(): Int

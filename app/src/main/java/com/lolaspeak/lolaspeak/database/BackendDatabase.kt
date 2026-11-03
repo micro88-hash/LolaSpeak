@@ -6,6 +6,8 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.lolaspeak.lolaspeak.database.dao.GrammarDataDao
 import com.lolaspeak.lolaspeak.database.dao.SpeakDataDao
 import com.lolaspeak.lolaspeak.database.dao.WordsDataDao
@@ -75,6 +77,7 @@ import com.lolaspeak.lolaspeak.database.entity.words.main.WordsBuildInPackInfoIn
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsBuildInPackProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsCategoryInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsDataResponseInfo
+import com.lolaspeak.lolaspeak.database.entity.words.main.WordsFavoritesPackProgressInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsOffsetInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackProgressInfo
@@ -115,11 +118,12 @@ import java.io.File
         TipDataInfoInfo::class, TipsDataInfo::class, TipSegmentDataInfoInfo::class, TipSegmentPronunciationDataInfo::class, TipAlignedTextItemInfo::class,
         JourneySectionsItemInfoInfo::class, JourneySectionsItemInfoProgress::class, JourneyResponseInfo::class, JourneySectionInfoInfo::class, JourneyUnitInfoInfo::class, JourneyUnitItemInfo::class, JourneyNextSectionInfo::class, JourneySectionsDataInfoAllowed::class,
         WordsDataResponseInfo::class, WordsOffsetInfo::class, WordsCategoryInfo::class, WordsAchievementInfo::class, WordsUserPackInfoInfo::class, WordsUserPackProgressInfo::class, WordsBuildInPackProgressInfo::class, WordsBuildInPackInfoInfo::class,
+        WordsFavoritesPackProgressInfo::class,
         WordsInProgressPackResponseInfoInfo::class,  WordsProgressPackItemInfo::class ,
         SentenceItemData::class, WordItemData::class, WordsPracticeDataResponseInfoInfo::class, WordsCompletedPackResponseInfoInfo::class,
         WordsPackItemMap::class, WordsBuiltInPackResponseInfo::class, WordsBuiltInPackItemInfo::class
     ],
-    version = 1,
+    version = 3,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
@@ -155,7 +159,32 @@ abstract class BackendDatabase : RoomDatabase() {
                 context.applicationContext,
                 BackendDatabase::class.java,
                 databaseFile.absolutePath,
-            ).build()
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+        }
+
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `words_favorites_pack_progress_info` (
+                        `wordsPackId` INTEGER NOT NULL,
+                        `total` INTEGER NOT NULL,
+                        `completed` INTEGER NOT NULL,
+                        `inProgress` INTEGER NOT NULL,
+                        PRIMARY KEY(`wordsPackId`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    "ALTER TABLE `words_built_in_pack_response_info` " +
+                        "ADD COLUMN `packId` INTEGER NOT NULL DEFAULT 0"
+                )
+            }
         }
     }
 }
