@@ -19,6 +19,7 @@ import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsInProgressPackRe
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsPackItemMap
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsProgressPackItemInfo
 import com.lolaspeak.lolaspeak.database.entity.words.practice.WordsPracticeDataResponseInfoInfo
+import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.DailyWordsWidgetDataResponse
 
 class WordsRepository(private val db: BackendDatabase) {
 
@@ -43,12 +44,15 @@ class WordsRepository(private val db: BackendDatabase) {
     suspend fun saveWordsPackProgressInfo(data: WordsUserPackProgressInfo) {
         dao.saveWordsPackProgressInfo(data)
     }
+
     suspend fun saveWordsBuiltInPackResponse(data: WordsBuiltInPackResponseInfo) {
         dao.saveWordsBuiltInPackResponseInfo(data)
     }
+
     suspend fun saveWordsBuiltInPackItemInfo(data: WordsBuiltInPackItemInfo) {
         dao.saveWordsBuiltInPackItemInfo(data)
     }
+
     suspend fun saveWordsPackItemMap(data: WordsPackItemMap) {
         dao.saveWordsPackItemMap(data)
     }
@@ -99,5 +103,9 @@ class WordsRepository(private val db: BackendDatabase) {
 
     suspend fun getWordsCompletedPackResponseInfoId(): Int {
         return dao.getWordsCompletedPackResponseInfoId()
+    }
+
+    suspend fun getDailyWordsWidgetData() {
+
     }
 }
