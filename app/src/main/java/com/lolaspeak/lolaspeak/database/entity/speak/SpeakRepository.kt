@@ -800,6 +800,9 @@ class SpeakRepository(private val db: BackendDatabase) {
 
     // SHS made for Journey
 
+    suspend fun getJourneyFlowVersion() {
+        return
+    }
     suspend fun saveJourneySectionsItemInfoInfo(data: JourneySectionsItemInfoInfo) {
         dao.saveJourneySectionsItemInfoInfo(data)
     }

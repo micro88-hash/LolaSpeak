@@ -1198,7 +1198,7 @@ class BackendService(
     }
 
     suspend fun getWordsData(): WordsDataResponse {
-//        if(USE_SPEAK_DB) repoSpeak.getWordsData()
+        if(USE_SPEAK_DB) repoWords.getWordsData()
         return api.getWordsData()
     }
 
@@ -1255,6 +1255,7 @@ class BackendService(
     }
 
     suspend fun getWatchVideo(videoId: Int): TipsData {
+        if(USE_SPEAK_DB) repoSpeak.getEpisodeTips(videoId)   // used same as episode
         return api.getWatchVideo(videoId)
     }
 
