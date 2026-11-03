@@ -9,8 +9,8 @@ data class WordsInProgressPackResponseInfo(
     val wordsInProgressPackResponseInfo: WordsInProgressPackResponseInfoInfo,
     @Relation(
         entity = WordsProgressPackItemInfo::class,
-        entityColumn = "id",
-        parentColumn = "progressPackId"
+        parentColumn = "id",
+        entityColumn = "progressPackId"
     )
     val inProgress: List<WordsProgressPackItemInfo>,
 

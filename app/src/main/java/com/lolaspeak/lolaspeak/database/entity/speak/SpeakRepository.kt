@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.database.entity.speak
 
+import com.google.gson.Gson
 import com.lolaspeak.lolaspeak.database.BackendDatabase
 import com.lolaspeak.lolaspeak.database.dao.SpeakDataDao
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseContent
@@ -49,6 +50,7 @@ import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneyResponseInfo
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsDataInfoAllowed
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.JourneySectionsItemInfoProgress
+import com.lolaspeak.lolaspeak.database.entity.words.WordsOfflineResponseInfo
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.toJourneyNextSectionInfoModel
 import com.lolaspeak.lolaspeak.database.entity.journey_v4.toJourneySectionsItemInfoModel
 import com.lolaspeak.lolaspeak.database.entity.practice.SegmentProgressInfo
@@ -70,6 +72,13 @@ import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoData
 import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoProgress
 import com.lolaspeak.lolaspeak.networking.model.episodes.CourseData
+import com.lolaspeak.lolaspeak.networking.model.journey.JourneyFlowVersionResponse
+import com.lolaspeak.lolaspeak.networking.model.journey.JourneyItemProgressRequest
+import com.lolaspeak.lolaspeak.networking.model.journey.JourneyResponse
+import com.lolaspeak.lolaspeak.networking.model.journey.JourneyWordsProgressRequest
+import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneyItemTypeData
+import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneyItemTypesResponse
+import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneySaveItemTypesRequest
 import com.lolaspeak.lolaspeak.networking.model.episodetips.TipsData
 import com.lolaspeak.lolaspeak.networking.model.episodetips.TipsNextVideo
 import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneyResponseV4
@@ -92,11 +101,14 @@ import com.lolaspeak.lolaspeak.networking.model.speak.PhrasePacksResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.ReadingChatsResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.SpeakResponse
 import com.lolaspeak.lolaspeak.networking.model.tips.TipsProgressRequestData
+import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeDataResponse
+import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordsToLearnDataResponse
 import kotlin.collections.orEmpty
 
 
 class SpeakRepository(private val db: BackendDatabase) {
     private val dao: SpeakDataDao by lazy { db.speakDataDao() }
+    private val gson = Gson()
 
     suspend fun getSpeakData(): SpeakResponse {
         throw RuntimeException("still never implemented getSpeakData()")
@@ -800,8 +812,149 @@ class SpeakRepository(private val db: BackendDatabase) {
 
     // SHS made for Journey
 
-    suspend fun getJourneyFlowVersion() {
-        return
+    suspend fun saveJourneyV2Cache(response: JourneyResponse) {
+        saveJourneyCache(JOURNEY_V2_CACHE_KEY, response)
+    }
+
+    suspend fun getJourneysV2(): JourneyResponse =
+        getJourneyCache(JOURNEY_V2_CACHE_KEY)
+
+    suspend fun saveJourneyFlowVersionCache(response: JourneyFlowVersionResponse) {
+        saveJourneyCache(JOURNEY_FLOW_VERSION_CACHE_KEY, response)
+    }
+
+    suspend fun getJourneyFlowVersion(): JourneyFlowVersionResponse =
+        getJourneyCache(JOURNEY_FLOW_VERSION_CACHE_KEY)
+
+    suspend fun saveJourneyItemTypesCache(response: JourneyItemTypesResponse) {
+        saveJourneyCache(JOURNEY_ITEM_TYPES_CACHE_KEY, response)
+    }
+
+    suspend fun getJourneyItemTypes(): JourneyItemTypesResponse =
+        getJourneyCache(JOURNEY_ITEM_TYPES_CACHE_KEY)
+
+    suspend fun saveJourneyWordsPracticeCache(
+        itemId: Int,
+        response: WordsPracticeDataResponse
+    ) {
+        saveJourneyCache(journeyWordsPracticeCacheKey(itemId), response)
+    }
+
+    suspend fun getJourneyWordsPracticeData(itemId: Int): WordsPracticeDataResponse =
+        getJourneyCache(journeyWordsPracticeCacheKey(itemId))
+
+    suspend fun saveJourneyWordsToLearnCache(
+        itemId: Int,
+        response: WordsToLearnDataResponse
+    ) {
+        saveJourneyCache(journeyWordsToLearnCacheKey(itemId), response)
+    }
+
+    suspend fun getJourneyWordsToLearn(itemId: Int): WordsToLearnDataResponse =
+        getJourneyCache(journeyWordsToLearnCacheKey(itemId))
+
+    suspend fun saveJourneyV3ItemProgress(request: JourneyItemProgressRequest?): OkResponse {
+        val progress = requireNotNull(request) { "Journey item progress request is required" }
+        val response = getJourneysV2()
+        var itemFound = false
+        val updatedResponse = response.copy(
+            journeySections = response.journeySections.map { section ->
+                section.copy(
+                    units = section.units.map { unit ->
+                        unit.copy(
+                            items = unit.items.map { item ->
+                                if (item.itemId == progress.itemId) {
+                                    itemFound = true
+                                    item.copy(state = "COMPLETED")
+                                } else {
+                                    item
+                                }
+                            }
+                        )
+                    }
+                )
+            }
+        )
+        check(itemFound) { "Journey item ${progress.itemId} is not present in the offline journey data" }
+        saveJourneyV2Cache(updatedResponse)
+        saveJourneyCache(journeyItemProgressCacheKey(progress.itemId), progress)
+        return OkResponse(true)
+    }
+
+    suspend fun saveJourneyWordsState(
+        itemId: Int,
+        request: JourneyWordsProgressRequest?
+    ): OkResponse {
+        saveJourneyCache(journeyWordsStateCacheKey(itemId), request)
+        val progress = request ?: return OkResponse(true)
+        if (progress.type == JourneyWordsProgressRequest.TYPE_WORDS &&
+            progress.action == JourneyWordsProgressRequest.ACTION_COMPLETED
+        ) {
+            val learnedWordIds = progress.words.orEmpty().toSet()
+            val wordsToLearn = getJourneyWordsToLearn(itemId)
+            saveJourneyWordsToLearnCache(
+                itemId,
+                wordsToLearn.copy(
+                    data = wordsToLearn.data.filterNot { it.id in learnedWordIds },
+                    unspeakableWordsCount =
+                        (wordsToLearn.unspeakableWordsCount - learnedWordIds.size).coerceAtLeast(0)
+                )
+            )
+        }
+        return OkResponse(true)
+    }
+
+    suspend fun saveJourneyItemType(data: JourneyItemTypeData?): OkResponse {
+        val itemType = requireNotNull(data) { "Journey item type is required" }
+        val response = getJourneyItemTypes()
+        val updatedData = response.data.map { savedType ->
+            if (savedType.itemType == itemType.itemType) itemType else savedType
+        }
+        check(updatedData.any { it.itemType == itemType.itemType }) {
+            "Journey item type '${itemType.itemType}' is not present in the offline journey settings"
+        }
+        saveJourneyItemTypesCache(response.copy(data = updatedData))
+        return OkResponse(true)
+    }
+
+    suspend fun saveJourneyItemTypes(request: JourneySaveItemTypesRequest?): OkResponse {
+        val saveRequest = requireNotNull(request) { "Journey item types request is required" }
+        val response = getJourneyItemTypes()
+        val disabledTypes = saveRequest.itemTypes.toSet()
+        saveJourneyItemTypesCache(
+            response.copy(
+                data = response.data.map { itemType ->
+                    itemType.copy(disabled = itemType.itemType in disabledTypes)
+                }
+            )
+        )
+        return OkResponse(true)
+    }
+
+    private suspend fun saveJourneyCache(cacheKey: String, data: Any?) {
+        db.wordsDataDao().saveOfflineResponse(
+            WordsOfflineResponseInfo(cacheKey = cacheKey, payload = gson.toJson(data))
+        )
+    }
+
+    private suspend inline fun <reified T : Any> getJourneyCache(cacheKey: String): T {
+        val cached = requireNotNull(db.wordsDataDao().getOfflineResponse(cacheKey)) {
+            "Offline journey response '$cacheKey' has not been saved"
+        }
+        return requireNotNull(gson.fromJson(cached.payload, T::class.java)) {
+            "Offline journey response '$cacheKey' is invalid"
+        }
+    }
+
+    private fun journeyWordsPracticeCacheKey(itemId: Int) = "journey-words-practice:$itemId"
+    private fun journeyWordsToLearnCacheKey(itemId: Int) = "journey-words-to-learn:$itemId"
+    private fun journeyItemProgressCacheKey(itemId: Int) = "journey-item-progress:$itemId"
+    private fun journeyWordsStateCacheKey(itemId: Int) = "journey-words-state:$itemId"
+
+    private companion object {
+        const val JOURNEY_V2_CACHE_KEY = "journey-v2"
+        const val JOURNEY_FLOW_VERSION_CACHE_KEY = "journey-flow-version"
+        const val JOURNEY_ITEM_TYPES_CACHE_KEY = "journey-item-types"
     }
     suspend fun saveJourneySectionsItemInfoInfo(data: JourneySectionsItemInfoInfo) {
         dao.saveJourneySectionsItemInfoInfo(data)

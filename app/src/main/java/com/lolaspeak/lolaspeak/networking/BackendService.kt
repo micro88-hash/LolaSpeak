@@ -1060,22 +1060,27 @@ class BackendService(
     }
 
     suspend fun getJourneysV2(): JourneyResponse {
+        if (USE_SPEAK_DB) return repoSpeak.getJourneysV2()
         return api.getJourneysV2()
     }
 
     suspend fun saveJourneyV3ItemProgress(request: JourneyItemProgressRequest?): OkResponse {
+        if (USE_SPEAK_DB) return repoSpeak.saveJourneyV3ItemProgress(request)
         return api.saveJourneyV3ItemProgress(request)
     }
 
     suspend fun getJourneyFlowVersion(): JourneyFlowVersionResponse {
+        if (USE_SPEAK_DB) return repoSpeak.getJourneyFlowVersion()
         return api.getJourneyFlowVersion()
     }
 
     suspend fun getJourneyWordsPracticeData(itemId: Int): WordsPracticeDataResponse {
+        if (USE_SPEAK_DB) return repoSpeak.getJourneyWordsPracticeData(itemId)
         return api.getJourneyWordsPracticeData(itemId)
     }
 
     suspend fun getJourneyWordsToLearn(itemId: Int): WordsToLearnDataResponse {
+        if (USE_SPEAK_DB) return repoSpeak.getJourneyWordsToLearn(itemId)
         return api.getJourneyWordsToLearn(itemId)
     }
 
@@ -1083,6 +1088,7 @@ class BackendService(
         itemId: Int,
         request: JourneyWordsProgressRequest?
     ): OkResponse {
+        if (USE_SPEAK_DB) return repoSpeak.saveJourneyWordsState(itemId, request)
         return api.saveJourneyWordsState(itemId, request)
     }
 
@@ -1092,14 +1098,17 @@ class BackendService(
     }
 
     suspend fun getJourneyItemTypes(): JourneyItemTypesResponse {
+        if (USE_SPEAK_DB) return repoSpeak.getJourneyItemTypes()
         return api.getJourneyItemTypes()
     }
 
     suspend fun saveJourneyItemType(data: JourneyItemTypeData?): OkResponse {
+        if (USE_SPEAK_DB) return repoSpeak.saveJourneyItemType(data)
         return api.saveJourneyItemType(data)
     }
 
     suspend fun saveJourneyItemTypes(request: JourneySaveItemTypesRequest?): OkResponse {
+        if (USE_SPEAK_DB) return repoSpeak.saveJourneyItemTypes(request)
         return api.saveJourneyItemTypes(request)
     }
 
@@ -1118,18 +1127,22 @@ class BackendService(
      *****/
 
     suspend fun prepareUnspeakable(): OkResponse {
+        if (USE_SPEAK_DB) return repoWords.prepareUnspeakable()
         return api.prepareUnspeakable()
     }
 
     suspend fun createWordsUserPack(request: WordsUserPackDataRequest): WordsUserPackDataResponse {
+        if (USE_SPEAK_DB) return repoWords.createWordsUserPack(request)
         return api.createWordsUserPack(request)
     }
 
     suspend fun deleteCollection(packId: Int): OkResponse {
+        if (USE_SPEAK_DB) return repoWords.deleteCollection(packId)
         return api.deleteCollection(packId)
     }
 
     suspend fun getWordsUpdateData(): WordsUpdateDataResponse {
+        if (USE_SPEAK_DB) return repoWords.getWordsUpdateData()
         return api.getWordsUpdateData()
     }
 
@@ -1139,10 +1152,12 @@ class BackendService(
     }
 
     suspend fun getCompletedWords(sortBy: String?): WordsCompletedPackResponse {
+        if (USE_SPEAK_DB) return repoWords.getCompletedWords(sortBy)
         return api.getCompletedWords(sortBy)
     }
 
     suspend fun getInProgressWords(sortBy: String?): WordsInProgressPackResponse {
+        if (USE_SPEAK_DB) return repoWords.getInProgressWords(sortBy)
         return api.getInProgressWords(sortBy)
     }
 
@@ -1170,22 +1185,27 @@ class BackendService(
     }
 
     suspend fun deleteWordFromCollection(packId: Int, wordId: Int): OkResponse {
+        if (USE_SPEAK_DB) return repoWords.deleteWordFromCollection(packId, wordId)
         return api.deleteWordFromCollection(packId, wordId)
     }
 
     suspend fun deleteWordFromFavorites(wordId: Int): OkResponse {
+        if (USE_SPEAK_DB) return repoWords.deleteWordFromFavorites(wordId)
         return api.deleteWordFromFavorites(wordId)
     }
 
     suspend fun getWordsCollectionsData(): WordsCollectionsDataResponse {
+        if (USE_SPEAK_DB) return repoWords.getWordsCollectionsData()
         return api.getWordsCollectionsData()
     }
 
     suspend fun getUserWordsPack(packId: Int, sortBy: String?): WordsUserPackResponse {
+        if (USE_SPEAK_DB) return repoWords.getUserWordsPack(packId, sortBy)
         return api.getUserWordsPack(packId, sortBy)
     }
 
     suspend fun getFavoriteWordsPack(sortBy: String?): WordsUserPackResponse {
+        if (USE_SPEAK_DB) return repoWords.getFavoriteWordsPack(sortBy)
         return api.getFavoriteWordsPack(sortBy)
     }
 
@@ -1193,10 +1213,12 @@ class BackendService(
         userWordFromWidget: Int,
         abTestState: String?
     ): WordsToLearnDataResponse {
+        if (USE_SPEAK_DB) return repoWords.getWordsToLearn(userWordFromWidget, abTestState)
         return api.getWordsToLearn(userWordFromWidget, abTestState)
     }
 
     suspend fun saveSelectedWords(request: SelectWordsRequest) {
+        if (USE_SPEAK_DB) return repoWords.saveSelectedWords(request)
         return api.saveSelectedWords(request)
     }
 
@@ -1206,6 +1228,7 @@ class BackendService(
     }
 
     suspend fun startWordsPractice(request: WordsPracticeRequest?): WordsPracticeDataResponse {
+        if (USE_SPEAK_DB) return repoWords.startWordsPractice(request)
         return api.startWordsPractice(request)
     }
 
@@ -2177,6 +2200,9 @@ class BackendService(
     suspend fun saveJourneys() {
         val repo = repoSpeak
         val repoW = repoWords
+        repo.saveJourneyV2Cache(api.getJourneysV2())
+        repo.saveJourneyFlowVersionCache(api.getJourneyFlowVersion())
+        repo.saveJourneyItemTypesCache(api.getJourneyItemTypes())
         val journeySections = api.getJourneysSections()
         journeySections.journeySections.forEach { journeySection ->
             repo.saveJourneySectionsItemInfoInfo(
@@ -2251,6 +2277,11 @@ class BackendService(
                     val practiceData = apiCallWithRetry {
                         api.getJourneyWordsPracticeData(item.itemId)
                     }
+                    repo.saveJourneyWordsPracticeCache(item.itemId, practiceData)
+                    repo.saveJourneyWordsToLearnCache(
+                        item.itemId,
+                        apiCallWithRetry { api.getJourneyWordsToLearn(item.itemId) }
+                    )
 
                     repoW.saveWordsPracticeDataResponseInfoInfo(
                         WordsPracticeDataResponseInfoInfo(
@@ -2374,6 +2405,37 @@ class BackendService(
     suspend fun saveWords() {
         val repo = repoWords
         val wordsData = api.getWordsData()
+        repo.saveWordsCollectionsDataCache(
+            WordsCollectionsDataResponse(
+                categories = wordsData.categories,
+                userPacks = wordsData.userPacks
+            )
+        )
+        val collectionSortOrders = listOf(null, "created_at", "-created_at", "word__word", "-word__word")
+        wordsData.userPacks.forEach { userPack ->
+            collectionSortOrders.forEach { sortBy ->
+                repo.saveUserWordsPackCache(
+                    userPack.id,
+                    sortBy,
+                    api.getUserWordsPack(userPack.id, sortBy)
+                )
+            }
+        }
+        collectionSortOrders.forEach { sortBy ->
+            repo.saveFavoriteWordsPackCache(
+                sortBy,
+                api.getFavoriteWordsPack(sortBy)
+            )
+        }
+        listOf(
+            WordsCollectionKind.IN_PROGRESS,
+            WordsCollectionKind.FAVORITES,
+            WordsCollectionKind.USER_PACKS,
+            WordsCollectionKind.DEFAULT
+        ).forEach { wordsType ->
+            val request = WordsPracticeRequest(wordsType = wordsType)
+            repo.saveWordsPracticeCache(request, api.startWordsPractice(request))
+        }
         repo.saveWordsDataResponseInfo(
             WordsDataResponseInfo(
                 totalCompleted = wordsData.totalCompleted,
@@ -2616,14 +2678,14 @@ class BackendService(
     suspend fun saveWordsSentences(packId: Int) {
         val repo = repoWords
 
+        val request = WordsPracticeRequest(
+            packId = packId,
+            wordsType = WordsCollectionKind.PACKS
+        )
         val practiceData = apiCallWithRetry {
-            api.startWordsPractice(
-                WordsPracticeRequest(
-                    packId = packId,
-                    wordsType = WordsCollectionKind.PACKS
-                )
-            )
+            api.startWordsPractice(request)
         }
+        repo.saveWordsPracticeCache(request, practiceData)
 
         repo.saveWordsPracticeDataResponseInfoInfo(
             WordsPracticeDataResponseInfoInfo(
@@ -2723,8 +2785,7 @@ class BackendService(
         val repo = repoWords
         val sortBy = SortKind.WORD_AZ.value
         val wordsCompletedPacks = api.getCompletedWords(sortBy)
-        val packId = repo.getWordsCompletedPackResponseInfoId()
-        repo.saveWordsCompletedPackResponseInfoInfo(
+        val packId = repo.saveWordsCompletedPackResponseInfoInfo(
             WordsCompletedPackResponseInfoInfo(
                 successTrainCount = wordsCompletedPacks.successTrainCount,
                 secondsNextPractice = wordsCompletedPacks.secondsNextPractice,
@@ -2801,11 +2862,9 @@ class BackendService(
     // save in_progress & completed practice data
     suspend fun saveWordsPracticeData() {
         val repo = repoWords
-        val inProgressPracticeData = api.startWordsPractice(
-            WordsPracticeRequest(
-                WordsCollectionKind.COMPLETED
-            )
-        )
+        val request = WordsPracticeRequest(WordsCollectionKind.COMPLETED)
+        val inProgressPracticeData = api.startWordsPractice(request)
+        repo.saveWordsPracticeCache(request, inProgressPracticeData)
         repo.saveWordsPracticeDataResponseInfoInfo(
             WordsPracticeDataResponseInfoInfo(
                 wordsInProgressTotal = inProgressPracticeData.wordsInProgressTotal,
@@ -2892,12 +2951,12 @@ class BackendService(
 
     suspend fun saveWordsPracticeData(packId: Int) {
         val repo = repoWords
-        val inProgressPracticeData = api.startWordsPractice(
-            WordsPracticeRequest(
-                packId = packId,
-                wordsType = WordsCollectionKind.PACKS
-            )
+        val request = WordsPracticeRequest(
+            packId = packId,
+            wordsType = WordsCollectionKind.PACKS
         )
+        val inProgressPracticeData = api.startWordsPractice(request)
+        repo.saveWordsPracticeCache(request, inProgressPracticeData)
         repo.saveWordsPracticeDataResponseInfoInfo(
             WordsPracticeDataResponseInfoInfo(
                 wordsInProgressTotal = inProgressPracticeData.wordsInProgressTotal,
@@ -2986,11 +3045,9 @@ class BackendService(
     suspend fun saveWordsPracticeData(wordIds: List<Int>) {
         val repo = repoWords
 
-        val inProgressPracticeData = api.startWordsPractice(
-            WordsPracticeRequest(
-                words = wordIds
-            )
-        )
+        val request = WordsPracticeRequest(words = wordIds)
+        val inProgressPracticeData = api.startWordsPractice(request)
+        repo.saveWordsPracticeCache(request, inProgressPracticeData)
         repo.saveWordsPracticeDataResponseInfoInfo(
             WordsPracticeDataResponseInfoInfo(
                 wordsInProgressTotal = inProgressPracticeData.wordsInProgressTotal,
@@ -3083,8 +3140,9 @@ class BackendService(
     suspend fun saveWordsData() {
         val repo = repoWords
         val userWordFromWidget = 0
-        var abTestState = "OLD"
-        var responseData = api.getWordsToLearn(userWordFromWidget, abTestState)
+        val abTestState = "OLD"
+        val responseData = api.getWordsToLearn(userWordFromWidget, abTestState)
+        repo.saveWordsToLearnCache(userWordFromWidget, abTestState, responseData)
         responseData.data.forEach { data ->
             Log.e(TAG, "Saved Word: {$data.word}")
             repo.saveWordItemData(
@@ -3092,29 +3150,35 @@ class BackendService(
                     id = data.id,
                     word = data.word,
                     translation = data.translation,
-                    audio = data.voiceOver,                 // WordsToLearnItem's voiceOver  = WordItemData's audio
+                    audio = data.voiceOver,
                     transcription = data.transcription,
                     description = data.description
                 )
             )
         }
 
-        api.saveSelectedWords(makeWordsRequest(responseData.data))
+        repo.saveSelectedWords(makeWordsRequest(responseData.data))
 
-//        abTestState = "OLD"
-//        responseData = api.getWordsToLearn(userWordFromWidget, abTestState)
-//        responseData.data.forEach { data ->
-//            repo.saveWordItemData(
-//                WordItemData(
-//                    id = data.id,
-//                    word = data.word,
-//                    translation = data.translation,
-//                    audio = data.voiceOver,                 // WordsToLearnItem's voiceOver  = WordItemData's audio
-//                    transcription = data.transcription,
-//                    description = data.description
-//                )
-//            )
-//        }
+        listOf(0, 1).forEach { widgetValue ->
+            listOf(null, "OLD", "NEW").forEach { variant ->
+                if (widgetValue != userWordFromWidget || variant != abTestState) {
+                    val variantResponse = api.getWordsToLearn(widgetValue, variant)
+                    repo.saveWordsToLearnCache(widgetValue, variant, variantResponse)
+                    variantResponse.data.forEach { data ->
+                        repo.saveWordItemData(
+                            WordItemData(
+                                id = data.id,
+                                word = data.word,
+                                translation = data.translation,
+                                audio = data.voiceOver,
+                                transcription = data.transcription,
+                                description = data.description
+                            )
+                        )
+                    }
+                }
+            }
+        }
     }
 
     suspend fun makeWordsRequest(data: List<WordsToLearnItem>): SelectWordsRequest {

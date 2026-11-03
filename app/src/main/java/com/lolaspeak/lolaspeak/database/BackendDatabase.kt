@@ -78,6 +78,8 @@ import com.lolaspeak.lolaspeak.database.entity.words.main.WordsBuildInPackProgre
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsCategoryInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsDataResponseInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsFavoritesPackProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.words.WordsOfflineResponseInfo
+import com.lolaspeak.lolaspeak.database.entity.words.WordsSelectedWordInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsOffsetInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackInfoInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsUserPackProgressInfo
@@ -119,11 +121,12 @@ import java.io.File
         JourneySectionsItemInfoInfo::class, JourneySectionsItemInfoProgress::class, JourneyResponseInfo::class, JourneySectionInfoInfo::class, JourneyUnitInfoInfo::class, JourneyUnitItemInfo::class, JourneyNextSectionInfo::class, JourneySectionsDataInfoAllowed::class,
         WordsDataResponseInfo::class, WordsOffsetInfo::class, WordsCategoryInfo::class, WordsAchievementInfo::class, WordsUserPackInfoInfo::class, WordsUserPackProgressInfo::class, WordsBuildInPackProgressInfo::class, WordsBuildInPackInfoInfo::class,
         WordsFavoritesPackProgressInfo::class,
+        WordsOfflineResponseInfo::class, WordsSelectedWordInfo::class,
         WordsInProgressPackResponseInfoInfo::class,  WordsProgressPackItemInfo::class ,
         SentenceItemData::class, WordItemData::class, WordsPracticeDataResponseInfoInfo::class, WordsCompletedPackResponseInfoInfo::class,
         WordsPackItemMap::class, WordsBuiltInPackResponseInfo::class, WordsBuiltInPackItemInfo::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
@@ -159,7 +162,7 @@ abstract class BackendDatabase : RoomDatabase() {
                 context.applicationContext,
                 BackendDatabase::class.java,
                 databaseFile.absolutePath,
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
         }
 
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -183,6 +186,30 @@ abstract class BackendDatabase : RoomDatabase() {
                 database.execSQL(
                     "ALTER TABLE `words_built_in_pack_response_info` " +
                         "ADD COLUMN `packId` INTEGER NOT NULL DEFAULT 0"
+                )
+            }
+        }
+
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `words_offline_response_info` (
+                        `cacheKey` TEXT NOT NULL,
+                        `payload` TEXT NOT NULL,
+                        PRIMARY KEY(`cacheKey`)
+                    )
+                    """.trimIndent()
+                )
+                database.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `words_selected_word_info` (
+                        `wordId` INTEGER NOT NULL,
+                        `skipped` INTEGER NOT NULL,
+                        `consumed` INTEGER NOT NULL,
+                        PRIMARY KEY(`wordId`)
+                    )
+                    """.trimIndent()
                 )
             }
         }
