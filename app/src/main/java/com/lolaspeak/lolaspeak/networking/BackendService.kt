@@ -1198,7 +1198,7 @@ class BackendService(
     }
 
     suspend fun getWordsData(): WordsDataResponse {
-//        if(USE_SPEAK_DB) repoSpeak.getWordsData()
+        if(USE_SPEAK_DB) repoWords.getWordsData()
         return api.getWordsData()
     }
 
@@ -1255,6 +1255,7 @@ class BackendService(
     }
 
     suspend fun getWatchVideo(videoId: Int): TipsData {
+        if(USE_SPEAK_DB) repoSpeak.getEpisodeTips(videoId)   // used same as episode
         return api.getWatchVideo(videoId)
     }
 
@@ -1279,6 +1280,7 @@ class BackendService(
      *****/
 
     suspend fun getDailyWordsWidgetData(): DailyWordsWidgetDataResponse {
+        if (USE_SPEAK_DB) repoWords.getDailyWordsWidgetData()
         return api.getDailyWordsWidgetData()
     }
 
@@ -1367,9 +1369,9 @@ class BackendService(
 //            savePronunciation()
 //            saveAllPhrasePacks()
 //            saveEpisodes()
-//            saveJourneys()
-            saveWords()
-            saveWordsAndSentenceByPackId()
+            saveJourneys()
+//            saveWords()
+//            saveWordsAndSentenceByPackId()
 
             // repeat 1000 times to get words.
 //            repeat(3000) { index ->
@@ -2171,6 +2173,7 @@ class BackendService(
 
     suspend fun saveJourneys() {
         val repo = repoSpeak
+        val repoW = repoWords
         val journeySections = api.getJourneysSections()
         journeySections.journeySections.forEach { journeySection ->
             repo.saveJourneySectionsItemInfoInfo(
@@ -2241,6 +2244,105 @@ class BackendService(
                             improveEpisodesPronunciation = item.improveEpisodesPronunciation,
                         )
                     )
+
+                    val practiceData = apiCallWithRetry {
+                        api.getJourneyWordsPracticeData(item.itemId)
+                    }
+
+                    repoW.saveWordsPracticeDataResponseInfoInfo(
+                        WordsPracticeDataResponseInfoInfo(
+                            wordsInProgressTotal = practiceData.wordsInProgressTotal,
+                            wordsLearnedTotal = practiceData.wordsLearnedTotal
+                        )
+                    )
+
+//                    practiceData.data.forEach { data ->
+//                        val kind = WordsPracticeItemKind.parse(data.type)
+//
+//                        when (kind) {
+//                            WordsPracticeItemKind.LISTEN_PAIRS,
+//                            WordsPracticeItemKind.TRANSLATE_SINGLE_CHOICE,
+//                            WordsPracticeItemKind.TRANSLATE_PAIRS -> {
+//                                data.data?.options?.forEach { option ->
+//                                    repo.saveWordItemData(
+//                                        WordItemData(
+//                                            id = option.id,
+//                                            word = option.word,
+//                                            translation = option.translation,
+//                                            audio = option.audio
+//                                        )
+//                                    )
+//                                }
+//                            }
+//
+//                            WordsPracticeItemKind.TRANSLATE_SPEAK -> {
+//                                data.data?.word?.let { word ->
+//                                    repo.saveWordItemData(
+//                                        WordItemData(
+//                                            id = data.data.correctId,
+//                                            word = word,
+//                                            translation = data.data.translation,
+//                                            audio = data.data.audio
+//                                        )
+//                                    )
+//                                }
+//                            }
+//
+//                            WordsPracticeItemKind.TRANSLATE_PUZZLE,
+//                            WordsPracticeItemKind.READ_SPEAK,
+//                            WordsPracticeItemKind.LISTEN_PUZZLE -> {
+//                                repo.saveSentenceItemData(
+//                                    SentenceItemData(
+//                                        wordPackId = data.data?.correctId ?: -1,
+//                                        sentence = data.data?.sentence,
+//                                        sentence2 = data.data?.sentence2,
+//                                        translation = data.data?.translation,
+//                                        audio = data.data?.audio
+//                                    )
+//                                )
+//                            }
+//
+//                            WordsPracticeItemKind.FILL_IN_BLANKS -> {
+//                                data.data?.let { itemData ->
+//                                    itemData.options.forEach { option ->
+//                                        repo.saveWordItemData(
+//                                            WordItemData(
+//                                                id = option.id,
+//                                                word = option.word,
+//                                                translation = option.translation,
+//                                                audio = option.audio
+//                                            )
+//                                        )
+//                                    }
+//
+//                                    repo.saveSentenceItemData(
+//                                        SentenceItemData(
+//                                            wordPackId = itemData.correctId ?: -1,
+//                                            sentence = itemData.sentence,
+//                                            sentence2 = itemData.sentence2,
+//                                            translation = itemData.translation,
+//                                            audio = itemData.audio
+//                                        )
+//                                    )
+//                                }
+//                            }
+//
+//                            else -> Unit
+//                        }
+//
+//                        // This POST request can also hit the rate limit.
+//                        apiCallWithRetry {
+//                            api.saveWordsPracticeResult(
+//                                WordsPracticeResultRequest(
+//                                    trainTotal = 1,
+//                                    word = data.data?.correctId ?: -1,
+//                                    mistakeTotal = null
+//                                )
+//                            )
+//                        }
+//                    }
+
+
                 }
             }
             if (journeyResponse.journeySections.nextSection != null) {
