@@ -1,11 +1,15 @@
 package com.lolaspeak.lolaspeak.database.entity.pronunciation
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationPhrase
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationProgress
 
-@Entity(tableName = "pronunciation_phrase_info")
+@Entity(
+    tableName = "pronunciation_phrase_info",
+    indices = [Index(value = ["packId", "position"])]
+)
 data class PronunciationPhraseInfo(
     @PrimaryKey
     val id: Int,

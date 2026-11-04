@@ -249,6 +249,7 @@ class BackendService(
     private val USE_DB = true
     private val USE_GRAMMAR_DB get() = USE_DB && false
     private val USE_SPEAK_DB get() = USE_DB && false
+    private val USE_WORDS_DB get() = USE_DB
     private val USE_OWN_ENGINE get() = false
     private val repoGrammar by lazy { GrammarRepository(db) }
     private val repoSpeak by lazy { SpeakRepository(db) }
@@ -1127,37 +1128,36 @@ class BackendService(
      *****/
 
     suspend fun prepareUnspeakable(): OkResponse {
-        if (USE_SPEAK_DB) return repoWords.prepareUnspeakable()
         return api.prepareUnspeakable()
     }
 
     suspend fun createWordsUserPack(request: WordsUserPackDataRequest): WordsUserPackDataResponse {
-        if (USE_SPEAK_DB) return repoWords.createWordsUserPack(request)
+        if (USE_WORDS_DB) return repoWords.createWordsUserPack(request)
         return api.createWordsUserPack(request)
     }
 
     suspend fun deleteCollection(packId: Int): OkResponse {
-        if (USE_SPEAK_DB) return repoWords.deleteCollection(packId)
+        if (USE_WORDS_DB) return repoWords.deleteCollection(packId)
         return api.deleteCollection(packId)
     }
 
     suspend fun getWordsUpdateData(): WordsUpdateDataResponse {
-        if (USE_SPEAK_DB) return repoWords.getWordsUpdateData()
+        if (USE_WORDS_DB) return repoWords.getWordsUpdateData()
         return api.getWordsUpdateData()
     }
 
     suspend fun getBuiltInWordsPack(packId: Int, sortBy: String?): WordsBuiltInPackResponse {
-        if (USE_SPEAK_DB) return repoWords.getBuiltInWordsPack(packId, sortBy)
+        if (USE_WORDS_DB) return repoWords.getBuiltInWordsPack(packId, sortBy)
         return api.getBuiltInWordsPack(packId, sortBy)
     }
 
     suspend fun getCompletedWords(sortBy: String?): WordsCompletedPackResponse {
-        if (USE_SPEAK_DB) return repoWords.getCompletedWords(sortBy)
+        if (USE_WORDS_DB) return repoWords.getCompletedWords(sortBy)
         return api.getCompletedWords(sortBy)
     }
 
     suspend fun getInProgressWords(sortBy: String?): WordsInProgressPackResponse {
-        if (USE_SPEAK_DB) return repoWords.getInProgressWords(sortBy)
+        if (USE_WORDS_DB) return repoWords.getInProgressWords(sortBy)
         return api.getInProgressWords(sortBy)
     }
 
@@ -1195,17 +1195,17 @@ class BackendService(
     }
 
     suspend fun getWordsCollectionsData(): WordsCollectionsDataResponse {
-        if (USE_SPEAK_DB) return repoWords.getWordsCollectionsData()
+        if (USE_WORDS_DB) return repoWords.getWordsCollectionsData()
         return api.getWordsCollectionsData()
     }
 
     suspend fun getUserWordsPack(packId: Int, sortBy: String?): WordsUserPackResponse {
-        if (USE_SPEAK_DB) return repoWords.getUserWordsPack(packId, sortBy)
+        if (USE_WORDS_DB) return repoWords.getUserWordsPack(packId, sortBy)
         return api.getUserWordsPack(packId, sortBy)
     }
 
     suspend fun getFavoriteWordsPack(sortBy: String?): WordsUserPackResponse {
-        if (USE_SPEAK_DB) return repoWords.getFavoriteWordsPack(sortBy)
+        if (USE_WORDS_DB) return repoWords.getFavoriteWordsPack(sortBy)
         return api.getFavoriteWordsPack(sortBy)
     }
 
@@ -1223,7 +1223,7 @@ class BackendService(
     }
 
     suspend fun getWordsData(): WordsDataResponse {
-        if (USE_SPEAK_DB) return repoWords.getWordsData()
+        if (USE_WORDS_DB) return repoWords.getWordsData()
         return api.getWordsData()
     }
 

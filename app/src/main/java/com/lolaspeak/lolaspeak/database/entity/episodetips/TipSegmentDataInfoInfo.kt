@@ -7,7 +7,8 @@ import com.google.gson.annotations.SerializedName
 import kotlin.collections.joinToString
 
 @Entity(
-    tableName = "tip_segment_data_info_info"
+    tableName = "tip_segment_data_info_info",
+    indices = [Index("tipId")]
 )
 data class TipSegmentDataInfoInfo (
     @PrimaryKey

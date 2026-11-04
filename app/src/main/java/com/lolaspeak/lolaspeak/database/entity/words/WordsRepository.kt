@@ -213,7 +213,18 @@ class WordsRepository(private val db: BackendDatabase) {
     }
 
     suspend fun getWordsCollectionsData(): WordsCollectionsDataResponse {
-        return getOfflineResponse(COLLECTIONS_CACHE_KEY)
+        val cached = dao.getOfflineResponse(COLLECTIONS_CACHE_KEY)
+        if (cached != null) {
+            return requireNotNull(gson.fromJson(cached.payload, WordsCollectionsDataResponse::class.java)) {
+                "Offline words collections response is invalid"
+            }
+        }
+
+        val wordsData = getWordsData()
+        return WordsCollectionsDataResponse(
+            categories = wordsData.categories,
+            userPacks = wordsData.userPacks
+        )
     }
 
     suspend fun prepareUnspeakable(): OkResponse {
@@ -239,7 +250,7 @@ class WordsRepository(private val db: BackendDatabase) {
             )
         )
 
-        val collections = getOfflineResponse<WordsCollectionsDataResponse>(COLLECTIONS_CACHE_KEY)
+        val collections = getWordsCollectionsData()
         val userPack = WordsUserPack(
             id = packId,
             title = request.title,
@@ -316,9 +327,25 @@ class WordsRepository(private val db: BackendDatabase) {
     }
 
     suspend fun getFavoriteWordsPack(sortBy: String?): WordsUserPackResponse {
-        return sortUserPackResponse(
-            getOfflineResponse(favoritesPackCacheKey(sortBy)),
-            sortBy
+        val cache = dao.getOfflineResponse(favoritesPackCacheKey(sortBy))
+        if (cache != null) {
+            val response = requireNotNull(gson.fromJson(cache.payload, WordsUserPackResponse::class.java)) {
+                "Offline favorite words pack is invalid"
+            }
+            return sortUserPackResponse(response, sortBy)
+        }
+
+        val favoriteProgress = requireNotNull(dao.getWordsDataResponse()?.favoritesPackProgress) {
+            "Words favorites progress has not been saved to the database"
+        }
+        check(favoriteProgress.total == 0) {
+            "Offline favorite words are not available because their response has not been saved"
+        }
+        return WordsUserPackResponse(
+            data = emptyList(),
+            successTrainCount = 0,
+            secondsNextPractice = 0L,
+            practiceAvailable = false
         )
     }
 

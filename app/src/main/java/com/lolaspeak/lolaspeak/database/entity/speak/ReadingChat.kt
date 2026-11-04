@@ -1,10 +1,14 @@
 package com.lolaspeak.lolaspeak.database.entity.speak
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import kotlin.Int
 
-@Entity("reading_chat")
+@Entity(
+    tableName = "reading_chat",
+    indices = [Index(value = ["partnerId", "position"])]
+)
 data class ReadingChat( /* ReadingChatPreview */
     @PrimaryKey
     val id: Int,

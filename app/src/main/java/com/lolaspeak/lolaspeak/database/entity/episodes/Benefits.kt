@@ -1,11 +1,15 @@
 package com.lolaspeak.lolaspeak.database.entity.episodes
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.lolaspeak.lolaspeak.networking.model.episodes.Benefit
 
 
-@Entity(tableName = "benefits")
+@Entity(
+    tableName = "benefits",
+    indices = [Index("courseId")]
+)
 data class Benefits(
     @PrimaryKey
     val id: Int,

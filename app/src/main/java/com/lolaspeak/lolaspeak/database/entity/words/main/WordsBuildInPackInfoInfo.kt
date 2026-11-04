@@ -1,9 +1,13 @@
 package com.lolaspeak.lolaspeak.database.entity.words.main
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "words_build_in_pack_info_info")
+@Entity(
+    tableName = "words_build_in_pack_info_info",
+    indices = [Index("wordsCategoryInfoId")]
+)
 class WordsBuildInPackInfoInfo(
     @PrimaryKey
     val id: Int,

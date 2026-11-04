@@ -1,12 +1,16 @@
 package com.lolaspeak.lolaspeak.database.entity.grammar
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarExercise
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarExerciseState
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarTopic
 
-@Entity(tableName = "grammar_program")
+@Entity(
+    tableName = "grammar_program",
+    indices = [Index("cefrLevel")]
+)
 data class GrammarProgram(
     @PrimaryKey
     val id: Int,

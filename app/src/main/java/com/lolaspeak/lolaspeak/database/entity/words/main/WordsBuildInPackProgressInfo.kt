@@ -5,9 +5,8 @@ import androidx.room.PrimaryKey
 
 @Entity(tableName = "words_build_in_pack_progress_info")
 data class WordsBuildInPackProgressInfo(
-    @PrimaryKey(autoGenerate = true)
-    val id: Int = 0,
-    val wordsBuildInPackInfoId: Int, // added for relation
+    @PrimaryKey
+    val wordsBuildInPackInfoId: Int,
     val total: Int,
     val completed: Int,
     val inProgress: Int

@@ -10,7 +10,8 @@ import androidx.room.PrimaryKey
         Index(
             value = ["sentence2", "wordPackId"],
             unique = true
-        )
+        ),
+        Index("wordPackId")
     ]
 )
 data class SentenceItemData(

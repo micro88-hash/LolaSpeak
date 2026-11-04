@@ -17,7 +17,7 @@ import androidx.room.PrimaryKey
     ],
     indices = [
         Index("progressId"),
-        Index("chatId")
+        Index(value = ["chatId", "chatDifficulty", "chatPhrasePos"])
     ]
 )
 data class ChatPhraseInfo(

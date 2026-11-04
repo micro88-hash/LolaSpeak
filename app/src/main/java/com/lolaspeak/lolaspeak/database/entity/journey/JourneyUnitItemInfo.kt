@@ -5,7 +5,10 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.lolaspeak.lolaspeak.networking.model.journey.JourneyUnitItem
 
-@Entity(tableName = "journey_unit_item_info")
+@Entity(
+    tableName = "journey_unit_item_info",
+    indices = [Index("unitId")]
+)
 data class JourneyUnitItemInfo(
     @PrimaryKey
     val id: Int,

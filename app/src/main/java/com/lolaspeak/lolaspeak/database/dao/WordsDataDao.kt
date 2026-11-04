@@ -63,10 +63,10 @@ interface WordsDataDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun saveWordsBuildInPackInfoInfo(entity: WordsBuildInPackInfoInfo)
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveWordsPackProgressInfo(entity: WordsUserPackProgressInfo)
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveWordsBuildInPackProgressInfo(entity: WordsBuildInPackProgressInfo)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)

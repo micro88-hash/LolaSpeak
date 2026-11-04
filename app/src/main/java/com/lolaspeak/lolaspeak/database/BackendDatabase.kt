@@ -126,7 +126,7 @@ import java.io.File
         SentenceItemData::class, WordItemData::class, WordsPracticeDataResponseInfoInfo::class, WordsCompletedPackResponseInfoInfo::class,
         WordsPackItemMap::class, WordsBuiltInPackResponseInfo::class, WordsBuiltInPackItemInfo::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
@@ -162,7 +162,12 @@ abstract class BackendDatabase : RoomDatabase() {
                 context.applicationContext,
                 BackendDatabase::class.java,
                 databaseFile.absolutePath,
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
+            ).createFromAsset("database/backend.db").addMigrations(
+                MIGRATION_1_2,
+                MIGRATION_2_3,
+                MIGRATION_3_4,
+                MIGRATION_4_5
+            ).build()
         }
 
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -211,6 +216,109 @@ abstract class BackendDatabase : RoomDatabase() {
                     )
                     """.trimIndent()
                 )
+            }
+        }
+
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP INDEX IF EXISTS `index_free_speaking_item_map_sectionId`")
+                db.execSQL("DROP INDEX IF EXISTS `index_free_speaking_item_map_topicId`")
+                db.execSQL("DROP INDEX IF EXISTS `index_chat_phrase_info_chatId`")
+
+                db.execSQL(
+                    """
+                    ALTER TABLE `words_build_in_pack_progress_info`
+                    RENAME TO `words_build_in_pack_progress_info_legacy`
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE `words_build_in_pack_progress_info` (
+                        `wordsBuildInPackInfoId` INTEGER NOT NULL,
+                        `total` INTEGER NOT NULL,
+                        `completed` INTEGER NOT NULL,
+                        `inProgress` INTEGER NOT NULL,
+                        PRIMARY KEY(`wordsBuildInPackInfoId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    INSERT INTO `words_build_in_pack_progress_info`
+                    (`wordsBuildInPackInfoId`, `total`, `completed`, `inProgress`)
+                    SELECT `wordsBuildInPackInfoId`, `total`, `completed`, `inProgress`
+                    FROM `words_build_in_pack_progress_info_legacy`
+                    WHERE `id` IN (
+                        SELECT MAX(`id`)
+                        FROM `words_build_in_pack_progress_info_legacy`
+                        GROUP BY `wordsBuildInPackInfoId`
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("DROP TABLE `words_build_in_pack_progress_info_legacy`")
+
+                db.execSQL(
+                    """
+                    ALTER TABLE `words_pack_progress_info`
+                    RENAME TO `words_pack_progress_info_legacy`
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE `words_pack_progress_info` (
+                        `wordsUserPackInfoId` INTEGER NOT NULL,
+                        `total` INTEGER NOT NULL,
+                        `completed` INTEGER NOT NULL,
+                        `inProgress` INTEGER NOT NULL,
+                        PRIMARY KEY(`wordsUserPackInfoId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    INSERT INTO `words_pack_progress_info`
+                    (`wordsUserPackInfoId`, `total`, `completed`, `inProgress`)
+                    SELECT `wordsUserPackInfoId`, `total`, `completed`, `inProgress`
+                    FROM `words_pack_progress_info_legacy`
+                    WHERE `id` IN (
+                        SELECT MAX(`id`)
+                        FROM `words_pack_progress_info_legacy`
+                        GROUP BY `wordsUserPackInfoId`
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("DROP TABLE `words_pack_progress_info_legacy`")
+
+                listOf(
+                    "CREATE INDEX IF NOT EXISTS `index_grammar_program_cefrLevel` ON `grammar_program` (`cefrLevel`)",
+                    "CREATE INDEX IF NOT EXISTS `index_grammar_topic_exercise_item_topicId` ON `grammar_topic_exercise_item` (`topicId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_grammar_sp_info_speakingId` ON `grammar_sp_info` (`speakingId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_free_speaking_item_map_sectionId_sectionPos` ON `free_speaking_item_map` (`sectionId`, `sectionPos`)",
+                    "CREATE INDEX IF NOT EXISTS `index_free_speaking_item_map_topicId_topicPos` ON `free_speaking_item_map` (`topicId`, `topicPos`)",
+                    "CREATE INDEX IF NOT EXISTS `index_free_speaking_category_info_position` ON `free_speaking_category_info` (`position`)",
+                    "CREATE INDEX IF NOT EXISTS `index_reading_chat_partnerId_position` ON `reading_chat` (`partnerId`, `position`)",
+                    "CREATE INDEX IF NOT EXISTS `index_reading_chat_partner_info_position` ON `reading_chat_partner_info` (`position`)",
+                    "CREATE INDEX IF NOT EXISTS `index_chat_phrase_info_chatId_chatDifficulty_chatPhrasePos` ON `chat_phrase_info` (`chatId`, `chatDifficulty`, `chatPhrasePos`)",
+                    "CREATE INDEX IF NOT EXISTS `index_benefits_courseId` ON `benefits` (`courseId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_course_data_info_courseId` ON `course_data_info` (`courseId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_episode_info_courseId` ON `episode_info` (`courseId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_episode_data_info_info_episodeId` ON `episode_data_info_info` (`episodeId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_tips_data_info_episodeId` ON `tips_data_info` (`episodeId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_tip_data_info_info_tipId` ON `tip_data_info_info` (`tipId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_tip_segment_data_info_info_tipId` ON `tip_segment_data_info_info` (`tipId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_phrase_pack_episode_map_episodeId` ON `phrase_pack_episode_map` (`episodeId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_pronunciation_phrase_info_packId_position` ON `pronunciation_phrase_info` (`packId`, `position`)",
+                    "CREATE INDEX IF NOT EXISTS `index_journey_unit_info_info_sectionId` ON `journey_unit_info_info` (`sectionId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_journey_unit_item_info_unitId` ON `journey_unit_item_info` (`unitId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_journey_sections_item_info_info_sectionId_position` ON `journey_sections_item_info_info` (`sectionId`, `position`)",
+                    "CREATE INDEX IF NOT EXISTS `index_words_build_in_pack_info_info_wordsCategoryInfoId` ON `words_build_in_pack_info_info` (`wordsCategoryInfoId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_words_built_in_pack_item_info_packId_position` ON `words_built_in_pack_item_info` (`packId`, `position`)",
+                    "CREATE INDEX IF NOT EXISTS `index_words_built_in_pack_response_info_packId_id` ON `words_built_in_pack_response_info` (`packId`, `id`)",
+                    "CREATE INDEX IF NOT EXISTS `index_words_pack_item_map_packId_wordId` ON `words_pack_item_map` (`packId`, `wordId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_words_progress_pack_item_info_progressPackId` ON `words_progress_pack_item_info` (`progressPackId`)",
+                    "CREATE INDEX IF NOT EXISTS `index_words_selected_word_info_consumed` ON `words_selected_word_info` (`consumed`)",
+                    "CREATE INDEX IF NOT EXISTS `index_sentence_item_data_wordPackId` ON `sentence_item_data` (`wordPackId`)"
+                ).forEach(db::execSQL)
             }
         }
     }

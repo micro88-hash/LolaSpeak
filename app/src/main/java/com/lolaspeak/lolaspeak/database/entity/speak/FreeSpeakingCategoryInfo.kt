@@ -1,10 +1,14 @@
 package com.lolaspeak.lolaspeak.database.entity.speak
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingCategory
 
-@Entity(tableName = "free_speaking_category_info")
+@Entity(
+    tableName = "free_speaking_category_info",
+    indices = [Index("position")]
+)
 data class FreeSpeakingCategoryInfo(
     @PrimaryKey
     val id: Int,

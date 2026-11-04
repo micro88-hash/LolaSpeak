@@ -1,11 +1,15 @@
 package com.lolaspeak.lolaspeak.database.entity.episodes
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.lolaspeak.lolaspeak.networking.model.episodes.EpisodePreview
 import com.lolaspeak.lolaspeak.networking.model.episodes.EpisodePreviewProgress
 
-@Entity(tableName = "episode_info")
+@Entity(
+    tableName = "episode_info",
+    indices = [Index("courseId")]
+)
 data class EpisodeInfo(
     @PrimaryKey
     val id: Int,

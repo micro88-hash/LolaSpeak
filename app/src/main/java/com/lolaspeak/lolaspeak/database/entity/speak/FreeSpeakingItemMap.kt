@@ -7,8 +7,8 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "free_speaking_item_map",
     indices = [
-        Index("sectionId"),
-        Index("topicId"),
+        Index(value = ["sectionId", "sectionPos"]),
+        Index(value = ["topicId", "topicPos"]),
     ]
 )
 data class FreeSpeakingItemMap(

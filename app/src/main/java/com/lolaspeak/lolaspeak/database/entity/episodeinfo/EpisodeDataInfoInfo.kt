@@ -1,9 +1,13 @@
 package com.lolaspeak.lolaspeak.database.entity.episodeinfo
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "episode_data_info_info")
+@Entity(
+    tableName = "episode_data_info_info",
+    indices = [Index("episodeId")]
+)
 data class EpisodeDataInfoInfo (
     @PrimaryKey(autoGenerate = true)
     val id:Int = 0,

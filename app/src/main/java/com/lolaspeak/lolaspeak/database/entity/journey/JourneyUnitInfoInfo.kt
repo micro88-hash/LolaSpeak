@@ -1,9 +1,13 @@
 package com.lolaspeak.lolaspeak.database.entity.journey
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
-@Entity(tableName = "journey_unit_info_info")
+@Entity(
+    tableName = "journey_unit_info_info",
+    indices = [Index("sectionId")]
+)
 class JourneyUnitInfoInfo(
     @PrimaryKey
     val id: Int,
