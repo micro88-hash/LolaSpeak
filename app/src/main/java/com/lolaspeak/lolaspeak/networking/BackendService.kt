@@ -247,8 +247,9 @@ class BackendService(
     val api: NetworkApiService,
 ) {
     private val USE_DB = true
-    private val USE_GRAMMAR_DB get() = USE_DB && false
-    private val USE_SPEAK_DB get() = USE_DB && false
+    private val USE_GRAMMAR_DB get() = USE_DB
+    private val USE_COURSES_DB get() = USE_DB
+    private val USE_SPEAK_DB = false
     private val USE_WORDS_DB get() = USE_DB
     private val USE_OWN_ENGINE get() = false
     private val repoGrammar by lazy { GrammarRepository(db) }
@@ -536,26 +537,27 @@ class BackendService(
      *****/
 
     suspend fun getCourse(id: Int): CourseData {
-        if (USE_SPEAK_DB) return repoSpeak.getCourse(id)
+        if (USE_COURSES_DB) return repoSpeak.getCourse(id)
         return api.getCourse(id)
     }
 
     suspend fun getEpisode(id: Int): EpisodeData {
-        if (USE_SPEAK_DB) return repoSpeak.getEpisode(id)
+        if (USE_COURSES_DB) return repoSpeak.getEpisode(id)
         return api.getEpisode(id)
     }
 
     suspend fun getEpisodeFromJourney(id: Int, unitId: Int): EpisodeData {
+        if (USE_COURSES_DB) return repoSpeak.getEpisode(id)
         return api.getEpisodeFromJourney(id, unitId)
     }
 
     suspend fun getEpisodeInfo(episodeId: Int): EpisodeInfoData {
-        if (USE_SPEAK_DB) return repoSpeak.getEpisodeInfoData(episodeId)
+        if (USE_COURSES_DB) return repoSpeak.getEpisodeInfoData(episodeId)
         return api.getEpisodeInfo(episodeId)
     }
 
     suspend fun getPhrasesByEpisode(episodeId: Int): PronunciationPhrasesData {
-        if (USE_SPEAK_DB) return repoSpeak.getPhrasesByEpisode(episodeId)
+        if (USE_COURSES_DB) return repoSpeak.getPhrasesByEpisode(episodeId)
         return api.getPhrasesByEpisode(episodeId)
     }
 
@@ -564,11 +566,12 @@ class BackendService(
     }
 
     suspend fun getEpisodeTips(episodeId: Int): TipsData {
-        if (USE_SPEAK_DB) return repoSpeak.getEpisodeTips(episodeId)
+        if (USE_COURSES_DB) return repoSpeak.getEpisodeTips(episodeId)
         return api.getEpisodeTips(episodeId)
     }
 
     suspend fun getEpisodeTipsFromJourney(episodeId: Int, unitId: Int): TipsData {
+        if (USE_COURSES_DB) return repoSpeak.getEpisodeTips(episodeId)
         return api.getEpisodeTipsFromJourney(episodeId, unitId)
     }
 
@@ -577,7 +580,7 @@ class BackendService(
     }
 
     suspend fun saveTipProgress(data: TipsProgressRequestData) {
-        if (USE_SPEAK_DB) repoSpeak.saveTipProgress(data)
+        if (USE_COURSES_DB) return repoSpeak.saveTipProgress(data)
         return api.saveTipProgress(data)
     }
 
@@ -586,12 +589,11 @@ class BackendService(
      *****/
 
     suspend fun checkCourseIsCompleted(courseId: Int): CourseCompletedInfo {
-        if (USE_SPEAK_DB) return repoSpeak.checkCourseIsCompleted(courseId)
         return api.checkCourseIsCompleted(courseId)
     }
 
     suspend fun saveEpisodesProgress(request: EpisodeProgressRequest) {
-        if (USE_SPEAK_DB) repoSpeak.saveEpisodeInfoProgress(request)
+        if (USE_COURSES_DB) return repoSpeak.saveEpisodeInfoProgress(request)
         return api.saveEpisodesProgress(request)
     }
 
@@ -608,7 +610,7 @@ class BackendService(
      *****/
 
     suspend fun savePhraseProgress(data: PronunciationProgressRequestData) {
-        if (USE_SPEAK_DB)
+        if (USE_COURSES_DB)
             return repoSpeak.savePhraseProgress(data.toPronunciationProgressEntity())
         return api.savePhraseProgress(data)
     }
@@ -617,12 +619,12 @@ class BackendService(
         packId: Int,
         source: PhrasesPackSource?
     ): PronunciationPhrasesData {
-        if (USE_SPEAK_DB) return repoSpeak.getPhrasesByPack(packId, source)
+        if (USE_COURSES_DB) return repoSpeak.getPhrasesByPack(packId, source)
         return api.getPhrasesByPack(packId, source)
     }
 
     suspend fun getPhrasePacks(): PhrasePacksResponse {
-        if (USE_SPEAK_DB) return repoSpeak.getPhrasePacks()
+        if (USE_COURSES_DB) return repoSpeak.getPhrasePacks()
         return api.getPhrasePacks()
     }
 
@@ -773,12 +775,12 @@ class BackendService(
      *****/
 
     suspend fun getCourses(): CoursesResponse {
-        if (USE_SPEAK_DB) return repoSpeak.getCourses()
+        if (USE_COURSES_DB) return repoSpeak.getCourses()
         return api.getCourses()
     }
 
     suspend fun getSpeakData(): SpeakResponse {
-        if (USE_SPEAK_DB) return repoSpeak.getSpeakData()
+        if (USE_COURSES_DB) return repoSpeak.getSpeakData()
         return api.getSpeakData()
     }
 
@@ -1119,7 +1121,6 @@ class BackendService(
     }
 
     suspend fun getJourneysV4(sectionId: Int): JourneyResponseV4 {
-        if (USE_SPEAK_DB) repoSpeak.getJourneysV4()
         return api.getJourneysV4(sectionId)
     }
 
@@ -1128,6 +1129,7 @@ class BackendService(
      *****/
 
     suspend fun prepareUnspeakable(): OkResponse {
+        if (USE_WORDS_DB) return repoWords.prepareUnspeakable()
         return api.prepareUnspeakable()
     }
 
@@ -1185,12 +1187,12 @@ class BackendService(
     }
 
     suspend fun deleteWordFromCollection(packId: Int, wordId: Int): OkResponse {
-        if (USE_SPEAK_DB) return repoWords.deleteWordFromCollection(packId, wordId)
+        if (USE_WORDS_DB) return repoWords.deleteWordFromCollection(packId, wordId)
         return api.deleteWordFromCollection(packId, wordId)
     }
 
     suspend fun deleteWordFromFavorites(wordId: Int): OkResponse {
-        if (USE_SPEAK_DB) return repoWords.deleteWordFromFavorites(wordId)
+        if (USE_WORDS_DB) return repoWords.deleteWordFromFavorites(wordId)
         return api.deleteWordFromFavorites(wordId)
     }
 

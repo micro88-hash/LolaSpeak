@@ -111,7 +111,13 @@ class SpeakRepository(private val db: BackendDatabase) {
     private val gson = Gson()
 
     suspend fun getSpeakData(): SpeakResponse {
-        throw RuntimeException("still never implemented getSpeakData()")
+        return SpeakResponse(
+            courses = getCourses().courses,
+            freeSpeaking = FreeSpeakingData(data = emptyList(), available = false),
+            pronunciation = getPhrasePacks().phrasePacks,
+            chats = emptyList(),
+            position = listOf("courses", "pronunciation")
+        )
     }
 
     suspend fun getFreeSpeakingByTopics(): FreeSpeakingByTopicsResponse {
@@ -753,6 +759,16 @@ class SpeakRepository(private val db: BackendDatabase) {
 
     suspend fun getEpisodeTips(episodeId: Int): TipsData {
         val tipsDataInfo = dao.getEpisodeTips(episodeId)
+        if (tipsDataInfo.isEmpty()) {
+            val episodeInfo = requireNotNull(dao.getEpisodeInfoData(episodeId)) {
+                "Offline episode info for episode $episodeId is unavailable"
+            }.episodeInfoData
+            check(episodeInfo.tipsCount == 0) {
+                "Offline tip content for episode $episodeId is unavailable"
+            }
+            return TipsData(episodeName = episodeInfo.name, tips = emptyList())
+        }
+
         val tips = tipsDataInfo.map { tipDataInfo ->
             val tipsDataInfo = dao.getTipDataInfo(tipDataInfo.id)
             val timeLine = tipsDataInfo.timeLine.map { tipDataInfo ->

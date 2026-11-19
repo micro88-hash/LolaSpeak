@@ -162,7 +162,7 @@ abstract class BackendDatabase : RoomDatabase() {
                 context.applicationContext,
                 BackendDatabase::class.java,
                 databaseFile.absolutePath,
-            ).createFromAsset("database/backend.db").addMigrations(
+            ).createFromAsset("database/backend_new_created.db").addMigrations(
                 MIGRATION_1_2,
                 MIGRATION_2_3,
                 MIGRATION_3_4,
