@@ -78,6 +78,8 @@ import com.lolaspeak.lolaspeak.database.entity.words.main.WordsBuildInPackProgre
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsCategoryInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsDataResponseInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsFavoritesPackProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.words.WordProgressInfo
+import com.lolaspeak.lolaspeak.database.entity.words.WordsFavoriteInfo
 import com.lolaspeak.lolaspeak.database.entity.words.WordsOfflineResponseInfo
 import com.lolaspeak.lolaspeak.database.entity.words.WordsSelectedWordInfo
 import com.lolaspeak.lolaspeak.database.entity.words.main.WordsOffsetInfo
@@ -124,9 +126,10 @@ import java.io.File
         WordsOfflineResponseInfo::class, WordsSelectedWordInfo::class,
         WordsInProgressPackResponseInfoInfo::class,  WordsProgressPackItemInfo::class ,
         SentenceItemData::class, WordItemData::class, WordsPracticeDataResponseInfoInfo::class, WordsCompletedPackResponseInfoInfo::class,
-        WordsPackItemMap::class, WordsBuiltInPackResponseInfo::class, WordsBuiltInPackItemInfo::class
+        WordsPackItemMap::class, WordsBuiltInPackResponseInfo::class, WordsBuiltInPackItemInfo::class,
+        WordProgressInfo::class, WordsFavoriteInfo::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
@@ -166,7 +169,8 @@ abstract class BackendDatabase : RoomDatabase() {
                 MIGRATION_1_2,
                 MIGRATION_2_3,
                 MIGRATION_3_4,
-                MIGRATION_4_5
+                MIGRATION_4_5,
+                MIGRATION_5_6
             ).build()
         }
 
@@ -321,5 +325,88 @@ abstract class BackendDatabase : RoomDatabase() {
                 ).forEach(db::execSQL)
             }
         }
+
+        /**
+         * v6: local words progress + favorites, and journey items keyed by their journey item id.
+         */
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `word_progress_info` (
+                        `wordId` INTEGER NOT NULL,
+                        `trainTotal` INTEGER NOT NULL,
+                        `mistakeTotal` INTEGER NOT NULL,
+                        `completed` INTEGER NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        `updatedAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`wordId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_word_progress_info_completed` ON `word_progress_info` (`completed`)")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `words_favorite_info` (
+                        `wordId` INTEGER NOT NULL,
+                        `createdAt` INTEGER NOT NULL,
+                        PRIMARY KEY(`wordId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(SEED_WORD_PROGRESS_SQL)
+
+                db.execSQL("ALTER TABLE `journey_unit_item_info` RENAME TO `journey_unit_item_info_legacy`")
+                db.execSQL("DROP INDEX IF EXISTS `index_journey_unit_item_info_unitId`")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `journey_unit_item_info` (
+                        `id` INTEGER NOT NULL,
+                        `itemId` INTEGER NOT NULL,
+                        `unitId` INTEGER NOT NULL,
+                        `position` INTEGER NOT NULL,
+                        `type` TEXT NOT NULL,
+                        `state` TEXT NOT NULL,
+                        `coverImage` TEXT,
+                        `coverVideo` TEXT,
+                        `largePreviewImage` TEXT,
+                        `largePreviewVideo` TEXT,
+                        `isLoscarMode` INTEGER,
+                        `courseId` INTEGER,
+                        `englishLevel` TEXT,
+                        `isGuidedSpeaking` INTEGER,
+                        `started` INTEGER,
+                        `useReadAndSpeakMode` INTEGER,
+                        `improveEpisodesPronunciation` INTEGER,
+                        PRIMARY KEY(`itemId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    INSERT OR IGNORE INTO `journey_unit_item_info`
+                    (`id`, `itemId`, `unitId`, `position`, `type`, `state`, `coverImage`, `coverVideo`,
+                     `largePreviewImage`, `largePreviewVideo`, `isLoscarMode`, `courseId`, `englishLevel`,
+                     `isGuidedSpeaking`, `started`, `useReadAndSpeakMode`, `improveEpisodesPronunciation`)
+                    SELECT `id`, `itemId`, `unitId`, 0, `type`, `state`, `coverImage`, `coverVideo`,
+                     `largePreviewImage`, `largePreviewVideo`, `isLoscarMode`, `courseId`, `englishLevel`,
+                     `isGuidedSpeaking`, `started`, `useReadAndSpeakMode`, `improveEpisodesPronunciation`
+                    FROM `journey_unit_item_info_legacy`
+                    """.trimIndent()
+                )
+                db.execSQL("DROP TABLE `journey_unit_item_info_legacy`")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_journey_unit_item_info_unitId` ON `journey_unit_item_info` (`unitId`)")
+            }
+        }
+
+        /** Seeds local word progress from the progress captured in the built-in packs. */
+        const val SEED_WORD_PROGRESS_SQL = """
+            INSERT OR IGNORE INTO `word_progress_info`
+            (`wordId`, `trainTotal`, `mistakeTotal`, `completed`, `createdAt`, `updatedAt`)
+            SELECT `wordId`, MAX(`trainTotal`), MAX(`mistakeTotal`), MAX(`completed`), 0, 0
+            FROM `words_built_in_pack_item_info`
+            WHERE `trainTotal` > 0 OR `completed` = 1
+            GROUP BY `wordId`
+        """
     }
 }

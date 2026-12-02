@@ -73,6 +73,12 @@ import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoData
 import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoProgress
 import com.lolaspeak.lolaspeak.networking.model.episodes.CourseData
 import com.lolaspeak.lolaspeak.networking.model.journey.JourneyFlowVersionResponse
+import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneySectionsItemProgress
+import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneySectionsItem
+import com.lolaspeak.lolaspeak.networking.model.journey_v4.JourneyNextSection
+import com.lolaspeak.lolaspeak.networking.model.journey.JourneyUnit
+import com.lolaspeak.lolaspeak.networking.model.journey.JourneySection
+import com.lolaspeak.lolaspeak.database.entity.words.WordsRepository
 import com.lolaspeak.lolaspeak.networking.model.journey.JourneyItemProgressRequest
 import com.lolaspeak.lolaspeak.networking.model.journey.JourneyResponse
 import com.lolaspeak.lolaspeak.networking.model.journey.JourneyWordsProgressRequest
@@ -827,124 +833,261 @@ class SpeakRepository(private val db: BackendDatabase) {
     }
 
     // SHS made for Journey
+    //
+    // Local journey engine: every response is computed from the journey_* base tables
+    // (sections / units / items) plus the item state stored in journey_unit_item_info.
+    // Display state is derived on read: COMPLETED items stay COMPLETED, the first unfinished
+    // (visible) item of a section is CURRENT and the rest are FUTURE.
 
-    suspend fun saveJourneyV2Cache(response: JourneyResponse) {
+    private val wordsRepository by lazy { WordsRepository(db) }
+
+    // --- kept for the API -> DB seeding code in BackendService (not used for reads any more)
+    suspend fun saveJourneyV2Cache(response: JourneyResponse) =
         saveJourneyCache(JOURNEY_V2_CACHE_KEY, response)
-    }
 
-    suspend fun getJourneysV2(): JourneyResponse =
-        getJourneyCache(JOURNEY_V2_CACHE_KEY)
-
-    suspend fun saveJourneyFlowVersionCache(response: JourneyFlowVersionResponse) {
+    suspend fun saveJourneyFlowVersionCache(response: JourneyFlowVersionResponse) =
         saveJourneyCache(JOURNEY_FLOW_VERSION_CACHE_KEY, response)
-    }
 
-    suspend fun getJourneyFlowVersion(): JourneyFlowVersionResponse =
-        getJourneyCache(JOURNEY_FLOW_VERSION_CACHE_KEY)
-
-    suspend fun saveJourneyItemTypesCache(response: JourneyItemTypesResponse) {
+    suspend fun saveJourneyItemTypesCache(response: JourneyItemTypesResponse) =
         saveJourneyCache(JOURNEY_ITEM_TYPES_CACHE_KEY, response)
+
+    suspend fun saveJourneyWordsPracticeCache(itemId: Int, response: WordsPracticeDataResponse) =
+        saveJourneyCache("journey-words-practice:$itemId", response)
+
+    suspend fun saveJourneyWordsToLearnCache(itemId: Int, response: WordsToLearnDataResponse) =
+        saveJourneyCache("journey-words-to-learn:$itemId", response)
+
+    // --- flow
+    suspend fun getJourneyFlowVersion(): JourneyFlowVersionResponse =
+        JourneyFlowVersionResponse(useBothFlows = false, currentFlow = JOURNEY_FLOW_V3)
+
+    // --- journey content
+    suspend fun getJourneysV4(): JourneyResponseV4 {
+        val snapshot = loadJourneySnapshot()
+        return buildJourneyV4(snapshot, snapshot.currentSectionId())
     }
 
-    suspend fun getJourneyItemTypes(): JourneyItemTypesResponse =
-        getJourneyCache(JOURNEY_ITEM_TYPES_CACHE_KEY)
-
-    suspend fun saveJourneyWordsPracticeCache(
-        itemId: Int,
-        response: WordsPracticeDataResponse
-    ) {
-        saveJourneyCache(journeyWordsPracticeCacheKey(itemId), response)
+    suspend fun getJourneysV4(sectionId: Int): JourneyResponseV4 {
+        val snapshot = loadJourneySnapshot()
+        val id = sectionId.takeIf { requested -> snapshot.sections.any { it.id == requested } }
+            ?: snapshot.currentSectionId()
+        return buildJourneyV4(snapshot, id)
     }
 
-    suspend fun getJourneyWordsPracticeData(itemId: Int): WordsPracticeDataResponse =
-        getJourneyCache(journeyWordsPracticeCacheKey(itemId))
-
-    suspend fun saveJourneyWordsToLearnCache(
-        itemId: Int,
-        response: WordsToLearnDataResponse
-    ) {
-        saveJourneyCache(journeyWordsToLearnCacheKey(itemId), response)
+    suspend fun getJourneysV2(): JourneyResponse {
+        val snapshot = loadJourneySnapshot()
+        val info = snapshot.sections.firstOrNull()?.let { dao.getJourneyResponseInfo(it.id) }
+        return JourneyResponse(
+            journeySections = snapshot.sections.mapNotNull { buildSection(snapshot, it.id) },
+            inboxStatus = info?.inboxStatus ?: DEFAULT_INBOX_STATUS,
+            hasRecentActivity = info?.hasRecentActivity ?: false,
+            streaksCount = info?.streaksCount ?: 0,
+            streakActivated = info?.streakActivated ?: false,
+            congratulationNeeded = false,
+            unitsPassedCount = snapshot.unitsPassedCount(),
+        )
     }
 
-    suspend fun getJourneyWordsToLearn(itemId: Int): WordsToLearnDataResponse =
-        getJourneyCache(journeyWordsToLearnCacheKey(itemId))
-
-    suspend fun saveJourneyV3ItemProgress(request: JourneyItemProgressRequest?): OkResponse {
-        val progress = requireNotNull(request) { "Journey item progress request is required" }
-        val response = getJourneysV2()
-        var itemFound = false
-        val updatedResponse = response.copy(
-            journeySections = response.journeySections.map { section ->
-                section.copy(
-                    units = section.units.map { unit ->
-                        unit.copy(
-                            items = unit.items.map { item ->
-                                if (item.itemId == progress.itemId) {
-                                    itemFound = true
-                                    item.copy(state = "COMPLETED")
-                                } else {
-                                    item
-                                }
-                            }
-                        )
-                    }
+    suspend fun getJourneysSections(): JourneySectionsResponse {
+        val snapshot = loadJourneySnapshot()
+        return JourneySectionsResponse(
+            journeySections = snapshot.sections.map { section ->
+                val items = snapshot.sectionItems(section.id)
+                val completed = items.count { it.isDone() }
+                JourneySectionsItem(
+                    id = section.id,
+                    name = section.name,
+                    position = section.position,
+                    image = section.image,
+                    description = snapshot.descriptions[section.id],
+                    progress = JourneySectionsItemProgress(
+                        total = items.size,
+                        completed = completed,
+                        isCompleted = items.isNotEmpty() && completed == items.size,
+                    ),
                 )
             }
         )
-        check(itemFound) { "Journey item ${progress.itemId} is not present in the offline journey data" }
-        saveJourneyV2Cache(updatedResponse)
-        saveJourneyCache(journeyItemProgressCacheKey(progress.itemId), progress)
+    }
+
+    // --- progress
+    suspend fun saveJourneyV3ItemProgress(request: JourneyItemProgressRequest?): OkResponse {
+        val progress = requireNotNull(request) { "Journey item progress request is required" }
+        completeJourneyItem(progress.itemId)
         return OkResponse(true)
     }
 
-    suspend fun saveJourneyWordsState(
-        itemId: Int,
-        request: JourneyWordsProgressRequest?
-    ): OkResponse {
-        saveJourneyCache(journeyWordsStateCacheKey(itemId), request)
+    suspend fun saveJourneyWordsState(itemId: Int, request: JourneyWordsProgressRequest?): OkResponse {
         val progress = request ?: return OkResponse(true)
-        if (progress.type == JourneyWordsProgressRequest.TYPE_WORDS &&
-            progress.action == JourneyWordsProgressRequest.ACTION_COMPLETED
-        ) {
-            val learnedWordIds = progress.words.orEmpty().toSet()
-            val wordsToLearn = getJourneyWordsToLearn(itemId)
-            saveJourneyWordsToLearnCache(
-                itemId,
-                wordsToLearn.copy(
-                    data = wordsToLearn.data.filterNot { it.id in learnedWordIds },
-                    unspeakableWordsCount =
-                        (wordsToLearn.unspeakableWordsCount - learnedWordIds.size).coerceAtLeast(0)
-                )
-            )
+        when (progress.action) {
+            JourneyWordsProgressRequest.ACTION_STARTED -> {
+                dao.updateJourneyItemStarted(itemId, true)
+                wordsRepository.startJourneyWords(itemId, progress.words.orEmpty())
+            }
+            JourneyWordsProgressRequest.ACTION_COMPLETED -> completeJourneyItem(itemId)
         }
         return OkResponse(true)
+    }
+
+    suspend fun getJourneyWordsToLearn(itemId: Int): WordsToLearnDataResponse =
+        wordsRepository.getJourneyWordsToLearn(itemId)
+
+    suspend fun getJourneyWordsPracticeData(itemId: Int): WordsPracticeDataResponse {
+        val item = dao.getJourneyUnitItem(itemId)
+        val inProgressItem = item?.type == JourneyWordsProgressRequest.TYPE_WORDS_IN_PROGRESS
+        return wordsRepository.getJourneyWordsPracticeData(itemId, inProgressItem)
+    }
+
+    private suspend fun completeJourneyItem(itemId: Int) {
+        val item = dao.getJourneyUnitItem(itemId) ?: return
+        dao.updateJourneyItemState(itemId, STATE_COMPLETED)
+        val unit = dao.getJourneyUnit(item.unitId) ?: return
+        val unitItems = dao.getJourneyItemsForUnit(unit.id)
+        dao.updateJourneyUnitCompleted(unit.id, unitItems.isNotEmpty() && unitItems.all { it.isDone() })
+        val sectionItems = dao.getJourneyItemsForSection(unit.sectionId)
+        val completed = sectionItems.count { it.isDone() }
+        dao.updateJourneySectionProgress(
+            sectionId = unit.sectionId,
+            total = sectionItems.size,
+            completed = completed,
+            isCompleted = sectionItems.isNotEmpty() && completed == sectionItems.size,
+        )
+    }
+
+    // --- item type settings
+    suspend fun getJourneyItemTypes(): JourneyItemTypesResponse {
+        val disabled = getDisabledJourneyItemTypes()
+        val types = dao.getJourneyItemTypeNames()
+            .map { journeySettingsType(it, isGuidedSpeaking = false) }
+            .distinct()
+        return JourneyItemTypesResponse(
+            data = types.map { JourneyItemTypeData(itemType = it, disabled = it in disabled) },
+            minAvailableItemTypes = MIN_AVAILABLE_ITEM_TYPES,
+        )
     }
 
     suspend fun saveJourneyItemType(data: JourneyItemTypeData?): OkResponse {
         val itemType = requireNotNull(data) { "Journey item type is required" }
-        val response = getJourneyItemTypes()
-        val updatedData = response.data.map { savedType ->
-            if (savedType.itemType == itemType.itemType) itemType else savedType
-        }
-        check(updatedData.any { it.itemType == itemType.itemType }) {
-            "Journey item type '${itemType.itemType}' is not present in the offline journey settings"
-        }
-        saveJourneyItemTypesCache(response.copy(data = updatedData))
+        val disabled = getDisabledJourneyItemTypes().toMutableSet()
+        if (itemType.disabled) disabled += itemType.itemType else disabled -= itemType.itemType
+        saveJourneyCache(JOURNEY_DISABLED_TYPES_KEY, disabled.toList())
         return OkResponse(true)
     }
 
     suspend fun saveJourneyItemTypes(request: JourneySaveItemTypesRequest?): OkResponse {
         val saveRequest = requireNotNull(request) { "Journey item types request is required" }
-        val response = getJourneyItemTypes()
-        val disabledTypes = saveRequest.itemTypes.toSet()
-        saveJourneyItemTypesCache(
-            response.copy(
-                data = response.data.map { itemType ->
-                    itemType.copy(disabled = itemType.itemType in disabledTypes)
-                }
-            )
-        )
+        saveJourneyCache(JOURNEY_DISABLED_TYPES_KEY, saveRequest.itemTypes.distinct())
         return OkResponse(true)
+    }
+
+    private suspend fun getDisabledJourneyItemTypes(): Set<String> {
+        val cached = db.wordsDataDao().getOfflineResponse(JOURNEY_DISABLED_TYPES_KEY) ?: return emptySet()
+        return runCatching { gson.fromJson(cached.payload, Array<String>::class.java).toSet() }
+            .getOrDefault(emptySet())
+    }
+
+    // --- snapshot / builders
+    private class JourneySnapshot(
+        val sections: List<JourneySectionInfoInfo>,
+        val unitsBySection: Map<Int, List<JourneyUnitInfoInfo>>,
+        val itemsByUnit: Map<Int, List<JourneyUnitItemInfo>>,
+        val descriptions: Map<Int, String?>,
+        val disabledTypes: Set<String>,
+    ) {
+        fun visibleItems(unitId: Int): List<JourneyUnitItemInfo> =
+            itemsByUnit[unitId].orEmpty().filter {
+                journeySettingsType(it.type, it.isGuidedSpeaking == true) !in disabledTypes
+            }
+
+        fun sectionItems(sectionId: Int): List<JourneyUnitItemInfo> =
+            unitsBySection[sectionId].orEmpty().flatMap { visibleItems(it.id) }
+
+        fun currentSectionId(): Int =
+            sections.firstOrNull { section -> sectionItems(section.id).any { !it.isDone() } }?.id
+                ?: sections.lastOrNull()?.id
+                ?: error("Journey sections are empty in the local database")
+
+        fun unitsPassedCount(): Int =
+            unitsBySection.values.flatten().count { unit ->
+                val items = itemsByUnit[unit.id].orEmpty()
+                items.isNotEmpty() && items.all { it.isDone() }
+            }
+    }
+
+    private suspend fun loadJourneySnapshot(): JourneySnapshot {
+        val sections = dao.getJourneySectionInfos()
+        val itemOrder = compareBy<JourneyUnitItemInfo>({ it.position }, { it.itemId })
+        return JourneySnapshot(
+            sections = sections,
+            unitsBySection = dao.getAllJourneyUnits().groupBy { it.sectionId },
+            itemsByUnit = dao.getAllJourneyItems().sortedWith(itemOrder).groupBy { it.unitId },
+            descriptions = dao.getJourneySectionDescriptions().associate { it.sectionId to it.description },
+            disabledTypes = getDisabledJourneyItemTypes(),
+        )
+    }
+
+    private fun buildSection(snapshot: JourneySnapshot, sectionId: Int): JourneySection? {
+        val section = snapshot.sections.firstOrNull { it.id == sectionId } ?: return null
+        var currentAssigned = false
+        val units = snapshot.unitsBySection[sectionId].orEmpty().mapNotNull { unit ->
+            val items = snapshot.visibleItems(unit.id)
+            if (items.isEmpty()) return@mapNotNull null
+            JourneyUnit(
+                id = unit.id,
+                name = unit.name,
+                completed = items.all { it.isDone() },
+                items = items.map { item ->
+                    val state = when {
+                        item.isDone() -> STATE_COMPLETED
+                        !currentAssigned -> {
+                            currentAssigned = true
+                            STATE_CURRENT
+                        }
+                        else -> STATE_FUTURE
+                    }
+                    item.copy(state = state).toJourneyUnitItemInfoModel()
+                },
+            )
+        }
+        return JourneySection(
+            id = section.id,
+            name = section.name,
+            position = section.position,
+            image = section.image,
+            units = units,
+        )
+    }
+
+    private suspend fun buildJourneyV4(snapshot: JourneySnapshot, sectionId: Int): JourneyResponseV4 {
+        val currentSection = requireNotNull(buildSection(snapshot, sectionId)) {
+            "Journey section $sectionId is not present in the local database"
+        }
+        val sectionIndex = snapshot.sections.indexOfFirst { it.id == sectionId }
+        val nextSection = snapshot.sections.getOrNull(sectionIndex + 1)?.let { next ->
+            JourneyNextSection(
+                id = next.id,
+                name = next.name,
+                position = next.position,
+                image = next.image,
+                description = snapshot.descriptions[next.id],
+                numberOfItems = snapshot.sectionItems(next.id).size,
+            )
+        }
+        val info = dao.getJourneyResponseInfo(sectionId)
+        return JourneyResponseV4(
+            journeySections = JourneySectionsData(
+                currentSection = currentSection,
+                nextSection = nextSection,
+                itemTypesDisablingAllowed =
+                    dao.getJourneySectionsDataInfoAllowed(sectionId)?.itemTypesDisablingAllowed ?: true,
+            ),
+            inboxStatus = info?.inboxStatus ?: DEFAULT_INBOX_STATUS,
+            hasRecentActivity = info?.hasRecentActivity ?: false,
+            streaksCount = info?.streaksCount ?: 0,
+            streakActivated = info?.streakActivated ?: false,
+            congratulationNeeded = false,
+            unitsPassedCount = snapshot.unitsPassedCount(),
+        )
     }
 
     private suspend fun saveJourneyCache(cacheKey: String, data: Any?) {
@@ -953,25 +1096,34 @@ class SpeakRepository(private val db: BackendDatabase) {
         )
     }
 
-    private suspend inline fun <reified T : Any> getJourneyCache(cacheKey: String): T {
-        val cached = requireNotNull(db.wordsDataDao().getOfflineResponse(cacheKey)) {
-            "Offline journey response '$cacheKey' has not been saved"
-        }
-        return requireNotNull(gson.fromJson(cached.payload, T::class.java)) {
-            "Offline journey response '$cacheKey' is invalid"
-        }
-    }
-
-    private fun journeyWordsPracticeCacheKey(itemId: Int) = "journey-words-practice:$itemId"
-    private fun journeyWordsToLearnCacheKey(itemId: Int) = "journey-words-to-learn:$itemId"
-    private fun journeyItemProgressCacheKey(itemId: Int) = "journey-item-progress:$itemId"
-    private fun journeyWordsStateCacheKey(itemId: Int) = "journey-words-state:$itemId"
-
     private companion object {
         const val JOURNEY_V2_CACHE_KEY = "journey-v2"
         const val JOURNEY_FLOW_VERSION_CACHE_KEY = "journey-flow-version"
         const val JOURNEY_ITEM_TYPES_CACHE_KEY = "journey-item-types"
+        const val JOURNEY_DISABLED_TYPES_KEY = "setting:journey-disabled-item-types"
+        const val JOURNEY_FLOW_V3 = "v3"
+        const val DEFAULT_INBOX_STATUS = "EMPTY"
+        const val MIN_AVAILABLE_ITEM_TYPES = 3
+
+        const val STATE_COMPLETED = "COMPLETED"
+        const val STATE_COMPLETED_LOCKED = "COMPLETED_LOCKED"
+        const val STATE_CURRENT = "CURRENT"
+        const val STATE_FUTURE = "FUTURE"
+
+        fun JourneyUnitItemInfo.isDone(): Boolean =
+            state == STATE_COMPLETED || state == STATE_COMPLETED_LOCKED
+
+        /** Journey item type -> value used by the journey settings screen (JourneyItemType.settingsValue). */
+        fun journeySettingsType(type: String, isGuidedSpeaking: Boolean): String = when (type) {
+            "WORDS", "WORDS_IN_PROGRESS" -> "WORDS"
+            "EPISODES" -> "EPISODE"
+            "TIPS" -> "TIP"
+            "PHRASES" -> "PHRASE_PACK"
+            "CHATS" -> if (isGuidedSpeaking) "GUIDED_CHAT" else "CHAT"
+            else -> type // WATCH_VIDEO, FREE_SPEAKING
+        }
     }
+
     suspend fun saveJourneySectionsItemInfoInfo(data: JourneySectionsItemInfoInfo) {
         dao.saveJourneySectionsItemInfoInfo(data)
     }
@@ -1002,40 +1154,5 @@ class SpeakRepository(private val db: BackendDatabase) {
 
     suspend fun saveJourneySectionsDataInfoAllowed(data: JourneySectionsDataInfoAllowed) {
         dao.saveJourneySectionsDataInfoAllowed(data)
-    }
-
-    suspend fun getJourneysV4(): JourneyResponseV4 {
-        val sectionId = 35
-        val journeyResponseInfo = dao.getJourneyResponseInfo(sectionId)
-        val nextSection = dao.getJourneyNextSectionInfo(sectionId)
-        val itemTypesDisablingAllowed = dao.getJourneySectionsDataInfoAllowed(sectionId)
-        val currentSection = dao.getJourneySectionInfo(sectionId)
-        val units = currentSection.units.map { unit ->
-            val items = unit.items.map { item ->
-                item.toJourneyUnitItemInfoModel()
-            }
-            unit.toJourneyUnitInfoModel(items)
-        }
-        val journeySectionsData = JourneySectionsData(
-            currentSection = currentSection.toJourneySectionInfoModel(units),
-            nextSection = nextSection.toJourneyNextSectionInfoModel(),
-            itemTypesDisablingAllowed = itemTypesDisablingAllowed.itemTypesDisablingAllowed
-        )
-        return JourneyResponseV4(
-            journeySections = journeySectionsData,
-            inboxStatus = journeyResponseInfo.inboxStatus,
-            hasRecentActivity = journeyResponseInfo.hasRecentActivity,
-            streaksCount = journeyResponseInfo.streaksCount,
-            streakActivated = journeyResponseInfo.streakActivated,
-            congratulationNeeded = journeyResponseInfo.congratulationNeeded,
-            unitsPassedCount = journeyResponseInfo.unitsPassedCount             // need to caculate after DB finished
-        )
-    }
-
-    suspend fun getJourneysSections(): JourneySectionsResponse {
-        val journeySections = dao.getJourneySectionsItemInfo()
-        return JourneySectionsResponse(journeySections = journeySections.map { journeySection ->
-            journeySection.toJourneySectionsItemInfoModel()
-        })
     }
 }

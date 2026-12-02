@@ -544,13 +544,65 @@ interface SpeakDataDao {
     suspend fun saveJourneySectionsDataInfoAllowed(entity: JourneySectionsDataInfoAllowed)
 
     @Query("SELECT * FROM journey_response_info WHERE id = :sectionId")
-    suspend fun getJourneyResponseInfo(sectionId: Int): JourneyResponseInfo
+    suspend fun getJourneyResponseInfo(sectionId: Int): JourneyResponseInfo?
 
     @Query("SELECT * FROM journey_next_section_info WHERE sectionId = :sectionId")
-    suspend fun getJourneyNextSectionInfo(sectionId: Int): JourneyNextSectionInfo
+    suspend fun getJourneyNextSectionInfo(sectionId: Int): JourneyNextSectionInfo?
 
     @Query("SELECT * FROM journey_sections_data_info_allowed WHERE id = :sectionId")
-    suspend fun getJourneySectionsDataInfoAllowed(sectionId: Int): JourneySectionsDataInfoAllowed
+    suspend fun getJourneySectionsDataInfoAllowed(sectionId: Int): JourneySectionsDataInfoAllowed?
+
+    // --- local journey engine (v6)
+    @Query("SELECT * FROM journey_section_info_info ORDER BY position, id")
+    suspend fun getJourneySectionInfos(): List<JourneySectionInfoInfo>
+
+    @Query("SELECT * FROM journey_unit_info_info WHERE sectionId = :sectionId ORDER BY id")
+    suspend fun getJourneyUnits(sectionId: Int): List<JourneyUnitInfoInfo>
+
+    @Query("SELECT * FROM journey_unit_info_info WHERE id = :unitId")
+    suspend fun getJourneyUnit(unitId: Int): JourneyUnitInfoInfo?
+
+    @Query(
+        """
+        SELECT i.* FROM journey_unit_item_info AS i
+        JOIN journey_unit_info_info AS u ON u.id = i.unitId
+        WHERE u.sectionId = :sectionId
+        """
+    )
+    suspend fun getJourneyItemsForSection(sectionId: Int): List<JourneyUnitItemInfo>
+
+    @Query("SELECT * FROM journey_unit_item_info WHERE itemId = :itemId")
+    suspend fun getJourneyUnitItem(itemId: Int): JourneyUnitItemInfo?
+
+    @Query("UPDATE journey_unit_item_info SET state = :state WHERE itemId = :itemId")
+    suspend fun updateJourneyItemState(itemId: Int, state: String): Int
+
+    @Query("UPDATE journey_unit_item_info SET started = :started WHERE itemId = :itemId")
+    suspend fun updateJourneyItemStarted(itemId: Int, started: Boolean): Int
+
+    @Query("UPDATE journey_unit_info_info SET completed = :completed WHERE id = :unitId")
+    suspend fun updateJourneyUnitCompleted(unitId: Int, completed: Boolean): Int
+
+    @Query("SELECT COUNT(*) FROM journey_unit_info_info WHERE completed = 1")
+    suspend fun countCompletedJourneyUnits(): Int
+
+    @Query("SELECT * FROM journey_unit_info_info ORDER BY sectionId, id")
+    suspend fun getAllJourneyUnits(): List<JourneyUnitInfoInfo>
+
+    @Query("SELECT * FROM journey_unit_item_info")
+    suspend fun getAllJourneyItems(): List<JourneyUnitItemInfo>
+
+    @Query("SELECT * FROM journey_unit_item_info WHERE unitId = :unitId")
+    suspend fun getJourneyItemsForUnit(unitId: Int): List<JourneyUnitItemInfo>
+
+    @Query("SELECT * FROM journey_sections_item_info_info")
+    suspend fun getJourneySectionDescriptions(): List<JourneySectionsItemInfoInfo>
+
+    @Query("SELECT DISTINCT type FROM journey_unit_item_info ORDER BY type")
+    suspend fun getJourneyItemTypeNames(): List<String>
+
+    @Query("UPDATE journey_sections_item_info_progress SET total = :total, completed = :completed, isCompleted = :isCompleted WHERE id = :sectionId")
+    suspend fun updateJourneySectionProgress(sectionId: Int, total: Int, completed: Int, isCompleted: Boolean): Int
 
     @Transaction
     @Query("SELECT * FROM journey_section_info_info WHERE id = :sectionId")

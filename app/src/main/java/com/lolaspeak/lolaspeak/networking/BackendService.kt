@@ -249,7 +249,7 @@ class BackendService(
     private val USE_DB = true
     private val USE_GRAMMAR_DB get() = USE_DB
     private val USE_COURSES_DB get() = USE_DB
-    private val USE_SPEAK_DB = false
+    private val USE_SPEAK_DB get() = USE_DB
     private val USE_WORDS_DB get() = USE_DB
     private val USE_OWN_ENGINE get() = false
     private val repoGrammar by lazy { GrammarRepository(db) }
@@ -1121,6 +1121,7 @@ class BackendService(
     }
 
     suspend fun getJourneysV4(sectionId: Int): JourneyResponseV4 {
+        if (USE_SPEAK_DB) return repoSpeak.getJourneysV4(sectionId)
         return api.getJourneysV4(sectionId)
     }
 
@@ -1164,10 +1165,12 @@ class BackendService(
     }
 
     suspend fun saveWordsPracticeResult(request: WordsPracticeResultRequest) {
+        if (USE_WORDS_DB) return repoWords.saveWordsPracticeResult(request)
         return api.saveWordsPracticeResult(request)
     }
 
     suspend fun retrieveWordsPracticeStatistics(request: WordsPracticeStatisticsRequest): WordsPracticeStatisticsResponse {
+        if (USE_WORDS_DB) return repoWords.retrieveWordsPracticeStatistics(request)
         return api.retrieveWordsPracticeStatistics(request)
     }
 
@@ -1175,14 +1178,17 @@ class BackendService(
         packId: Int,
         request: WordsUserPackDataRequest?
     ): WordsUserPackDataResponse {
+        if (USE_WORDS_DB) return repoWords.updateWordsUserPack(packId, request)
         return api.updateWordsUserPack(packId, request)
     }
 
     suspend fun saveDailyWordsCount(request: DailyWordsCountRequest) {
+        if (USE_WORDS_DB) return repoWords.saveDailyWordsCount(request.unspeakableWordsCount)
         return api.saveDailyWordsCount(request)
     }
 
     suspend fun addWordToCollection(packId: Int, request: AddWordToCollectionRequest): OkResponse {
+        if (USE_WORDS_DB) return repoWords.addWordToCollection(packId, request.wordId)
         return api.addWordToCollection(packId, request)
     }
 
@@ -1215,12 +1221,12 @@ class BackendService(
         userWordFromWidget: Int,
         abTestState: String?
     ): WordsToLearnDataResponse {
-        if (USE_SPEAK_DB) return repoWords.getWordsToLearn(userWordFromWidget, abTestState)
+        if (USE_WORDS_DB) return repoWords.getWordsToLearn(userWordFromWidget, abTestState)
         return api.getWordsToLearn(userWordFromWidget, abTestState)
     }
 
     suspend fun saveSelectedWords(request: SelectWordsRequest) {
-        if (USE_SPEAK_DB) return repoWords.saveSelectedWords(request)
+        if (USE_WORDS_DB) return repoWords.saveSelectedWords(request)
         return api.saveSelectedWords(request)
     }
 
@@ -1230,7 +1236,7 @@ class BackendService(
     }
 
     suspend fun startWordsPractice(request: WordsPracticeRequest?): WordsPracticeDataResponse {
-        if (USE_SPEAK_DB) return repoWords.startWordsPractice(request)
+        if (USE_WORDS_DB) return repoWords.startWordsPractice(request)
         return api.startWordsPractice(request)
     }
 
@@ -1239,6 +1245,7 @@ class BackendService(
      *****/
 
     suspend fun addWordToFavorites(id: Int): OkResponse {
+        if (USE_WORDS_DB) return repoWords.addWordToFavorites(id)
         return api.addWordToFavorites(id)
     }
 
@@ -1283,7 +1290,8 @@ class BackendService(
     }
 
     suspend fun getWatchVideo(videoId: Int): TipsData {
-        if(USE_SPEAK_DB) repoSpeak.getEpisodeTips(videoId)   // used same as episode
+        // TODO: watch videos come from the API's watch packs; their ids are not episode ids,
+        //  so repoSpeak.getEpisodeTips(videoId) would return the wrong tips. Keep the API until a watch table exists.
         return api.getWatchVideo(videoId)
     }
 
@@ -1308,7 +1316,7 @@ class BackendService(
      *****/
 
     suspend fun getDailyWordsWidgetData(): DailyWordsWidgetDataResponse {
-        if (USE_SPEAK_DB) repoWords.getDailyWordsWidgetData()
+        // TODO: repoWords.getDailyWordsWidgetData() is not implemented yet; fall back to API
         return api.getDailyWordsWidgetData()
     }
 
@@ -2254,12 +2262,13 @@ class BackendService(
                         completed = unit.completed
                     )
                 )
-                unit.items.forEach { item ->
+                unit.items.forEachIndexed { itemPosition, item ->
                     repo.saveJourneyUnitItemInfo(
                         JourneyUnitItemInfo(
                             id = item.id,
                             itemId = item.itemId,
                             unitId = unit.id,
+                            position = itemPosition,
                             type = item.type,
                             state = item.state,
                             coverImage = item.coverImage,

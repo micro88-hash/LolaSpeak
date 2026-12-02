@@ -99,9 +99,18 @@ class GrammarConverter {
 
     @TypeConverter
     fun toStringArray(value: String?): List<String>? {
+        // Some columns (e.g. word_item_data.description) hold plain text instead of a JSON array.
+        // Accept both, so a single non-JSON row can't break a whole query.
         return value?.let {
+            val trimmed = value.trim()
+            if (trimmed.isEmpty()) return emptyList()
+            if (!trimmed.startsWith("[")) return listOf(trimmed.removeSurrounding("\""))
             val type = object : TypeToken<List<String>>() {}.type
-            Gson().fromJson(value, type)
+            try {
+                Gson().fromJson<List<String>>(trimmed, type)
+            } catch (_: Exception) {
+                listOf(trimmed)
+            }
         }
     }
 

@@ -10,10 +10,14 @@ import com.lolaspeak.lolaspeak.networking.model.journey.JourneyUnitItem
     indices = [Index("unitId")]
 )
 data class JourneyUnitItemInfo(
-    @PrimaryKey
+    // NOTE: `id` is the content id (episode / phrase pack / ...) and repeats across sections,
+    // so the journey item id is the primary key. Using `id` as PK silently dropped items (schema v5).
     val id: Int,
+    @PrimaryKey
     val itemId: Int,
     val unitId: Int,
+    /** Order of the item inside its unit, as returned by the API (0 for data seeded before v6). */
+    val position: Int = 0,
     val type: String,
     val state: String,
     val coverImage: String? = "",
