@@ -5,8 +5,16 @@ import com.lolaspeak.lolaspeak.networking.model.streak.StreaksReachedGoal
 
 interface StreakDayCompletedActivityInput {
 
-    fun close(): Unit
-    fun displayShareStreak(currentStreaksCount: Int): Unit
-    fun displayStreakAward(reachedGoal: StreaksReachedGoal): Unit
-    fun displayUserStreak(currentStreaksCount: Int, lastWeek: List<StreakData>, challengeStreaksDays: List<Int>, challengeStreaksProgress: Int): Unit
+    fun close()
+
+    fun displayShareStreak(currentStreaksCount: Int)
+
+    fun displayUserStreak(
+        currentStreaksCount: Int,
+        lastWeek: List<StreakData>,
+        challengeStreaksDays: List<Int>,
+        challengeStreaksProgress: Int
+    )
+
+    fun displayStreakAward(reachedGoal: StreaksReachedGoal)
 }

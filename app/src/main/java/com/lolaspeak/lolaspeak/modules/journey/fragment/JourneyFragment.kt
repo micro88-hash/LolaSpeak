@@ -20,7 +20,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.recyclerview.widget.ConcatAdapter
@@ -105,7 +104,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
             if (result.resultCode != Activity.RESULT_OK || activity == null) return@registerForActivityResult
             InnerNotificationBanner.Builder(requireActivity())
                 .type(InnerNotificationBanner.NotificationType.SUCCESS)
-                .duration(C.DEFAULT_MAX_SEEK_TO_PREVIOUS_POSITION_MS)
+                .duration(3_000L)
                 .title(getString(R.string.screen_journey_settings_changes_saved))
                 .show()
         }
@@ -129,7 +128,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
         binding = FragmentJourneyBinding.inflate(inflater, container, false)
         return binding!!.root
@@ -199,20 +198,20 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
         itemScrollTopOffsetWithBadge = UIHelper.dip2px(context, 16f)
         ViewCompat.setOnApplyWindowInsetsListener(b.root) { _, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             b.headerContainer.setPadding(
                 b.headerContainer.paddingLeft,
                 systemBars.top,
                 b.headerContainer.paddingRight,
-                b.headerContainer.paddingBottom,
+                b.headerContainer.paddingBottom
             )
             val bottomPadding = systemBars.bottom + UIHelper.dip2px(context, 92f)
             b.journeyItemsRecyclerView.setPadding(
                 b.journeyItemsRecyclerView.paddingLeft,
                 b.journeyItemsRecyclerView.paddingTop,
                 b.journeyItemsRecyclerView.paddingRight,
-                bottomPadding,
+                bottomPadding
             )
             insets
         }
@@ -245,7 +244,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
             {
                 b.journeyItemsRecyclerView.performHapticFeedback()
                 interactor.requestJourneySettingsActivity()
-            },
+            }
         )
         journeyNextSectionAdapter = JourneyNextSectionAdapter(
             { item ->
@@ -255,7 +254,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
             {
                 b.journeyItemsRecyclerView.performHapticFeedback()
                 interactor.requestSectionsList()
-            },
+            }
         )
         b.journeyItemsRecyclerView.adapter = ConcatAdapter(journeyItemsAdapter, journeyNextSectionAdapter)
         b.journeyItemsRecyclerView.layoutManager = LinearLayoutManager(context)
@@ -268,35 +267,35 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
         })
         childFragmentManager.setFragmentResultListener(
             FiveStarRateModal.FIVE_STAR_RATE_MODAL_RESULT_KEY,
-            viewLifecycleOwner,
+            viewLifecycleOwner
         ) { _, bundle ->
             interactor.sendFiveStarRateResult(
                 bundle.getInt(FiveStarRateModal.RATE_RESULT_PARAM, 1),
                 bundle.getBoolean(FiveStarRateModal.REQUEST_JOURNEY_SETTINGS_RESULT_PARAM, false),
-                bundle.getBoolean(FiveStarRateModal.REQUEST_TO_DISABLE_ITEM_TYPE_RESULT_PARAM, false),
+                bundle.getBoolean(FiveStarRateModal.REQUEST_TO_DISABLE_ITEM_TYPE_RESULT_PARAM, false)
             )
         }
         childFragmentManager.setFragmentResultListener(
             FiveStarRateModal.FIVE_STAR_RATE_MODAL_SKIP_KEY,
-            viewLifecycleOwner,
+            viewLifecycleOwner
         ) { _, _ ->
             interactor.sendFiveStarRateSkip()
         }
         childFragmentManager.setFragmentResultListener(
             FiveStarRateModal.FIVE_STAR_RATE_MODAL_EXTENDED_UI_KEY,
-            viewLifecycleOwner,
+            viewLifecycleOwner
         ) { _, _ ->
             interactor.trackFiveStarRateExtendedUIEvent()
         }
         childFragmentManager.setFragmentResultListener(
             JourneyLockedItemHint.JOURNEY_LOCKED_ITEM_HINT_REQUEST_KEY,
-            viewLifecycleOwner,
+            viewLifecycleOwner
         ) { _, _ ->
             interactor.requestPaywall(Source.JOURNEY)
         }
         childFragmentManager.setFragmentResultListener(
             DailyWordsWidgetModal.DAILY_WORDS_WIDGET_MODAL_REQUEST_KEY,
-            viewLifecycleOwner,
+            viewLifecycleOwner
         ) { _, bundle ->
             val result = bundle.getBoolean(DailyWordsWidgetModal.DAILY_WORDS_WIDGET_MODAL_RESULT_PARAM, false)
             interactor.trackDailyWordsWidgetModalResult(result)
@@ -366,11 +365,11 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
                             LeaderboardZone.PROMOTION -> R.drawable.ic_green_dot_8
                             LeaderboardZone.MIDDLE -> R.drawable.ic_grey_dot_8
                             LeaderboardZone.DEMOTION -> R.drawable.ic_red_dot_8
-                        },
+                        }
                     )
                     b.leaderboardButtonTitle.text = activity.getString(
                         R.string.screen_leaderboard_position,
-                        data.position,
+                        data.position
                     )
                 } else {
                     b.leaderboardButtonIndicator.visibility = View.GONE
@@ -482,7 +481,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
         unitId: Int?,
         nonPauseMode: Boolean,
         useReadAndSpeakMode: Boolean,
-        improveEpisodesPronunciation: Boolean,
+        improveEpisodesPronunciation: Boolean
     ) {
         router.openEpisode(
             practiceResultLauncher,
@@ -490,7 +489,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
             unitId,
             nonPauseMode,
             useReadAndSpeakMode,
-            improveEpisodesPronunciation,
+            improveEpisodesPronunciation
         )
     }
 
@@ -531,7 +530,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
 
     override fun displayFiveStarRateModal(
         journeyItemTypeSettingsMode: JourneyItemTypeSettingsMode,
-        journeyItemType: JourneyItemType?,
+        journeyItemType: JourneyItemType?
     ) {
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
             router.openFiveStarRateModal(journeyItemTypeSettingsMode, journeyItemType)
@@ -573,7 +572,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
         binding?.apply {
             streakButtonText.text = currentStreak.toString()
             streakButtonIcon.setImageResource(
-                if (streakActivated) R.drawable.ic_flame_40 else R.drawable.ic_flame_gray_40,
+                if (streakActivated) R.drawable.ic_flame_40 else R.drawable.ic_flame_gray_40
             )
         }
     }
@@ -605,14 +604,14 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
                 b.sectionNameTextOld.text = sectionName
                 context?.let {
                     b.sectionNameTextOld.setTextColor(
-                        it.getColor(JourneySectionResourcesHelper.INSTANCE.getColorResource(sectionNumber)),
+                        it.getColor(JourneySectionResourcesHelper.getColorResource(sectionNumber))
                     )
                 }
                 b.sectionNameTextOld.animate().alpha(1f).setDuration(200L).withLayer().start()
             }
             .start()
         b.sectionGlowViewBack.setImageResource(
-            JourneySectionResourcesHelper.INSTANCE.getSectionGlowResource(sectionNumber),
+            JourneySectionResourcesHelper.getSectionGlowResource(sectionNumber)
         )
         b.sectionGlowViewBack.animate()
             .alpha(1f)
@@ -620,7 +619,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
             .withLayer()
             .withEndAction {
                 b.sectionGlowViewFront.setImageResource(
-                    JourneySectionResourcesHelper.INSTANCE.getSectionGlowResource(sectionNumber),
+                    JourneySectionResourcesHelper.getSectionGlowResource(sectionNumber)
                 )
                 b.sectionGlowViewBack.alpha = 0f
             }
@@ -672,7 +671,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
         sectionNumber: Int,
         sectionName: String,
         sectionImage: String,
-        sectionLessons: Int,
+        sectionLessons: Int
     ) {
         router.openUnitCompleted(
             unitNumber,
@@ -680,7 +679,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
             sectionNumber,
             sectionName,
             sectionImage,
-            sectionLessons,
+            sectionLessons
         )
     }
 
@@ -704,7 +703,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
         currentPaywallType: PaywallType,
         trialAvailable: Boolean,
         expirationMillis: Long,
-        discount: Int,
+        discount: Int
     ) {
         binding?.paywallBadge?.apply {
             visibility = View.VISIBLE

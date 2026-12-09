@@ -9,18 +9,17 @@ import com.lolaspeak.lolaspeak.modules.contentfilter.router.ContentFilterRouter
 import java.lang.ref.WeakReference
 
 object ContentFilterConfigurator {
+
     fun configure(activity: ContentFilterActivity) {
-        val contentFilterRouter = ContentFilterRouter(WeakReference(activity))
-        val contentFilterPresenter = ContentFilterPresenter(WeakReference(activity))
+        val router = ContentFilterRouter(WeakReference(activity))
+        val presenter = ContentFilterPresenter(WeakReference(activity))
         val application = activity.application as Application
-        activity.configure(
-            ContentFilterInteractor(
-                contentFilterPresenter,
-                application.mixpanelAnalytics,
-                getContentFilterRequest(activity),
-            ),
-            contentFilterRouter,
+        val interactor = ContentFilterInteractor(
+            presenter,
+            application.mixpanelAnalytics,
+            getContentFilterRequest(activity)
         )
+        activity.configure(interactor, router)
     }
 
     private fun getContentFilterRequest(activity: ContentFilterActivity): ContentFilterRequest? {

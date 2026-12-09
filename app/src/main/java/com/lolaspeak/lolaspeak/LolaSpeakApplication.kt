@@ -68,7 +68,7 @@ class LolaSpeakApplication : Application() {
 //
         Purchases.logLevel = LogLevel.ERROR
         Purchases.configure(PurchasesConfiguration.Builder(this, REVENUE_CAT_API_KEY).build())
-        Purchases.sharedInstance.collectDeviceIdentifiers()
+//        Purchases.sharedInstance.collectDeviceIdentifiers()
 //        Purchases.sharedInstance.setAppsflyerID(appsFlyerId)
 
 //        Firebase.analytics.setConsent(

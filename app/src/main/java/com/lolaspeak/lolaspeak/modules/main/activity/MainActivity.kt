@@ -4,12 +4,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
-import android.view.View
 import android.view.animation.Animation
 import android.view.animation.AnimationUtils
 import android.widget.Toast
@@ -22,7 +20,6 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.lolaspeak.lolaspeak.R
-import com.lolaspeak.lolaspeak.components.CustomTabLayout
 import com.lolaspeak.lolaspeak.components.InnerNotificationBanner
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.databinding.ActivityMainBinding
@@ -83,6 +80,9 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         configureView()
         interactor.initialize()
         trackAppNotificationEvent(intent)
+
+        binding.actionStart.setOnClickListener { interactor.actionStart() }
+        binding.actionStop.setOnClickListener { interactor.actionStop() }
     }
 
     fun configure(interactor: MainInteractorInput, router: MainRouterInput) {
@@ -91,12 +91,10 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
     }
 
     private fun configureView() {
-        fadeOut = AnimationUtils.loadAnimation(this, android.R.anim.fade_out).apply {
-            duration = 150L
-        }
-        fadeIn = AnimationUtils.loadAnimation(this, android.R.anim.fade_in).apply {
-            duration = 150L
-        }
+        fadeOut = AnimationUtils.loadAnimation(this, android.R.anim.fade_out)
+        fadeOut.duration = 150L
+        fadeIn = AnimationUtils.loadAnimation(this, android.R.anim.fade_in)
+        fadeIn.duration = 150L
 
         binding.container.offscreenPageLimit = 4
         binding.container.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
@@ -129,7 +127,8 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         LocalBroadcastManager.getInstance(this).registerReceiver(broadcastReceiver, filter)
 
         supportFragmentManager.setFragmentResultListener(GiftForYouModal.CONTINUE_RESULT_KEY, this) { _, bundle ->
-            val source = bundle.getSerializable(GiftForYouModal.ACTIVITY_SOURCE_PARAM) as? Source ?: Source.UNKNOWN
+            val source = bundle.getSerializable(GiftForYouModal.ACTIVITY_SOURCE_PARAM) as? Source
+                ?: Source.UNKNOWN
             interactor.requestPaywall(source)
         }
     }
@@ -203,7 +202,13 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
 
     override fun displayNavigationState(state: TabItemState) {
         binding.container.post {
-            val position = state.toPosition()
+            val position = when (state) {
+                TabItemState.JOURNEY -> 0
+                TabItemState.SPEAK -> 1
+                TabItemState.WORDS -> 2
+                TabItemState.GRAMMAR -> 3
+                TabItemState.WATCH -> 4
+            }
             if (position == binding.container.currentItem) {
                 if (position == 0) {
                     supportFragmentManager.fragments.filterIsInstance<JourneyFragmentInput>()
@@ -317,21 +322,23 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
 
     override fun hidePaywallBadge() {
         paywallBadgeTimer.stop()
-        badgesAwareComponents().forEach { it.hidePaywallBadge() }
+        supportFragmentManager.fragments.filterIsInstance<BadgesAwareComponent>().forEach {
+            it.hidePaywallBadge()
+        }
     }
 
     override fun showPaywallBadge(
         currentPaywallType: PaywallType,
         trialAvailable: Boolean,
         expirationMillis: Long,
-        discount: Int,
+        discount: Int
     ) {
         if (expirationMillis != 0L) {
             paywallBadgeTimer.setOnFinishListener {
                 interactor.paywallBadgeTimeExpired()
             }
             paywallBadgeTimer.setOnTickListener { hours, minutes, seconds, showSeconds ->
-                badgesAwareComponents().forEach {
+                supportFragmentManager.fragments.filterIsInstance<BadgesAwareComponent>().forEach {
                     it.updatePaywallBadgeTimer(hours, minutes, seconds, showSeconds)
                 }
             }
@@ -339,17 +346,21 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         } else {
             paywallBadgeTimer.stop()
         }
-        badgesAwareComponents().forEach {
+        supportFragmentManager.fragments.filterIsInstance<BadgesAwareComponent>().forEach {
             it.showPaywallBadge(currentPaywallType, trialAvailable, expirationMillis, discount)
         }
     }
 
     override fun hideGiftBadge() {
-        badgesAwareComponents().forEach { it.hideGiftBadge() }
+        supportFragmentManager.fragments.filterIsInstance<BadgesAwareComponent>().forEach {
+            it.hideGiftBadge()
+        }
     }
 
     override fun showGiftBadge(image: String, text: String) {
-        badgesAwareComponents().forEach { it.showGiftBadge(image, text) }
+        supportFragmentManager.fragments.filterIsInstance<BadgesAwareComponent>().forEach {
+            it.showGiftBadge(image, text)
+        }
     }
 
     override fun paywallRequestedFromChildFragment(source: Source) {
@@ -395,27 +406,18 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         binding.successScreen.showSuccessScreen(successVideoUrl)
     }
 
-    private fun badgesAwareComponents(): List<BadgesAwareComponent> =
-        supportFragmentManager.fragments.filterIsInstance<BadgesAwareComponent>()
-
-    private fun TabItemState.toPosition(): Int = when (this) {
-        TabItemState.JOURNEY -> 0
-        TabItemState.SPEAK -> 1
-        TabItemState.WORDS -> 2
-        TabItemState.GRAMMAR -> 3
-        TabItemState.WATCH -> 4
-    }
-
     private class ScreenSlidePagerAdapter(fa: FragmentActivity) : FragmentStateAdapter(fa) {
         override fun getItemCount(): Int = 5
 
-        override fun createFragment(position: Int): Fragment = when (position) {
-            0 -> JourneyFragment()
-            1 -> SpeakFragment()
-            2 -> WordsFragment()
-            3 -> GrammarFragment()
-            4 -> WatchFragment()
-            else -> WatchFragment()
+        override fun createFragment(position: Int): Fragment {
+            return when (position) {
+                0 -> JourneyFragment()
+                1 -> SpeakFragment()
+                2 -> WordsFragment()
+                3 -> GrammarFragment()
+                4 -> WatchFragment()
+                else -> WatchFragment()
+            }
         }
     }
 

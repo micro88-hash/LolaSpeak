@@ -18,25 +18,25 @@ data class AchievementItem(
     val totalAmount: Int = 0,
     val level: Int = 0,
     val courseId: Int = -1,
-    var isSeeMoreItem: Boolean = false,
+    var isSeeMoreItem: Boolean = false
 ) : Parcelable {
-
-    val progress: Float
-        get() = if (totalAmount == 0) 0f else currentAmount.toFloat() / totalAmount
-
-    val completedFraction: Float
-        get() = if (totalAmount == 0) 0f else min(completedAmount.toFloat() / totalAmount, 1f)
-
-    val inProgressFraction: Float
-        get() = if (totalAmount == 0) 0f else min(inProgressAmount.toFloat() / totalAmount, 1f)
 
     constructor(model: AchievementsProgressDataItem) : this(
         kind = AchievementKind.fromDbName(model.type),
-        image = model.image.orEmpty(),
-        bigImage = model.image.orEmpty(),
-        shareImage = model.shareImage.orEmpty(),
+        image = model.image ?: "",
+        bigImage = model.image ?: "",
+        shareImage = model.shareImage ?: "",
         currentAmount = model.progress,
         totalAmount = model.amount,
-        level = model.level,
+        level = model.level
     )
+
+    val progress: Float
+        get() = currentAmount.toFloat() / totalAmount
+
+    val completedFraction: Float
+        get() = min(completedAmount.toFloat() / totalAmount, 1.0f)
+
+    val inProgressFraction: Float
+        get() = min(inProgressAmount.toFloat() / totalAmount, 1.0f)
 }

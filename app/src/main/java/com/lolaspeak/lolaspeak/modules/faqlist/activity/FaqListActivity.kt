@@ -1,21 +1,19 @@
 package com.lolaspeak.lolaspeak.modules.faqlist.activity
 
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.MotionEvent
 import android.view.View
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.widget.NestedScrollView
+import androidx.core.view.isVisible
+import androidx.core.widget.doOnTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.facebook.login.widget.ToolTipPopup
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.InnerNotificationBanner
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.databinding.ActivityFaqListBinding
-import com.lolaspeak.lolaspeak.extensions.isRtl
 import com.lolaspeak.lolaspeak.extensions.hideKeyboard
+import com.lolaspeak.lolaspeak.extensions.isRtl
 import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
 import com.lolaspeak.lolaspeak.modules.faqlist.FaqListConfigurator
@@ -50,26 +48,28 @@ class FaqListActivity : LocalizedActivity(), FaqListActivityInput {
     }
 
     private fun configureView() {
-        binding.closeButton.setOnClickListener { interactor.close() }
+        binding.closeButton.setOnClickListener {
+            interactor.close()
+        }
         binding.faqRecyclerView.layoutManager = LinearLayoutManager(this)
-        faqListItemAdapter = FaqListItemAdapter { item ->
+        faqListItemAdapter = FaqListItemAdapter {
             textInputClearFocus()
             binding.faqRecyclerView.performHapticFeedback()
-            interactor.requestFaqItem(item)
+            interactor.requestFaqItem(it)
         }
         binding.faqRecyclerView.adapter = faqListItemAdapter
         ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { _, insets ->
             val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
             val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             if (imeVisible) {
                 binding.contentScrollView.setPadding(
                     binding.contentScrollView.paddingLeft,
                     systemBars.top,
                     binding.contentScrollView.paddingRight,
-                    imeBottom,
+                    imeBottom
                 )
                 binding.contentScrollView.post {
                     binding.contentScrollView.fullScroll(View.FOCUS_DOWN)
@@ -79,28 +79,27 @@ class FaqListActivity : LocalizedActivity(), FaqListActivityInput {
                     binding.contentScrollView.paddingLeft,
                     systemBars.top,
                     binding.contentScrollView.paddingRight,
-                    systemBars.bottom,
+                    systemBars.bottom
                 )
             }
             insets
         }
         binding.questionTextInput.background = BackgroundFactory.textInput(this)
-        binding.questionTextInput.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                interactor.questionTextChanged(s?.toString().orEmpty())
-            }
-            override fun afterTextChanged(s: Editable?) = Unit
-        })
+        binding.questionTextInput.doOnTextChanged { text, _, _, _ ->
+            interactor.questionTextChanged((text ?: "").toString())
+        }
         binding.sendButton.background = BackgroundFactory.primaryButton(this)
         binding.sendButton.setOnClickListener {
             textInputClearFocus()
             binding.sendButton.performHapticFeedback()
-            interactor.sendQuestion(binding.questionTextInput.text?.toString().orEmpty())
-            binding.questionTextInput.text?.clear()
+            interactor.sendQuestion((binding.questionTextInput.text ?: "").toString())
+            binding.questionTextInput.text.clear()
         }
         binding.contentScrollView.setOnTouchListener { _, event ->
-            if (event.action == MotionEvent.ACTION_DOWN && binding.questionTextInput.isFocused) {
+            if (event.action == MotionEvent.ACTION_DOWN) {
+                if (!binding.questionTextInput.isFocused) {
+                    return@setOnTouchListener false
+                }
                 textInputClearFocus()
             }
             false
@@ -117,7 +116,7 @@ class FaqListActivity : LocalizedActivity(), FaqListActivityInput {
     }
 
     override fun displayLoaderState(visible: Boolean) {
-        binding.loader.visibility = if (visible) View.VISIBLE else View.GONE
+        binding.loader.isVisible = visible
     }
 
     override fun displaySendButtonState(enabled: Boolean) {
@@ -135,7 +134,7 @@ class FaqListActivity : LocalizedActivity(), FaqListActivityInput {
     override fun displayGratitudeBanner() {
         InnerNotificationBanner.Builder(this)
             .type(InnerNotificationBanner.NotificationType.SUCCESS)
-            .duration(ToolTipPopup.DEFAULT_POPUP_DISPLAY_TIME)
+            .duration(6000L)
             .title(getString(R.string.banner_issue_gratitude_title))
             .message(getString(R.string.banner_issue_gratitude_subtitle))
             .show()

@@ -9,32 +9,35 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInpu
 class StreakAwardInteractor(
     private val presenter: StreakAwardPresenterInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
-    private val streaksReachedGoal: StreaksReachedGoal?,
+    private val streaksReachedGoal: StreaksReachedGoal?
 ) : StreakAwardInteractorInput {
 
     private var streaksReachedGoalType: StreaksReachedGoalType = StreaksReachedGoalType.FREEZES
 
     override fun initialize() {
-        val goal = streaksReachedGoal ?: run {
-            close()
+        val streaksReachedGoal = this.streaksReachedGoal
+        if (streaksReachedGoal != null) {
+            streaksReachedGoalType = StreaksReachedGoalType.parse(streaksReachedGoal.type)
+            presenter.presentStreakDay(streaksReachedGoal.goal)
+            presenter.presentStarImage(
+                streaksReachedGoal.type != StreaksReachedGoalType.VIDEOS.toString()
+            )
+            presenter.presentGiftText(streaksReachedGoalType, streaksReachedGoal.count)
+            presenter.presentGiftImage(
+                streaksReachedGoalType,
+                streaksReachedGoal.count,
+                streaksReachedGoal.id ?: -1
+            )
+            presenter.presentContinueButton(streaksReachedGoalType)
             return
         }
-        streaksReachedGoalType = StreaksReachedGoalType.parse(goal.type)
-        presenter.presentStreakDay(goal.goal)
-        presenter.presentStarImage(goal.type != StreaksReachedGoalType.VIDEOS.toString())
-        presenter.presentGiftText(streaksReachedGoalType, goal.count)
-        presenter.presentGiftImage(
-            streaksReachedGoalType,
-            goal.count,
-            goal.id?.toInt() ?: -1,
-        )
-        presenter.presentContinueButton(streaksReachedGoalType)
+        close()
     }
 
     override fun requestContinue() {
         if (streaksReachedGoalType == StreaksReachedGoalType.ICONS) {
-            val iconId = streaksReachedGoal?.id?.toInt() ?: -1
-            if (!AppIconSelectorHelper.INSTANCE.hasIcon(iconId)) {
+            val iconId = streaksReachedGoal?.id ?: -1
+            if (!AppIconSelectorHelper.hasIcon(iconId)) {
                 presenter.presentUpdateModal()
                 return
             }

@@ -13,7 +13,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class EpisodesRouter(
-    private val activity: WeakReference<EpisodesActivity>,
+    private val activity: WeakReference<EpisodesActivity>
 ) : EpisodesRouterInput {
 
     override fun goBack() {
@@ -21,37 +21,42 @@ class EpisodesRouter(
     }
 
     override fun openEpisodeInfo(episodeId: Int) {
-        val intent = Intent(activity.get(), EpisodeInfoActivity::class.java)
-        intent.putExtra("EPISODE_ID_EXTRA", episodeId)
-        intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.EPISODE_LIST)
-        activity.get()?.startActivity(intent)
+        val episodesActivity = activity.get() ?: return
+        val intent = Intent(episodesActivity, EpisodeInfoActivity::class.java)
+        intent.putExtra(EpisodeInfoActivity.EPISODE_ID_EXTRA, episodeId)
+        intent.putExtra(EpisodeInfoActivity.ACTIVITY_SOURCE_EXTRA, Source.EPISODE_LIST)
+        episodesActivity.startActivity(intent)
     }
 
     override fun openPaywall(source: Source, episodeName: String) {
-        val intent = Intent(activity.get(), PaywallActivity::class.java)
-        intent.putExtra("ACTIVITY_SOURCE_EXTRA", source)
-        intent.putExtra("EPISODE_NAME_EXTRA", episodeName)
-        activity.get()?.startActivity(intent)
+        val episodesActivity = activity.get() ?: return
+        val intent = Intent(episodesActivity, PaywallActivity::class.java)
+        intent.putExtra(PaywallActivity.ACTIVITY_SOURCE_EXTRA, source)
+        intent.putExtra(PaywallActivity.EPISODE_NAME_EXTRA, episodeName)
+        episodesActivity.startActivity(intent)
     }
 
     override fun openWinbackOffer(source: Source, episodeName: String) {
-        val intent = Intent(activity.get(), WinbackOfferActivity::class.java)
-        intent.putExtra("ACTIVITY_SOURCE_EXTRA", source)
-        intent.putExtra("EPISODE_NAME_EXTRA", episodeName)
+        val episodesActivity = activity.get() ?: return
+        val intent = Intent(episodesActivity, WinbackOfferActivity::class.java)
+        intent.putExtra(WinbackOfferActivity.ACTIVITY_SOURCE_EXTRA, source)
+        intent.putExtra(WinbackOfferActivity.EPISODE_NAME_EXTRA, episodeName)
         intent.putExtra(WinbackOfferActivity.IS_FIRST_OFFER_EXTRA, false)
-        activity.get()?.startActivity(intent)
+        episodesActivity.startActivity(intent)
     }
 
     override fun openMoreAboutCourseActivity(courseData: CourseData) {
-        val intent = Intent(activity.get(), MoreAboutCourseActivity::class.java)
+        val episodesActivity = activity.get() ?: return
+        val intent = Intent(episodesActivity, MoreAboutCourseActivity::class.java)
         intent.putExtra(MoreAboutCourseActivity.COURSE_DATA_EXTRA, courseData)
-        activity.get()?.startActivity(intent)
+        episodesActivity.startActivity(intent)
     }
 
     override fun openLoscarAward(loscarAwardItem: AchievementItem) {
-        val intent = Intent(activity.get(), AchievementActivity::class.java)
+        val episodesActivity = activity.get() ?: return
+        val intent = Intent(episodesActivity, AchievementActivity::class.java)
         intent.putExtra(AchievementActivity.ACHIEVEMENT_ITEM_EXTRA, loscarAwardItem)
         intent.putExtra(AchievementActivity.IS_NEW_ACHIEVEMENT_EXTRA, false)
-        activity.get()?.startActivity(intent)
+        episodesActivity.startActivity(intent)
     }
 }

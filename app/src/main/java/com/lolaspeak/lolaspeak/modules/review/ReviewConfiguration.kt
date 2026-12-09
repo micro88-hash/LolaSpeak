@@ -15,22 +15,20 @@ import java.lang.ref.WeakReference
 
 object ReviewConfiguration {
     fun configure(activity: ReviewActivity) {
-        val reviewRouter = ReviewRouter(WeakReference(activity))
-        val reviewPresenter = ReviewPresenter(WeakReference(activity))
+        val router = ReviewRouter(WeakReference(activity))
+        val presenter = ReviewPresenter(WeakReference(activity))
         val application = activity.application as Application
-        activity.configure(
-            ReviewInteractor(
-                reviewPresenter,
-                ReviewNetworking(NetworkApi.INSTANCE.service),
-                application.mixpanelAnalytics,
-                application.localStorage,
-                getEpisode(activity),
-                getSource(activity),
-                getEpisodeMode(activity),
-                DownloaderService(activity.cacheDir),
-            ),
-            reviewRouter,
+        val interactor = ReviewInteractor(
+            presenter,
+            ReviewNetworking(NetworkApi.INSTANCE.service),
+            application.mixpanelAnalytics,
+            application.localStorage,
+            getEpisode(activity),
+            getSource(activity),
+            getEpisodeMode(activity),
+            DownloaderService(activity.cacheDir)
         )
+        activity.configure(interactor, router)
     }
 
     private fun getEpisode(activity: ReviewActivity): EpisodeInfoData? {
@@ -38,7 +36,7 @@ object ReviewConfiguration {
     }
 
     private fun getSource(activity: ReviewActivity): Source {
-        return activity.intent.getSerializableExtra("ACTIVITY_SOURCE_EXTRA") as Source
+        return activity.intent.getSerializableExtra(ReviewActivity.ACTIVITY_SOURCE_EXTRA) as Source
     }
 
     private fun getEpisodeMode(activity: ReviewActivity): EpisodeMode {

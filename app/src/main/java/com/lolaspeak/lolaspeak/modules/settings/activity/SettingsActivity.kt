@@ -7,19 +7,16 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.view.inputmethod.EditorInfo
 import android.view.LayoutInflater
 import android.view.View
-import android.view.Window
-import android.widget.EditText
+import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.widget.doOnTextChanged
-import androidx.media3.common.C
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.lolaspeak.lolaspeak.BuildConfig
 import com.lolaspeak.lolaspeak.R
@@ -56,44 +53,43 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
 
     private var adapter: SettingsViewAdapter? = null
 
-    private val settingsResultLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) {
-        onNotificationsPermissionResult(NotificationManagerCompat.from(this).areNotificationsEnabled())
-    }
-
-    private val englishLevelResultLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode != RESULT_OK || result.data == null) return@registerForActivityResult
-        val level = result.data?.getSerializableExtra(EnglishLevelActivity.SELECTED_ENGLISH_LEVEL_EXTRA)
-            as? EnglishLevel ?: return@registerForActivityResult
-        interactor.setSelectedEnglishLevel(level)
-    }
-
-    private val giveAGiftResultLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) {
-        interactor.updateGiftPurchases()
-    }
-
-    private val journeySettingsResultLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode == RESULT_OK) {
-            InnerNotificationBanner.Builder(this)
-                .type(InnerNotificationBanner.NotificationType.SUCCESS)
-                .duration(C.DEFAULT_MAX_SEEK_TO_PREVIOUS_POSITION_MS)
-                .title(getString(R.string.screen_journey_settings_changes_saved))
-                .show()
+    private val settingsResultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            onNotificationsPermissionResult(NotificationManagerCompat.from(this).areNotificationsEnabled())
         }
-    }
 
-    private val paywallResultLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) {
-        interactor.updateSubscriptionData()
-    }
+    private val englishLevelResultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode != RESULT_OK || result.data == null) {
+                return@registerForActivityResult
+            }
+            val data = result.data!!
+            val level = data.getSerializableExtra(EnglishLevelActivity.SELECTED_ENGLISH_LEVEL_EXTRA) as? EnglishLevel
+            if (level != null) {
+                interactor.setSelectedEnglishLevel(level)
+            }
+        }
+
+    private val giveAGiftResultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            interactor.updateGiftPurchases()
+        }
+
+    private val journeySettingsResultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                InnerNotificationBanner.Builder(this)
+                    .type(InnerNotificationBanner.NotificationType.SUCCESS)
+                    .duration(3_000)
+                    .title(getString(R.string.screen_journey_settings_changes_saved))
+                    .show()
+            }
+        }
+
+    private val paywallResultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            interactor.updateSubscriptionData()
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,23 +103,24 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
         interactor.initialize(NotificationManagerCompat.from(this).areNotificationsEnabled())
     }
 
-    fun configure(interactor: SettingsInteractorInput, router: SettingsRouterInput) {
-        this.interactor = interactor
-        this.router = router
-    }
-
     private fun configureView() {
         binding.closeButton.setOnClickListener { interactor.close() }
         supportFragmentManager.setFragmentResultListener(
             DailyWordsWidgetModal.DAILY_WORDS_WIDGET_MODAL_REQUEST_KEY,
-            this,
+            this
         ) { _, bundle ->
             val result = bundle.getBoolean(DailyWordsWidgetModal.DAILY_WORDS_WIDGET_MODAL_RESULT_PARAM, false)
             interactor.trackDailyWordsWidgetModalResult(result)
         }
     }
 
-    override fun displayRecordingSwitch(enabled: Boolean) = Unit
+    fun configure(interactor: SettingsInteractorInput, router: SettingsRouterInput) {
+        this.interactor = interactor
+        this.router = router
+    }
+
+    override fun displayRecordingSwitch(enabled: Boolean) {
+    }
 
     override fun displayButtonLoader(loading: Boolean) {
         adapter?.displayAuthorizationButtonLoader(loading)
@@ -138,14 +135,14 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
             dialogBinding.root.paddingLeft,
             getSystemInsets().top,
             dialogBinding.root.paddingRight,
-            getSystemInsets().bottom,
+            getSystemInsets().bottom
         )
         dialogBinding.openEmail.background = BackgroundFactory.primaryButton(this)
         dialogBinding.openEmail.setOnClickListener {
             try {
-                startActivity(
-                    Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_EMAIL),
-                )
+                val intent = Intent(Intent.ACTION_MAIN)
+                intent.addCategory(Intent.CATEGORY_APP_EMAIL)
+                startActivity(intent)
             } catch (_: ActivityNotFoundException) {
                 Toast.makeText(this, "There is no email client installed.", Toast.LENGTH_SHORT).show()
             }
@@ -157,17 +154,26 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
             val controller = WindowCompat.getInsetsController(window, window.decorView)
             controller.isAppearanceLightStatusBars = false
             controller.isAppearanceLightNavigationBars = false
-            window.isNavigationBarContrastEnforced = false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = false
+            }
         }
         dialog.show()
-        dialogBinding.closeDialog.setOnClickListener { dialog.dismiss() }
+        dialogBinding.closeDialog.setOnClickListener {
+            dialog.dismiss()
+        }
         dialogBinding.emailLabel.text = email
     }
 
-    override fun displayAuthorizedUser(userEmail: String) = Unit
+    override fun displayAuthorizedUser(userEmail: String) {
+    }
 
     override fun displayLoaderState(showLoader: Boolean) {
-        binding.loaderProfile.visibility = if (showLoader) View.VISIBLE else View.GONE
+        if (showLoader) {
+            binding.loaderProfile.visibility = View.VISIBLE
+        } else {
+            binding.loaderProfile.visibility = View.GONE
+        }
     }
 
     override fun displayMainActivity(fromLogout: Boolean) {
@@ -198,7 +204,7 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
 
     override fun requestNotification() {
         if (Build.VERSION.SDK_INT >= 33) {
-            NotificationHelper.INSTANCE.requestPermission(this, true) { granted ->
+            NotificationHelper.requestPermission(this, true) { granted ->
                 onNotificationsPermissionResult(granted)
             }
         } else if (NotificationManagerCompat.from(this).areNotificationsEnabled()) {
@@ -210,9 +216,13 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
 
     private fun onNotificationsPermissionResult(granted: Boolean) {
         if (granted) {
-            NotificationHelper.INSTANCE.createNotificationChannel(this, BuildConfig.NOTIFICATION_CHANNEL_ID, "Lola Speak")
-            ScheduledNotificationHelper.INSTANCE.scheduleDailyNotifications(this)
-            ScheduledNotificationHelper.INSTANCE.enableBootReceiver(this)
+            NotificationHelper.createNotificationChannel(
+                this,
+                BuildConfig.NOTIFICATION_CHANNEL_ID,
+                "Lola Speak"
+            )
+            ScheduledNotificationHelper.scheduleDailyNotifications(this)
+            ScheduledNotificationHelper.enableBootReceiver(this)
         }
         interactor.notificationPermissionCompleted(granted)
     }
@@ -238,7 +248,7 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
     }
 
     override fun disableNotification() {
-        ScheduledNotificationHelper.INSTANCE.cancelDailyNotifications(this)
+        ScheduledNotificationHelper.cancelDailyNotifications(this)
     }
 
     override fun onChangeDifficultyButtonClicked() {
@@ -283,7 +293,7 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
             .setTitle(R.string.screen_setting_delete_account)
             .setMessage(R.string.screen_setting_delete_account_alert_message)
             .setCancelable(false)
-            .setPositiveButton(R.string.common_confirm, null)
+            .setPositiveButton(R.string.common_confirm) { _, _ -> }
             .setNegativeButton(R.string.common_cancel) { _, _ -> }
             .setView(fieldBinding.root)
             .create()
@@ -296,7 +306,9 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
         }
         dialog.show()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener { confirmDelete() }
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            confirmDelete()
+        }
         fieldBinding.deleteAccountTextInputLayout.editText?.requestFocus()
         fieldBinding.deleteAccountTextInputLayout.editText?.doOnTextChanged { text, _, _, _ ->
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled =
@@ -306,12 +318,14 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
             if (actionId != EditorInfo.IME_ACTION_DONE) {
                 return@setOnEditorActionListener false
             }
-            if (!isValidInput(textView.text.toString())) return@setOnEditorActionListener true
+            if (!isValidInput(textView.text.toString())) {
+                return@setOnEditorActionListener true
+            }
             confirmDelete()
             true
         }
         dialog.window?.clearFlags(131080)
-        dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
     }
 
     override fun onIssueButtonClicked() {
@@ -323,11 +337,14 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
     }
 
     override fun displaySharePopup() {
-        val intent = Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_TEXT, "https://lolaspeak.onelink.me/lJ2C/friend")
-            putExtra(Intent.EXTRA_SUBJECT, getString(R.string.screen_practice_my_records_settings_invite_message))
-        }
+        val intent = Intent()
+        intent.action = Intent.ACTION_SEND
+        intent.putExtra(Intent.EXTRA_TEXT, "https://lolaspeak.onelink.me/lJ2C/friend")
+        intent.putExtra(
+            Intent.EXTRA_SUBJECT,
+            getString(R.string.screen_practice_my_records_settings_invite_message)
+        )
+        intent.type = "text/plain"
         startActivity(Intent.createChooser(intent, null))
     }
 

@@ -7,9 +7,9 @@ data class WatchPackItemVideo(
     val coverImage: String,
     val coverShape: WatchPackItemCoverShape,
     val duration: String,
-    val isCompleted: Boolean,
-    val isViewed: Boolean,
-    val isAvailable: Boolean,
-    val isSeeMoreItem: Boolean = false,
-    val type: WatchPackItemType,
+    var isCompleted: Boolean,
+    var isViewed: Boolean,
+    var isAvailable: Boolean,
+    var isSeeMoreItem: Boolean = false,
+    val type: WatchPackItemType
 )

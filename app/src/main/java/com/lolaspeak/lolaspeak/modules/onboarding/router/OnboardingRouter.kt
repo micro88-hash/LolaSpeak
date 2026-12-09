@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.modules.onboarding.activity.OnboardingActivity
 import java.lang.ref.WeakReference
 
 class OnboardingRouter(
-    private val activity: WeakReference<OnboardingActivity>,
+    private val activity: WeakReference<OnboardingActivity>
 ) : OnboardingRouterInput {
 
     override fun openFirstLaunchScreen() {

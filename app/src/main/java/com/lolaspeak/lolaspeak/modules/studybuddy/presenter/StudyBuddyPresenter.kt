@@ -7,11 +7,10 @@ import com.lolaspeak.lolaspeak.modules.studybuddy.model.StudyBuddyWordStep
 import com.lolaspeak.lolaspeak.modules.studybuddyreward.model.StudyBuddyResultItem
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 import com.lolaspeak.lolaspeak.networking.model.practice.WordIndex
-import java.lang.Integer
 import java.lang.ref.WeakReference
 
 class StudyBuddyPresenter(
-    private val activity: WeakReference<StudyBuddyActivityInput>,
+    private val activity: WeakReference<StudyBuddyActivityInput>
 ) : StudyBuddyPresenterInput {
 
     override fun close() {
@@ -81,7 +80,7 @@ class StudyBuddyPresenter(
     override fun presentFavoritesScreen(
         phraseText: String,
         wordsCollectionKind: WordsCollectionKind,
-        wordsUserPackId: Int,
+        wordsUserPackId: Int
     ) {
         activity.get()?.displayFavoritesScreen(phraseText, wordsCollectionKind, wordsUserPackId)
     }
@@ -93,7 +92,7 @@ class StudyBuddyPresenter(
         correctedText: String,
         mistakeIndices: List<WordIndex>,
         improvedIndices: List<WordIndex>,
-        incorrectMeaning: Boolean,
+        incorrectMeaning: Boolean
     ) {
         activity.get()?.displayMistakeDetails(
             originalText,
@@ -102,14 +101,12 @@ class StudyBuddyPresenter(
             correctedText,
             mistakeIndices,
             improvedIndices,
-            incorrectMeaning,
+            incorrectMeaning
         )
     }
 
-    override fun presentIssueReportModal(wordId: Integer?, phraseId: Integer?) {
-        val resolvedWordId: Integer = wordId ?: Integer(0)
-        val resolvedPhraseId: Integer = phraseId ?: Integer(0)
-        activity.get()?.displayIssueReportModal(resolvedWordId, resolvedPhraseId)
+    override fun presentIssueReportModal(wordId: Int?, phraseId: Int?) {
+        activity.get()?.displayIssueReportModal(wordId, phraseId)
     }
 
     override fun presentWordAddedNotification(word: String) {

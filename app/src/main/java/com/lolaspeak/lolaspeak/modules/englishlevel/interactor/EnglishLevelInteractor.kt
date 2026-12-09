@@ -18,7 +18,7 @@ class EnglishLevelInteractor(
     private val networking: EnglishLevelNetworkingInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val internalAnalyticsV2: InternalAnalyticsV2Input,
-    currentEnglishLevel: EnglishLevel?,
+    currentEnglishLevel: EnglishLevel?
 ) : EnglishLevelInteractorInput, CoroutineScope by MainScope() {
 
     private var currentEnglishLevel: EnglishLevel? = currentEnglishLevel
@@ -28,8 +28,7 @@ class EnglishLevelInteractor(
         showEnglishLevelList()
         if (currentEnglishLevel == null) {
             launch(Dispatchers.IO) {
-                val response = networking.getUsersLevel()
-                currentEnglishLevel = EnglishLevel.parse(response?.level)
+                currentEnglishLevel = EnglishLevel.parse(networking.getUsersLevel()?.level)
                 selectedEnglishLevel = currentEnglishLevel
                 withContext(Dispatchers.Main) {
                     showEnglishLevelList()

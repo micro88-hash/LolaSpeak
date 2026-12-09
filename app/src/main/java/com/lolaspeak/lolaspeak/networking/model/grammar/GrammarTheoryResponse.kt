@@ -6,5 +6,5 @@ data class GrammarTheoryResponse(
     val id: Int,
     val data: String,
     @SerializedName("next_practice")
-    val nextPractice: GrammarNextPractice
+    val nextPractice: GrammarNextPractice?
 )

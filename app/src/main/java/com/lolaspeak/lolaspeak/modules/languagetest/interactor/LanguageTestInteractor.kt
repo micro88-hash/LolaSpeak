@@ -1,7 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.languagetest.interactor
 
-import androidx.media3.common.PlaybackException
-import com.google.android.gms.common.ConnectionResult
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.FirstLaunchListItem
 import com.lolaspeak.lolaspeak.modules.languagetest.model.LanguageTestState
 import com.lolaspeak.lolaspeak.modules.languagetest.model.VocabularyTestPage
@@ -33,12 +31,12 @@ class LanguageTestInteractor(
 ) : LanguageTestInteractorInput, CoroutineScope by MainScope() {
 
     private var currentTestState: LanguageTestState = LanguageTestState.VOCABULARY_TEST
-    private var currentVocabularyPageIndex: Int = 0
-    private var totalVocabularyPageCount: Int = 0
-    private var currentGrammarPageIndex: Int = 0
-    private var totalGrammarPageCount: Int = 0
-    private var currentLexicalPageIndex: Int = 0
-    private var totalLexicalPageCount: Int = 0
+    private var currentVocabularyPageIndex = 0
+    private var totalVocabularyPageCount = 0
+    private var currentGrammarPageIndex = 0
+    private var totalGrammarPageCount = 0
+    private var currentLexicalPageIndex = 0
+    private var totalLexicalPageCount = 0
     private var beginnerVocabularyAnswers: List<VocabularyTestAnswer> = emptyList()
     private var intermediateVocabularyAnswers: List<VocabularyTestAnswer> = emptyList()
     private var advancedVocabularyAnswers: List<VocabularyTestAnswer> = emptyList()
@@ -47,35 +45,60 @@ class LanguageTestInteractor(
 
     override fun initialize() {
         launch(Dispatchers.IO) {
-            val vocabularyTestData =
-                vocabularyTestNetworking.getVocabularyTestData() ?: return@launch
-            val vocabularyTestPages = listOf(
-                createVocabularyTestPage(VocabularyTestWordsLevel.A1_A2, vocabularyTestData.beginner),
-                createVocabularyTestPage(VocabularyTestWordsLevel.B1_B2, vocabularyTestData.intermediate),
-                createVocabularyTestPage(VocabularyTestWordsLevel.C1_C2, vocabularyTestData.advanced),
-            )
-            totalVocabularyPageCount = vocabularyTestPages.size
-            withContext(Dispatchers.Main) {
-                presenter.presentVocabularyPages(vocabularyTestPages)
-                presenter.presentLoaderState(false)
-            }
-            if (showExtendedTest) {
-                val grammarTestData =
-                    vocabularyTestNetworking.getGrammarTestData()
-                if (grammarTestData != null) {
-                    totalGrammarPageCount = grammarTestData.grammarTest.size
-                    withContext(Dispatchers.Main) {
-                        presenter.presentGrammarPages(grammarTestData.grammarTest)
+            mixpanelAnalytics.VOCABULARY_TEST_START()
+            val vocabularyTestData = vocabularyTestNetworking.getVocabularyTestData()
+            if (vocabularyTestData != null) {
+                val vocabularyTestPages = ArrayList<VocabularyTestPage>()
+                if (vocabularyTestData.beginner.isNotEmpty()) {
+                    vocabularyTestPages.add(
+                        createVocabularyTestPage(
+                            VocabularyTestWordsLevel.A1_A2,
+                            vocabularyTestData.beginner,
+                        ),
+                    )
+                }
+                if (vocabularyTestData.intermediate.isNotEmpty()) {
+                    vocabularyTestPages.add(
+                        createVocabularyTestPage(
+                            VocabularyTestWordsLevel.B1_B2,
+                            vocabularyTestData.intermediate,
+                        ),
+                    )
+                }
+                if (vocabularyTestData.advanced.isNotEmpty()) {
+                    vocabularyTestPages.add(
+                        createVocabularyTestPage(
+                            VocabularyTestWordsLevel.C1_C2,
+                            vocabularyTestData.advanced,
+                        ),
+                    )
+                }
+                for (page in vocabularyTestPages) {
+                    onSelectionChanged(page.level, page.items)
+                }
+                totalVocabularyPageCount = vocabularyTestPages.size
+                withContext(Dispatchers.Main) {
+                    presenter.presentVocabularyPages(vocabularyTestPages)
+                    presenter.presentLoaderState(false)
+                }
+                if (showExtendedTest) {
+                    val grammarTestData = vocabularyTestNetworking.getGrammarTestData()
+                    if (grammarTestData != null) {
+                        totalGrammarPageCount = grammarTestData.grammarTest.size
+                        withContext(Dispatchers.Main) {
+                            presenter.presentGrammarPages(grammarTestData.grammarTest)
+                        }
+                    }
+                    val lexicalTestData = vocabularyTestNetworking.getLexicalTestData()
+                    if (lexicalTestData != null) {
+                        totalLexicalPageCount = lexicalTestData.data.size
+                        withContext(Dispatchers.Main) {
+                            presenter.presentLexicalPages(lexicalTestData.data)
+                        }
                     }
                 }
-                val lexicalTestData =
-                    vocabularyTestNetworking.getLexicalTestData()
-                if (lexicalTestData != null) {
-                    totalLexicalPageCount = lexicalTestData.data.size
-                    withContext(Dispatchers.Main) {
-                        presenter.presentLexicalPages(lexicalTestData.data)
-                    }
-                }
+            } else {
+                close(true)
             }
         }
     }
@@ -108,8 +131,14 @@ class LanguageTestInteractor(
                 presenter.presentVocabularyTestResultHidden()
                 continueAfterVocabularyTestResult()
             }
-            LanguageTestState.VOCABULARY_RESULT -> continueAfterVocabularyTestResult()
-            LanguageTestState.GRAMMAR_INVITATION, LanguageTestState.GRAMMAR_TEST -> {
+            LanguageTestState.VOCABULARY_RESULT -> {
+                continueAfterVocabularyTestResult()
+            }
+            LanguageTestState.GRAMMAR_INVITATION -> {
+                mixpanelAnalytics.GRAMMAR_TEST_PRESS_CLOSE()
+                skipGrammarTest()
+            }
+            LanguageTestState.GRAMMAR_TEST -> {
                 mixpanelAnalytics.GRAMMAR_TEST_PRESS_CLOSE()
                 skipGrammarTest()
             }
@@ -117,13 +146,17 @@ class LanguageTestInteractor(
                 mixpanelAnalytics.GRAMMAR_TEST_PRESS_CLOSE()
                 showLexicalTestInvitation()
             }
-            LanguageTestState.LEXICAL_INVITATION, LanguageTestState.LEXICAL_TEST -> {
+            LanguageTestState.LEXICAL_INVITATION -> {
+                mixpanelAnalytics.LEXICAL_TEST_PRESS_CLOSE()
+                skipLexicalTest()
+            }
+            LanguageTestState.LEXICAL_TEST -> {
                 mixpanelAnalytics.LEXICAL_TEST_PRESS_CLOSE()
                 skipLexicalTest()
             }
             LanguageTestState.LEXICAL_RESULT -> {
                 mixpanelAnalytics.LEXICAL_TEST_PRESS_CLOSE()
-                close(ignorePracticeAfter = true)
+                close(true)
             }
         }
     }
@@ -134,7 +167,9 @@ class LanguageTestInteractor(
     }
 
     override fun onSelectionChanged(level: VocabularyTestWordsLevel, items: List<FirstLaunchListItem>) {
-        val answers = items.map { VocabularyTestAnswer(know = it.selected, word = it.id) }
+        val answers = items.map { item ->
+            VocabularyTestAnswer(word = item.id, know = item.selected)
+        }
         when (level) {
             VocabularyTestWordsLevel.A1_A2 -> beginnerVocabularyAnswers = answers
             VocabularyTestWordsLevel.B1_B2 -> intermediateVocabularyAnswers = answers
@@ -156,7 +191,9 @@ class LanguageTestInteractor(
                 mixpanelAnalytics.VOCABULARY_TEST_COMPLETE()
                 continueAfterVocabularyTestResult()
             }
-            LanguageTestState.GRAMMAR_INVITATION -> startGrammarTest()
+            LanguageTestState.GRAMMAR_INVITATION -> {
+                startGrammarTest()
+            }
             LanguageTestState.GRAMMAR_TEST -> {
                 if (currentGrammarPageIndex < totalGrammarPageCount - 1) {
                     currentGrammarPageIndex++
@@ -165,8 +202,12 @@ class LanguageTestInteractor(
                     showGrammarTestResult()
                 }
             }
-            LanguageTestState.GRAMMAR_RESULT -> showLexicalTestInvitation()
-            LanguageTestState.LEXICAL_INVITATION -> startLexicalTest()
+            LanguageTestState.GRAMMAR_RESULT -> {
+                showLexicalTestInvitation()
+            }
+            LanguageTestState.LEXICAL_INVITATION -> {
+                startLexicalTest()
+            }
             LanguageTestState.LEXICAL_TEST -> {
                 if (currentLexicalPageIndex < totalLexicalPageCount - 1) {
                     currentLexicalPageIndex++
@@ -175,7 +216,9 @@ class LanguageTestInteractor(
                     presenter.presentStopLexicalTestTimer()
                 }
             }
-            LanguageTestState.LEXICAL_RESULT -> close(ignorePracticeAfter = false)
+            LanguageTestState.LEXICAL_RESULT -> {
+                close(false)
+            }
         }
     }
 
@@ -189,7 +232,9 @@ class LanguageTestInteractor(
                 mixpanelAnalytics.LEXICAL_TEST_SKIP()
                 skipLexicalTest()
             }
-            else -> requestNextPage()
+            else -> {
+                requestNextPage()
+            }
         }
     }
 
@@ -199,7 +244,9 @@ class LanguageTestInteractor(
         launch(Dispatchers.IO) {
             vocabularyTestNetworking.saveVocabularyTestResult(
                 VocabularyTestResult(
-                    result = beginnerVocabularyAnswers + intermediateVocabularyAnswers + advancedVocabularyAnswers,
+                    result = beginnerVocabularyAnswers +
+                        intermediateVocabularyAnswers +
+                        advancedVocabularyAnswers,
                 ),
             )
             withContext(Dispatchers.Main) {
@@ -220,44 +267,45 @@ class LanguageTestInteractor(
         val intermediateKnown = intermediateVocabularyAnswers.filter { it.know }.map { it.word }
         val beginnerKnown = beginnerVocabularyAnswers.filter { it.know }.map { it.word }
         val allKnown = advancedKnown + intermediateKnown + beginnerKnown
-        if (allKnown.size < 2) return null
-
+        if (allKnown.size < 2) {
+            return null
+        }
         val sample = allKnown.take(6)
         val advancedCount = sample.count { advancedKnown.contains(it) }
         val intermediateCount = sample.count { intermediateKnown.contains(it) }
         val beginnerCount = sample.count { beginnerKnown.contains(it) }
-
         return when {
-            advancedCount == 6 -> PlaybackException.ERROR_CODE_DRM_UNSPECIFIED to 6250
+            advancedCount == 6 -> 6000 to 6250
             advancedCount >= 4 -> 5000 to 5250
             advancedCount >= 2 -> 4000 to 4250
             advancedCount == 1 || intermediateCount >= 4 -> 3500 to 3750
             intermediateCount >= 2 -> 2500 to 2750
-            intermediateCount == 1 || beginnerCount >= 4 ->
-                ConnectionResult.DRIVE_EXTERNAL_STORAGE_REQUIRED to 1600
+            intermediateCount == 1 || beginnerCount >= 4 -> 1500 to 1600
             beginnerCount >= 2 -> 500 to 600
             else -> null
         }
     }
 
     private fun continueAfterVocabularyTestResult() {
-        when {
-            showExtendedTest -> {
-                showGrammarTestInvitation()
-                launch(Dispatchers.IO) { getWordsToLearn() }
+        if (showExtendedTest) {
+            showGrammarTestInvitation()
+            launch(Dispatchers.IO) {
+                getWordsToLearn()
             }
-            !showPrepareScreen -> {
-                launch(Dispatchers.IO) { getWordsToLearn() }
-                close(ignorePracticeAfter = false)
-            }
-            else -> {
-                presenter.presentPrepareScreen()
-                launch(Dispatchers.IO) {
-                    getWordsToLearn()
-                    close(ignorePracticeAfter = false)
-                }
-            }
+            return
         }
+        if (showPrepareScreen) {
+            presenter.presentPrepareScreen()
+            launch(Dispatchers.IO) {
+                getWordsToLearn()
+                close(false)
+            }
+            return
+        }
+        launch(Dispatchers.IO) {
+            getWordsToLearn()
+        }
+        close(false)
     }
 
     private suspend fun getWordsToLearn() {
@@ -285,9 +333,9 @@ class LanguageTestInteractor(
 
     private fun showGrammarTestResult() {
         currentTestState = LanguageTestState.GRAMMAR_RESULT
-        val (levelToday, levelNext) = calculateGrammarLevel()
-        mixpanelAnalytics.GRAMMAR_TEST_VIEW_RESULT(levelToday)
-        presenter.presentGrammarTestResult(levelToday, levelNext)
+        val level = calculateGrammarLevel()
+        mixpanelAnalytics.GRAMMAR_TEST_VIEW_RESULT(level.first)
+        presenter.presentGrammarTestResult(level.first, level.second)
     }
 
     private fun calculateGrammarLevel(): Pair<String, String> {
@@ -295,8 +343,9 @@ class LanguageTestInteractor(
         var levelToday = "A1"
         var levelNext = "A2"
         when {
-            correctCount in 0..4 -> Unit
-            correctCount in 5..6 -> {
+            correctCount in 0..4 -> {
+            }
+            correctCount == 5 || correctCount == 6 -> {
                 levelToday = "A2"
                 levelNext = "B1"
             }
@@ -313,7 +362,7 @@ class LanguageTestInteractor(
                 levelNext = "C1+"
             }
         }
-        return levelToday to levelNext
+        return Pair(levelToday, levelNext)
     }
 
     private fun showLexicalTestInvitation() {
@@ -328,14 +377,14 @@ class LanguageTestInteractor(
     }
 
     private fun skipLexicalTest() {
-        close(ignorePracticeAfter = false)
+        close(false)
     }
 
     override fun requestLexicalTestResult(seconds: Int) {
         currentTestState = LanguageTestState.LEXICAL_RESULT
         val correctCount = lexicalAnswers.values.count { it }
         val accuracy = correctCount.toFloat() / lexicalAnswers.size
-        val speedScore = seconds / (accuracy + 0.01)
+        val speedScore = seconds.toDouble() / (accuracy.toDouble() + 0.01)
         val percentage = when {
             speedScore < 40.0 -> "97"
             speedScore < 60.0 -> "89"

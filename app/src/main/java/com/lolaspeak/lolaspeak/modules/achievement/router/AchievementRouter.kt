@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.modules.shareimage.activity.ShareImageActivity
 import java.lang.ref.WeakReference
 
 class AchievementRouter(
-    private val activity: WeakReference<AchievementActivity>,
+    private val activity: WeakReference<AchievementActivity>
 ) : AchievementRouterInput {
 
     override fun close() {
@@ -14,7 +14,8 @@ class AchievementRouter(
     }
 
     override fun openShareAchievement(shareImage: String) {
-        activity.get()?.let { achievementActivity ->
+        val achievementActivity = activity.get()
+        if (achievementActivity != null) {
             val intent = Intent(achievementActivity, ShareImageActivity::class.java)
             intent.putExtra(ShareImageActivity.IMAGE_URL_EXTRA, shareImage)
             achievementActivity.startActivity(intent)

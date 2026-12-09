@@ -5,24 +5,24 @@ import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 
 interface GrammarSpeakingInteractorInput {
 
-    fun cancelUserAnswer(): Unit
     fun checkSecondLanguage(): Unit
-    fun close(): Unit
-    fun finishUserAnswer(): Unit
     fun initialize(): Unit
     fun onCloseClicked(): Unit
+    fun close(): Unit
     fun onDestroy(): Unit
+    fun toggleUserAudio(): Unit
+    fun startOverFromReward(): Unit
+    fun startOverClicked(): Unit
     fun requestContinuePractice(): Unit
+    fun requestWordsCollectionSelector(item: GrammarSpeakingTaskItem): Unit
     fun requestFavoritesAdd(wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int): Unit
+    fun startUserAnswer(): Unit
+    fun finishUserAnswer(): Unit
+    fun sendUserAnswer(): Unit
+    fun cancelUserAnswer(): Unit
+    fun requireRewardScreen(): Unit
     fun requestGrammar(): Unit
     fun requestIssue(): Unit
-    fun requestNextPractice(): Unit
     fun requestTheory(): Unit
-    fun requestWordsCollectionSelector(item: GrammarSpeakingTaskItem): Unit
-    fun requireRewardScreen(): Unit
-    fun sendUserAnswer(): Unit
-    fun startOverClicked(): Unit
-    fun startOverFromReward(): Unit
-    fun startUserAnswer(): Unit
-    fun toggleUserAudio(): Unit
+    fun requestNextPractice(): Unit
 }

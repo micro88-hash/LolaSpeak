@@ -17,7 +17,7 @@ class LeaderboardInteractor(
     private val presenter: LeaderboardPresenterInput,
     private val networking: LeaderboardNetworkingInput,
     private val remoteConfigService: RemoteConfigServiceInput,
-    private val mixpanelAnalytics: MixpanelAnalyticsInput,
+    private val mixpanelAnalytics: MixpanelAnalyticsInput
 ) : LeaderboardInteractorInput, CoroutineScope by MainScope() {
 
     private var initializationJob: Job? = null

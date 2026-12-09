@@ -22,7 +22,6 @@ import com.lolaspeak.lolaspeak.modules.paywall.model.OfferDuration
 class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
 
     private var _binding: PaywallOptionsModalBinding? = null
-    private val binding get() = _binding!!
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         return super.onCreateDialog(savedInstanceState).apply {
@@ -33,9 +32,10 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
-        _binding = PaywallOptionsModalBinding.inflate(inflater, container, false)
+        val binding = PaywallOptionsModalBinding.inflate(inflater, container, false)
+        _binding = binding
         return binding.root
     }
 
@@ -45,17 +45,20 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
     }
 
     private fun configureView() {
+        val binding = _binding ?: return
         val shortOfferDuration = arguments?.getSerializable(SHORT_OFFER_DURATION_PARAM) as? OfferDuration
             ?: OfferDuration.MONTHLY
         val shortOfferPrice = arguments?.getString(SHORT_OFFER_PRICE_PARAM).orEmpty()
-        val shortOfferPricePerMonthOrWeek = arguments?.getString(SHORT_OFFER_PRICE_PER_MONTH_OR_WEEK_PARAM).orEmpty()
+        val shortOfferPricePerMonthOrWeek =
+            arguments?.getString(SHORT_OFFER_PRICE_PER_MONTH_OR_WEEK_PARAM).orEmpty()
         val shortOfferTrialPeriod = arguments?.getInt(SHORT_OFFER_TRIAL_PERIOD_PARAM) ?: 0
 
         val longOfferDuration = arguments?.getSerializable(LONG_OFFER_DURATION_PARAM) as? OfferDuration
             ?: OfferDuration.ANNUAL
         val longOfferPrice = arguments?.getString(LONG_OFFER_PRICE_PARAM).orEmpty()
         val longOfferBasePrice = arguments?.getString(LONG_OFFER_BASE_PRICE_PARAM).orEmpty()
-        val longOfferPricePerMonthOrWeek = arguments?.getString(LONG_OFFER_PRICE_PER_MONTH_OR_WEEK_PARAM).orEmpty()
+        val longOfferPricePerMonthOrWeek =
+            arguments?.getString(LONG_OFFER_PRICE_PER_MONTH_OR_WEEK_PARAM).orEmpty()
         val longOfferTrialPeriod = arguments?.getInt(LONG_OFFER_TRIAL_PERIOD_PARAM) ?: 0
 
         val isSpecialOffer = arguments?.getBoolean(IS_SPECIAL_OFFER_PARAM) ?: false
@@ -83,11 +86,11 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
                 shortOfferTrialPeriod,
                 shortOfferPrice,
                 shortOfferPricePerMonthOrWeek,
-                shortOfferDuration,
+                shortOfferDuration
             )
             setFragmentResult(
                 OFFER_DURATION_RESULT_KEY,
-                bundleOf(OFFER_DURATION_PARAM to shortOfferDuration),
+                bundleOf(OFFER_DURATION_PARAM to shortOfferDuration)
             )
         }
         binding.longOfferContainer.setOnClickListener { view ->
@@ -99,11 +102,11 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
                 longOfferTrialPeriod,
                 longOfferPrice,
                 longOfferPricePerMonthOrWeek,
-                longOfferDuration,
+                longOfferDuration
             )
             setFragmentResult(
                 OFFER_DURATION_RESULT_KEY,
-                bundleOf(OFFER_DURATION_PARAM to longOfferDuration),
+                bundleOf(OFFER_DURATION_PARAM to longOfferDuration)
             )
         }
         binding.shortOfferDetailsContainer.setDuration(shortOfferDuration)
@@ -122,7 +125,7 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
             longOfferTrialPeriod,
             longOfferPrice,
             longOfferPricePerMonthOrWeek,
-            longOfferDuration,
+            longOfferDuration
         )
         setLongOfferOfferPrices(
             shortOfferDuration,
@@ -130,7 +133,7 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
             longOfferBasePrice,
             longOfferPricePerMonthOrWeek,
             longOfferTrialPeriod,
-            isSpecialOffer,
+            isSpecialOffer
         )
     }
 
@@ -139,25 +142,26 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
         trialPeriod: Int,
         price: String,
         pricePerMonthOrWeek: String,
-        offerDuration: OfferDuration,
+        offerDuration: OfferDuration
     ) {
+        val binding = _binding ?: return
         val periodLabel = when (offerDuration) {
             OfferDuration.WEEKLY -> resources.getQuantityString(
                 R.plurals.common_plural_weeks_without_digits,
-                offerDuration.duration,
+                offerDuration.duration
             )
             OfferDuration.MONTHLY -> resources.getQuantityString(
                 R.plurals.common_plural_months_without_digits,
-                offerDuration.duration,
+                offerDuration.duration
             )
             OfferDuration.THREE_MONTH -> resources.getQuantityString(
                 R.plurals.common_plural_months,
                 offerDuration.duration,
-                offerDuration.duration,
+                offerDuration.duration
             )
             OfferDuration.ANNUAL -> resources.getQuantityString(
                 R.plurals.common_plural_years_without_digits,
-                offerDuration.duration,
+                offerDuration.duration
             )
         }
         val pricePerPeriod = "$price / $periodLabel"
@@ -170,7 +174,7 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
             val daysText = resources.getQuantityString(
                 R.plurals.common_plural_days,
                 trialPeriod,
-                trialPeriod,
+                trialPeriod
             )
             val freeTrialText = resources.getString(R.string.paywall_some_days_free, daysText)
             val thenPriceText = resources.getString(R.string.paywall_then_price_per_period, pricePerPeriod)
@@ -182,14 +186,14 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
                 ForegroundColorSpan(color),
                 freeTrialStart,
                 freeTrialStart + freeTrialText.length,
-                SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
+                SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE
             )
             val priceStart = fullText.indexOf(price)
             spannable.setSpan(
                 ForegroundColorSpan(color),
                 priceStart,
                 priceStart + price.length,
-                SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
+                SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE
             )
             binding.freeTrialTextView.text = spannable
             return
@@ -202,7 +206,7 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
             resources.getString(
                 R.string.paywall_price_full,
                 pricePerPeriod,
-                "$pricePerMonthOrWeek / $monthLabel",
+                "$pricePerMonthOrWeek / $monthLabel"
             )
         }
         binding.freeTrialTextView.text = displayText
@@ -222,8 +226,9 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
         basePrice: String,
         pricePerMonthOrWeek: String,
         trialPeriod: Int,
-        isSpecialOffer: Boolean,
+        isSpecialOffer: Boolean
     ) {
+        val binding = _binding ?: return
         if (shortOfferDuration == OfferDuration.WEEKLY) {
             binding.longOfferDetailsContainer.setPricePerWeek(pricePerMonthOrWeek)
         } else {
@@ -255,6 +260,7 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
     }
 
     private fun displayShortOffer() {
+        val binding = _binding ?: return
         binding.shortOfferDetailsContainer.offerTickSelected.animate().alpha(1f).setDuration(300L).withLayer().start()
         binding.longOfferDetailsContainer.offerTickSelected.animate().alpha(0f).setDuration(300L).withLayer().start()
         binding.shortOfferBorderSelected.animate().alpha(1f).setDuration(300L).withLayer().start()
@@ -264,6 +270,7 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
     }
 
     private fun displayLongOffer() {
+        val binding = _binding ?: return
         binding.longOfferDetailsContainer.offerTickSelected.animate().alpha(1f).setDuration(300L).withLayer().start()
         binding.shortOfferDetailsContainer.offerTickSelected.animate().alpha(0f).setDuration(300L).withLayer().start()
         binding.shortOfferBorderSelected.animate().alpha(0f).setDuration(300L).withLayer().start()
@@ -273,6 +280,7 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
     }
 
     private fun displayFreeTrialContinueButton(trialPeriod: Int, longSubscribeButtonText: Boolean) {
+        val binding = _binding ?: return
         val daysText = resources.getQuantityString(R.plurals.common_plural_days, trialPeriod, trialPeriod)
         binding.continueButton.text = if (longSubscribeButtonText) {
             resources.getString(R.string.paywall_free_trial_purchase_button_long, daysText)
@@ -282,6 +290,7 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
     }
 
     private fun displayNormalContinueButton() {
+        val binding = _binding ?: return
         binding.continueButton.setText(R.string.common_continue)
     }
 
@@ -304,13 +313,10 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
         const val LONG_OFFER_DURATION_PARAM = "LONG_OFFER_DURATION_PARAM"
         const val LONG_OFFER_PRICE_PARAM = "LONG_OFFER_PRICE_PARAM"
         const val LONG_OFFER_BASE_PRICE_PARAM = "LONG_OFFER_BASE_PRICE_PARAM"
-        const val LONG_OFFER_PRICE_PER_MONTH_OR_WEEK_PARAM = "LONG_OFFER_PRICE_PER_MONTH_OR_WEEK_PARAM"
+        const val LONG_OFFER_PRICE_PER_MONTH_OR_WEEK_PARAM = "LONG_OFFER_PRICE_PER_MONTH_PARAM"
         const val LONG_OFFER_TRIAL_PERIOD_PARAM = "LONG_OFFER_TRIAL_PERIOD_PARAM"
         const val IS_SPECIAL_OFFER_PARAM = "IS_SPECIAL_OFFER_PARAM"
         const val LONG_SUBSCRIBE_BUTTON_TEXT = "LONG_SUBSCRIBE_BUTTON_TEXT"
-
-        @JvmField
-        val INSTANCE = Companion
 
         fun newInstance(
             shortOfferDuration: OfferDuration,
@@ -323,7 +329,7 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
             longOfferPricePerMonthOrWeek: String,
             longOfferTrialPeriod: Int,
             isSpecialOffer: Boolean,
-            longSubscribeButtonText: Boolean,
+            longSubscribeButtonText: Boolean
         ): PaywallOptionsModal {
             return PaywallOptionsModal().apply {
                 arguments = bundleOf(
@@ -337,7 +343,7 @@ class PaywallOptionsModal : EdgeToEdgeBottomSheetDialogFragment() {
                     LONG_OFFER_PRICE_PER_MONTH_OR_WEEK_PARAM to longOfferPricePerMonthOrWeek,
                     LONG_OFFER_TRIAL_PERIOD_PARAM to longOfferTrialPeriod,
                     IS_SPECIAL_OFFER_PARAM to isSpecialOffer,
-                    LONG_SUBSCRIBE_BUTTON_TEXT to longSubscribeButtonText,
+                    LONG_SUBSCRIBE_BUTTON_TEXT to longSubscribeButtonText
                 )
             }
         }

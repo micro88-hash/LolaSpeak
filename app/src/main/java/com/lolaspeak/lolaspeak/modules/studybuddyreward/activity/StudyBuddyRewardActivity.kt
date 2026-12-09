@@ -4,9 +4,7 @@ import android.content.Intent
 import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.Handler
-import android.os.Looper
-import android.view.View
-import androidx.core.widget.NestedScrollView
+import androidx.core.view.doOnLayout
 import androidx.lifecycle.Lifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.lolaspeak.lolaspeak.R
@@ -32,8 +30,10 @@ class StudyBuddyRewardActivity : LocalizedActivity(), StudyBuddyRewardActivityIn
     private var fillingProgressAudioPlayer: MediaPlayer? = null
     private var fillingProgressCompletedAudioPlayer: MediaPlayer? = null
 
-    private val progressAnimationListener = RewardProgress.OnRewardProgressListener { x, y ->
-        interactor.notifyProgressAnimationEnd(x, y)
+    private val progressAnimationListener = object : RewardProgress.OnRewardProgressListener {
+        override fun onProgressAnimationEnd(x: Double, y: Double) {
+            interactor.notifyProgressAnimationEnd(x, y)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,7 +53,9 @@ class StudyBuddyRewardActivity : LocalizedActivity(), StudyBuddyRewardActivityIn
     private fun configureView() {
         fillingProgressAudioPlayer = MediaPlayer.create(this, R.raw.filling_progress)
         fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)
-        binding.closeButton.setOnClickListener { interactor.requestClose() }
+        binding.closeButton.setOnClickListener {
+            interactor.requestClose()
+        }
         binding.issueButton.setOnClickListener {
             it.performHapticFeedback()
             interactor.reportIssue()
@@ -71,32 +73,10 @@ class StudyBuddyRewardActivity : LocalizedActivity(), StudyBuddyRewardActivityIn
         binding.recyclerView.layoutManager = LinearLayoutManager(this)
         binding.recyclerView.itemAnimator = null
         binding.recyclerView.addItemDecoration(
-            RecyclerViewSpacerItemDecoration(UIHelper.dip2px(this, 24f)),
+            RecyclerViewSpacerItemDecoration(UIHelper.dip2px(this, 24f))
         )
-        setupNestedContainerMinHeight()
-    }
-
-    private fun setupNestedContainerMinHeight() {
-        val scrollContainer = binding.scrollContainer
-        if (scrollContainer.isLaidOut && !scrollContainer.isLayoutRequested) {
-            binding.nestedContainer.minHeight = scrollContainer.height
-        } else {
-            scrollContainer.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
-                override fun onLayoutChange(
-                    v: View?,
-                    left: Int,
-                    top: Int,
-                    right: Int,
-                    bottom: Int,
-                    oldLeft: Int,
-                    oldTop: Int,
-                    oldRight: Int,
-                    oldBottom: Int,
-                ) {
-                    scrollContainer.removeOnLayoutChangeListener(this)
-                    binding.nestedContainer.minHeight = scrollContainer.height
-                }
-            })
+        binding.scrollContainer.doOnLayout {
+            binding.nestedContainer.minHeight = binding.scrollContainer.height
         }
     }
 
@@ -105,11 +85,15 @@ class StudyBuddyRewardActivity : LocalizedActivity(), StudyBuddyRewardActivityIn
     }
 
     override fun displayTryAgainResult() {
-        setResult(RESULT_OK, Intent().putExtra(TRY_AGAIN_EXTRA, true))
+        val intent = Intent()
+        intent.putExtra(TRY_AGAIN_EXTRA, true)
+        setResult(RESULT_OK, intent)
     }
 
     override fun displayNextPracticeResult() {
-        setResult(RESULT_OK, Intent().putExtra(NEXT_PRACTICE_EXTRA, true))
+        val intent = Intent()
+        intent.putExtra(NEXT_PRACTICE_EXTRA, true)
+        setResult(RESULT_OK, intent)
     }
 
     override fun displayScore(score: Int) {
@@ -131,8 +115,14 @@ class StudyBuddyRewardActivity : LocalizedActivity(), StudyBuddyRewardActivityIn
         }
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        stopProgressAudio()
+    }
+
     override fun playProgressCompletedAudio() {
-        fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)?.also { it.start() }
+        fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)
+        fillingProgressCompletedAudioPlayer?.start()
     }
 
     override fun displayResultGroups(groups: List<StudyBuddyResultGroup>) {
@@ -152,21 +142,16 @@ class StudyBuddyRewardActivity : LocalizedActivity(), StudyBuddyRewardActivityIn
     }
 
     override fun displayFeedbackModal() {
-        Handler(Looper.getMainLooper()).postDelayed({
+        Handler(mainLooper).postDelayed({
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                 router.openFeedbackModal()
             }
         }, 500L)
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
-        stopProgressAudio()
-    }
-
     companion object {
+        const val TRY_AGAIN_EXTRA = "TRY_AGAIN_EXTRA"
         const val NEXT_PRACTICE_EXTRA = "NEXT_PRACTICE_EXTRA"
         const val RESULT_ITEMS_EXTRA = "RESULT_ITEMS_EXTRA"
-        const val TRY_AGAIN_EXTRA = "TRY_AGAIN_EXTRA"
     }
 }

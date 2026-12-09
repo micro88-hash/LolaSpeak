@@ -39,7 +39,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class JourneyRouter(
-    private val fragment: WeakReference<JourneyFragment>,
+    private val fragment: WeakReference<JourneyFragment>
 ) : JourneyRouterInput {
 
     override fun openPaywall(source: Source) {
@@ -50,13 +50,13 @@ class JourneyRouter(
     override fun openPronunciation(
         launcher: ActivityResultLauncher<Intent>,
         packId: Int,
-        unitId: Int?,
+        unitId: Int?
     ) {
         fragment.get()?.let { journeyFragment ->
             val intent = Intent(journeyFragment.activity, PronunciationActivity::class.java)
-            intent.putExtra("PACK_ID_EXTRA", packId)
-            intent.putExtra("UNIT_ID_EXTRA", unitId)
-            intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.JOURNEY)
+            intent.putExtra(PronunciationActivity.PACK_ID_EXTRA, packId)
+            intent.putExtra(PronunciationActivity.UNIT_ID_EXTRA, unitId)
+            intent.putExtra(PronunciationActivity.ACTIVITY_SOURCE_EXTRA, Source.JOURNEY)
             launcher.launch(intent)
         }
     }
@@ -67,16 +67,19 @@ class JourneyRouter(
         unitId: Int?,
         nonPauseMode: Boolean,
         useReadAndSpeakMode: Boolean,
-        improveEpisodesPronunciation: Boolean,
+        improveEpisodesPronunciation: Boolean
     ) {
         fragment.get()?.let { journeyFragment ->
             val intent = Intent(journeyFragment.activity, PracticeActivity::class.java)
-            intent.putExtra("EPISODE_ID_EXTRA", episodeId)
-            intent.putExtra("UNIT_ID_EXTRA", unitId)
+            intent.putExtra(PracticeActivity.EPISODE_ID_EXTRA, episodeId)
+            intent.putExtra(PracticeActivity.UNIT_ID_EXTRA, unitId)
             intent.putExtra(PracticeActivity.NON_PAUSE_MODE_EXTRA, nonPauseMode)
             intent.putExtra(PracticeActivity.USE_READ_AND_SPEAK_MODE_EXTRA, useReadAndSpeakMode)
-            intent.putExtra("IMPROVE_EPISODES_PRONUNCIATION_EXTRA", improveEpisodesPronunciation)
-            intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.JOURNEY)
+            intent.putExtra(
+                PracticeActivity.IMPROVE_EPISODES_PRONUNCIATION_EXTRA,
+                improveEpisodesPronunciation
+            )
+            intent.putExtra(PracticeActivity.ACTIVITY_SOURCE_EXTRA, Source.JOURNEY)
             launcher.launch(intent)
         }
     }
@@ -84,13 +87,13 @@ class JourneyRouter(
     override fun openEpisodeTips(
         launcher: ActivityResultLauncher<Intent>,
         episodeId: Int,
-        unitId: Int?,
+        unitId: Int?
     ) {
         val activity = fragment.get()?.activity ?: return
         val intent = Intent(activity, TipsActivity::class.java)
-        intent.putExtra("EPISODE_ID_EXTRA", episodeId)
-        intent.putExtra("UNIT_ID_EXTRA", unitId)
-        intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.JOURNEY)
+        intent.putExtra(TipsActivity.EPISODE_ID_EXTRA, episodeId)
+        intent.putExtra(TipsActivity.UNIT_ID_EXTRA, unitId)
+        intent.putExtra(TipsActivity.ACTIVITY_SOURCE_EXTRA, Source.JOURNEY)
         intent.putExtra(TipsActivity.TIPS_SOURCE_EXTRA, TipsSource.EPISODE_TIPS)
         launcher.launch(intent)
     }
@@ -98,13 +101,13 @@ class JourneyRouter(
     override fun openWatchVideo(
         launcher: ActivityResultLauncher<Intent>,
         videoId: Int,
-        unitId: Int?,
+        unitId: Int?
     ) {
         val activity = fragment.get()?.activity ?: return
         val intent = Intent(activity, TipsActivity::class.java)
-        intent.putExtra("TIP_ID_EXTRA", videoId)
-        intent.putExtra("UNIT_ID_EXTRA", unitId)
-        intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.JOURNEY)
+        intent.putExtra(TipsActivity.TIP_ID_EXTRA, videoId)
+        intent.putExtra(TipsActivity.UNIT_ID_EXTRA, unitId)
+        intent.putExtra(TipsActivity.ACTIVITY_SOURCE_EXTRA, Source.JOURNEY)
         intent.putExtra(TipsActivity.TIPS_SOURCE_EXTRA, TipsSource.JOURNEY_VIDEO)
         launcher.launch(intent)
     }
@@ -113,14 +116,14 @@ class JourneyRouter(
         launcher: ActivityResultLauncher<Intent>,
         chatId: Int,
         chatDifficulty: String,
-        isFreeSpeaking: Boolean,
+        isFreeSpeaking: Boolean
     ) {
         fragment.get()?.let { journeyFragment ->
             val intent = Intent(journeyFragment.activity, ChatPracticeActivity::class.java)
-            intent.putExtra("CHAT_ID_EXTRA", chatId)
+            intent.putExtra(ChatPracticeActivity.CHAT_ID_EXTRA, chatId)
             intent.putExtra(ChatPracticeActivity.CHAT_DIFFICULTY_EXTRA, chatDifficulty)
             intent.putExtra(ChatPracticeActivity.IS_FREE_SPEAKING_EXTRA, isFreeSpeaking)
-            intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.JOURNEY)
+            intent.putExtra(ChatPracticeActivity.ACTIVITY_SOURCE_EXTRA, Source.JOURNEY)
             launcher.launch(intent)
         }
     }
@@ -128,7 +131,7 @@ class JourneyRouter(
     override fun openWordsToLearn(launcher: ActivityResultLauncher<Intent>, journeyItemId: Int) {
         fragment.get()?.let { journeyFragment ->
             val intent = Intent(journeyFragment.activity, WordsToLearnActivity::class.java)
-            intent.putExtra("JOURNEY_ITEM_ID_EXTRA", journeyItemId)
+            intent.putExtra(WordsToLearnActivity.JOURNEY_ITEM_ID_EXTRA, journeyItemId)
             launcher.launch(intent)
         }
     }
@@ -136,27 +139,30 @@ class JourneyRouter(
     override fun openWordsPractice(
         launcher: ActivityResultLauncher<Intent>,
         journeyItemId: Int,
-        journeyWordsType: String,
+        journeyWordsType: String
     ) {
         fragment.get()?.let { journeyFragment ->
             val intent = Intent(journeyFragment.activity, WordsPracticeActivity::class.java)
-            intent.putExtra("WORDS_COLLECTION_KIND_EXTRA", WordsCollectionKind.DEFAULT)
-            intent.putExtra("JOURNEY_ITEM_ID_EXTRA", journeyItemId)
+            intent.putExtra(
+                WordsPracticeActivity.WORDS_COLLECTION_KIND_EXTRA,
+                WordsCollectionKind.DEFAULT
+            )
+            intent.putExtra(WordsPracticeActivity.JOURNEY_ITEM_ID_EXTRA, journeyItemId)
             intent.putExtra(WordsPracticeActivity.JOURNEY_WORDS_TYPE_EXTRA, journeyWordsType)
-            intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.JOURNEY)
+            intent.putExtra(WordsPracticeActivity.ACTIVITY_SOURCE_EXTRA, Source.JOURNEY)
             launcher.launch(intent)
         }
     }
 
     override fun openFiveStarRateModal(
         journeyItemTypeSettingsMode: JourneyItemTypeSettingsMode,
-        journeyItemType: JourneyItemType?,
+        journeyItemType: JourneyItemType?
     ) {
         fragment.get()?.let { journeyFragment ->
             FiveStarRateModal.newInstance(
                 showGratitude = true,
                 journeyItemTypeSettingsMode = journeyItemTypeSettingsMode,
-                journeyItemType = journeyItemType,
+                journeyItemType = journeyItemType
             ).show(journeyFragment.childFragmentManager, FiveStarRateModal.TAG)
         }
     }
@@ -175,7 +181,7 @@ class JourneyRouter(
                 null,
                 null,
                 null,
-                null,
+                null
             ).show(journeyFragment.childFragmentManager, FeedbackFragment.TAG)
         }
     }
@@ -194,7 +200,7 @@ class JourneyRouter(
                 null,
                 feedbackData,
                 null,
-                null,
+                null
             ).show(journeyFragment.childFragmentManager, FeedbackFragment.TAG)
         }
     }
@@ -205,7 +211,7 @@ class JourneyRouter(
         sectionNumber: Int,
         sectionName: String,
         sectionImage: String,
-        sectionLessons: Int,
+        sectionLessons: Int
     ) {
         val activity = fragment.get()?.activity ?: return
         val intent = Intent(activity, UnitCompletedActivity::class.java)
@@ -238,7 +244,7 @@ class JourneyRouter(
             LockedContentHint.newInstance(
                 R.drawable.ic_locked_content_glassy,
                 R.string.screen_journey_locked_content_hint_text,
-                0,
+                0
             ).show(journeyFragment.childFragmentManager, LockedContentHint.TAG)
         }
     }
@@ -298,7 +304,7 @@ class JourneyRouter(
     override fun openJourneySettingsActivity(launcher: ActivityResultLauncher<Intent>) {
         fragment.get()?.let { journeyFragment ->
             val intent = Intent(journeyFragment.activity, JourneySettingsActivity::class.java)
-            intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.JOURNEY)
+            intent.putExtra(JourneySettingsActivity.ACTIVITY_SOURCE_EXTRA, Source.JOURNEY)
             launcher.launch(intent)
         }
     }

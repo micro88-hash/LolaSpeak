@@ -45,14 +45,20 @@ class ChatMessageTextViewHolder(
         binding.messageTextView.text = item.text
         binding.translationTextView.text = item.translation
         if (item.coverImage.isNotEmpty()) {
-            DownloadImageTask(binding.messageImage).execute(item.coverImage, false, null)
+            DownloadImageTask(binding.messageImage).execute(item.coverImage, false)
             binding.messageImageContainer.visibility = View.VISIBLE
-            (binding.messageImageContainer.layoutParams as ConstraintLayout.LayoutParams).horizontalBias =
+            val imageParams =
+                binding.messageImageContainer.layoutParams as ConstraintLayout.LayoutParams
+            imageParams.horizontalBias =
                 if (item.translation.isNotEmpty() || item.showFavorites) 1f else 0f
+            binding.messageImageContainer.layoutParams = imageParams
         } else {
             binding.messageImage.setImageResource(R.color.transparent)
             binding.messageImageContainer.visibility = View.GONE
-            (binding.messageImageContainer.layoutParams as ConstraintLayout.LayoutParams).horizontalBias = 1f
+            val imageParams =
+                binding.messageImageContainer.layoutParams as ConstraintLayout.LayoutParams
+            imageParams.horizontalBias = 1f
+            binding.messageImageContainer.layoutParams = imageParams
         }
         binding.translateButton.visibility =
             if (item.translation.isEmpty()) View.GONE else View.VISIBLE
@@ -73,7 +79,7 @@ class ChatMessageTextViewHolder(
         binding.messageTextView.minimumWidth = minWidth
         binding.translationTextView.minimumWidth = minWidth
         setEnabledState(adapter.isEnabled)
-        if (item.autoplay) {
+        if (this.item?.autoplay == true) {
             binding.root.postDelayed({
                 adapter.onMessagePlaybackCompleted(bindingAdapterPosition)
             }, 500L)
@@ -82,10 +88,12 @@ class ChatMessageTextViewHolder(
 
     private val hasVisibleButtons: Boolean
         get() {
-            val currentItem = item ?: return false
-            if (currentItem.showFavorites) return true
-            if (currentItem.translation.isNotEmpty()) return true
-            return currentItem.coverImage.isNotEmpty()
+            val currentItem = item
+            if (currentItem != null && currentItem.showFavorites) return true
+            val translation = item?.translation
+            if (!translation.isNullOrEmpty()) return true
+            val coverImage = item?.coverImage
+            return !coverImage.isNullOrEmpty()
         }
 
     override fun setEnabledState(enabled: Boolean) {

@@ -25,7 +25,7 @@ interface JourneyFragmentInput {
         unitId: Int?,
         nonPauseMode: Boolean,
         useReadAndSpeakMode: Boolean,
-        improveEpisodesPronunciation: Boolean,
+        improveEpisodesPronunciation: Boolean
     )
     fun displayEpisodeTips(episodeId: Int, unitId: Int?)
     fun displayFeedbackModal(dialogKind: FeedbackDialogKind, episodeId: Int, courseId: Int)
@@ -58,7 +58,7 @@ interface JourneyFragmentInput {
         sectionNumber: Int,
         sectionName: String,
         sectionImage: String,
-        sectionLessons: Int,
+        sectionLessons: Int
     )
     fun displayWatchVideo(videoId: Int, unitId: Int?)
     fun displayWordsPractice(journeyItemId: Int, journeyWordsType: String)

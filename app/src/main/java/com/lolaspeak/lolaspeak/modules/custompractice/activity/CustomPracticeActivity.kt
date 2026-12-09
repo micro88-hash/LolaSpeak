@@ -4,16 +4,15 @@ import android.animation.ValueAnimator
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
-import android.widget.TextView
+import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.lolaspeak.lolaspeak.R
@@ -58,10 +57,8 @@ class CustomPracticeActivity : LocalizedActivity(), CustomPracticeActivityInput 
 
     private val grammarExerciseResultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == RESULT_OK && result.data != null) {
-                val nextPractice = result.data!!.getParcelableExtra<GrammarNextPractice>(
-                    GrammarFragment.NEXT_PRACTICE_EXTRA,
-                )
+            if (result.resultCode == RESULT_OK) {
+                val nextPractice = result.data?.getParcelableExtra<GrammarNextPractice>(GrammarFragment.NEXT_PRACTICE_EXTRA)
                 if (nextPractice != null) {
                     interactor.requestGrammarNextPractice(nextPractice)
                     return@registerForActivityResult
@@ -72,10 +69,11 @@ class CustomPracticeActivity : LocalizedActivity(), CustomPracticeActivityInput 
 
     private val wordsToLearnResultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode != RESULT_OK || result.data == null) return@registerForActivityResult
-            val words = result.data!!.getIntArrayExtra(WordsToLearnActivity.WORDS_TO_LEARN_EXTRA)
-            if (words != null && words.isNotEmpty()) {
-                interactor.requestSelectedWordsPractice(words.toList())
+            if (result.resultCode == RESULT_OK) {
+                val words = result.data?.getIntArrayExtra(WordsToLearnActivity.WORDS_TO_LEARN_EXTRA)
+                if (words?.isNotEmpty() == true) {
+                    interactor.requestSelectedWordsPractice(words.toList())
+                }
             }
         }
 
@@ -107,32 +105,32 @@ class CustomPracticeActivity : LocalizedActivity(), CustomPracticeActivityInput 
             val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
             val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             val systemInsets = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             binding.topButtonsContainer.setPadding(
                 binding.topButtonsContainer.paddingLeft,
                 systemInsets.top,
                 binding.topButtonsContainer.paddingRight,
-                binding.topButtonsContainer.paddingBottom,
+                binding.topButtonsContainer.paddingBottom
             )
             if (imeVisible) {
                 binding.root.setPadding(
                     binding.root.paddingLeft,
                     binding.root.paddingTop,
                     binding.root.paddingRight,
-                    imeBottom,
+                    imeBottom
                 )
                 binding.searchHistoryRecyclerView.setPadding(
                     binding.searchHistoryRecyclerView.paddingLeft,
                     binding.searchHistoryRecyclerView.paddingTop,
                     binding.searchHistoryRecyclerView.paddingRight,
-                    historyBottomPadding,
+                    historyBottomPadding
                 )
                 binding.promptsRecyclerViewBottom.setPadding(
                     binding.promptsRecyclerViewBottom.paddingLeft,
                     binding.promptsRecyclerViewBottom.paddingTop,
                     binding.promptsRecyclerViewBottom.paddingRight,
-                    promptsBottomPadding,
+                    promptsBottomPadding
                 )
                 interactor.onKeyboardShown()
             } else {
@@ -140,19 +138,19 @@ class CustomPracticeActivity : LocalizedActivity(), CustomPracticeActivityInput 
                     binding.root.paddingLeft,
                     binding.root.paddingTop,
                     binding.root.paddingRight,
-                    0,
+                    0
                 )
                 binding.searchHistoryRecyclerView.setPadding(
                     binding.searchHistoryRecyclerView.paddingLeft,
                     binding.searchHistoryRecyclerView.paddingTop,
                     binding.searchHistoryRecyclerView.paddingRight,
-                    systemInsets.bottom + historyBottomPadding,
+                    systemInsets.bottom + historyBottomPadding
                 )
                 binding.promptsRecyclerViewBottom.setPadding(
                     binding.promptsRecyclerViewBottom.paddingLeft,
                     binding.promptsRecyclerViewBottom.paddingTop,
                     binding.promptsRecyclerViewBottom.paddingRight,
-                    systemInsets.bottom + rootBottomPadding,
+                    systemInsets.bottom + rootBottomPadding
                 )
             }
             insets
@@ -166,8 +164,12 @@ class CustomPracticeActivity : LocalizedActivity(), CustomPracticeActivityInput 
         }
         binding.startGeneratedAiContentButton.background =
             BackgroundFactory.primaryButton(this)
-        binding.generatedAiContentClickableArea.setOnClickListener { interactor.requestLastGeneratedAiContent() }
-        binding.startGeneratedAiContentButton.setOnClickListener { interactor.requestLastGeneratedAiContent() }
+        binding.generatedAiContentClickableArea.setOnClickListener {
+            interactor.requestLastGeneratedAiContent()
+        }
+        binding.startGeneratedAiContentButton.setOnClickListener {
+            interactor.requestLastGeneratedAiContent()
+        }
 
         binding.searchTextInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -207,7 +209,7 @@ class CustomPracticeActivity : LocalizedActivity(), CustomPracticeActivityInput 
                 if (dy > 0) {
                     interactor.onHistoryScrolledUp()
                 }
-                val layoutManager = recyclerView.layoutManager as? LinearLayoutManager ?: return
+                val layoutManager = recyclerView.layoutManager as LinearLayoutManager
                 interactor.checkNewPageNeeded(layoutManager.findLastVisibleItemPosition())
             }
         })
@@ -216,9 +218,10 @@ class CustomPracticeActivity : LocalizedActivity(), CustomPracticeActivityInput 
             binding.promptsRecyclerViewTop.performHapticFeedback()
             interactor.onPromptItemClicked(item)
         }
-        binding.promptsRecyclerViewTop.layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
+        binding.promptsRecyclerViewTop.layoutManager =
+            LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
         binding.promptsRecyclerViewTop.addItemDecoration(
-            RecyclerViewSpacerItemDecoration(0, UIHelper.dip2px(this, 12f), false),
+            RecyclerViewSpacerItemDecoration(0, UIHelper.dip2px(this, 12f), false)
         )
         binding.promptsRecyclerViewTop.adapter = promptsTopAdapter
 
@@ -226,9 +229,10 @@ class CustomPracticeActivity : LocalizedActivity(), CustomPracticeActivityInput 
             binding.promptsRecyclerViewBottom.performHapticFeedback()
             interactor.onPromptItemClicked(item)
         }
-        binding.promptsRecyclerViewBottom.layoutManager = LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
+        binding.promptsRecyclerViewBottom.layoutManager =
+            LinearLayoutManager(this, RecyclerView.HORIZONTAL, false)
         binding.promptsRecyclerViewBottom.addItemDecoration(
-            RecyclerViewSpacerItemDecoration(0, UIHelper.dip2px(this, 12f), false),
+            RecyclerViewSpacerItemDecoration(0, UIHelper.dip2px(this, 12f), false)
         )
         binding.promptsRecyclerViewBottom.adapter = promptsBottomAdapter
     }
@@ -278,66 +282,71 @@ class CustomPracticeActivity : LocalizedActivity(), CustomPracticeActivityInput 
     }
 
     override fun displayGeneratedAiContentData(data: AiContentDisplayData, available: Boolean) {
-        val logoSize = UIHelper.dip2px(this, 132f)
-        val chatLogoSize = UIHelper.dip2px(this, 200f)
-        if (data.type == AiContentType.AI_CHAT) {
-            binding.generatedAiContentLogo.layoutParams = binding.generatedAiContentLogo.layoutParams.apply {
-                height = chatLogoSize
-                width = chatLogoSize
+        val smallSize = UIHelper.dip2px(this, 132f)
+        val largeSize = UIHelper.dip2px(this, 200f)
+
+        fun ImageView.resize(size: Int) {
+            layoutParams = layoutParams.apply {
+                width = size
+                height = size
             }
+        }
+
+        if (data.type == AiContentType.AI_CHAT) {
+            binding.generatedAiContentLogo.resize(largeSize)
+
             DownloadImageTask(binding.generatedAiContentLogo).execute(data.image)
         } else {
-            binding.generatedAiContentLogo.layoutParams = binding.generatedAiContentLogo.layoutParams.apply {
-                height = logoSize
-                width = logoSize
-            }
+            binding.generatedAiContentLogo.resize(smallSize)
             binding.generatedAiContentLogo.setImageResource(data.type.coverImage)
         }
+
         binding.generatedAiContentTypeIcon.setImageResource(data.type.inactiveIcon)
         binding.generatedAiContentTypeText.setText(data.type.titleRes)
         binding.generatedAiContentTitle.text = data.title
+
         binding.generatedAiContentProgress.setDashCount(data.total)
+
         if (data.started) {
-            binding.generatedAiContentProgress.isVisible = true
-            binding.generatedAiContentGoalsStar.isVisible = true
+            binding.generatedAiContentProgress.visibility = View.VISIBLE
+            binding.generatedAiContentGoalsStar.visibility = View.VISIBLE
+
             binding.generatedAiContentProgress.setProgress(data.completed)
+
             binding.generatedAiContentGoalsStar.setImageResource(
-                if (data.completed > 0) R.drawable.ic_star_24_yellow else R.drawable.ic_star_24_label03_70,
+                if (data.completed > 0) R.drawable.ic_star_24_yellow else R.drawable.ic_star_24_label03_70
             )
         } else {
-            binding.generatedAiContentProgress.isVisible = false
-            binding.generatedAiContentGoalsStar.isVisible = false
+            binding.generatedAiContentProgress.visibility = View.GONE
+            binding.generatedAiContentGoalsStar.visibility = View.GONE
         }
+
         if (available) {
-            binding.startGeneratedAiContentButtonLockIcon.isVisible = false
+            binding.startGeneratedAiContentButtonLockIcon.visibility = View.GONE
+
             binding.startGeneratedAiContentButtonText.setText(
-                if (data.started) R.string.common_continue else R.string.personalizing_button_start,
+                if (data.started) R.string.common_continue else R.string.personalizing_button_start
             )
         } else {
-            binding.startGeneratedAiContentButtonLockIcon.isVisible = true
+            binding.startGeneratedAiContentButtonLockIcon.visibility = View.VISIBLE
             binding.startGeneratedAiContentButtonText.setText(R.string.screen_journey_unlock)
         }
     }
 
     override fun displayGeneratedAiContentVisibility(show: Boolean, animate: Boolean) {
         val targetHeight = if (show) UIHelper.dip2px(this, 246f) else 0
+
         if (binding.generatedAiContentContainer.height == targetHeight) return
+
         if (animate) {
-            ValueAnimator.ofInt(binding.generatedAiContentContainer.height, targetHeight).apply {
-                addUpdateListener { animator ->
-                    binding.generatedAiContentContainer.layoutParams =
-                        binding.generatedAiContentContainer.layoutParams.apply {
-                            height = animator.animatedValue as Int
-                        }
-                }
-                duration = 250L
-                start()
+            val anim = ValueAnimator.ofInt(binding.generatedAiContentContainer.height, targetHeight)
+            anim.addUpdateListener { animator ->
+                binding.generatedAiContentContainer.updateLayoutParams { height = animator.animatedValue as Int }
             }
+            anim.duration = 250L
+            anim.start()
         } else {
-            binding.generatedAiContentContainer.layoutParams =
-                binding.generatedAiContentContainer.layoutParams.apply {
-                    height = targetHeight
-                }
+            binding.generatedAiContentContainer.updateLayoutParams { height = targetHeight }
         }
     }
 
@@ -383,7 +392,8 @@ class CustomPracticeActivity : LocalizedActivity(), CustomPracticeActivityInput 
     }
 
     override fun displaySearchNotFoundText(searchTerm: String) {
-        binding.notFoundTextView.text = getString(R.string.screen_speak_search_no_results, searchTerm)
+        binding.notFoundTextView.text =
+            getString(R.string.screen_speak_search_no_results, searchTerm)
         displayNotFoundVisibility(true)
     }
 
@@ -426,12 +436,12 @@ class CustomPracticeActivity : LocalizedActivity(), CustomPracticeActivityInput 
     override fun displaySearchErrorState(show: Boolean) {
         if (show) {
             binding.searchBorder.setBorderDrawable(
-                AppCompatResources.getDrawable(this, R.drawable.speak_search_border_gradient_red),
+                AppCompatResources.getDrawable(this, R.drawable.speak_search_border_gradient_red)
             )
             binding.searchGlow.setImageResource(R.drawable.speak_search_glow_red)
         } else {
             binding.searchBorder.setBorderDrawable(
-                AppCompatResources.getDrawable(this, R.drawable.speak_search_border_gradient_green),
+                AppCompatResources.getDrawable(this, R.drawable.speak_search_border_gradient_green)
             )
             binding.searchGlow.setImageResource(R.drawable.speak_search_glow_green)
         }

@@ -10,8 +10,6 @@ import com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.FirstLaunchListItemAd
 import com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.FirstLaunchPageAdapter
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.FirstLaunchListItem
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.FirstLaunchPageItem
-import com.lolaspeak.lolaspeak.modules.firstlaunch.model.getHeader
-
 class FirstLaunchGenericListViewHolder(
     binding: FirstLaunchGenericListViewBinding,
     private val parentAdapter: FirstLaunchPageAdapter,

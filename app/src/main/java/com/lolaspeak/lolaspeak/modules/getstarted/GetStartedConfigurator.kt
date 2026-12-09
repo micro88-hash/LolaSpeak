@@ -13,20 +13,19 @@ import com.lolaspeak.lolaspeak.services.remoteconfig.RemoteConfigService
 import java.lang.ref.WeakReference
 
 object GetStartedConfigurator {
+
     fun configure(activity: GetStartedActivity) {
-        val getStartedRouter = GetStartedRouter(WeakReference(activity))
-        val getStartedPresenter = GetStartedPresenter(WeakReference(activity))
+        val router = GetStartedRouter(WeakReference(activity))
+        val presenter = GetStartedPresenter(WeakReference(activity))
         val application = activity.application as Application
-        activity.configure(
-            GetStartedInteractor(
-                getStartedPresenter,
-                RemoteConfigService(),
-                PaywallService(NetworkApi.INSTANCE.service),
-                application.mixpanelAnalytics,
-                InternalAnalytics(WeakReference(activity)),
-                InternalAnalyticsV2(WeakReference(activity)),
-            ),
-            getStartedRouter,
+        val interactor = GetStartedInteractor(
+            presenter,
+            RemoteConfigService(),
+            PaywallService(NetworkApi.INSTANCE.service),
+            application.mixpanelAnalytics,
+            InternalAnalytics(WeakReference(activity)),
+            InternalAnalyticsV2(WeakReference(activity))
         )
+        activity.configure(interactor, router)
     }
 }

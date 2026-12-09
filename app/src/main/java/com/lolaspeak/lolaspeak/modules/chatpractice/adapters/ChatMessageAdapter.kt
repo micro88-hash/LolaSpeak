@@ -2,6 +2,7 @@ package com.lolaspeak.lolaspeak.modules.chatpractice.adapters
 
 import android.content.Context
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -97,7 +98,7 @@ class ChatMessageAdapter(
     }
 
     override fun getItemViewType(position: Int): Int {
-        val item = getCurrentList()[position]
+        val item = currentList[position]
         if (item.isUserPhrase) return ITEM_TYPE_USER_GENERIC_MESSAGE
         return when (item.contentType) {
             ChatPhraseContentType.WATCH_VIDEO -> ITEM_TYPE_WATCH_VIDEO
@@ -150,7 +151,7 @@ class ChatMessageAdapter(
         }
     }
 
-    abstract class ChatItemViewHolder(itemView: android.view.View) : RecyclerView.ViewHolder(itemView) {
+    abstract class ChatItemViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         abstract fun bind(item: ChatMessageItem)
     }
 
@@ -179,7 +180,10 @@ class ChatMessageAdapter(
             return oldItem.id == newItem.id
         }
 
-        override fun areContentsTheSame(oldItem: ChatMessageItem, newItem: ChatMessageItem): Boolean {
+        override fun areContentsTheSame(
+            oldItem: ChatMessageItem,
+            newItem: ChatMessageItem,
+        ): Boolean {
             return oldItem == newItem
         }
     }

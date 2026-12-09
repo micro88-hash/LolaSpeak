@@ -3,12 +3,9 @@ package com.lolaspeak.lolaspeak.modules.profile.networking
 import com.lolaspeak.lolaspeak.networking.model.achievements.AchievementsProgressData
 import com.lolaspeak.lolaspeak.networking.model.activitytime.ActivityTimeResponseData
 import com.lolaspeak.lolaspeak.networking.model.progress.ProgressData
-import kotlin.Unit
-import kotlin.coroutines.Continuation
 
 interface ProfileNetworkingInput {
-
-    suspend fun getAchievementsProgress(): AchievementsProgressData?
     suspend fun getProgressData(): ProgressData?
-    suspend fun increaseActivityTime(activityTimeResponseData: ActivityTimeResponseData)
+    suspend fun increaseActivityTime(data: ActivityTimeResponseData)
+    suspend fun getAchievementsProgress(): AchievementsProgressData?
 }

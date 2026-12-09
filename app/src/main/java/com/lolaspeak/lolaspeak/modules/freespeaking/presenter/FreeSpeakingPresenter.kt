@@ -9,7 +9,7 @@ import com.lolaspeak.lolaspeak.modules.freespeaking.model.ProgramSectionsScrolli
 import java.lang.ref.WeakReference
 
 class FreeSpeakingPresenter(
-    private val activity: WeakReference<FreeSpeakingActivityInput>,
+    private val activity: WeakReference<FreeSpeakingActivityInput>
 ) : FreeSpeakingPresenterInput {
 
     override fun close() {
@@ -37,12 +37,14 @@ class FreeSpeakingPresenter(
     }
 
     override fun presentStartTopicItemButton(available: Boolean, started: Boolean) {
-        val textRes = when {
-            !available -> R.string.screen_journey_unlock
-            started -> R.string.common_continue
-            else -> R.string.personalizing_button_start
+        val buttonTextKey = if (!available) {
+            R.string.screen_journey_unlock
+        } else if (started) {
+            R.string.common_continue
+        } else {
+            R.string.personalizing_button_start
         }
-        activity.get()?.displayStartTopicItemButton(textRes, available)
+        activity.get()?.displayStartTopicItemButton(buttonTextKey, available)
     }
 
     override fun presentChatPractice(chatId: Int, chatDifficulty: String) {
@@ -57,7 +59,10 @@ class FreeSpeakingPresenter(
         activity.get()?.displayWinbackOffer()
     }
 
-    override fun presentSelectedTopicItems(topics: List<FreeSpeakingSelectedTopicItem>, currentPosition: Int) {
+    override fun presentSelectedTopicItems(
+        topics: List<FreeSpeakingSelectedTopicItem>,
+        currentPosition: Int
+    ) {
         activity.get()?.displaySelectedTopicItems(topics, currentPosition)
     }
 
@@ -71,7 +76,7 @@ class FreeSpeakingPresenter(
 
     override fun presentProgramSections(
         sections: List<FreeSpeakingProgramSection>,
-        scrollingParams: ProgramSectionsScrollingParams,
+        scrollingParams: ProgramSectionsScrollingParams
     ) {
         activity.get()?.displayProgramSections(sections, scrollingParams)
     }

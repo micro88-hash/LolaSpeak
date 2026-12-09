@@ -36,13 +36,13 @@ class LeaderboardActivity : LocalizedActivity(), LeaderboardActivityInput {
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             binding.leaderboardComponent.setPadding(
                 binding.leaderboardComponent.paddingLeft,
                 binding.leaderboardComponent.paddingTop,
                 binding.leaderboardComponent.paddingRight,
-                systemBars.bottom,
+                systemBars.bottom
             )
             binding.leaderboardComponent.setTopPadding(systemBars.top)
             binding.leaderboardComponent.initCollapsableHeader()
@@ -74,7 +74,7 @@ class LeaderboardActivity : LocalizedActivity(), LeaderboardActivityInput {
     override fun displayLeaderboard(
         endTimestamp: Long,
         leagues: List<LeaderboardLeagueItem>,
-        users: List<LeaderboardUserItem>,
+        users: List<LeaderboardUserItem>
     ) {
         binding.leaderboardComponent.setData(endTimestamp, leagues, users)
     }

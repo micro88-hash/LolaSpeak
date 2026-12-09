@@ -3,16 +3,16 @@ package com.lolaspeak.lolaspeak.networking.model.words.packs
 import com.google.gson.annotations.SerializedName
 
 data class WordsProgressPackItem(
-    val completed: Boolean,
-    val description: List<String>?,
     val id: Int,
-    @SerializedName("mistake_total")
-    val mistakeTotal: Int,
+    val word: String,
     @SerializedName("train_total")
     val trainTotal: Int,
-    val transcription: String,
+    @SerializedName("mistake_total")
+    val mistakeTotal: Int,
+    val completed: Boolean,
     val translation: String,
+    val transcription: String,
     @SerializedName("voice_over")
     val voiceOver: String?,
-    val word: String
+    val description: List<String>?
 )

@@ -4,7 +4,12 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.lolaspeak.lolaspeak.R
 
-enum class SortKind(val value: String, val analyticsValue: String, @DrawableRes val iconRes: Int,  @StringRes val titleRes: Int) {
+enum class SortKind(
+    val value: String,
+    val analyticsValue: String,
+    @DrawableRes val iconRes: Int,
+    @StringRes val titleRes: Int
+) {
     CREATED_ASC("created_at", "OLDEST", R.drawable.ic_sort_oldest_glassy, R.string.screen_favorites_sort_oldest),
     CREATED_DESC("-created_at", "NEWEST", R.drawable.ic_sort_newest_glassy, R.string.screen_favorites_sort_newest),
     WORD_AZ("word__word", "A-Z SORTING", R.drawable.ic_sort_az_glassy, R.string.screen_favorites_sort_letter_asc),

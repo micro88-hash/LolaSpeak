@@ -3,16 +3,16 @@ package com.lolaspeak.lolaspeak.networking.model.speak
 import com.google.gson.annotations.SerializedName
 
 data class PhrasePack(
-    val available: Boolean,
-    val categories: List<Int>,
-    val completed: Boolean,
-    @SerializedName("completed_phrases_count")
-    val completedPhrasesCount: Int,
-    val cover: String?,
-    val description: String?,
     val id: Int,
+    val title: String,
+    val description: String?,
+    val cover: String?,
+    val categories: List<Int>,
     val level: String,
     @SerializedName("phrases_count")
     val phrasesCount: Int,
-    val title: String
+    @SerializedName("completed_phrases_count")
+    val completedPhrasesCount: Int,
+    val available: Boolean,
+    val completed: Boolean
 )

@@ -12,22 +12,20 @@ import java.lang.ref.WeakReference
 
 object WordsCollectionListConfigurator {
     fun configure(activity: WordsCollectionListActivity) {
-        val wordsCollectionListRouter = WordsCollectionListRouter(WeakReference(activity))
-        val wordsCollectionListPresenter = WordsCollectionListPresenter(WeakReference(activity))
+        val router = WordsCollectionListRouter(WeakReference(activity))
+        val presenter = WordsCollectionListPresenter(WeakReference(activity))
         val application = activity.application as Application
-        activity.configure(
-            WordsCollectionListInteractor(
-                wordsCollectionListPresenter,
-                WordsCollectionListNetworking(NetworkApi.INSTANCE.service),
-                application.mixpanelAnalytics,
-                application.localStorage,
-                getSource(activity),
-            ),
-            wordsCollectionListRouter,
+        val interactor = WordsCollectionListInteractor(
+            presenter,
+            WordsCollectionListNetworking(NetworkApi.INSTANCE.service),
+            application.mixpanelAnalytics,
+            application.localStorage,
+            getSource(activity)
         )
+        activity.configure(interactor, router)
     }
 
     private fun getSource(activity: WordsCollectionListActivity): Source {
-        return activity.intent.getSerializableExtra("ACTIVITY_SOURCE_EXTRA") as Source
+        return activity.intent.getSerializableExtra(WordsCollectionListActivity.ACTIVITY_SOURCE_EXTRA) as Source
     }
 }

@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.networking.model.youtubevideo.YoutubeVideo
 import java.lang.ref.WeakReference
 
 class YoutubeListPresenter(
-    private val activity: WeakReference<YoutubeListActivityInput>,
+    private val activity: WeakReference<YoutubeListActivityInput>
 ) : YoutubeListPresenterInput {
 
     override fun close() {

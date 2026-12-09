@@ -294,51 +294,51 @@ class InternalAnalyticsV2(
         sendEvent(EventKind.WORDS_FINISH, WordsFinishProperties(practiceSessionId, quality, wordsLearnedIds))
     }
 
-    override suspend fun firstLaunch(instanceId: String) {
+    override suspend fun firstLaunch(instanceId: String?) {
         sendEvent(EventKind.FIRST_LAUNCH, FirstLaunchProperties(instanceId))
     }
 
     override suspend fun firstLaunchEventProblem(
         error: Boolean,
-        errorMessage: String,
-        eventVersion: Int,
-        totalCores: Int,
-        screenDiagInch: Float,
+        errorMessage: String?,
+        eventVersion: Int?,
+        totalCores: Int?,
+        screenDiagInch: Float?
     ) {
         sendEvent(
             EventKind.ANDROID_FIRST_LAUNCH_EVENT_PROBLEM,
             FirstLaunchEventProblemProperties(
-                error = error,
-                errorMessage = errorMessage,
-                eventVersion = eventVersion,
-                totalCores = totalCores,
-                screenDiagInch = screenDiagInch,
-            ),
+                error,
+                errorMessage,
+                eventVersion,
+                totalCores,
+                screenDiagInch
+            )
         )
     }
 
     override suspend fun onboardingFinished(
         totalTimeSeconds: Float,
         engagementRate: Float,
-        age: String,
-        how: Int,
+        age: String?,
+        how: Int?,
         userLevel: String,
         preferredPracticeTimeMinutes: Int,
         notificationEnabled: Boolean,
-        language: String,
+        language: String
     ) {
         sendEvent(
             EventKind.ONBOARDING_FINISHED,
             OnboardingFinishedProperties(
-                age = age,
-                engagementRate = engagementRate,
-                how = how,
-                language = language,
-                notificationEnabled = notificationEnabled,
-                preferredPracticeTimeMinutes = preferredPracticeTimeMinutes,
-                totalTimeSeconds = totalTimeSeconds,
-                userLevel = userLevel,
-            ),
+                totalTimeSeconds,
+                engagementRate,
+                age,
+                how,
+                userLevel,
+                preferredPracticeTimeMinutes,
+                notificationEnabled,
+                language
+            )
         )
     }
 
@@ -415,13 +415,13 @@ class InternalAnalyticsV2(
         sendEvent(EventKind.WORDS_CREATE_COLLECTION, WordsCreateCollectionProperties(collectionId))
     }
 
-    override suspend fun wordsAddToCollection(wordId: Int, collectionId: Int) {
+    override suspend fun wordsAddToCollection(wordId: Int, collectionId: Int?) {
         sendEvent(
             EventKind.WORDS_ADD_TO_COLLECTION,
             WordsAddToCollectionProperties(
-                collectionId = collectionId,
                 wordId = wordId,
-            ),
+                collectionId = collectionId
+            )
         )
     }
 

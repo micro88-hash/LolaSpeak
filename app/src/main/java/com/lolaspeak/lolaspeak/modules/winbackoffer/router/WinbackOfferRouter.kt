@@ -7,7 +7,7 @@ import com.lolaspeak.lolaspeak.modules.winbackoffer.activity.WinbackOfferActivit
 import java.lang.ref.WeakReference
 
 class WinbackOfferRouter(
-    private val activity: WeakReference<WinbackOfferActivity>,
+    private val activity: WeakReference<WinbackOfferActivity>
 ) : WinbackOfferRouterInput {
 
     override fun close() {

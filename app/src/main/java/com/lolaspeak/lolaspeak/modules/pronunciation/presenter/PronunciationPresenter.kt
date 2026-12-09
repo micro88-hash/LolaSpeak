@@ -130,8 +130,22 @@ class PronunciationPresenter(
         activity.get()?.displayDetailsButton(visible, active)
     }
 
-    override fun presentPronunciationDetails(phraseText: String, phraseId: Int, phraseTranscription: String, pronunciationResults: List<Float>, sensitivity: Int, transcriptionElements: ArrayList<TranscriptionElement>) {
-        activity.get()?.displayPronunciationDetails(phraseText, phraseId, phraseTranscription, pronunciationResults, sensitivity, transcriptionElements)
+    override fun presentPronunciationDetails(
+        phraseText: String,
+        phraseId: Int,
+        phraseTranscription: String,
+        pronunciationResults: List<Float>,
+        sensitivity: Int,
+        transcriptionElements: ArrayList<TranscriptionElement>,
+    ) {
+        activity.get()?.displayPronunciationDetails(
+            phraseText,
+            phraseId,
+            phraseTranscription,
+            pronunciationResults,
+            sensitivity,
+            transcriptionElements,
+        )
     }
 
     override fun stopCongratulation() {
@@ -142,12 +156,26 @@ class PronunciationPresenter(
         activity.get()?.displayRecognitionPhrase(phrase, indices)
     }
 
-    override fun presentFavoritesAdd(phraseId: Int, phraseText: String, translation: String, wordsAddedSource: FavoritesWordsAddedSource, packId: Int, episodeId: Int, wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int) {
-        activity.get()?.displayFavoritesAdd(phraseId, phraseText, translation, wordsAddedSource, packId, episodeId, wordsCollectionKind, wordsUserPackId)
-    }
-
-    override fun presentWordsCollectionSelector() {
-        activity.get()?.displayWordsCollectionSelector()
+    override fun presentFavoritesAdd(
+        phraseId: Int,
+        phraseText: String,
+        translation: String,
+        wordsAddedSource: FavoritesWordsAddedSource,
+        packId: Int,
+        episodeId: Int,
+        wordsCollectionKind: WordsCollectionKind,
+        wordsUserPackId: Int,
+    ) {
+        activity.get()?.displayFavoritesAdd(
+            phraseId,
+            phraseText,
+            translation,
+            wordsAddedSource,
+            packId,
+            episodeId,
+            wordsCollectionKind,
+            wordsUserPackId,
+        )
     }
 
     override fun stopVideo() {
@@ -178,4 +206,7 @@ class PronunciationPresenter(
         activity.get()?.displayReplayButtonTooltip()
     }
 
+    override fun presentWordsCollectionSelector() {
+        activity.get()?.displayWordsCollectionSelector()
+    }
 }

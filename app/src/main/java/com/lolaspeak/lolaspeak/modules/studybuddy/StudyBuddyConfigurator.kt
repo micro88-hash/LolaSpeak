@@ -18,6 +18,7 @@ import com.lolaspeak.lolaspeak.services.simplerecognizer.SimpleRecognizer
 import java.lang.ref.WeakReference
 
 object StudyBuddyConfigurator {
+
     fun configure(activity: StudyBuddyActivity) {
         val studyBuddyRouter = StudyBuddyRouter(WeakReference(activity))
         val studyBuddyPresenter = StudyBuddyPresenter(WeakReference(activity))
@@ -35,9 +36,9 @@ object StudyBuddyConfigurator {
                 GrammarService(),
                 RemoteConfigService(),
                 application.mixpanelAnalytics,
-                InternalAnalyticsV2(WeakReference(activity)),
+                InternalAnalyticsV2(WeakReference(activity))
             ),
-            studyBuddyRouter,
+            studyBuddyRouter
         )
     }
 }

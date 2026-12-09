@@ -4,5 +4,5 @@ import com.google.gson.annotations.SerializedName
 
 data class FirstLaunchProperties(
     @SerializedName("instance_id")
-    val instanceId: String
+    val instanceId: String?
 )

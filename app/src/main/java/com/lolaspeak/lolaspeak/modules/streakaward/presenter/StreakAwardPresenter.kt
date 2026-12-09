@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.streakaward.model.StreaksReachedGoalType
 import java.lang.ref.WeakReference
 
 class StreakAwardPresenter(
-    private val activity: WeakReference<StreakAwardActivityInput>,
+    private val activity: WeakReference<StreakAwardActivityInput>
 ) : StreakAwardPresenterInput {
 
     override fun close() {

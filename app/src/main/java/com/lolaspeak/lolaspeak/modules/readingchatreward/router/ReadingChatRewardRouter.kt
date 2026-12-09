@@ -10,7 +10,7 @@ import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReas
 import java.lang.ref.WeakReference
 
 class ReadingChatRewardRouter(
-    private val activity: WeakReference<ReadingChatRewardActivity>,
+    private val activity: WeakReference<ReadingChatRewardActivity>
 ) : ReadingChatRewardRouterInput {
 
     override fun close() {
@@ -18,17 +18,15 @@ class ReadingChatRewardRouter(
     }
 
     override fun closeAndTryAgain() {
-        val intent = Intent().apply {
-            putExtra("TRY_AGAIN_EXTRA", true)
-        }
+        val intent = Intent()
+        intent.putExtra(ReadingChatRewardActivity.TRY_AGAIN_EXTRA, true)
         activity.get()?.setResult(Activity.RESULT_OK, intent)
         activity.get()?.finish()
     }
 
     override fun closeRepeatWithGuidedSpeaking() {
-        val intent = Intent().apply {
-            putExtra(ReadingChatRewardActivity.TRY_GUIDED_EXTRA, true)
-        }
+        val intent = Intent()
+        intent.putExtra(ReadingChatRewardActivity.TRY_GUIDED_EXTRA, true)
         activity.get()?.setResult(Activity.RESULT_OK, intent)
         activity.get()?.finish()
     }
@@ -37,21 +35,19 @@ class ReadingChatRewardRouter(
         launcher: ActivityResultLauncher<Intent>,
         rate: Int,
         itemId: Int,
-        containerId: Integer,
+        containerId: Int?,
         feedbackKind: FeedbackKind,
-        reasons: Array<UserComplaintReason>,
+        reasons: Array<UserComplaintReason>
     ) {
-        activity.get()?.let { readingChatRewardActivity ->
-            val intent = Intent(readingChatRewardActivity, UniversalFeedbackActivity::class.java).apply {
-                putExtra(UniversalFeedbackActivity.RATE_EXTRA, rate)
-                putExtra(UniversalFeedbackActivity.ITEM_ID_EXTRA, itemId)
-                putExtra(UniversalFeedbackActivity.FEEDBACK_SOURCE_EXTRA, feedbackKind)
-                putExtra(UniversalFeedbackActivity.REASONS_EXTRA, reasons)
-                containerId?.let {
-                    putExtra(UniversalFeedbackActivity.CONTAINER_ID_EXTRA, it)
-                }
-            }
-            launcher.launch(intent)
+        val readingChatRewardActivity = activity.get() ?: return
+        val intent = Intent(readingChatRewardActivity, UniversalFeedbackActivity::class.java)
+        intent.putExtra(UniversalFeedbackActivity.RATE_EXTRA, rate)
+        intent.putExtra(UniversalFeedbackActivity.ITEM_ID_EXTRA, itemId)
+        intent.putExtra(UniversalFeedbackActivity.FEEDBACK_SOURCE_EXTRA, feedbackKind)
+        intent.putExtra(UniversalFeedbackActivity.REASONS_EXTRA, reasons)
+        if (containerId != null) {
+            intent.putExtra(UniversalFeedbackActivity.CONTAINER_ID_EXTRA, containerId)
         }
+        launcher.launch(intent)
     }
 }

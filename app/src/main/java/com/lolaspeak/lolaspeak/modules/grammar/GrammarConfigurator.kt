@@ -15,6 +15,7 @@ import com.lolaspeak.lolaspeak.services.paywall.PaywallService
 import java.lang.ref.WeakReference
 
 object GrammarConfigurator {
+
     fun configure(fragment: GrammarFragment) {
         val localizedActivity = fragment.activity as? LocalizedActivity ?: return
         val grammarRouter = GrammarRouter(WeakReference(fragment))
@@ -30,9 +31,9 @@ object GrammarConfigurator {
                 leaderboardNetworking,
                 LeaderboardMyXpService(WeakReference(localizedActivity), leaderboardNetworking),
                 application.localStorage,
-                PaywallService(NetworkApi.INSTANCE.service),
+                PaywallService(NetworkApi.INSTANCE.service)
             ),
-            grammarRouter,
+            grammarRouter
         )
     }
 }

@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.chatpractice.model
 
-
 data class ChatProgressResponse(
     val chatQuality: Float,
     val nextPhrase: NextPhraseItem,
@@ -13,5 +12,5 @@ data class ChatProgressResponse(
     val freeSpeakingWordsSpoken: Int = 0,
     val freeSpeakingAvailable: Boolean = false,
     val freeSpeakingNativeness: Float = 0f,
-    val freeSpeakingLevel: String = "A1",
+    val freeSpeakingLevel: String = "A1"
 )

@@ -60,7 +60,9 @@ class MoreAboutCourseActivity : LocalizedActivity(), MoreAboutCourseActivityInpu
     }
 
     override fun setBenefitsData(benefits: List<Benefit>) {
-        binding.benefitsRecyclerView.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        val layoutManager = LinearLayoutManager(this)
+        layoutManager.orientation = LinearLayoutManager.HORIZONTAL
+        binding.benefitsRecyclerView.layoutManager = layoutManager
         binding.benefitsRecyclerView.adapter = BenefitsViewAdapter(benefits)
     }
 

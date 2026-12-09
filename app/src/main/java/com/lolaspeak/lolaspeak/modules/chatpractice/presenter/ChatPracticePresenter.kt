@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.chatpractice.presenter
 
-import java.lang.ref.WeakReference
 import com.lolaspeak.lolaspeak.modules.chatpractice.activity.ChatPracticeActivityInput
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.ChatMessageItem
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.ChatMessagePlaybackSpeed
@@ -11,6 +10,7 @@ import com.lolaspeak.lolaspeak.networking.model.practice.WordIndex
 import com.lolaspeak.lolaspeak.services.grammar.model.GrammarResult.Nativeness
 import com.lolaspeak.lolaspeak.services.pronunciation.model.ProcessedPronunciationResult
 import java.io.File
+import java.lang.ref.WeakReference
 
 class ChatPracticePresenter(
     private val activity: WeakReference<ChatPracticeActivityInput>,
@@ -136,15 +136,41 @@ class ChatPracticePresenter(
         activity.get()?.displayTryAgainView()
     }
 
-    override fun presentReadingChatRewardScreen(quality: Int, chatId: Int, challengeId: Int?, showGuidedSpeakingButton: Boolean) {
+    override fun presentReadingChatRewardScreen(
+        quality: Int,
+        chatId: Int,
+        challengeId: Int?,
+        showGuidedSpeakingButton: Boolean
+    ) {
         activity.get()?.displayReadingChatRewardScreen(quality, chatId, challengeId, showGuidedSpeakingButton)
     }
 
-    override fun presentFreeSpeakingRewardScreen(score: Int, totalTasks: Int, completedTasks: Int, wordsSpoken: Int, nativeness: Int, level: String, available: Boolean) {
-        activity.get()?.displayFreeSpeakingRewardScreen(score, totalTasks, completedTasks, wordsSpoken, nativeness, level, available)
+    override fun presentFreeSpeakingRewardScreen(
+        score: Int,
+        totalTasks: Int,
+        completedTasks: Int,
+        wordsSpoken: Int,
+        nativeness: Int,
+        level: String,
+        available: Boolean
+    ) {
+        activity.get()?.displayFreeSpeakingRewardScreen(
+            score,
+            totalTasks,
+            completedTasks,
+            wordsSpoken,
+            nativeness,
+            level,
+            available,
+        )
     }
 
-    override fun presentGuidedSpeakingRewardScreen(score: Int, phrasesCount: Int, correctMeaning: Int, correctGrammar: Int) {
+    override fun presentGuidedSpeakingRewardScreen(
+        score: Int,
+        phrasesCount: Int,
+        correctMeaning: Int,
+        correctGrammar: Int
+    ) {
         activity.get()?.displayGuidedSpeakingRewardScreen(score, phrasesCount, correctMeaning, correctGrammar)
     }
 
@@ -192,8 +218,26 @@ class ChatPracticePresenter(
         activity.get()?.displayCurrentPlaybackSpeed(speed)
     }
 
-    override fun presentFavoritesScreen(phraseId: Int, phraseText: String, translation: String, chatDifficulty: String, topicId: Int, speakerName: String, wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int) {
-        activity.get()?.displayFavoritesScreen(phraseId, phraseText, translation, chatDifficulty, topicId, speakerName, wordsCollectionKind, wordsUserPackId)
+    override fun presentFavoritesScreen(
+        phraseId: Int,
+        phraseText: String,
+        translation: String,
+        chatDifficulty: String,
+        topicId: Int,
+        speakerName: String,
+        wordsCollectionKind: WordsCollectionKind,
+        wordsUserPackId: Int
+    ) {
+        activity.get()?.displayFavoritesScreen(
+            phraseId,
+            phraseText,
+            translation,
+            chatDifficulty,
+            topicId,
+            speakerName,
+            wordsCollectionKind,
+            wordsUserPackId,
+        )
     }
 
     override fun presentIntonationResult(audioSource: String, imageSource: String) {
@@ -208,16 +252,54 @@ class ChatPracticePresenter(
         activity.get()?.displayEmptyIntonationPlayers()
     }
 
-    override fun presentFreeSpeakingResult(recognizedText: String, correctedText: String, improvedIndices: List<WordIndex>, mistakeIndices: List<WordIndex>, nativeness: Nativeness, goalCompleted: Boolean) {
-        activity.get()?.displayFreeSpeakingResult(recognizedText, correctedText, improvedIndices, mistakeIndices, nativeness, goalCompleted)
+    override fun presentFreeSpeakingResult(
+        recognizedText: String,
+        correctedText: String,
+        improvedIndices: List<WordIndex>,
+        mistakeIndices: List<WordIndex>,
+        nativeness: Nativeness,
+        goalCompleted: Boolean
+    ) {
+        activity.get()?.displayFreeSpeakingResult(
+            recognizedText,
+            correctedText,
+            improvedIndices,
+            mistakeIndices,
+            nativeness,
+            goalCompleted,
+        )
     }
 
-    override fun presentGuidedSpeakingResult(targetText: String, correctMeaning: Boolean, recognizedText: String, correctedText: String, improvedIndices: List<WordIndex>, mistakeIndices: List<WordIndex>) {
-        activity.get()?.displayGuidedSpeakingResult(targetText, correctMeaning, recognizedText, correctedText, improvedIndices, mistakeIndices)
+    override fun presentGuidedSpeakingResult(
+        targetText: String,
+        correctMeaning: Boolean,
+        recognizedText: String,
+        correctedText: String,
+        improvedIndices: List<WordIndex>,
+        mistakeIndices: List<WordIndex>
+    ) {
+        activity.get()?.displayGuidedSpeakingResult(
+            targetText,
+            correctMeaning,
+            recognizedText,
+            correctedText,
+            improvedIndices,
+            mistakeIndices,
+        )
     }
 
-    override fun presentGrammarSuggestions(recognizedText: String, correctedText: String, mistakeIndices: List<WordIndex>, improvedIndices: List<WordIndex>) {
-        activity.get()?.displayGrammarSuggestions(recognizedText, correctedText, mistakeIndices, improvedIndices)
+    override fun presentGrammarSuggestions(
+        recognizedText: String,
+        correctedText: String,
+        mistakeIndices: List<WordIndex>,
+        improvedIndices: List<WordIndex>
+    ) {
+        activity.get()?.displayGrammarSuggestions(
+            recognizedText,
+            correctedText,
+            mistakeIndices,
+            improvedIndices,
+        )
     }
 
     override fun presentEmptyFreeSpeakingResult() {

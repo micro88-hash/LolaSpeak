@@ -15,17 +15,18 @@ class StudyBuddyResultItemAdapter :
         val binding = StudyBuddyResultItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return ItemViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        (holder as ItemViewHolder).bind(getItem(position))
+        val item = getItem(position)
+        (holder as ItemViewHolder).bind(item)
     }
 
     private class ItemViewHolder(
-        private val binding: StudyBuddyResultItemBinding,
+        private val binding: StudyBuddyResultItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: StudyBuddyResultItem) {

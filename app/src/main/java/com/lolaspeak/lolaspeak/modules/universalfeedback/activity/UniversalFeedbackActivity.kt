@@ -8,8 +8,8 @@ import androidx.core.widget.doOnTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.databinding.ActivityUniversalFeedbackBinding
-import com.lolaspeak.lolaspeak.extensions.isRtl
 import com.lolaspeak.lolaspeak.extensions.hideKeyboard
+import com.lolaspeak.lolaspeak.extensions.isRtl
 import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
 import com.lolaspeak.lolaspeak.helpers.UIHelper
@@ -39,7 +39,10 @@ class UniversalFeedbackActivity : LocalizedActivity(), UniversalFeedbackActivity
         interactor.initialize()
     }
 
-    fun configure(interactor: UniversalFeedbackInteractorInput, router: UniversalFeedbackRouterInput) {
+    fun configure(
+        interactor: UniversalFeedbackInteractorInput,
+        router: UniversalFeedbackRouterInput
+    ) {
         this.interactor = interactor
         this.router = router
     }
@@ -49,20 +52,20 @@ class UniversalFeedbackActivity : LocalizedActivity(), UniversalFeedbackActivity
             val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
             val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             binding.reasonsContainer.setPadding(
                 binding.reasonsContainer.paddingLeft,
                 systemBars.top,
                 binding.reasonsContainer.paddingRight,
-                binding.reasonsContainer.paddingBottom,
+                binding.reasonsContainer.paddingBottom
             )
             if (imeVisible) {
                 binding.root.setPadding(
                     binding.root.paddingLeft,
                     binding.root.paddingTop,
                     binding.root.paddingRight,
-                    imeBottom,
+                    imeBottom
                 )
                 binding.reasonsContainer.post {
                     binding.reasonsContainer.fullScroll(View.FOCUS_DOWN)
@@ -72,12 +75,14 @@ class UniversalFeedbackActivity : LocalizedActivity(), UniversalFeedbackActivity
                     binding.root.paddingLeft,
                     binding.root.paddingTop,
                     binding.root.paddingRight,
-                    systemBars.bottom,
+                    systemBars.bottom
                 )
             }
             insets
         }
-        binding.backButton.setOnClickListener { interactor.close() }
+        binding.backButton.setOnClickListener {
+            interactor.close()
+        }
         binding.reasonsRecyclerView.layoutManager = LinearLayoutManager(this)
         reasonAdapter = UserComplaintReasonAdapter { item ->
             binding.reasonsRecyclerView.performHapticFeedback()
@@ -86,7 +91,7 @@ class UniversalFeedbackActivity : LocalizedActivity(), UniversalFeedbackActivity
         binding.reasonsRecyclerView.adapter = reasonAdapter
         binding.reasonTextInput.background = BackgroundFactory.textInput(this)
         binding.reasonTextInput.doOnTextChanged { text, _, _, _ ->
-            interactor.reasonTextChanged(text?.toString().orEmpty())
+            interactor.reasonTextChanged((text ?: "").toString())
         }
         binding.continueButton.background = BackgroundFactory.primaryButton(this)
         binding.continueButton.setOnClickListener {
@@ -120,10 +125,10 @@ class UniversalFeedbackActivity : LocalizedActivity(), UniversalFeedbackActivity
     }
 
     companion object {
+        const val RATE_EXTRA = "RATE_EXTRA"
+        const val ITEM_ID_EXTRA = "ITEM_ID_EXTRA"
         const val CONTAINER_ID_EXTRA = "CONTAINER_ID_EXTRA"
         const val FEEDBACK_SOURCE_EXTRA = "FEEDBACK_SOURCE_EXTRA"
-        const val ITEM_ID_EXTRA = "ITEM_ID_EXTRA"
-        const val RATE_EXTRA = "RATE_EXTRA"
         const val REASONS_EXTRA = "REASONS_EXTRA"
     }
 }

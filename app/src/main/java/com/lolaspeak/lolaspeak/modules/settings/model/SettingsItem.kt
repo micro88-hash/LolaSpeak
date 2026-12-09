@@ -13,7 +13,13 @@ sealed class SettingsItem {
         TOGGLE_BUTTON;
 
         val intValue: Int
-            get() = ordinal
+            get() = when (this) {
+                AUTHORIZATION -> 0
+                BUTTON -> 1
+                NOTIFICATION -> 2
+                VERSION -> 3
+                TOGGLE_BUTTON -> 4
+            }
     }
 
     enum class ButtonAction {
@@ -39,16 +45,16 @@ sealed class SettingsItem {
     }
 
     data class Version(
-    val versionCode: Int,
-    val versionName: String,
-    val userID: String
-) : SettingsItem() {
+        val versionCode: Int,
+        val versionName: String,
+        val userID: String
+    ) : SettingsItem() {
         override val type: ItemType = ItemType.VERSION
     }
 
     data class Authorization(
         val isAuthorized: Boolean,
-        val email: String?,
+        val email: String?
     ) : SettingsItem() {
         override val type: ItemType = ItemType.AUTHORIZATION
     }
@@ -56,7 +62,7 @@ sealed class SettingsItem {
     data class Button(
         val title: String,
         val action: ButtonAction,
-        val gradient: Boolean = false,
+        val gradient: Boolean = false
     ) : SettingsItem() {
         override val type: ItemType = ItemType.BUTTON
     }
@@ -64,14 +70,14 @@ sealed class SettingsItem {
     data class ToggleButton(
         val title: String,
         val action: ToggleButtonAction,
-        val isChecked: Boolean,
+        val isChecked: Boolean
     ) : SettingsItem() {
         override val type: ItemType = ItemType.TOGGLE_BUTTON
     }
 
     data class PushNotification(
         val isEnabled: Boolean,
-        val time: DailyNotificationTime,
+        val time: DailyNotificationTime
     ) : SettingsItem() {
         override val type: ItemType = ItemType.NOTIFICATION
     }

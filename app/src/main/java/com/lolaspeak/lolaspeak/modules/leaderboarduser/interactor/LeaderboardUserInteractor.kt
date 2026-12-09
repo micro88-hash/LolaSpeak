@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -19,7 +20,7 @@ class LeaderboardUserInteractor(
     private val internalAnalyticsV2: InternalAnalyticsV2Input,
     private val isEditMode: Boolean,
     private var avatarUrl: String,
-    private var username: String,
+    private var username: String
 ) : LeaderboardUserInteractorInput, CoroutineScope by MainScope() {
 
     private var avatarChanged = false
@@ -65,7 +66,7 @@ class LeaderboardUserInteractor(
         launch(Dispatchers.IO) {
             if (saveChanges()) {
                 val result = networking.startLeaderboardCompetition()
-                if (result?.ok == true) {
+                if (result != null && result.ok) {
                     mixpanelAnalytics.LEADERBOARD_TABLE_VIEW(LeaderboardSource.JOIN)
                     withContext(Dispatchers.Main) {
                         presenter.presentLeaderboardScreen()
@@ -85,25 +86,27 @@ class LeaderboardUserInteractor(
         }
     }
 
-    private suspend fun saveChanges(): Boolean {
-        var avatarResult = true
-        if (avatarChanged) {
-            avatarResult = networking.saveLeaderboardAvatar(avatarUrl)?.ok == true
+    private suspend fun saveChanges(): Boolean = coroutineScope {
+        val avatarResult = if (avatarChanged) {
+            networking.saveLeaderboardAvatar(avatarUrl)?.ok == true
+        } else {
+            true
         }
-        var usernameResult = true
-        if (usernameChanged) {
-            usernameResult = networking.saveLeaderboardUsername(username)?.ok == true
+        val usernameResult = if (usernameChanged) {
+            networking.saveLeaderboardUsername(username)?.ok == true
+        } else {
+            true
         }
         mixpanelAnalytics.LEADERBOARD_USER_INFO_SAVE()
-        return avatarResult && usernameResult
+        avatarResult && usernameResult
     }
 
     override fun requestGenerateAvatar() {
         launch(Dispatchers.IO) {
-            val avatar = networking.generateLeaderboardAvatar()?.avatar
-            if (!avatar.isNullOrEmpty()) {
+            val response = networking.generateLeaderboardAvatar()
+            if (response != null && response.avatar.isNotEmpty()) {
                 avatarChanged = true
-                avatarUrl = avatar
+                avatarUrl = response.avatar
                 withContext(Dispatchers.Main) {
                     presenter.presentAvatar(avatarUrl)
                 }
@@ -113,10 +116,10 @@ class LeaderboardUserInteractor(
 
     override fun requestGenerateUsername() {
         launch(Dispatchers.IO) {
-            val generatedUsername = networking.generateLeaderboardUsername()?.username
-            if (!generatedUsername.isNullOrEmpty()) {
+            val response = networking.generateLeaderboardUsername()
+            if (response != null && response.username.isNotEmpty()) {
                 usernameChanged = true
-                username = generatedUsername
+                username = response.username
                 withContext(Dispatchers.Main) {
                     presenter.presentUsername(username)
                 }

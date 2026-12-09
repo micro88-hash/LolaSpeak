@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.networking.model.gift.GiftPurchase
 
 interface GiftPurchaseListInteractorInput {
 
-    fun close(): Unit
     fun initialize(): Unit
+    fun close(): Unit
     fun requestActivationCodeShare(item: GiftPurchase): Unit
 }

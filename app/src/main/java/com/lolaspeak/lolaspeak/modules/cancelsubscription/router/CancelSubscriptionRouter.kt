@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.cancelsubscription.activity.CancelSubscri
 import java.lang.ref.WeakReference
 
 class CancelSubscriptionRouter(
-    private val activity: WeakReference<CancelSubscriptionActivity>,
+    private val activity: WeakReference<CancelSubscriptionActivity>
 ) : CancelSubscriptionRouterInput {
 
     override fun close() {

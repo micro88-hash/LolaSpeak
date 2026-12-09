@@ -1,17 +1,17 @@
 package com.lolaspeak.lolaspeak.modules.pronunciation.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PhrasesPackSource
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationPhrasesData
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationProgressRequestData
 
 class PronunciationNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: BackendService,
 ) : PronunciationNetworkingInput {
 
-    override suspend fun getAiPronunciationList(packId: Int): PronunciationPhrasesData? {
+    override suspend fun getPhrasesByPack(packId: Int): PronunciationPhrasesData? {
         return try {
-            apiService.getAiPronunciationList(packId)
+            apiService.getPhrasesByPack(packId, PhrasesPackSource.SPEAK)
         } catch (e: Exception) {
             null
         }
@@ -25,16 +25,16 @@ class PronunciationNetworking(
         }
     }
 
-    override suspend fun getPhrasesByPack(packId: Int): PronunciationPhrasesData? {
+    override suspend fun getAiPronunciationList(packId: Int): PronunciationPhrasesData? {
         return try {
-            apiService.getPhrasesByPack(packId, PhrasesPackSource.SPEAK)
+            apiService.getAiPronunciationList(packId)
         } catch (e: Exception) {
             null
         }
     }
 
     override suspend fun savePhraseProgress(data: PronunciationProgressRequestData) {
-        return try {
+        try {
             apiService.savePhraseProgress(data)
         } catch (e: Exception) {
         }

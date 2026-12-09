@@ -38,14 +38,14 @@ object FavoritesAddConfigurator {
                 getCourseName(activity),
                 getTipId(activity),
                 getWordsCollectionKind(activity),
-                getWordsUserPackIdExtra(activity),
+                getWordsUserPackIdExtra(activity)
             ),
-            favoritesAddRouter,
+            favoritesAddRouter
         )
     }
 
     private fun getPhraseText(activity: FavoritesAddActivity): String {
-        return activity.intent.getStringExtra("PHRASE_TEXT_EXTRA") ?: ""
+        return activity.intent.getStringExtra(FavoritesAddActivity.PHRASE_TEXT_EXTRA) ?: ""
     }
 
     private fun getPhraseTranslation(activity: FavoritesAddActivity): String {
@@ -53,7 +53,7 @@ object FavoritesAddConfigurator {
     }
 
     private fun getPhraseId(activity: FavoritesAddActivity): Int? {
-        val intExtra = activity.intent.getIntExtra("PHRASE_ID_EXTRA", 0)
+        val intExtra = activity.intent.getIntExtra(FavoritesAddActivity.PHRASE_ID_EXTRA, 0)
         return if (intExtra <= 0) null else intExtra
     }
 
@@ -78,7 +78,7 @@ object FavoritesAddConfigurator {
     }
 
     private fun getEpisodeId(activity: FavoritesAddActivity): Int {
-        return activity.intent.getIntExtra("EPISODE_ID_EXTRA", -1)
+        return activity.intent.getIntExtra(FavoritesAddActivity.EPISODE_ID_EXTRA, -1)
     }
 
     private fun getCourseName(activity: FavoritesAddActivity): String {
@@ -86,14 +86,14 @@ object FavoritesAddConfigurator {
     }
 
     private fun getTipId(activity: FavoritesAddActivity): Int {
-        return activity.intent.getIntExtra("TIP_ID_EXTRA", -1)
+        return activity.intent.getIntExtra(FavoritesAddActivity.TIP_ID_EXTRA, -1)
     }
 
     private fun getWordsCollectionKind(activity: FavoritesAddActivity): WordsCollectionKind {
-        return activity.intent.getSerializableExtra("WORDS_COLLECTION_KIND_EXTRA") as WordsCollectionKind
+        return activity.intent.getSerializableExtra(FavoritesAddActivity.WORDS_COLLECTION_KIND_EXTRA) as WordsCollectionKind
     }
 
     private fun getWordsUserPackIdExtra(activity: FavoritesAddActivity): Int {
-        return activity.intent.getIntExtra("WORDS_USER_PACK_ID_EXTRA", -1)
+        return activity.intent.getIntExtra(FavoritesAddActivity.WORDS_USER_PACK_ID_EXTRA, -1)
     }
 }

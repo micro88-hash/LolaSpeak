@@ -11,18 +11,17 @@ import com.lolaspeak.lolaspeak.networking.NetworkApi
 import java.lang.ref.WeakReference
 
 object JourneySectionsListConfigurator {
+
     fun configure(activity: JourneySectionsListActivity) {
-        val journeySectionsListRouter = JourneySectionsListRouter(WeakReference(activity))
-        val journeySectionsListPresenter = JourneySectionsListPresenter(WeakReference(activity))
+        val router = JourneySectionsListRouter(WeakReference(activity))
+        val presenter = JourneySectionsListPresenter(WeakReference(activity))
         val application = activity.application as Application
-        activity.configure(
-            JourneySectionsListInteractor(
-                journeySectionsListPresenter,
-                JourneySectionsListNetworking(NetworkApi.INSTANCE.service),
-                EnglishLevelNetworking(NetworkApi.INSTANCE.service),
-                application.mixpanelAnalytics,
-            ),
-            journeySectionsListRouter,
+        val interactor = JourneySectionsListInteractor(
+            presenter,
+            JourneySectionsListNetworking(NetworkApi.INSTANCE.service),
+            EnglishLevelNetworking(NetworkApi.INSTANCE.service),
+            application.mixpanelAnalytics
         )
+        activity.configure(interactor, router)
     }
 }

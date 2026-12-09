@@ -7,7 +7,7 @@ import com.lolaspeak.lolaspeak.modules.grammartheory.activity.GrammarTheoryActiv
 import java.lang.ref.WeakReference
 
 class GrammarTheoryRouter(
-    private val activity: WeakReference<GrammarTheoryActivity>,
+    private val activity: WeakReference<GrammarTheoryActivity>
 ) : GrammarTheoryRouterInput {
 
     override fun close() {
@@ -18,17 +18,8 @@ class GrammarTheoryRouter(
         activity.get()?.let { grammarTheoryActivity ->
             FeedbackFragment.newInstance(
                 FeedbackDialogKind.REPORT,
-                null,
-                null,
-                null,
-                IssueReportSource.GRAMMAR_THEORY,
-                contentId,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
+                contentType = IssueReportSource.GRAMMAR_THEORY,
+                contentId = contentId
             ).show(grammarTheoryActivity.supportFragmentManager, FeedbackFragment.TAG)
         }
     }

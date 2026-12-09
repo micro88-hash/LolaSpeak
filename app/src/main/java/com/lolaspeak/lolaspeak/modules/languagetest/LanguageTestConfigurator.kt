@@ -11,6 +11,7 @@ import com.lolaspeak.lolaspeak.networking.NetworkApi
 import java.lang.ref.WeakReference
 
 object LanguageTestConfigurator {
+
     fun configure(activity: LanguageTestActivity) {
         val languageTestRouter = LanguageTestRouter(WeakReference(activity))
         val languageTestPresenter = LanguageTestPresenter(WeakReference(activity))

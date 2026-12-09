@@ -38,16 +38,24 @@ class IntonationPlayer @JvmOverloads constructor(
 
     init {
         binding.playButton.setOnClickListener { toggleAudio() }
-        context.obtainStyledAttributes(attrs, R.styleable.IntonationPlayer, defStyleAttr, 0).apply {
-            binding.progressIndicatorView.background = getDrawable(R.styleable.IntonationPlayer_indicatorDrawable)
-            recycle()
+        val styledAttrs = context.obtainStyledAttributes(
+            attrs,
+            R.styleable.IntonationPlayer,
+            defStyleAttr,
+            0,
+        )
+        try {
+            binding.progressIndicatorView.background =
+                styledAttrs.getDrawable(R.styleable.IntonationPlayer_indicatorDrawable)
+        } finally {
+            styledAttrs.recycle()
         }
         if (!isInEditMode) {
             player = ExoPlayer.Builder(context).build().also { exoPlayer ->
                 exoPlayer.addListener(object : Player.Listener {
                     override fun onIsPlayingChanged(isPlaying: Boolean) {
                         if (isPlaying) {
-                            pollPlayerPosition()
+                            getCurrentPlayerPosition()
                             return
                         }
                         progressHandler.removeCallbacksAndMessages(null)
@@ -62,11 +70,11 @@ class IntonationPlayer @JvmOverloads constructor(
         }
     }
 
-    private fun pollPlayerPosition() {
+    private fun getCurrentPlayerPosition() {
         val exoPlayer = player ?: return
         if (!exoPlayer.isPlaying || exoPlayer.duration <= 0 || exoPlayer.currentPosition <= 0) {
             if (exoPlayer.isPlaying) {
-                progressHandler.postDelayed({ pollPlayerPosition() }, POLL_INTERVAL_MS)
+                progressHandler.postDelayed({ getCurrentPlayerPosition() }, POLL_INTERVAL_MS)
             }
             return
         }
@@ -105,7 +113,7 @@ class IntonationPlayer @JvmOverloads constructor(
 
     fun setData(audioSource: String, imageSource: String) {
         val mediaItem = MediaItem.fromUri(Uri.parse(audioSource))
-        player?.setPlayWhenReady(false)
+        player?.playWhenReady = false
         player?.setMediaItem(mediaItem)
         player?.prepare()
         Glide.with(this)

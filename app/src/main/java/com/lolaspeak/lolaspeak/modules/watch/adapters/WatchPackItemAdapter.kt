@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.watch.adapters
 
-import android.content.res.Resources
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -24,18 +23,10 @@ class WatchPackItemAdapter(
     private val onWatchPackClicked: (Int, String) -> Unit,
     private val onWatchVideoClicked: (WatchPackItemVideo) -> Unit,
     private val onYoutubePackClicked: () -> Unit,
-    private val onYoutubeVideoClicked: (YoutubeVideo) -> Unit,
+    private val onYoutubeVideoClicked: (YoutubeVideo) -> Unit
 ) : ListAdapter<WatchPackItem, RecyclerView.ViewHolder>(WatchPackItemDiffCallBack()) {
 
     private val viewPool = RecyclerView.RecycledViewPool()
-
-    override fun getItemViewType(position: Int): Int {
-        return if (currentList[position].type == WatchPackItemType.YOUTUBE) {
-            ITEM_TYPE_YOUTUBE_VIDEO
-        } else {
-            ITEM_TYPE_WATCH_PACK
-        }
-    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -48,9 +39,14 @@ class WatchPackItemAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         val item = getItem(position)
-        when (holder) {
-            is WatchPackItemViewHolder -> holder.bind(item)
-            is YoutubeViewHolder -> holder.bind(item)
+        (holder as ItemViewHolder).bind(item)
+    }
+
+    override fun getItemViewType(position: Int): Int {
+        return if (currentList[position].type == WatchPackItemType.YOUTUBE) {
+            ITEM_TYPE_YOUTUBE_VIDEO
+        } else {
+            ITEM_TYPE_WATCH_PACK
         }
     }
 
@@ -59,12 +55,12 @@ class WatchPackItemAdapter(
     }
 
     private inner class WatchPackItemViewHolder(
-        private val binding: WatchRecyclerItemBinding,
+        private val binding: WatchRecyclerItemBinding
     ) : ItemViewHolder(binding.root) {
 
         private val videoAdapter = WatchPackItemVideoAdapter(
-            onSeeMoreClicked = { packId, name -> onWatchPackClicked(packId, name) },
-            onItemClicked = onWatchVideoClicked,
+            { packId, name -> onWatchPackClicked(packId, name) },
+            { watchPackItemVideo -> onWatchVideoClicked(watchPackItemVideo) }
         )
 
         init {
@@ -77,55 +73,54 @@ class WatchPackItemAdapter(
             binding.titleContainer.setOnClickListener {
                 onWatchPackClicked(item.id, item.name)
             }
-
             if (item.type == WatchPackItemType.GIFTS) {
                 binding.titleLabel.setText(R.string.screen_watch_pack_prizes)
             } else {
                 binding.titleLabel.text = item.name
             }
-
-            val statsText = if (itemView.resources.isRtl) {
+            binding.statsLabel.text = if (itemView.resources.isRtl) {
                 "${item.totalCount}/${item.completedCount}"
             } else {
                 "${item.completedCount}/${item.totalCount}"
             }
-            binding.statsLabel.text = statsText
-
-            val videos = prepareVideoList(item)
+            val videos: List<WatchPackItemVideo>
             if (item.coverShape == WatchPackItemCoverShape.SQUARE) {
                 binding.videoRecyclerView.layoutManager = GridLayoutManager(
                     itemView.context,
                     if (item.videos.size > 1) 2 else 1,
-                    RecyclerView.VERTICAL,
-                    false,
+                    RecyclerView.HORIZONTAL,
+                    false
                 )
+                videos = prepareVideoList(item)
             } else {
                 binding.videoRecyclerView.layoutManager = LinearLayoutManager(
                     itemView.context,
                     RecyclerView.HORIZONTAL,
-                    false,
+                    false
                 )
+                videos = prepareVideoList(item)
             }
             videoAdapter.submitList(videos)
         }
 
         private fun prepareVideoList(item: WatchPackItem): List<WatchPackItemVideo> {
-            val list = item.videos.toMutableList()
+            val list = ArrayList<WatchPackItemVideo>()
+            list.addAll(item.videos)
             if (!item.isWholeCollection) {
                 list.add(
                     WatchPackItemVideo(
-                        tipId = 0,
-                        packId = item.id,
-                        name = item.name,
-                        coverImage = "",
-                        coverShape = item.coverShape,
-                        duration = "",
-                        isViewed = false,
-                        isCompleted = false,
-                        isAvailable = true,
-                        isSeeMoreItem = true,
-                        type = WatchPackItemType.NORMAL,
-                    ),
+                        0,
+                        item.id,
+                        item.name,
+                        "",
+                        item.coverShape,
+                        "",
+                        false,
+                        false,
+                        true,
+                        true,
+                        WatchPackItemType.NORMAL
+                    )
                 )
             }
             return list
@@ -133,18 +128,19 @@ class WatchPackItemAdapter(
     }
 
     private inner class YoutubeViewHolder(
-        private val binding: WatchYoutubeItemBinding,
+        private val binding: WatchYoutubeItemBinding
     ) : ItemViewHolder(binding.root) {
 
         override fun bind(item: WatchPackItem) {
-            binding.titleContainer.setOnClickListener { onYoutubePackClicked() }
+            binding.titleContainer.setOnClickListener {
+                onYoutubePackClicked()
+            }
             binding.statsLabel.text = item.totalCount.toString()
-
-            item.youtubeVideo?.let { youtubeVideo ->
+            if (item.youtubeVideo != null) {
                 binding.videoCoverImage.setOnClickListener {
-                    onYoutubeVideoClicked(youtubeVideo)
+                    onYoutubeVideoClicked(item.youtubeVideo)
                 }
-                DownloadImageTask(binding.videoCoverImage).execute(youtubeVideo.image, null)
+                DownloadImageTask(binding.videoCoverImage).execute(item.youtubeVideo.image)
             }
         }
     }

@@ -3,16 +3,15 @@ package com.lolaspeak.lolaspeak.modules.studybuddyreward.activity
 import com.lolaspeak.lolaspeak.modules.studybuddyreward.model.StudyBuddyResultGroup
 
 interface StudyBuddyRewardActivityInput {
-
-    fun close(): Unit
-    fun displayFeedbackModal(): Unit
-    fun displayIssueReportModal(): Unit
-    fun displayNextPracticeResult(): Unit
-    fun displayPaywall(): Unit
-    fun displayResultGroups(groups: List<StudyBuddyResultGroup>): Unit
-    fun displayScore(score: Int): Unit
-    fun displayTryAgainResult(): Unit
-    fun displayWinbackOffer(): Unit
-    fun playProgressCompletedAudio(): Unit
-    fun stopProgressAudio(): Unit
+    fun close()
+    fun displayTryAgainResult()
+    fun displayNextPracticeResult()
+    fun displayScore(score: Int)
+    fun stopProgressAudio()
+    fun playProgressCompletedAudio()
+    fun displayResultGroups(groups: List<StudyBuddyResultGroup>)
+    fun displayPaywall()
+    fun displayWinbackOffer()
+    fun displayIssueReportModal()
+    fun displayFeedbackModal()
 }

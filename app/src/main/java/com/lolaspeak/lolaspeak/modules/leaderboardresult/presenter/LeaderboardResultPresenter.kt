@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.leaderboardresult.model.LeaderboardResult
 import java.lang.ref.WeakReference
 
 class LeaderboardResultPresenter(
-    private val activity: WeakReference<LeaderboardResultActivityInput>,
+    private val activity: WeakReference<LeaderboardResultActivityInput>
 ) : LeaderboardResultPresenterInput {
 
     override fun close() {
@@ -23,5 +23,4 @@ class LeaderboardResultPresenter(
     override fun presentPromotionResult(data: LeaderboardResultData, currentLanguage: String) {
         activity.get()?.displayPromotionResult(data, currentLanguage)
     }
-
 }

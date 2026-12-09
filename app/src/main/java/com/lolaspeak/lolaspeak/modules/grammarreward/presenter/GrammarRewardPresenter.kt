@@ -7,7 +7,7 @@ import com.lolaspeak.lolaspeak.modules.grammarreward.activity.GrammarRewardActiv
 import java.lang.ref.WeakReference
 
 class GrammarRewardPresenter(
-    private val activity: WeakReference<GrammarRewardActivityInput>,
+    private val activity: WeakReference<GrammarRewardActivityInput>
 ) : GrammarRewardPresenterInput {
 
     override fun presentTitle(quality: Int) {
@@ -18,7 +18,7 @@ class GrammarRewardPresenter(
             R.array.episode_info_practice_failure
         }
         val title = StringRandomizer.getRandom(
-            (rewardActivity as Activity).resources.getStringArray(arrayRes),
+            (rewardActivity as Activity).resources.getStringArray(arrayRes)
         )
         rewardActivity.displayTitle(title)
     }

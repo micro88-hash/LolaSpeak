@@ -1,6 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.feedback.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.feedbacks.ChatFeedbackRequestData
 import com.lolaspeak.lolaspeak.networking.model.feedbacks.CourseFeedbackRequestData
 import com.lolaspeak.lolaspeak.networking.model.feedbacks.EpisodeFeedbackRequestData
@@ -9,48 +9,48 @@ import com.lolaspeak.lolaspeak.networking.model.issues.IssueRequestData
 import com.lolaspeak.lolaspeak.networking.model.users.UsersEmailRequestData
 
 class FeedbackNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: BackendService
 ) : FeedbackNetworkingInput {
 
-    override suspend fun sendChatFeedback(data: ChatFeedbackRequestData) {
+    override suspend fun sendIssue(body: IssueRequestData) {
         try {
-            apiService.sendChatFeedback(data)
-        } catch (e: Exception) {
+            apiService.sendIssue(body)
+        } catch (_: Exception) {
         }
     }
 
-    override suspend fun sendCourseFeedback(data: CourseFeedbackRequestData) {
+    override suspend fun sendEmail(body: UsersEmailRequestData) {
         try {
-            apiService.sendCourseFeedback(data)
-        } catch (e: Exception) {
+            apiService.sendEmail(body)
+        } catch (_: Exception) {
         }
     }
 
-    override suspend fun sendEmail(data: UsersEmailRequestData) {
+    override suspend fun sendEpisodeFeedback(body: EpisodeFeedbackRequestData) {
         try {
-            apiService.sendEmail(data)
-        } catch (e: Exception) {
+            apiService.sendEpisodeFeedback(body)
+        } catch (_: Exception) {
         }
     }
 
-    override suspend fun sendEpisodeFeedback(data: EpisodeFeedbackRequestData) {
+    override suspend fun sendCourseFeedback(body: CourseFeedbackRequestData) {
         try {
-            apiService.sendEpisodeFeedback(data)
-        } catch (e: Exception) {
+            apiService.sendCourseFeedback(body)
+        } catch (_: Exception) {
         }
     }
 
-    override suspend fun sendIssue(data: IssueRequestData) {
+    override suspend fun sendChatFeedback(body: ChatFeedbackRequestData) {
         try {
-            apiService.sendIssue(data)
-        } catch (e: Exception) {
+            apiService.sendChatFeedback(body)
+        } catch (_: Exception) {
         }
     }
 
-    override suspend fun sendNewJourneyItemFeedback(data: NewJourneyItemFeedbackRequestData) {
+    override suspend fun sendNewJourneyItemFeedback(body: NewJourneyItemFeedbackRequestData) {
         try {
-            apiService.sendNewJourneyItemFeedback(data)
-        } catch (e: Exception) {
+            apiService.sendNewJourneyItemFeedback(body)
+        } catch (_: Exception) {
         }
     }
 }

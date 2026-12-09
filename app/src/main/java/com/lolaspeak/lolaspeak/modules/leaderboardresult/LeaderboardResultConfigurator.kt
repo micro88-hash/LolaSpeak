@@ -21,9 +21,9 @@ object LeaderboardResultConfigurator {
                 LeaderboardNetworking(NetworkApi.INSTANCE.service),
                 application.localStorage,
                 application.mixpanelAnalytics,
-                getLeaderboardResultData(activity),
+                getLeaderboardResultData(activity)
             ),
-            leaderboardResultRouter,
+            leaderboardResultRouter
         )
     }
 

@@ -1,17 +1,16 @@
 package com.lolaspeak.lolaspeak.modules.chatpractice.model
 
-
 data class FreeSpeakingChatStartData(
     val chatId: Int,
-    val completed: Boolean,
-    val completedTasks: Int,
-    val description: String,
+    val partnerName: String,
     val isNew: Boolean,
-    val localTTSVoiceType: ChatVoiceType,
-    val maxUsersPhraseCount: Int,
+    val completed: Boolean,
     val messages: List<ChatMessageItem>,
     val nextPhrase: NextPhraseItem,
-    val partnerName: String,
+    val localTTSVoiceType: ChatVoiceType,
+    val description: String,
+    val maxUsersPhraseCount: Int,
     val task: FreeSpeakingTask,
-    val totalTasks: Int
+    val totalTasks: Int,
+    val completedTasks: Int
 )

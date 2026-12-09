@@ -20,7 +20,7 @@ class FreeSpeakingRewardInteractor(
     private val level: String,
     private val available: Boolean,
     private val totalTasks: Int,
-    private val completedTasks: Int,
+    private val completedTasks: Int
 ) : FreeSpeakingRewardInteractorInput, CoroutineScope by MainScope() {
 
     override fun initialize() {
@@ -37,17 +37,20 @@ class FreeSpeakingRewardInteractor(
         launch(Dispatchers.IO) {
             val subscriptionData = paywallService.getSubscriptionData()
             withContext(Dispatchers.Main) {
-                if (subscriptionData?.isSubscribed == true || available) {
-                    presenter.presentTryAgain()
-                    return@withContext
-                }
-                val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
-                if (paywallType != null && paywallType != PaywallType.NONE) {
-                    if (paywallType == PaywallType.WINBACK_OFFER) {
-                        presenter.presentWinbackOffer()
+                if (!subscriptionData.isSubscribed) {
+                    if (available) {
+                        presenter.presentTryAgain()
                     } else {
-                        presenter.presentPaywall()
+                        val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
+                        if (paywallType != null && paywallType != PaywallType.NONE) {
+                            if (paywallType == PaywallType.WINBACK_OFFER)
+                                presenter.presentWinbackOffer()
+                            else
+                                presenter.presentPaywall()
+                        }
                     }
+                } else {
+                    presenter.presentTryAgain()
                 }
             }
         }

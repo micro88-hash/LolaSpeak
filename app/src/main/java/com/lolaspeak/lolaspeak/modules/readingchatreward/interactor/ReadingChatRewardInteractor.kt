@@ -13,7 +13,7 @@ class ReadingChatRewardInteractor(
     private val quality: Int,
     private val chatId: Int,
     private val challengeId: Int?,
-    private val showGuidedSpeakingButtons: Boolean,
+    private val showGuidedSpeakingButtons: Boolean
 ) : ReadingChatRewardInteractorInput, CoroutineScope by MainScope() {
 
     override fun notifyProgressAnimationEnd(x: Double, y: Double) {
@@ -37,14 +37,15 @@ class ReadingChatRewardInteractor(
     }
 
     override fun processFiveStarRateResult(feedbackResult: Int) {
-        val complaintReasons = if (feedbackResult < 5) {
+        val feedbackKind = FeedbackKind.CHAT
+        val reasons = if (feedbackResult < 5) {
             arrayOf(
                 UserComplaintReason.LESSON_IS_TOO_LONG,
                 UserComplaintReason.LACK_OF_CLARITY,
                 UserComplaintReason.TOO_DIFFICULT,
                 UserComplaintReason.TOO_EASY,
                 UserComplaintReason.SPEECH_RECOGNITION_ISSUES,
-                UserComplaintReason.TECHNICAL_ISSUES,
+                UserComplaintReason.TECHNICAL_ISSUES
             )
         } else {
             emptyArray()
@@ -53,8 +54,8 @@ class ReadingChatRewardInteractor(
             feedbackResult,
             chatId,
             challengeId,
-            FeedbackKind.CHAT,
-            complaintReasons,
+            feedbackKind,
+            reasons
         )
     }
 

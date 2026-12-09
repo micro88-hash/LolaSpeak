@@ -13,31 +13,19 @@ import com.bumptech.glide.request.target.Target
 import com.lolaspeak.lolaspeak.R
 
 class DownloadImageTask(private var bmImage: ImageView) {
-    @JvmOverloads
-    fun execute(imageUrl: String?, complete: (() -> Unit)? = null) {
-        execute(bmImage.context, imageUrl, animate = true, complete = complete)
-    }
 
-    @JvmOverloads
-    fun execute(imageUrl: String?, animate: Boolean, complete: (() -> Unit)? = null) {
+    fun execute(imageUrl: String?, animate: Boolean = true, complete: (() -> Unit)? = null) {
         execute(bmImage.context, imageUrl, animate, complete)
     }
 
-    @JvmOverloads
-    fun execute(
-        context: Context,
-        imageUrl: String?,
-        animate: Boolean = true,
-        complete: (() -> Unit)? = null,
-    ) {
+    private fun execute(context: Context, imageUrl: String?, animate: Boolean, complete: (() -> Unit)?) {
         if (imageUrl.isNullOrEmpty()) {
             bmImage.setImageResource(R.color.transparent)
             complete?.invoke()
             return
         }
-        if (!isValidContextForGlide(context)) {
-            return
-        }
+        if (!isValidContextForGlide(context)) return
+
         val request = Glide.with(context).load(imageUrl)
         if (animate) {
             request.transition(DrawableTransitionOptions.withCrossFade())
@@ -70,10 +58,9 @@ class DownloadImageTask(private var bmImage: ImageView) {
 
     companion object {
         fun preload(context: Context, imageUrl: String?) {
-            if (!isValidContextForGlide(context) || imageUrl.isNullOrEmpty()) {
-                return
+            if (isValidContextForGlide(context) && !imageUrl.isNullOrEmpty()) {
+                Glide.with(context).load(imageUrl).preload()
             }
-            Glide.with(context).load(imageUrl).preload()
         }
 
         private fun isValidContextForGlide(context: Context?): Boolean {

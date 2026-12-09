@@ -25,16 +25,26 @@ class OnboardingEpisode {
     var pronunciationScore: Int = 0
     var readAndSpeakOnly: Boolean = false
 
-    fun localize(language: String): OnboardingEpisode = localize(language, false)
+    fun localize(language: String): OnboardingEpisode {
+        return localize(language, false)
+    }
 
     fun localize(language: String, copySourceToTarget: Boolean): OnboardingEpisode {
-        description_localized_strings?.get(language)?.let { description = it }
-        val localizedTimeline = timeline_localized_strings?.get(language)
-        if (localizedTimeline != null && timeline != null && localizedTimeline.size == timeline!!.size) {
-            for (i in timeline!!.indices) {
-                timeline!![i].subtitlesTarget = localizedTimeline[i]
-                if (copySourceToTarget) {
-                    timeline!![i].subtitlesSource = localizedTimeline[i]
+        val localizedDescription = description_localized_strings!![language]
+        if (localizedDescription != null) {
+            description = localizedDescription
+        }
+        val localizedStrings = timeline_localized_strings
+        if (localizedStrings != null) {
+            val localizedTimeline = localizedStrings[language]
+            if (localizedTimeline != null && localizedTimeline.size == timeline!!.size) {
+                var i = 0
+                while (i < timeline!!.size) {
+                    timeline!![i].subtitlesTarget = localizedTimeline[i]
+                    if (copySourceToTarget) {
+                        timeline!![i].subtitlesSource = localizedTimeline[i]
+                    }
+                    i++
                 }
             }
         }

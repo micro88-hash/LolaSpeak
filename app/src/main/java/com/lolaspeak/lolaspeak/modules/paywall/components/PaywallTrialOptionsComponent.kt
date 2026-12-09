@@ -12,7 +12,7 @@ import com.lolaspeak.lolaspeak.modules.paywall.model.OfferDuration
 class PaywallTrialOptionsComponent @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
+    defStyleAttr: Int = 0
 ) : ConstraintLayout(context, attrs, defStyleAttr) {
 
     private val binding: PaywallTrialOptionsComponentBinding =
@@ -60,7 +60,7 @@ class PaywallTrialOptionsComponent @JvmOverloads constructor(
     fun setPricePerMonthOrWeek(
         longOfferPricePerMonthOrWeek: String,
         shortOfferPricePerMonthOrWeek: String,
-        shortOfferDuration: OfferDuration,
+        shortOfferDuration: OfferDuration
     ) {
         if (shortOfferDuration == OfferDuration.WEEKLY) {
             binding.longOfferDetailsContainer.setPricePerWeek(longOfferPricePerMonthOrWeek)

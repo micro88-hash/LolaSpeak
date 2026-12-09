@@ -17,7 +17,7 @@ class FirstLaunchReviewsAdapter(
         val binding = FirstLaunchReviewItemBinding.inflate(
             LayoutInflater.from(container.context),
             container,
-            false,
+            false
         )
         binding.root.background =
             BackgroundFactory.cardViewNormal(container.context)
@@ -28,7 +28,7 @@ class FirstLaunchReviewsAdapter(
         val item = itemList?.get(listPosition) ?: return
         val binding = FirstLaunchReviewItemBinding.bind(convertView)
         binding.avatar.setImageResource(0)
-        DownloadImageTask(binding.avatar).execute(item.iconUrl, null)
+        DownloadImageTask(binding.avatar).execute(item.iconUrl)
         binding.name.text = item.label
         binding.text.text = item.value
     }

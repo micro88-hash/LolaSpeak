@@ -9,20 +9,33 @@ import com.lolaspeak.lolaspeak.networking.model.streak.StreakProgress
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 
 interface WordsRouterInput {
-
-    fun openAchievement(achievement: AchievementItem, isNew: Boolean): Unit
-    fun openDailyWordsWidgetModal(): Unit
-    fun openFirstWordsFeedbackModal(): Unit
-    fun openFiveStarRateModal(): Unit
-    fun openGiftPurchaseScreen(): Unit
-    fun openLanguageTest(launcher: ActivityResultLauncher<Intent>, startPracticeAfter: Boolean): Unit
-    fun openLeaderboardResult(data: LeaderboardResultData): Unit
-    fun openPaywall(source: Source): Unit
-    fun openProfile(): Unit
-    fun openStreakDayCompleted(streakProgress: StreakProgress): Unit
-    fun openWordsCollectionAdd(): Unit
-    fun openWordsCollectionList(): Unit
-    fun openWordsList(wordsCollectionKind: WordsCollectionKind, packId: Int, packTitle: String, packCover: String, packEmoji: String, difficulty: String, wordsCount: Int): Unit
-    fun openWordsPractice(launcher: ActivityResultLauncher<Intent>, wordsCollectionKind: WordsCollectionKind, selectedWords: List<Int>, difficulty: String, wordsCount: Int): Unit
-    fun openWordsToLearn(launcher: ActivityResultLauncher<Intent>, useWordFromWidget: Boolean): Unit
+    fun openProfile()
+    fun openAchievement(achievement: AchievementItem, isNew: Boolean)
+    fun openStreakDayCompleted(streakProgress: StreakProgress)
+    fun openPaywall(source: Source)
+    fun openWordsList(
+        wordsCollectionKind: WordsCollectionKind,
+        packId: Int,
+        packTitle: String,
+        packCover: String,
+        packEmoji: String,
+        difficulty: String,
+        wordsCount: Int
+    )
+    fun openWordsToLearn(launcher: ActivityResultLauncher<Intent>, useWordFromWidget: Boolean)
+    fun openWordsPractice(
+        launcher: ActivityResultLauncher<Intent>,
+        wordsCollectionKind: WordsCollectionKind,
+        selectedWords: List<Int>,
+        difficulty: String,
+        wordsCount: Int
+    )
+    fun openFiveStarRateModal()
+    fun openFirstWordsFeedbackModal()
+    fun openLanguageTest(launcher: ActivityResultLauncher<Intent>, startPracticeAfter: Boolean)
+    fun openDailyWordsWidgetModal()
+    fun openWordsCollectionList()
+    fun openWordsCollectionAdd()
+    fun openLeaderboardResult(data: LeaderboardResultData)
+    fun openGiftPurchaseScreen()
 }

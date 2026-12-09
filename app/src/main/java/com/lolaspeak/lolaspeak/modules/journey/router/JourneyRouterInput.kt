@@ -21,7 +21,7 @@ interface JourneyRouterInput {
         launcher: ActivityResultLauncher<Intent>,
         chatId: Int,
         chatDifficulty: String,
-        isFreeSpeaking: Boolean,
+        isFreeSpeaking: Boolean
     )
     fun openCompetitionStart()
     fun openDailyWordsWidgetModal()
@@ -31,7 +31,7 @@ interface JourneyRouterInput {
         unitId: Int?,
         nonPauseMode: Boolean,
         useReadAndSpeakMode: Boolean,
-        improveEpisodesPronunciation: Boolean,
+        improveEpisodesPronunciation: Boolean
     )
     fun openEpisodeTips(launcher: ActivityResultLauncher<Intent>, episodeId: Int, unitId: Int?)
     fun openFeedbackModal(dialogKind: FeedbackDialogKind, episodeId: Int, courseId: Int)
@@ -54,7 +54,7 @@ interface JourneyRouterInput {
         sectionNumber: Int,
         sectionName: String,
         sectionImage: String,
-        sectionLessons: Int,
+        sectionLessons: Int
     )
     fun openWatchVideo(launcher: ActivityResultLauncher<Intent>, videoId: Int, unitId: Int?)
     fun openWordsPractice(launcher: ActivityResultLauncher<Intent>, journeyItemId: Int, journeyWordsType: String)

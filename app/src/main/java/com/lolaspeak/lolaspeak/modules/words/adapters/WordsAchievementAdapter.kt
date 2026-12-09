@@ -15,14 +15,14 @@ import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 import kotlin.math.roundToInt
 
 class WordsAchievementAdapter(
-    private val onItemClicked: (AchievementItem) -> Unit = {},
+    private val onItemClicked: (AchievementItem) -> Unit = {}
 ) : ListAdapter<AchievementItem, RecyclerView.ViewHolder>(AchievementsDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = WordsAchievementsItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return AchievementViewHolder(binding)
     }
@@ -41,11 +41,12 @@ class WordsAchievementAdapter(
         }
 
     private inner class AchievementViewHolder(
-        private val binding: WordsAchievementsItemBinding,
+        private val binding: WordsAchievementsItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
-            itemView.context?.let { context ->
+            val context = itemView.context
+            if (context != null) {
                 binding.progressBackgroundView.background =
                     BackgroundFactory.normalTextInput(context, 5f, 1f)
             }
@@ -59,7 +60,7 @@ class WordsAchievementAdapter(
                 onItemClicked(item)
             }
 
-            DownloadImageTask(binding.achievementLogo).execute(item.image, null)
+            DownloadImageTask(binding.achievementLogo).execute(item.image)
             binding.inProgressText.visibility = View.GONE
             binding.inProgressImage.visibility = View.GONE
             binding.completedImage.visibility = View.GONE
@@ -84,7 +85,7 @@ class WordsAchievementAdapter(
                     binding.progressBackgroundView.visibility = View.VISIBLE
                     val completedLevel = (item.completedFraction * 10000).roundToInt()
                     binding.inProgressImage.setImageLevel(
-                        (item.inProgressFraction * 10000).roundToInt() + completedLevel,
+                        (item.inProgressFraction * 10000).roundToInt() + completedLevel
                     )
                     binding.completedImage.setImageLevel(completedLevel)
                 }

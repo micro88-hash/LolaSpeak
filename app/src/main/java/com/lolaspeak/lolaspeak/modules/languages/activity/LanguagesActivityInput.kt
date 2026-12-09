@@ -4,12 +4,11 @@ import com.lolaspeak.lolaspeak.modules.firstlaunch.model.FirstLaunchListItem
 import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 
 interface LanguagesActivityInput {
-
-    fun close(): Unit
-    fun displayActivityResult(): Unit
-    fun displayContinueButtonEnabledState(enabled: Boolean): Unit
-    fun displayHeadersAndList(screenType: LanguagesScreenType): Unit
-    fun displayLanguages(languageList: List<FirstLaunchListItem>): Unit
-    fun displayMainActivity(isFirstStart: Boolean): Unit
-    fun displaySkipButtonState(visible: Boolean): Unit
+    fun displaySkipButtonState(visible: Boolean)
+    fun displayHeadersAndList(screenType: LanguagesScreenType)
+    fun displayLanguages(languageList: List<FirstLaunchListItem>)
+    fun displayMainActivity(isFirstStart: Boolean)
+    fun displayContinueButtonEnabledState(enabled: Boolean)
+    fun displayActivityResult()
+    fun close()
 }

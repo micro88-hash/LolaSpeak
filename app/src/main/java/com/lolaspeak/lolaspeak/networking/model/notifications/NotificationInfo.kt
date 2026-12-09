@@ -6,13 +6,13 @@ import com.lolaspeak.lolaspeak.networking.model.streak.StreakData
 data class NotificationInfo(
     @SerializedName("id")
     val itemId: Int,
-    @SerializedName("notification_enabled")
-    val notificationEnabled: Boolean,
+    val title: String,
+    val type: String,
     @SerializedName("notification_time")
     val notificationTime: String?,
+    @SerializedName("notification_enabled")
+    val notificationEnabled: Boolean,
     @SerializedName("number_of_freezes")
     val numberOfFreezes: Int,
-    val streaks: List<StreakData>,
-    val title: String,
-    val type: String
+    val streaks: List<StreakData>
 )

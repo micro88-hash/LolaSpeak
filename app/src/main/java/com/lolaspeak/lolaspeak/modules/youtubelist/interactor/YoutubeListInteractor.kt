@@ -13,7 +13,7 @@ import kotlinx.coroutines.withContext
 class YoutubeListInteractor(
     private val presenter: YoutubeListPresenterInput,
     private val networking: YoutubeListNetworkingInput,
-    private val mixpanelAnalytics: MixpanelAnalyticsInput,
+    private val mixpanelAnalytics: MixpanelAnalyticsInput
 ) : YoutubeListInteractorInput, CoroutineScope by MainScope() {
 
     override fun initialize() {

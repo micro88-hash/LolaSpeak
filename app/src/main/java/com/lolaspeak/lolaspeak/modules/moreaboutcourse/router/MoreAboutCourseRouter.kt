@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.moreaboutcourse.activity.MoreAboutCourseA
 import java.lang.ref.WeakReference
 
 class MoreAboutCourseRouter(
-    private val activity: WeakReference<MoreAboutCourseActivity>,
+    private val activity: WeakReference<MoreAboutCourseActivity>
 ) : MoreAboutCourseRouterInput {
 
     override fun close() {

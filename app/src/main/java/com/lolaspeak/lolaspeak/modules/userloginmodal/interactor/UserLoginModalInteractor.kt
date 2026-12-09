@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 class UserLoginModalInteractor(
     private val presenter: UserLoginModalPresenterInput,
     private val localStorage: LocalStorageInput,
-    private val remoteConfigService: RemoteConfigServiceInput,
+    private val remoteConfigService: RemoteConfigServiceInput
 ) : UserLoginModalInteractorInput, CoroutineScope by MainScope() {
 
     private val isLolaSpeakApp: Boolean = true
@@ -27,47 +27,46 @@ class UserLoginModalInteractor(
     }
 
     override fun requestAuthorization(email: String, packageName: String) {
-        if (!ValidationHelper.isValidEmail(email)) {
-            presenter.presentIncorrectEmail()
-            return
-        }
-        presenter.presentButtonLoader(true, isLolaSpeakApp)
-        presenter.presentHideKeyboard()
-        val trimmedEmail = email.trim().lowercase(Locale.ROOT)
-        val reviewAccount = remoteConfigService.getReviewAccounts().firstOrNull { account ->
-            account.email.lowercase(Locale.ROOT) == trimmedEmail
-        }
-        if (reviewAccount != null) {
-            launch(Dispatchers.IO) {
-                val success = user.authorize()
-                if (success) {
-                    localStorage.reviewAccountEmail = reviewAccount.email
-                    withContext(Dispatchers.Main) {
-                        presenter.presentMainActivity()
+        if (ValidationHelper.isValidEmail(email)) {
+            presenter.presentButtonLoader(true, isLolaSpeakApp)
+            presenter.presentHideKeyboard()
+            val reviewAccount = remoteConfigService.getReviewAccounts().firstOrNull { account ->
+                account.email.lowercase(Locale.ROOT) ==
+                    email.trim().lowercase(Locale.ROOT)
+            }
+            if (reviewAccount != null) {
+                launch(Dispatchers.IO) {
+                    if (user.authorize()) {
+                        localStorage.reviewAccountEmail = reviewAccount.email
+                        withContext(Dispatchers.Main) {
+                            presenter.presentMainActivity()
+                        }
+                    } else {
+                        withContext(Dispatchers.Main) {
+                            presenter.presentButtonLoader(false, isLolaSpeakApp)
+                        }
                     }
-                } else {
-                    withContext(Dispatchers.Main) {
+                }
+                return
+            }
+            user.sendSignInLink(
+                email,
+                packageName,
+                object : UserInput.AuthorizationCallback {
+                    override fun success() {
+                        localStorage.emailLinkAuthorization = email
+                        presenter.presentButtonLoader(false, isLolaSpeakApp)
+                        presenter.presentSuccessEmailSent(email)
+                    }
+
+                    override fun failure(e: Exception) {
                         presenter.presentButtonLoader(false, isLolaSpeakApp)
                     }
                 }
-            }
-            return
+            )
+        } else {
+            presenter.presentIncorrectEmail()
         }
-        user.sendSignInLink(
-            email,
-            packageName,
-            object : UserInput.AuthorizationCallback {
-                override fun success() {
-                    localStorage.emailLinkAuthorization = email
-                    presenter.presentButtonLoader(false, isLolaSpeakApp)
-                    presenter.presentSuccessEmailSent(email)
-                }
-
-                override fun failure(e: Exception) {
-                    presenter.presentButtonLoader(false, isLolaSpeakApp)
-                }
-            },
-        )
     }
 
     override fun close() {

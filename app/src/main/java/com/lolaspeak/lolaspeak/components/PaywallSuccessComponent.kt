@@ -4,13 +4,13 @@ import android.content.Context
 import android.net.Uri
 import android.util.AttributeSet
 import android.view.LayoutInflater
-import android.view.View
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import com.lolaspeak.lolaspeak.databinding.PaywallSuccessLayoutBinding
 import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
@@ -44,11 +44,12 @@ class PaywallSuccessComponent @JvmOverloads constructor(
 
     private fun setupExoPlayer(videoUri: Uri) {
         releasePlayer()
-        exoPlayer = ExoPlayerFactory.INSTANCE.create(context).apply {
+        exoPlayer = ExoPlayerFactory.create(context).apply {
             setVideoSurfaceView(binding.successVideoView)
             repeatMode = Player.REPEAT_MODE_OFF
             playWhenReady = true
             addListener(object : Player.Listener {
+                @UnstableApi
                 override fun onPlaybackStateChanged(playbackState: Int) {
                     when (playbackState) {
                         Player.STATE_READY -> {
@@ -59,6 +60,7 @@ class PaywallSuccessComponent @JvmOverloads constructor(
                             visibility = GONE
                             onVideoCompletionListener?.invoke()
                         }
+                        else -> {}
                     }
                 }
 
@@ -67,6 +69,7 @@ class PaywallSuccessComponent @JvmOverloads constructor(
                     binding.successLoader.visibility = GONE
                 }
 
+                @UnstableApi
                 override fun onVideoSizeChanged(videoSize: VideoSize) {
                     scaleVideoToFit()
                 }
@@ -76,6 +79,7 @@ class PaywallSuccessComponent @JvmOverloads constructor(
         }
     }
 
+    @UnstableApi
     private fun scaleVideoToFit() {
         val player = exoPlayer ?: return
         val videoFormat: Format? = player.videoFormat

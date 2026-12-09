@@ -10,34 +10,36 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInpu
 class ContentFilterInteractor(
     private val presenter: ContentFilterPresenterInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
-    private val contentFilterRequest: ContentFilterRequest?,
+    private val contentFilterRequest: ContentFilterRequest?
 ) : ContentFilterInteractorInput {
 
     override fun initialize() {
-        val request = contentFilterRequest ?: run {
+        val request = contentFilterRequest
+        if (request != null) {
+            val items = when (request.kind) {
+                ContentFilterKind.LEVEL -> getLevelItems()
+                ContentFilterKind.CATEGORY -> getCategoryItems()
+            }
+            presenter.presentContentFilterItems(items)
+        } else {
             close()
-            return
         }
-        val items = when (request.kind) {
-            ContentFilterKind.LEVEL -> getLevelItems()
-            ContentFilterKind.CATEGORY -> getCategoryItems()
-        }
-        presenter.presentContentFilterItems(items)
     }
 
     private fun getCategoryItems(): List<ContentFilter> {
-        val categories = contentFilterRequest?.categories ?: return emptyList()
-        return categories.map { category ->
-            ContentFilter(
-                kind = ContentFilterKind.CATEGORY,
-                id = category.id,
-                categoryId = category.categoryId,
-                titleText = category.title,
-                titleResId = 0,
-                imageUrl = category.image,
-                imageResId = 0,
-            )
+        val categories = contentFilterRequest?.categories
+        if (categories != null) {
+            return categories.map { category ->
+                ContentFilter(
+                    kind = ContentFilterKind.CATEGORY,
+                    id = category.id,
+                    categoryId = category.categoryId,
+                    titleText = category.title,
+                    imageUrl = category.image
+                )
+            }
         }
+        return emptyList()
     }
 
     private fun getLevelItems(): List<ContentFilter> {
@@ -45,11 +47,8 @@ class ContentFilterInteractor(
             ContentFilter(
                 kind = ContentFilterKind.LEVEL,
                 id = level.name,
-                categoryId = "",
-                titleText = "",
                 titleResId = level.titleResource,
-                imageUrl = "",
-                imageResId = level.imageResource,
+                imageResId = level.imageResource
             )
         }
     }

@@ -9,20 +9,23 @@ import com.revenuecat.purchases.Package
 import java.text.NumberFormat
 
 interface PaywallServiceInput {
-
-    fun getCountryCode(): String
     fun getCurrentPaywallInfo(): PaywallInfo?
-    suspend fun cancelPersonalOffer()
+    fun getCountryCode(): String
+
     suspend fun fetchCurrentPaywallInfo()
-    fun getPriceFormatter(currentLanguage: String): NumberFormat
+    suspend fun cancelPersonalOffer()
+    suspend fun startWinbackTimer()
     suspend fun getSubscriptionData(): SubscriptionData
     suspend fun notifyWasSubscribed(): Boolean
-    suspend fun purchaseConsumable(activity: Activity, aPackage: Package): ConsumablePurchaseResult
     suspend fun purchaseSubscription(
         activity: Activity,
         aPackage: Package,
         notificationRequired: Boolean,
-        paywallSessionId: String,
+        paywallSessionId: String
     ): SubscriptionPurchaseResult
-    suspend fun startWinbackTimer()
+    suspend fun purchaseConsumable(
+        activity: Activity,
+        aPackage: Package
+    ): ConsumablePurchaseResult
+    fun getPriceFormatter(currentLanguage: String): NumberFormat
 }

@@ -10,7 +10,7 @@ enum class JourneyItemType(
     @DrawableRes val icon24Res: Int,
     @DrawableRes val backgroundRes: Int,
     @StringRes val titleTextRes: Int,
-    @ColorRes val titleColorRes: Int,
+    @ColorRes val titleColorRes: Int
 ) {
     WORDS(R.drawable.ic_journey_new_words_32, R.drawable.ic_journey_new_words_24, R.drawable.journey_words_item_bg, R.string.content_kind_new_words, R.color.journey_color_words),
     WORDS_IN_PROGRESS(R.drawable.ic_journey_review_words_32, R.drawable.ic_journey_review_words_24, R.drawable.journey_words_item_bg, R.string.content_kind_review_words, R.color.journey_color_words),

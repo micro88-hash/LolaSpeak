@@ -14,32 +14,32 @@ import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 class SectionCompletedComponent @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
+    defStyleAttr: Int = 0
 ) : ConstraintLayout(context, attrs, defStyleAttr) {
 
     private val binding: SectionCompletedComponentBinding =
         SectionCompletedComponentBinding.inflate(LayoutInflater.from(context), this)
 
     fun setData(sectionData: SectionData) {
-        DownloadImageTask(binding.sectionImageView).execute(sectionData.sectionImage, null)
+        DownloadImageTask(binding.sectionImageView).execute(sectionData.sectionImage)
         binding.sectionNameView.text = sectionData.sectionName
         binding.sectionNameView.setTextColor(
-            context.getColor(JourneySectionResourcesHelper.INSTANCE.getColorResource(sectionData.sectionNumber)),
+            context.getColor(JourneySectionResourcesHelper.getColorResource(sectionData.sectionNumber))
         )
         binding.lessonsCountView.text = resources.getQuantityString(
             R.plurals.common_plural_lessons,
             sectionData.sectionLessons,
-            sectionData.sectionLessons,
+            sectionData.sectionLessons
         )
         binding.sectionDataContainer.setBackgroundResource(
-            JourneySectionResourcesHelper.INSTANCE.getSectionBackgroundResource(sectionData.sectionNumber),
+            JourneySectionResourcesHelper.getSectionBackgroundResource(sectionData.sectionNumber)
         )
         binding.sectionGlowView.setImageResource(
-            JourneySectionResourcesHelper.INSTANCE.getSectionCompletedGlowResource(sectionData.sectionNumber),
+            JourneySectionResourcesHelper.getSectionCompletedGlowResource(sectionData.sectionNumber)
         )
         binding.sectionCompletedView.backgroundTintList = ContextCompat.getColorStateList(
             context,
-            JourneySectionResourcesHelper.INSTANCE.getColorResource(sectionData.sectionNumber),
+            JourneySectionResourcesHelper.getColorResource(sectionData.sectionNumber)
         )
     }
 }

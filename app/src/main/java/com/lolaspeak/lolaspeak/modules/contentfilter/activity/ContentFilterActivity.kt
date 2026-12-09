@@ -40,11 +40,11 @@ class ContentFilterActivity : LocalizedActivity(), ContentFilterActivityInput {
         }
         binding.contentFilterRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.contentFilterRecyclerView.addItemDecoration(
-            RecyclerViewSpacerItemDecoration(UIHelper.dip2px(this, 12f), 0, false),
+            RecyclerViewSpacerItemDecoration(UIHelper.dip2px(this, 12f))
         )
-        contentFilterAdapter = ContentFilterAdapter { filter ->
+        contentFilterAdapter = ContentFilterAdapter {
             binding.contentFilterRecyclerView.performHapticFeedback()
-            interactor.contentFilterSelected(filter)
+            interactor.contentFilterSelected(it)
         }
         binding.contentFilterRecyclerView.adapter = contentFilterAdapter
     }

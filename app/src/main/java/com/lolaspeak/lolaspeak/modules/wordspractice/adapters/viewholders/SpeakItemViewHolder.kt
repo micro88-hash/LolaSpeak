@@ -6,9 +6,6 @@ import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.view.MotionEvent
 import android.view.View
-import android.widget.Button
-import android.widget.ImageButton
-import android.widget.TextView
 import com.airbnb.lottie.LottieDrawable
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.NativeSpeakerPlayer
@@ -17,6 +14,7 @@ import com.lolaspeak.lolaspeak.extensions.clearFormatting
 import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.extensions.setText
 import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
+import com.lolaspeak.lolaspeak.listeners.LongTapAndReleaseListener
 import com.lolaspeak.lolaspeak.modules.wordspractice.adapters.WordsPracticeItemsAdapter
 import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordsPracticeItem
 import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordsPracticeItemKind
@@ -48,7 +46,7 @@ class SpeakItemViewHolder(
                     parentAdapter.onRecognitionStart.invoke()
                 }
                 State.RECOGNITION -> {
-                    applyProcessingState(userInvoked = true)
+                    applyProcessingState()
                     parentAdapter.onRecognitionStop.invoke()
                 }
                 State.PROCESSING -> Unit
@@ -61,7 +59,23 @@ class SpeakItemViewHolder(
             }
         }
 
-        binding.recordButton.setOnTouchListener { _, _ -> false }
+        binding.recordButton.setOnTouchListener(object : LongTapAndReleaseListener() {
+            override fun onActionStart() {
+                if (currentState == State.INITIAL ||
+                    (currentState == State.READY && !isCorrect)
+                ) {
+                    applyRecognitionState()
+                    parentAdapter.onRecognitionStart.invoke()
+                }
+            }
+
+            override fun onActionEnd() {
+                if (currentState == State.RECOGNITION) {
+                    applyProcessingState()
+                    parentAdapter.onRecognitionStop.invoke()
+                }
+            }
+        })
 
         binding.micAnimation.apply {
             setAnimation("DancingDots_Black.json")
@@ -70,16 +84,16 @@ class SpeakItemViewHolder(
             addAnimatorListener(
                 object : Animator.AnimatorListener {
                     override fun onAnimationStart(animation: Animator) = Unit
+                    override fun onAnimationEnd(animation: Animator) = Unit
                     override fun onAnimationCancel(animation: Animator) = Unit
-                    override fun onAnimationRepeat(animation: Animator) = Unit
-                    override fun onAnimationEnd(animation: Animator) {
-                        if (!speechAnimationActive) {
-                            micAnimationAmplitude = false
+                    override fun onAnimationRepeat(animation: Animator) {
+                        if (speechAnimationActive) {
+                            binding.micAnimation.setAnimation("Amplitude_Black.json")
+                        } else {
                             binding.micAnimation.setAnimation("DancingDots_Black.json")
-                            if (currentState == State.RECOGNITION) {
-                                binding.micAnimation.playAnimation()
-                            }
                         }
+                        micAnimationAmplitude = speechAnimationActive
+                        binding.micAnimation.playAnimation()
                     }
                 },
             )
@@ -102,7 +116,7 @@ class SpeakItemViewHolder(
         }
 
         itemView.context?.let { context ->
-            binding.cantSpeakButton.background = BackgroundFactory.secondaryButton(context, 24f, 1f)
+            binding.cantSpeakButton.background = BackgroundFactory.secondaryButton(context)
             yellowButtonBackground = BackgroundFactory.primaryButton(context, 36f, 2f)
             gradientButtonBackground = BackgroundFactory.gradientButton(context, 36f, 1f)
         }
@@ -130,8 +144,8 @@ class SpeakItemViewHolder(
             val sourceText = when (item?.kind) {
                 WordsPracticeItemKind.TRANSLATE_SPEAK -> item.data.word
                 else -> item?.data?.sentence
-            }.orEmpty().trim()
-            val expectedWordCount = sourceText.split(' ').filter { it.isNotEmpty() }.size
+            }.orEmpty()
+            val expectedWordCount = sourceText.trim().split(' ').size
             return recognizedIndices.size == expectedWordCount
         }
 
@@ -489,11 +503,10 @@ class SpeakItemViewHolder(
                     player.stop()
                 }
                 player.reset()
-                player.release()
             }
         } catch (_: Exception) {
-            userMediaPlayer?.release()
         } finally {
+            userMediaPlayer?.release()
             userMediaPlayer = null
         }
     }
@@ -509,7 +522,7 @@ class SpeakItemViewHolder(
         INITIAL,
         RECOGNITION,
         PROCESSING,
-        READY,
+        READY
     }
 
 }

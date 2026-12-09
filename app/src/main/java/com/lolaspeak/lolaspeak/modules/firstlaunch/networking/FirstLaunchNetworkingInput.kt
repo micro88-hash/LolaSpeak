@@ -12,17 +12,17 @@ interface FirstLaunchNetworkingInput {
     suspend fun getData(): FirstLaunchResponse?
     suspend fun getFirstLaunchHows(): HowsResponse?
     suspend fun getFirstLaunchWhys(): WhysResponse?
-    suspend fun getHowDidYouFindAndAge(): HowDidYouFindAndAgeResponse?
     suspend fun getStruggles(): StruggleResponse?
-    suspend fun saveAge(age: Int)
-    suspend fun saveFavoriteTopics(topics: List<Int>)
+    suspend fun getHowDidYouFindAndAge(): HowDidYouFindAndAgeResponse?
+    suspend fun saveUsername(name: String)
+    suspend fun saveNotifications(enabled: Boolean, time: String)
+    suspend fun saveUsersLevel(level: String)
+    suspend fun saveFavoriteTopics(ids: List<Int>)
+    suspend fun savePracticeGoal(practiceGoal: String)
+    suspend fun saveUserStruggles(struggles: List<Int>)
     suspend fun saveFirstLaunchHows(hows: List<Int>)
     suspend fun saveFirstLaunchWhys(whys: List<Int>)
-    suspend fun saveHowYouFind(howFind: Int)
-    suspend fun saveNotifications(enable: Boolean, time: String)
+    suspend fun saveHowYouFind(howYouFind: Int)
+    suspend fun saveAge(age: Int)
     suspend fun saveOnboardingFinished(id: String): OkResponse?
-    suspend fun savePracticeGoal(goal: String)
-    suspend fun saveUserStruggles(struggles: List<Int>)
-    suspend fun saveUsername(name: String)
-    suspend fun saveUsersLevel(level: String)
 }

@@ -41,28 +41,29 @@ class YoutubeVideoActivity : LocalizedActivity(), YoutubeVideoActivityInput {
 
     private fun configureView() {
         closeButton = binding.closeButton
-        closeButton?.setOnClickListener {
+        closeButton!!.setOnClickListener {
             interactor.close()
         }
         youTubePlayerView = binding.youtubePlayerView
-        youTubePlayerView?.let { lifecycle.addObserver(it) }
-        updateUIByOrientation(resources.configuration.orientation)
+        lifecycle.addObserver(youTubePlayerView!!)
+        val orientation = resources.configuration.orientation
+        updateUIByOrientation(orientation)
     }
 
     private fun updateUIByOrientation(orientation: Int) {
         val insetsController = WindowInsetsControllerCompat(window, window.decorView)
         when (orientation) {
-            Configuration.ORIENTATION_PORTRAIT -> {
-                closeButton?.visibility = View.VISIBLE
-                youTubePlayerView?.wrapContent()
-                insetsController.show(WindowInsetsCompat.Type.statusBars())
-                insetsController.show(WindowInsetsCompat.Type.navigationBars())
-            }
             Configuration.ORIENTATION_LANDSCAPE -> {
                 closeButton?.visibility = View.GONE
                 youTubePlayerView?.matchParent()
                 insetsController.hide(WindowInsetsCompat.Type.statusBars())
                 insetsController.hide(WindowInsetsCompat.Type.navigationBars())
+            }
+            Configuration.ORIENTATION_PORTRAIT -> {
+                closeButton?.visibility = View.VISIBLE
+                youTubePlayerView?.wrapContent()
+                insetsController.show(WindowInsetsCompat.Type.statusBars())
+                insetsController.show(WindowInsetsCompat.Type.navigationBars())
             }
         }
     }
@@ -77,13 +78,16 @@ class YoutubeVideoActivity : LocalizedActivity(), YoutubeVideoActivityInput {
     }
 
     override fun displayVideo(videoId: String, videoCover: String) {
-        DownloadImageTask(binding.videoCoverImage).execute(videoCover, animate = false)
+        DownloadImageTask(binding.videoCoverImage).execute(videoCover, false)
         youTubePlayerView?.addYouTubePlayerListener(object : AbstractYouTubePlayerListener() {
             override fun onReady(youTubePlayer: YouTubePlayer) {
                 youTubePlayer.loadVideo(videoId, 0f)
             }
 
-            override fun onStateChange(youTubePlayer: YouTubePlayer, state: PlayerConstants.PlayerState) {
+            override fun onStateChange(
+                youTubePlayer: YouTubePlayer,
+                state: PlayerConstants.PlayerState
+            ) {
                 super.onStateChange(youTubePlayer, state)
                 if (state == PlayerConstants.PlayerState.PLAYING) {
                     binding.loader.visibility = View.GONE

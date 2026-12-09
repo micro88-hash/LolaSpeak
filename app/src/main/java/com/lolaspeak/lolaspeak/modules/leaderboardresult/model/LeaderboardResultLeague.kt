@@ -9,8 +9,9 @@ data class LeaderboardResultLeague(
     val name: String,
     val image: String
 ) : Parcelable {
+
     constructor(model: LeaderboardLeague) : this(
-        name = model.name,
-        image = model.image.orEmpty(),
+        model.name,
+        model.image ?: ""
     )
 }

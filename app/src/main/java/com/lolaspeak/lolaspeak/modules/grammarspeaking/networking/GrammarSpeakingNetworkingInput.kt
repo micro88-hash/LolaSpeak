@@ -9,11 +9,16 @@ import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingProgressR
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingResponse
 
 interface GrammarSpeakingNetworkingInput {
-
-    suspend fun deleteGrammarSpeaking(id: Int): OkResponse?
     suspend fun getGrammarSpeaking(id: Int, programId: Int): GrammarSpeakingResponse?
     suspend fun getGrammarSpeaking(id: Int): GrammarSpeakingResponse?
+    suspend fun deleteGrammarSpeaking(id: Int): OkResponse?
+    suspend fun postGrammarSpeakingProgress(
+        taskId: Int,
+        request: GrammarSpeakingProgressRequest
+    ): GrammarSpeakingProgressResponse?
+    suspend fun putGrammarSpeakingCompare(
+        taskId: Int,
+        request: GrammarSpeakingCompareRequest
+    ): GrammarSpeakingCompareResponse?
     suspend fun postGrammarHistory(request: GrammarHistoryRequest): OkResponse?
-    suspend fun postGrammarSpeakingProgress(taskId: Int, request: GrammarSpeakingProgressRequest): GrammarSpeakingProgressResponse?
-    suspend fun putGrammarSpeakingCompare(taskId: Int, request: GrammarSpeakingCompareRequest): GrammarSpeakingCompareResponse?
 }

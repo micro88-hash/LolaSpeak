@@ -15,7 +15,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class JourneyPresenter(
-    private val fragment: WeakReference<JourneyFragmentInput>,
+    private val fragment: WeakReference<JourneyFragmentInput>
 ) : JourneyPresenterInput {
 
     override fun presentPaywall(source: Source) {
@@ -103,14 +103,14 @@ class JourneyPresenter(
         unitId: Int?,
         nonPauseMode: Boolean,
         useReadAndSpeakMode: Boolean,
-        improveEpisodesPronunciation: Boolean,
+        improveEpisodesPronunciation: Boolean
     ) {
         fragment.get()?.displayEpisode(
             episodeId,
             unitId,
             nonPauseMode,
             useReadAndSpeakMode,
-            improveEpisodesPronunciation,
+            improveEpisodesPronunciation
         )
     }
 
@@ -140,7 +140,7 @@ class JourneyPresenter(
 
     override fun presentFiveStarRateModal(
         journeyItemTypeSettingsMode: FiveStarRateModal.JourneyItemTypeSettingsMode,
-        journeyItemType: JourneyItemType?,
+        journeyItemType: JourneyItemType?
     ) {
         fragment.get()?.displayFiveStarRateModal(journeyItemTypeSettingsMode, journeyItemType)
     }
@@ -183,7 +183,7 @@ class JourneyPresenter(
         sectionNumber: Int,
         sectionName: String,
         sectionImage: String,
-        sectionLessons: Int,
+        sectionLessons: Int
     ) {
         fragment.get()?.displayUnitCompleted(
             unitNumber,
@@ -191,7 +191,7 @@ class JourneyPresenter(
             sectionNumber,
             sectionName,
             sectionImage,
-            sectionLessons,
+            sectionLessons
         )
     }
 

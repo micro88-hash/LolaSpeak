@@ -1,12 +1,12 @@
 package com.lolaspeak.lolaspeak.modules.favoritesadd.presenter
 
-import java.lang.ref.WeakReference
 import com.lolaspeak.lolaspeak.modules.favoritesadd.activity.FavoritesAddActivityInput
 import com.lolaspeak.lolaspeak.modules.favoritesadd.model.SelectableWordItem
 import com.lolaspeak.lolaspeak.modules.favoritesadd.model.SentenceToWordsItem
+import java.lang.ref.WeakReference
 
 class FavoritesAddPresenter(
-    private val activity: WeakReference<FavoritesAddActivityInput>,
+    private val activity: WeakReference<FavoritesAddActivityInput>
 ) : FavoritesAddPresenterInput {
 
     override fun close() {

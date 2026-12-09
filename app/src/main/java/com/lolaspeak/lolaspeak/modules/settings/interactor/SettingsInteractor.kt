@@ -8,7 +8,6 @@ import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
 import com.lolaspeak.lolaspeak.modules.giftpurchaselist.networking.GiftPurchaseListNetworkingInput
 import com.lolaspeak.lolaspeak.modules.journey.model.JourneyFlowType
 import com.lolaspeak.lolaspeak.modules.journey.networking.JourneyNetworkingInput
-import com.lolaspeak.lolaspeak.modules.languages.helpers.UserLanguageHelper
 import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
 import com.lolaspeak.lolaspeak.modules.settings.model.SettingsMenuType
@@ -30,7 +29,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -47,7 +45,7 @@ class SettingsInteractor(
     private val paywallService: PaywallServiceInput,
     private val localStorage: LocalStorageInput,
     private val remoteConfigService: RemoteConfigServiceInput,
-    private val menuType: SettingsMenuType,
+    private val menuType: SettingsMenuType
 ) : SettingsInteractorInput, CoroutineScope by MainScope() {
 
     private var newJourneyFlow: Boolean = false
@@ -62,21 +60,17 @@ class SettingsInteractor(
         mixpanelAnalytics.SETTINGS_VIEW()
         this.notificationsPermissionGranted = notificationsPermissionGranted
         launch(Dispatchers.IO) {
-            coroutineScope {
-                val subscriptionDeferred = async { paywallService.getSubscriptionData() }
-                val usersLevelDeferred = async { englishLevelNetworking.getUsersLevel() }
-                val giftPurchaseListDeferred = async { giftPurchaseListNetworking.getGiftPurchaseList() }
-                val journeyFlowDeferred = async { journeyNetworking.getJourneyFlowVersion() }
-                val familyPlanDeferred = async { familyPlanListNetworking.getFamilyplanData() }
-                subscriptionData = subscriptionDeferred.await()
-                currentEnglishLevel = EnglishLevel.parse(usersLevelDeferred.await()?.level)
-                val giftPurchases = giftPurchaseListDeferred.await()?.purchases
-                hasGiftPurchases = !giftPurchases.isNullOrEmpty()
-                val journeyFlow = journeyFlowDeferred.await()
-                newJourneyFlow = journeyFlow?.currentFlow == JourneyFlowType.V3
-                hasFamilyPlan = remoteConfigService.featureFamilyPlanIsEnabled() &&
-                    familyPlanDeferred.await()?.available == true
-            }
+            val subscriptionDataDeferred = async { paywallService.getSubscriptionData() }
+            val usersLevelDeferred = async { englishLevelNetworking.getUsersLevel() }
+            val giftPurchaseListDeferred = async { giftPurchaseListNetworking.getGiftPurchaseList() }
+            val journeyFlowDeferred = async { journeyNetworking.getJourneyFlowVersion() }
+            val familyPlanDeferred = async { familyPlanListNetworking.getFamilyplanData() }
+            newJourneyFlow = journeyFlowDeferred.await()?.currentFlow == JourneyFlowType.V3
+            subscriptionData = subscriptionDataDeferred.await()
+            currentEnglishLevel = EnglishLevel.parse(usersLevelDeferred.await()?.level)
+            hasGiftPurchases = !giftPurchaseListDeferred.await()?.purchases.isNullOrEmpty()
+            val familyPlanAvailable = familyPlanDeferred.await()?.available == true
+            hasFamilyPlan = remoteConfigService.featureFamilyPlanIsEnabled() && familyPlanAvailable
             withContext(Dispatchers.Main) {
                 presentMenu()
                 presenter.presentLoaderState(false)
@@ -89,31 +83,29 @@ class SettingsInteractor(
         if (email.isEmpty()) {
             email = user.email
         }
-        val isAuthorized = email.isNotEmpty()
-        val notificationEnabled = localStorage.notificationIsEnabled && notificationsPermissionGranted
+        val userId = user.id
         presenter.presentMenu(
             menuType,
-            isAuthorized,
+            email.isNotEmpty(),
             email,
-            notificationEnabled,
+            localStorage.notificationIsEnabled && notificationsPermissionGranted,
             localStorage.dailyNotificationTime,
             BuildConfig.VERSION_NAME,
             BuildConfig.VERSION_CODE,
-            user.id,
+            userId,
             subscriptionData.isSubscribed,
             hasGiftPurchases,
             newJourneyFlow,
-            hasFamilyPlan,
+            hasFamilyPlan
         )
     }
 
     override fun requestAuthorization(email: String, packageName: String) {
         if (!ValidationHelper.isValidEmail(email)) return
         presenter.presentButtonLoader(true)
-        val trimmedEmail = email.trim()
         val reviewAccount = remoteConfigService.getReviewAccounts()
             .firstOrNull { account ->
-                account.email.equals(trimmedEmail, ignoreCase = true)
+                account.email.equals(email.trim(), ignoreCase = true)
             }
         if (reviewAccount != null) {
             localStorage.reviewAccountEmail = reviewAccount.email
@@ -136,7 +128,7 @@ class SettingsInteractor(
                 override fun failure(e: Exception) {
                     presenter.presentButtonLoader(false)
                 }
-            },
+            }
         )
     }
 
@@ -154,7 +146,7 @@ class SettingsInteractor(
 
     override fun requestChangeLanguageDialog() {
         mixpanelAnalytics.SETTINGS_PRESS_FIELD(SettingFieldName.LANGUAGE)
-        if (localStorage.currentLanguage == UserLanguageHelper.ENG_LANG_CODE) {
+        if (localStorage.currentLanguage == "en") {
             presenter.presentChangeLanguageScreen()
         } else {
             presenter.presentLanguagesScreen(LanguagesScreenType.COMMON_LANGUAGE)
@@ -169,22 +161,21 @@ class SettingsInteractor(
     }
 
     private suspend fun performLogout() {
-        val token = internalAnalytics.getTokenForUserIdChanging() ?: ""
-        localStorage.tokenForUserIdChanging = token
+        val token = internalAnalytics.getTokenForUserIdChanging()
+        localStorage.tokenForUserIdChanging = token ?: ""
         user.logout(
             object : UserInput.AuthorizationCallback {
                 override fun success() {
-                    launch(Dispatchers.Main) {
-                        openMainActivity(fromLogout = true)
-                    }
+                    localStorage.currentLanguage = ""
+                    localStorage.currentLanguageName = ""
+                    localStorage.secondLanguage = ""
+                    localStorage.reviewAccountEmail = ""
+                    openMainActivity(true)
                 }
 
                 override fun failure(e: Exception) {
-                    launch(Dispatchers.Main) {
-                        presenter.presentLoaderState(false)
-                    }
                 }
-            },
+            }
         )
     }
 
@@ -242,8 +233,7 @@ class SettingsInteractor(
 
     override fun updateGiftPurchases() {
         launch(Dispatchers.IO) {
-            val response = giftPurchaseListNetworking.getGiftPurchaseList()
-            hasGiftPurchases = !response?.purchases.isNullOrEmpty()
+            hasGiftPurchases = !giftPurchaseListNetworking.getGiftPurchaseList()?.purchases.isNullOrEmpty()
             withContext(Dispatchers.Main) {
                 presentMenu()
             }
@@ -256,17 +246,17 @@ class SettingsInteractor(
 
     override fun requestFamilyPlanPaywall() {
         val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
-        if (paywallType == null || paywallType == PaywallType.NONE) return
-        if (paywallType == PaywallType.WINBACK_OFFER) {
-            presenter.presentWinbackOffer()
-        } else {
-            presenter.presentPaywall()
+        if (paywallType != null && paywallType != PaywallType.NONE) {
+            if (paywallType == PaywallType.WINBACK_OFFER)
+                presenter.presentWinbackOffer()
+            else
+                presenter.presentPaywall()
         }
     }
 
     override fun updateSubscriptionData() {
         launch(Dispatchers.IO) {
-            subscriptionData = paywallService.getSubscriptionData() ?: SubscriptionData()
+            subscriptionData = paywallService.getSubscriptionData()
             withContext(Dispatchers.Main) {
                 presentMenu()
             }
@@ -306,7 +296,7 @@ class SettingsInteractor(
     private suspend fun saveNotifications() {
         settingsNetworking.saveNotifications(
             localStorage.notificationIsEnabled,
-            localStorage.dailyNotificationTime.toString(),
+            localStorage.dailyNotificationTime.toString()
         )
     }
 

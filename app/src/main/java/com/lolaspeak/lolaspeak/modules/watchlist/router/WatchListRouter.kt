@@ -12,7 +12,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class WatchListRouter(
-    private val activity: WeakReference<WatchListActivity>,
+    private val activity: WeakReference<WatchListActivity>
 ) : WatchListRouterInput {
 
     override fun close() {
@@ -20,38 +20,31 @@ class WatchListRouter(
     }
 
     override fun openPaywall() {
-        val watchListActivity = activity.get() ?: return
-        val intent = Intent(watchListActivity, PaywallActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.WATCH)
-        }
-        watchListActivity.startActivity(intent)
+        val intent = Intent(activity.get(), PaywallActivity::class.java)
+        intent.putExtra(PaywallActivity.ACTIVITY_SOURCE_EXTRA, Source.WATCH)
+        activity.get()?.startActivity(intent)
     }
 
     override fun openWinbackOffer() {
-        val watchListActivity = activity.get() ?: return
-        val intent = Intent(watchListActivity, WinbackOfferActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.WATCH)
-            putExtra(WinbackOfferActivity.IS_FIRST_OFFER_EXTRA, false)
-        }
-        watchListActivity.startActivity(intent)
+        val intent = Intent(activity.get(), WinbackOfferActivity::class.java)
+        intent.putExtra(WinbackOfferActivity.ACTIVITY_SOURCE_EXTRA, Source.WATCH)
+        intent.putExtra(WinbackOfferActivity.IS_FIRST_OFFER_EXTRA, false)
+        activity.get()?.startActivity(intent)
     }
 
     override fun openTipsActivity(tipId: Int) {
-        val watchListActivity = activity.get() ?: return
-        val intent = Intent(watchListActivity, TipsActivity::class.java).apply {
-            putExtra("TIP_ID_EXTRA", tipId)
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.WATCH)
-            putExtra(TipsActivity.TIPS_SOURCE_EXTRA, TipsSource.WATCH_VIDEO)
-        }
-        watchListActivity.startActivity(intent)
+        val intent = Intent(activity.get(), TipsActivity::class.java)
+        intent.putExtra(TipsActivity.TIP_ID_EXTRA, tipId)
+        intent.putExtra(TipsActivity.ACTIVITY_SOURCE_EXTRA, Source.WATCH)
+        intent.putExtra(TipsActivity.TIPS_SOURCE_EXTRA, TipsSource.WATCH_VIDEO)
+        activity.get()?.startActivity(intent)
     }
 
     override fun openLockedGiftContentHint() {
         val watchListActivity = activity.get() ?: return
-        LockedContentHint.INSTANCE.newInstance(
+        LockedContentHint.newInstance(
             R.drawable.ic_gift_content_locked_glassy,
-            R.string.screen_watch_modal_grow_your_streak,
-            0,
+            R.string.screen_watch_modal_grow_your_streak
         ).show(watchListActivity.supportFragmentManager, LockedContentHint.TAG)
     }
 }

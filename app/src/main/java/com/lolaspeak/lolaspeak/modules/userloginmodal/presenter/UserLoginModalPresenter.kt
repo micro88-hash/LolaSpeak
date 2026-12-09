@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.userloginmodal.fragment.UserLoginModalFra
 import java.lang.ref.WeakReference
 
 class UserLoginModalPresenter(
-    private val fragment: WeakReference<UserLoginModalFragmentInput>,
+    private val fragment: WeakReference<UserLoginModalFragmentInput>
 ) : UserLoginModalPresenterInput {
 
     override fun presentHeaderUI(isLolaSpeakApp: Boolean) {

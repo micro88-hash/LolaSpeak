@@ -7,12 +7,14 @@ enum class ChatDifficulty {
     GUIDED_SPEAKING;
 
     companion object {
-        fun parse(value: String): ChatDifficulty = when (value) {
-            "BEGINNER" -> BEGINNER
-            "INTERMEDIATE" -> INTERMEDIATE
-            "ADVANCED" -> ADVANCED
-            "GUIDED_SPEAKING" -> GUIDED_SPEAKING
-            else -> BEGINNER
+        fun parse(value: String): ChatDifficulty {
+            return when (value) {
+                "BEGINNER" -> BEGINNER
+                "INTERMEDIATE" -> INTERMEDIATE
+                "ADVANCED" -> ADVANCED
+                "GUIDED_SPEAKING" -> GUIDED_SPEAKING
+                else -> BEGINNER
+            }
         }
     }
 }

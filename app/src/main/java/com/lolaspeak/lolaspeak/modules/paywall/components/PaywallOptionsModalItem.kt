@@ -14,7 +14,7 @@ import java.time.temporal.ChronoUnit
 class PaywallOptionsModalItem @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
+    defStyleAttr: Int = 0
 ) : ConstraintLayout(context, attrs, defStyleAttr) {
 
     private val binding: PaywallOptionsModalItemBinding =
@@ -33,7 +33,7 @@ class PaywallOptionsModalItem @JvmOverloads constructor(
             binding.durationLabel.text = resources.getQuantityString(
                 pluralRes,
                 offerDuration.duration,
-                offerDuration.duration,
+                offerDuration.duration
             )
         }
     }

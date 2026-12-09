@@ -7,7 +7,7 @@ import com.lolaspeak.lolaspeak.networking.model.faq.FaqItem
 import java.lang.ref.WeakReference
 
 class FaqListRouter(
-    private val activity: WeakReference<FaqListActivity>,
+    private val activity: WeakReference<FaqListActivity>
 ) : FaqListRouterInput {
 
     override fun close() {

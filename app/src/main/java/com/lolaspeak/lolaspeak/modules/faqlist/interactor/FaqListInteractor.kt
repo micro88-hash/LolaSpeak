@@ -1,7 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.faqlist.interactor
 
 import android.os.Build
-import com.lolaspeak.lolaspeak.BuildConfig
 import com.lolaspeak.lolaspeak.modules.faqlist.networking.FaqListNetworkingInput
 import com.lolaspeak.lolaspeak.modules.faqlist.presenter.FaqListPresenterInput
 import com.lolaspeak.lolaspeak.modules.feedback.model.IssueReportSource
@@ -21,7 +20,7 @@ class FaqListInteractor(
     private val faqListNetworking: FaqListNetworkingInput,
     private val feedbackNetworking: FeedbackNetworkingInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
-    private val internalAnalyticsV2: InternalAnalyticsV2Input,
+    private val internalAnalyticsV2: InternalAnalyticsV2Input
 ) : FaqListInteractorInput, CoroutineScope by MainScope() {
 
     override fun initialize() {
@@ -54,24 +53,17 @@ class FaqListInteractor(
 
     override fun sendQuestion(text: String) {
         mixpanelAnalytics.FAQ_QUESTION()
-        val deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}"
-        val issueRequestData = IssueRequestData(
-            appName = "Lola Speak",
-            appVersion = BuildConfig.VERSION_NAME,
-            contentId = -1,
-            deviceModel = deviceModel,
-            englishLevel = null,
-            extendedContent = null,
-            extendedType = null,
-            kindOfIssue = IssueReportSource.FAQ.toString(),
-            message = text,
-            osVersion = Build.VERSION.RELEASE,
-            phraseId = null,
-            platform = "ANDROID",
-            wordId = null,
+        val question = IssueRequestData(
+            IssueReportSource.FAQ.toString(),
+            text,
+            Build.VERSION.RELEASE,
+            "12.12.1",
+            "Lola Speak",
+            "${Build.MANUFACTURER} ${Build.MODEL}",
+            -1
         )
         launch(Dispatchers.IO) {
-            feedbackNetworking.sendIssue(issueRequestData)
+            feedbackNetworking.sendIssue(question)
         }
         presenter.presentGratitudeBanner()
     }

@@ -1,6 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.shortonboarding.model
 
-class ShortOnboardingHelper private constructor() {
+object ShortOnboardingHelper {
     val screensScenarioBase: List<ShortOnboardingPageType> = listOf(
         ShortOnboardingPageType.AI_POWERED,
         ShortOnboardingPageType.GET_FEEDBACK,
@@ -9,13 +9,8 @@ class ShortOnboardingHelper private constructor() {
         ShortOnboardingPageType.PROGRESS_GROW,
         ShortOnboardingPageType.EXERCISE_YOUR_BRAIN,
         ShortOnboardingPageType.WHAT_YOU_GET,
-        ShortOnboardingPageType.FREE_TRIAL_ENABLED,
+        ShortOnboardingPageType.FREE_TRIAL_ENABLED
     )
 
     fun getScreenScenario(): List<ShortOnboardingPageType> = screensScenarioBase
-
-    companion object {
-        @JvmField
-        val INSTANCE = ShortOnboardingHelper()
-    }
 }

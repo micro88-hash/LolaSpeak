@@ -38,24 +38,30 @@ object PracticeConfiguration {
                 InternalAnalyticsV2(WeakReference(activity)),
                 application.mixpanelAnalytics,
                 application.localStorage,
-                application.proxy,
+                application.proxy
             ),
-            practiceRouter,
+            practiceRouter
         )
     }
 
     private fun getEpisodeId(activity: PracticeActivity): Int {
         val data = activity.intent.data
         if (data == null) {
-            return activity.intent.getIntExtra("EPISODE_ID_EXTRA", 0)
+            return activity.intent.getIntExtra(PracticeActivity.EPISODE_ID_EXTRA, 0)
         }
         val lastPathSegment = data.lastPathSegment
-        return lastPathSegment?.toInt() ?: -1
+        if (lastPathSegment != null) {
+            return Integer.parseInt(lastPathSegment)
+        }
+        return -1
     }
 
     private fun getUnitId(activity: PracticeActivity): Int? {
-        val unitId = activity.intent.getIntExtra("UNIT_ID_EXTRA", 0)
-        return unitId.takeIf { it != 0 }
+        val unitId = activity.intent.getIntExtra(PracticeActivity.UNIT_ID_EXTRA, 0)
+        if (unitId == 0) {
+            return null
+        }
+        return unitId
     }
 
     private fun isOscarMode(activity: PracticeActivity): Boolean {
@@ -67,11 +73,11 @@ object PracticeConfiguration {
     }
 
     private fun getImproveEpisodesPronunciation(activity: PracticeActivity): Boolean {
-        return activity.intent.getBooleanExtra("IMPROVE_EPISODES_PRONUNCIATION_EXTRA", true)
+        return activity.intent.getBooleanExtra(PracticeActivity.IMPROVE_EPISODES_PRONUNCIATION_EXTRA, true)
     }
 
     private fun getSource(activity: PracticeActivity): Source {
-        val source = activity.intent.getSerializableExtra("ACTIVITY_SOURCE_EXTRA")
-        return source as? Source ?: Source.DEEP_LINK
+        val source = activity.intent.getSerializableExtra(PracticeActivity.ACTIVITY_SOURCE_EXTRA)
+        return if (source is Source) source else Source.DEEP_LINK
     }
 }

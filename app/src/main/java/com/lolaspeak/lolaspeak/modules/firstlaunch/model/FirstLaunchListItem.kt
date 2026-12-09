@@ -10,5 +10,5 @@ data class FirstLaunchListItem(
     val iconResource: Int,
     val centerText: Boolean = false,
     val showCheckBox: Boolean = true,
-    val showIcon: Boolean = true,
+    val showIcon: Boolean = true
 )

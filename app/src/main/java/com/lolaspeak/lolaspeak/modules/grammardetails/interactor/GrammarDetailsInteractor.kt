@@ -28,26 +28,35 @@ class GrammarDetailsInteractor(
     private val incorrectMeaning: Boolean,
     private val grammarTask: String?,
     private val assignmentText: String?,
-    private val source: Source,
+    private val source: Source
 ) : GrammarDetailsInteractorInput, CoroutineScope by MainScope() {
 
     override fun initialize() {
         launch(Dispatchers.IO) {
+            val language = localStorage.currentLanguage
             val grammarDetailsItems = if (!incorrectMeaning) {
-                val serviceItems = grammarDetailsService.getGrammarDetails(
-                    sentence = recognizedText,
-                    targetSentence = targetText,
-                    language = localStorage.currentLanguage,
-                    task = grammarTask,
-                    assignmentText = assignmentText,
-                ) ?: emptyList()
-                val items = serviceItems.map { GrammarDetailsItem(item = it) }
+                val result = grammarDetailsService.getGrammarDetails(
+                    recognizedText,
+                    targetText,
+                    language,
+                    grammarTask,
+                    assignmentText
+                )
+                val items = if (result != null) {
+                    result.map { GrammarDetailsItem(it) }
+                } else {
+                    emptyList()
+                }
                 items.firstOrNull()?.isExpanded = true
                 items
             } else {
                 emptyList()
             }
-            val correctedTextToShow = if (incorrectMeaning) originalTextEnglish else targetText
+            val correctedTextToShow = if (incorrectMeaning) {
+                originalTextEnglish
+            } else {
+                targetText
+            }
             withContext(Dispatchers.Main) {
                 presenter.presentGrammarDetails(
                     originalText,
@@ -57,7 +66,7 @@ class GrammarDetailsInteractor(
                     source,
                     mistakeIndices,
                     improvedIndices,
-                    grammarDetailsItems,
+                    grammarDetailsItems
                 )
                 presenter.presentLoaderState(false)
             }
@@ -73,8 +82,11 @@ class GrammarDetailsInteractor(
     }
 
     override fun requestFavoritesAdd(wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int) {
-        val phrase = if (incorrectMeaning) originalTextEnglish else targetText
+        val phrase = if (incorrectMeaning) {
+            originalTextEnglish
+        } else {
+            targetText
+        }
         presenter.presentFavoritesScreen(phrase, wordsCollectionKind, wordsUserPackId)
     }
-
 }

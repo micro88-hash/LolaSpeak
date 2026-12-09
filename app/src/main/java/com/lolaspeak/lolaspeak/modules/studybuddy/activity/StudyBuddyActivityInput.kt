@@ -14,16 +14,28 @@ interface StudyBuddyActivityInput {
     fun displayAnswerIsIncorrect(recognizedText: String, showMistakeButton: Boolean): Unit
     fun displayCorrectedPhraseAnswer(step: StudyBuddyPhraseStep): Unit
     fun displayCorrectedWordAnswer(step: StudyBuddyWordStep): Unit
-    fun displayFavoritesScreen(phraseText: String, wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int): Unit
+    fun displayFavoritesScreen(
+        phraseText: String,
+        wordsCollectionKind: WordsCollectionKind,
+        wordsUserPackId: Int
+    ): Unit
     fun displayHint(hintText: String, favoritesAvailable: Boolean): Unit
     fun displayHintAudio(hintAudio: String): Unit
     fun displayInitialUIState(stepsCount: Int): Unit
-    fun displayIssueReportModal(wordId: Integer, phraseId: Integer): Unit
+    fun displayIssueReportModal(wordId: Int?, phraseId: Int?): Unit
     fun displayLoaderState(visible: Boolean): Unit
     fun displayMediaVolumeMutedAlert(): Unit
     fun displayMessageStep(step: StudyBuddyMessageStep): Unit
     fun displayMessageStepPause(): Unit
-    fun displayMistakeDetails(originalText: String, originalTextEnglish: String, recognizedText: String, correctedText: String, mistakeIndices: List<WordIndex>, improvedIndices: List<WordIndex>, incorrectMeaning: Boolean): Unit
+    fun displayMistakeDetails(
+        originalText: String,
+        originalTextEnglish: String,
+        recognizedText: String,
+        correctedText: String,
+        mistakeIndices: List<WordIndex>,
+        improvedIndices: List<WordIndex>,
+        incorrectMeaning: Boolean
+    ): Unit
     fun displayPermissionCheckSuccess(): Unit
     fun displayPermissionRequest(): Unit
     fun displayPhraseStep(step: StudyBuddyPhraseStep, isRepeatAfterMistake: Boolean): Unit

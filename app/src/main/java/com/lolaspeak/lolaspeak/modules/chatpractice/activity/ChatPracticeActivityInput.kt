@@ -31,7 +31,7 @@ interface ChatPracticeActivityInput {
         topicId: Int,
         speakerName: String,
         wordsCollectionKind: WordsCollectionKind,
-        wordsUserPackId: Int,
+        wordsUserPackId: Int
     )
     fun displayFinishView()
     fun displayFreeSpeakingHeader(totalTasks: Int, completedTasks: Int)
@@ -42,8 +42,8 @@ interface ChatPracticeActivityInput {
         correctedText: String,
         improvedIndices: List<WordIndex>,
         mistakeIndices: List<WordIndex>,
-        nativeness: Nativeness,
-        goalCompleted: Boolean,
+        nativeness: Nativeness?,
+        goalCompleted: Boolean
     )
     fun displayFreeSpeakingRewardScreen(
         score: Int,
@@ -52,7 +52,7 @@ interface ChatPracticeActivityInput {
         wordsSpoken: Int,
         nativeness: Int,
         level: String,
-        available: Boolean,
+        available: Boolean
     )
     fun displayFreeSpeakingTooltips()
     fun displayFreeSpeakingTranslationReady(itemIndex: Int)
@@ -61,7 +61,7 @@ interface ChatPracticeActivityInput {
         recognizedText: String,
         correctedText: String,
         mistakeIndices: List<WordIndex>,
-        improvedIndices: List<WordIndex>,
+        improvedIndices: List<WordIndex>
     )
     fun displayGuidedSpeakingResult(
         targetText: String,
@@ -69,7 +69,7 @@ interface ChatPracticeActivityInput {
         recognizedText: String,
         correctedText: String,
         improvedIndices: List<WordIndex>,
-        mistakeIndices: List<WordIndex>,
+        mistakeIndices: List<WordIndex>
     )
     fun displayGuidedSpeakingRewardScreen(score: Int, phrasesCount: Int, correctMeaning: Int, correctGrammar: Int)
     fun displayIntonationResult(audioSource: String, imageSource: String)

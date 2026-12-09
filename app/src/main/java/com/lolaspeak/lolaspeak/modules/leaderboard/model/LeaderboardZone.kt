@@ -6,10 +6,12 @@ enum class LeaderboardZone {
     DEMOTION;
 
     companion object {
-        fun parse(value: String): LeaderboardZone = when (value) {
-            "PROMOTION" -> PROMOTION
-            "DEMOTION" -> DEMOTION
-            else -> MIDDLE
+        fun parse(value: String): LeaderboardZone {
+            return when (value) {
+                "PROMOTION" -> PROMOTION
+                "DEMOTION" -> DEMOTION
+                else -> MIDDLE
+            }
         }
     }
 }

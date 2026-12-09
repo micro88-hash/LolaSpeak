@@ -22,7 +22,7 @@ class FreeSpeakingRewardActivity : LocalizedActivity(), FreeSpeakingRewardActivi
 
     private var fillingProgressAudioPlayer: MediaPlayer? = null
     private var fillingProgressCompletedAudioPlayer: MediaPlayer? = null
-    private val mainHandler = Handler(Looper.getMainLooper())
+    private var mainHandler = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,17 +33,26 @@ class FreeSpeakingRewardActivity : LocalizedActivity(), FreeSpeakingRewardActivi
         interactor.initialize()
     }
 
-    fun configure(interactor: FreeSpeakingRewardInteractorInput, router: FreeSpeakingRewardRouterInput) {
+    fun configure(
+        interactor: FreeSpeakingRewardInteractorInput,
+        router: FreeSpeakingRewardRouterInput
+    ) {
         this.interactor = interactor
         this.router = router
     }
 
     private fun configureView() {
-        binding.closeButton.setOnClickListener { interactor.requestToClose() }
+        binding.closeButton.setOnClickListener {
+            interactor.requestToClose()
+        }
         binding.continueButton.background = BackgroundFactory.primaryButton(this)
-        binding.continueButton.setOnClickListener { interactor.requestToClose() }
+        binding.continueButton.setOnClickListener {
+            interactor.requestToClose()
+        }
         binding.startOverButton.background = BackgroundFactory.secondaryButton(this)
-        binding.startOverButton.setOnClickListener { interactor.requestToRepeat() }
+        binding.startOverButton.setOnClickListener {
+            interactor.requestToRepeat()
+        }
         fillingProgressAudioPlayer = MediaPlayer.create(this, R.raw.filling_progress)
         fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)
     }
@@ -60,23 +69,26 @@ class FreeSpeakingRewardActivity : LocalizedActivity(), FreeSpeakingRewardActivi
         binding.grammarTextView.text = if (resources.isRtl) "%0" else "0%"
         binding.nativenessTextView.text = if (resources.isRtl) "%0" else "0%"
         binding.levelTextView.text = level
-        if (score <= 0 && nativeness <= 0) return
-
+        if (score <= 0 && nativeness <= 0) {
+            return
+        }
         mainHandler.postDelayed({
             fillingProgressAudioPlayer?.start()
-            val duration = (maxOf(score, nativeness) * 2100f / 100f).roundToLong()
-            binding.grammarProgress.setProgress(score.toFloat(), duration) { progress ->
-                binding.grammarTextView.text = formatPercent(progress)
+            val duration = (Math.max(score, nativeness) * 2100L).toFloat() / 100f
+            val durationLong = duration.roundToLong()
+            binding.grammarProgress.setProgress(score.toFloat(), durationLong) { progress ->
+                binding.grammarTextView.text =
+                    if (resources.isRtl) "%$progress" else "$progress%"
             }
-            binding.nativenessProgress.setProgress(nativeness.toFloat(), duration) { progress ->
-                binding.nativenessTextView.text = formatPercent(progress)
+            binding.nativenessProgress.setProgress(nativeness.toFloat(), durationLong) { progress ->
+                binding.nativenessTextView.text =
+                    if (resources.isRtl) "%$progress" else "$progress%"
             }
-            mainHandler.postDelayed({ interactor.notifyProgressAnimationEnd() }, duration)
+            mainHandler.postDelayed({
+                interactor.notifyProgressAnimationEnd()
+            }, durationLong)
         }, 500L)
     }
-
-    private fun formatPercent(value: Int): String =
-        if (resources.isRtl) "%$value" else "$value%"
 
     override fun stopProgressAudio() {
         try {
@@ -90,12 +102,16 @@ class FreeSpeakingRewardActivity : LocalizedActivity(), FreeSpeakingRewardActivi
     }
 
     override fun playProgressCompletedAudio() {
-        fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)?.also { it.start() }
+        fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)
+        fillingProgressCompletedAudioPlayer?.start()
     }
 
     override fun displayTasks(totalTasks: Int, completedTasks: Int) {
-        binding.goalsCompletedTextView.text =
-            getString(R.string.screen_chats_free_speaking_goals_completed, completedTasks, totalTasks)
+        binding.goalsCompletedTextView.text = getString(
+            R.string.screen_chats_free_speaking_goals_completed,
+            completedTasks,
+            totalTasks
+        )
         binding.tasksProgressComponent.setData(totalTasks, completedTasks)
     }
 
@@ -118,13 +134,13 @@ class FreeSpeakingRewardActivity : LocalizedActivity(), FreeSpeakingRewardActivi
     }
 
     companion object {
-        const val AVAILABLE_EXTRA = "AVAILABLE_EXTRA"
-        const val COMPLETED_TASKS_EXTRA = "COMPLETED_TASKS_EXTRA"
-        const val LEVEL_EXTRA = "LEVEL_EXTRA"
-        const val NATIVENESS_EXTRA = "NATIVENESS_EXTRA"
-        const val SCORE_EXTRA = "SCORE_EXTRA"
         const val TOTAL_TASKS_EXTRA = "TOTAL_TASKS_EXTRA"
-        const val TRY_AGAIN_EXTRA = "TRY_AGAIN_EXTRA"
+        const val COMPLETED_TASKS_EXTRA = "COMPLETED_TASKS_EXTRA"
+        const val SCORE_EXTRA = "SCORE_EXTRA"
         const val WORDS_SPOKEN_EXTRA = "WORDS_SPOKEN_EXTRA"
+        const val NATIVENESS_EXTRA = "NATIVENESS_EXTRA"
+        const val LEVEL_EXTRA = "LEVEL_EXTRA"
+        const val AVAILABLE_EXTRA = "AVAILABLE_EXTRA"
+        const val TRY_AGAIN_EXTRA = "TRY_AGAIN_EXTRA"
     }
 }

@@ -1,18 +1,17 @@
 package com.lolaspeak.lolaspeak.modules.watchlist.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.watchpacks.WatchPackData
 
 class WatchListNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: BackendService
 ) : WatchListNetworkingInput {
 
     override suspend fun getWatchPack(packId: Int): WatchPackData? {
-        return (try {
+        return try {
             apiService.getWatchPackById(packId)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
-        })
+        }
     }
-
 }

@@ -12,14 +12,14 @@ class FavoritesAddWordsAdapter(
     private val items: List<SentenceToWordsItem>,
     private val showTranslation: Boolean,
     private val onPlayClicked: () -> Unit,
-    private val onStopClicked: () -> Unit,
+    private val onStopClicked: () -> Unit
 ) : RecyclerView.Adapter<FavoritesAddWordsAdapter.ViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = FavoritesAddItemCardBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return ViewHolder(binding)
     }
@@ -31,7 +31,7 @@ class FavoritesAddWordsAdapter(
     override fun getItemCount(): Int = items.size
 
     inner class ViewHolder(
-        private val binding: FavoritesAddItemCardBinding,
+        private val binding: FavoritesAddItemCardBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
@@ -42,7 +42,11 @@ class FavoritesAddWordsAdapter(
             if (item.lemmaBase.isNotEmpty()) {
                 binding.wordTextView.text = item.lemmaBase
                 binding.clarificationTextView.visibility = View.VISIBLE
-                val lemmaSuffix = if (item.lemmaType.isNotEmpty()) " - ${item.lemmaType}" else ""
+                val lemmaSuffix = if (item.lemmaType.isNotEmpty()) {
+                    " - ${item.lemmaType}"
+                } else {
+                    ""
+                }
                 binding.clarificationTextView.text = "(${item.word}$lemmaSuffix)"
             } else {
                 binding.wordTextView.text = item.word
@@ -50,7 +54,11 @@ class FavoritesAddWordsAdapter(
             }
             binding.buttonPlay.setOnClickListener { onPlayClicked() }
             binding.buttonStop.setOnClickListener { onStopClicked() }
-            binding.translationTextView.text = if (showTranslation) item.translation else item.description
+            if (showTranslation) {
+                binding.translationTextView.text = item.translation
+            } else {
+                binding.translationTextView.text = item.description
+            }
             showPlayButton()
             setViewState(item.isAdded)
         }

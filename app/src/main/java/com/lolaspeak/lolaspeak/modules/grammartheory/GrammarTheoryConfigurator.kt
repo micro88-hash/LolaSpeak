@@ -24,25 +24,30 @@ object GrammarTheoryConfigurator {
                 getGrammarProgramId(activity),
                 getShowNextButton(activity),
                 getExerciseSource(activity),
-                getIsAiContent(activity),
+                getIsAiContent(activity)
             ),
-            grammarTheoryRouter,
+            grammarTheoryRouter
         )
     }
 
-    private fun getGrammarTheoryId(activity: GrammarTheoryActivity): Int =
-        activity.intent.getIntExtra(GrammarTheoryActivity.GRAMMAR_THEORY_ID_EXTRA, 0)
+    private fun getGrammarTheoryId(activity: GrammarTheoryActivity): Int {
+        return activity.intent.getIntExtra(GrammarTheoryActivity.GRAMMAR_THEORY_ID_EXTRA, 0)
+    }
 
-    private fun getGrammarProgramId(activity: GrammarTheoryActivity): Int =
-        activity.intent.getIntExtra("GRAMMAR_PROGRAM_ID_EXTRA", 0)
+    private fun getGrammarProgramId(activity: GrammarTheoryActivity): Int {
+        return activity.intent.getIntExtra(GrammarTheoryActivity.GRAMMAR_PROGRAM_ID_EXTRA, 0)
+    }
 
-    private fun getShowNextButton(activity: GrammarTheoryActivity): Boolean =
-        activity.intent.getBooleanExtra(GrammarTheoryActivity.SHOW_NEXT_BUTTON_EXTRA, false)
+    private fun getShowNextButton(activity: GrammarTheoryActivity): Boolean {
+        return activity.intent.getBooleanExtra(GrammarTheoryActivity.SHOW_NEXT_BUTTON_EXTRA, false)
+    }
 
-    private fun getIsAiContent(activity: GrammarTheoryActivity): Boolean =
-        activity.intent.getBooleanExtra("IS_AI_CONTENT_EXTRA", false)
+    private fun getIsAiContent(activity: GrammarTheoryActivity): Boolean {
+        return activity.intent.getBooleanExtra(GrammarTheoryActivity.IS_AI_CONTENT_EXTRA, false)
+    }
 
-    private fun getExerciseSource(activity: GrammarTheoryActivity): GrammarExerciseSource =
-        activity.intent.getSerializableExtra(GrammarTheoryActivity.GRAMMAR_EXERCISE_SOURCE_EXTRA)
+    private fun getExerciseSource(activity: GrammarTheoryActivity): GrammarExerciseSource {
+        return activity.intent.getSerializableExtra(GrammarTheoryActivity.GRAMMAR_EXERCISE_SOURCE_EXTRA)
             as GrammarExerciseSource
+    }
 }

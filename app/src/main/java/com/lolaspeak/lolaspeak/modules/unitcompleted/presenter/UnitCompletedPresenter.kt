@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.unitcompleted.model.UnitCompletedPage
 import java.lang.ref.WeakReference
 
 class UnitCompletedPresenter(
-    private val activity: WeakReference<UnitCompletedActivityInput>,
+    private val activity: WeakReference<UnitCompletedActivityInput>
 ) : UnitCompletedPresenterInput {
 
     override fun close() {

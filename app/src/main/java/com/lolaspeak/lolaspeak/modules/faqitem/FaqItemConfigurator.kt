@@ -10,19 +10,18 @@ import com.lolaspeak.lolaspeak.services.analytics.internal_v2.InternalAnalyticsV
 import java.lang.ref.WeakReference
 
 object FaqItemConfigurator {
+
     fun configure(activity: FaqItemActivity) {
-        val faqItemRouter = FaqItemRouter(WeakReference(activity))
-        val faqItemPresenter = FaqItemPresenter(WeakReference(activity))
+        val router = FaqItemRouter(WeakReference(activity))
+        val presenter = FaqItemPresenter(WeakReference(activity))
         val application = activity.application as Application
-        activity.configure(
-            FaqItemInteractor(
-                faqItemPresenter,
-                application.mixpanelAnalytics,
-                InternalAnalyticsV2(WeakReference(activity)),
-                getFaqItem(activity),
-            ),
-            faqItemRouter,
+        val interactor = FaqItemInteractor(
+            presenter,
+            application.mixpanelAnalytics,
+            InternalAnalyticsV2(WeakReference(activity)),
+            getFaqItem(activity)
         )
+        activity.configure(interactor, router)
     }
 
     private fun getFaqItem(activity: FaqItemActivity): FaqItem? {

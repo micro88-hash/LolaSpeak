@@ -5,6 +5,6 @@ import android.net.Uri
 interface ShareImagePresenterInput {
 
     fun close(): Unit
-    fun presentImage(imageUri: Uri): Unit
     fun presentShareImage(imageUri: Uri): Unit
+    fun presentImage(imageUri: Uri): Unit
 }

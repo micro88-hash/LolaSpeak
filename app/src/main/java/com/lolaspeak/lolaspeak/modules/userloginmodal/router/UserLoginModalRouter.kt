@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.userloginmodal.fragment.UserLoginModalFra
 import java.lang.ref.WeakReference
 
 class UserLoginModalRouter(
-    private val fragment: WeakReference<UserLoginModalFragment>,
+    private val fragment: WeakReference<UserLoginModalFragment>
 ) : UserLoginModalRouterInput {
 
     override fun close() {

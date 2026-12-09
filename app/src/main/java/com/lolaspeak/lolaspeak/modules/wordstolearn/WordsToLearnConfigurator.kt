@@ -12,6 +12,7 @@ import com.lolaspeak.lolaspeak.services.analytics.internal_v2.InternalAnalyticsV
 import java.lang.ref.WeakReference
 
 object WordsToLearnConfigurator {
+
     fun configure(activity: WordsToLearnActivity) {
         val wordsToLearnRouter = WordsToLearnRouter(WeakReference(activity))
         val wordsToLearnPresenter = WordsToLearnPresenter(WeakReference(activity))
@@ -26,14 +27,14 @@ object WordsToLearnConfigurator {
                 InternalAnalyticsV2(WeakReference(activity)),
                 getJourneyItemId(activity),
                 getIaContentId(activity),
-                getUseWordFromWidget(activity),
+                getUseWordFromWidget(activity)
             ),
-            wordsToLearnRouter,
+            wordsToLearnRouter
         )
     }
 
     private fun getJourneyItemId(activity: WordsToLearnActivity): Int {
-        return activity.intent.getIntExtra("JOURNEY_ITEM_ID_EXTRA", 0)
+        return activity.intent.getIntExtra(WordsToLearnActivity.JOURNEY_ITEM_ID_EXTRA, 0)
     }
 
     private fun getIaContentId(activity: WordsToLearnActivity): Int {

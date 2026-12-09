@@ -23,7 +23,7 @@ class WordsCollectionListInteractor(
     private val networking: WordsCollectionListNetworkingInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val localStorage: LocalStorageInput,
-    private val source: Source,
+    private val source: Source
 ) : WordsCollectionListInteractorInput, CoroutineScope by MainScope() {
 
     private var initializationJob: Job? = null
@@ -33,34 +33,34 @@ class WordsCollectionListInteractor(
         initializationJob?.cancel()
         initializationJob = launch(Dispatchers.IO) {
             val response = networking.getWordsCollectionsData()
-            if (response == null) {
+            if (response != null) {
+                val wordsCollections = mutableListOf(
+                    WordsCollectionListItem(
+                        Random.nextInt(Int.MIN_VALUE, 0),
+                        "",
+                        "",
+                        WordsCollectionListItem.Type.NEW_ITEM,
+                        0
+                    ),
+                    WordsCollectionListItem(
+                        Random.nextInt(Int.MIN_VALUE, 0),
+                        "",
+                        "",
+                        WordsCollectionListItem.Type.FAVORITES,
+                        1
+                    )
+                )
+                wordsCollections.addAll(
+                    response.userPacks.mapIndexed { index, pack ->
+                        WordsCollectionListItem(pack, index + 2)
+                    }
+                )
+                withContext(Dispatchers.Main) {
+                    presenter.presentWordsCollectionsList(wordsCollections)
+                    presenter.presentLoaderState(false)
+                }
+            } else {
                 close()
-                return@launch
-            }
-            val wordsCollections = mutableListOf(
-                WordsCollectionListItem(
-                    id = Random.nextInt(Int.MIN_VALUE, 0),
-                    title = "",
-                    emoji = "",
-                    type = WordsCollectionListItem.Type.NEW_ITEM,
-                    position = 0,
-                ),
-                WordsCollectionListItem(
-                    id = Random.nextInt(Int.MIN_VALUE, 0),
-                    title = "",
-                    emoji = "",
-                    type = WordsCollectionListItem.Type.FAVORITES,
-                    position = 1,
-                ),
-            )
-            wordsCollections.addAll(
-                response.userPacks.mapIndexed { index, pack ->
-                    WordsCollectionListItem(pack, index + 2)
-                },
-            )
-            withContext(Dispatchers.Main) {
-                presenter.presentWordsCollectionsList(wordsCollections)
-                presenter.presentLoaderState(false)
             }
         }
     }
@@ -96,7 +96,7 @@ class WordsCollectionListInteractor(
                         "",
                         "",
                         "",
-                        0,
+                        0
                     )
                 } else {
                     presenter.presentActivityResult(WordsCollectionKind.FAVORITES, 0)
@@ -112,7 +112,7 @@ class WordsCollectionListInteractor(
                         "",
                         item.emoji,
                         "",
-                        0,
+                        0
                     )
                 } else {
                     presenter.presentActivityResult(WordsCollectionKind.USER_PACKS, item.id)

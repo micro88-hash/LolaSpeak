@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.wordscollectiondata.activity.WordsCollect
 import java.lang.ref.WeakReference
 
 class WordsCollectionDataPresenter(
-    private val activity: WeakReference<WordsCollectionDataActivityInput>,
+    private val activity: WeakReference<WordsCollectionDataActivityInput>
 ) : WordsCollectionDataPresenterInput {
 
     override fun close() {

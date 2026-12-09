@@ -1,15 +1,12 @@
 package com.lolaspeak.lolaspeak.modules.wordslist.activity
 
-import android.content.DialogInterface
 import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.widget.Button
 import android.widget.LinearLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.media3.common.MediaItem
@@ -38,6 +35,7 @@ import com.lolaspeak.lolaspeak.modules.wordslist.components.WordsUserPackMenuMod
 import com.lolaspeak.lolaspeak.modules.wordslist.interactor.WordsListInteractorInput
 import com.lolaspeak.lolaspeak.modules.wordslist.model.WordListItem
 import com.lolaspeak.lolaspeak.modules.wordslist.router.WordsListRouterInput
+import com.lolaspeak.lolaspeak.modules.wordspractice.activity.WordsPracticeActivity
 import com.skydoves.balloon.BalloonAlign
 
 class WordsListActivity : LocalizedActivity(), WordsListActivityInput {
@@ -50,29 +48,25 @@ class WordsListActivity : LocalizedActivity(), WordsListActivityInput {
     private var wordAudioPlayer: ExoPlayer? = null
     private val wordsTimer = CountDownTimerHelper()
 
-    private val wordsPracticeResultLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode != RESULT_OK || result.data == null) return@registerForActivityResult
-        val data = result.data!!
-        val packId = data.getIntExtra(PACK_ID_EXTRA, 0)
-        val wordsToLearn = data.getIntArrayExtra("WORDS_TO_LEARN_EXTRA")
-        val words: List<Int>? = wordsToLearn?.map { it }
-        interactor.requestFeedback(packId, words)
-    }
+    private val wordsPracticeResultLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode != RESULT_OK || result.data == null) return@registerForActivityResult
+            val data = result.data!!
+            val packId = data.getIntExtra(PACK_ID_EXTRA, 0)
+            val wordsToLearn = data.getIntArrayExtra(WordsPracticeActivity.WORDS_TO_LEARN_EXTRA)
+            val wordsList = wordsToLearn?.toList()
+            interactor.requestFeedback(packId.takeIf { it != 0 }, wordsList)
+        }
 
-    private val wordsCollectionDataLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult(),
-    ) { result ->
-        if (result.resultCode != RESULT_OK || result.data == null) return@registerForActivityResult
-        val data = result.data!!
-        data.getIntExtra(PACK_ID_EXTRA, 0)
-        val packTitle = data.getStringExtra(PACK_TITLE_EXTRA)
-        val title = packTitle ?: ""
-        val packEmoji = data.getStringExtra(PACK_EMOJI_EXTRA)
-        val emoji = packEmoji ?: ""
-        interactor.requestCollectionDataUpdate(title, emoji)
-    }
+    private val wordsCollectionDataLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode != RESULT_OK || result.data == null) return@registerForActivityResult
+            val data = result.data!!
+            data.getIntExtra(PACK_ID_EXTRA, 0)
+            val packTitle = data.getStringExtra(PACK_TITLE_EXTRA) ?: ""
+            val packEmoji = data.getStringExtra(PACK_EMOJI_EXTRA) ?: ""
+            interactor.requestCollectionDataUpdate(packTitle, packEmoji)
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,30 +88,29 @@ class WordsListActivity : LocalizedActivity(), WordsListActivityInput {
     }
 
     private fun configureView() {
-        val player = ExoPlayer.Builder(this).build()
-        wordAudioPlayer = player
-        player.addListener(object : Player.Listener {
+        wordAudioPlayer = ExoPlayer.Builder(this).build()
+        wordAudioPlayer!!.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_ENDED) {
                     interactor.requestAudioFinished()
                 }
             }
         })
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             binding.wordsRecyclerView.setPadding(
                 binding.wordsRecyclerView.paddingLeft,
                 systemBars.top,
                 binding.wordsRecyclerView.paddingRight,
-                binding.wordsRecyclerView.paddingBottom,
+                binding.wordsRecyclerView.paddingBottom
             )
             binding.contentContainer.setPadding(
                 binding.contentContainer.paddingLeft,
                 binding.contentContainer.paddingTop,
                 binding.contentContainer.paddingRight,
-                systemBars.bottom,
+                systemBars.bottom
             )
             insets
         }
@@ -139,48 +132,63 @@ class WordsListActivity : LocalizedActivity(), WordsListActivityInput {
             {
                 binding.wordsRecyclerView.performHapticFeedback()
                 interactor.requestSortModal()
-            },
+            }
         )
         wordsListItemAdapter = WordsListItemAdapter(
-            onPlayClicked = { position ->
+            { position ->
                 binding.wordsRecyclerView.performHapticFeedback()
                 interactor.requestPlay(position)
             },
-            onStopClicked = {
+            {
                 binding.wordsRecyclerView.performHapticFeedback()
                 interactor.requestStop()
             },
-            onDeleteClicked = { position ->
+            { position ->
                 binding.wordsRecyclerView.performHapticFeedback()
                 interactor.requestDeleteItem(position)
             },
-            onItemClicked = { item ->
+            { item ->
                 binding.wordsRecyclerView.performHapticFeedback()
                 interactor.wordItemClicked(item)
-            },
+            }
         )
         binding.wordsRecyclerView.adapter =
             ConcatAdapter(wordsListHeaderAdapter, wordsListItemAdapter)
-        supportFragmentManager.setFragmentResultListener(SortKindSelectorFragment.SORT_RESULT_KEY, this) { _, bundle ->
+        supportFragmentManager.setFragmentResultListener(
+            SortKindSelectorFragment.SORT_RESULT_KEY,
+            this
+        ) { _, bundle ->
             val serializable = bundle.getSerializable(SortKindSelectorFragment.SELECTED_SORT_KIND_PARAM)
-            val sortKind = if (serializable is SortKind) serializable else null
+            val sortKind = serializable as? SortKind
             interactor.requestSort(sortKind ?: SortKind.CREATED_DESC)
         }
-        supportFragmentManager.setFragmentResultListener(FiveStarRateModal.FIVE_STAR_RATE_MODAL_RESULT_KEY, this) { _, bundle ->
+        supportFragmentManager.setFragmentResultListener(
+            FiveStarRateModal.FIVE_STAR_RATE_MODAL_RESULT_KEY,
+            this
+        ) { _, bundle ->
             interactor.sendFiveStarRateResult(bundle.getInt(FiveStarRateModal.RATE_RESULT_PARAM, 1))
         }
         supportFragmentManager.setFragmentResultListener(
             DailyWordsWidgetModal.DAILY_WORDS_WIDGET_MODAL_REQUEST_KEY,
-            this,
+            this
         ) { _, bundle ->
-            val result = bundle.getBoolean(DailyWordsWidgetModal.DAILY_WORDS_WIDGET_MODAL_RESULT_PARAM, false)
+            val result = bundle.getBoolean(
+                DailyWordsWidgetModal.DAILY_WORDS_WIDGET_MODAL_RESULT_PARAM,
+                false
+            )
             interactor.trackDailyWordsWidgetModalResult(result)
             interactor.showFeedback()
         }
-        supportFragmentManager.setFragmentResultListener(WordsUserPackMenuModal.RENAME_RESULT_KEY, this) { _, _ ->
+        supportFragmentManager.setFragmentResultListener(
+            WordsUserPackMenuModal.RENAME_RESULT_KEY,
+            this
+        ) { _, _ ->
             interactor.requestRenameCollection()
         }
-        supportFragmentManager.setFragmentResultListener(WordsUserPackMenuModal.DELETE_RESULT_KEY, this) { _, _ ->
+        supportFragmentManager.setFragmentResultListener(
+            WordsUserPackMenuModal.DELETE_RESULT_KEY,
+            this
+        ) { _, _ ->
             interactor.requestDeleteCollectionAlert()
         }
     }
@@ -201,7 +209,7 @@ class WordsListActivity : LocalizedActivity(), WordsListActivityInput {
         items: List<WordListItem>,
         practiceAvailable: Boolean,
         expiresInMillis: Long,
-        hasWordsAvailableForPractice: Boolean,
+        hasWordsAvailableForPractice: Boolean
     ) {
         if (items.isEmpty()) {
             when (wordsCollectionKind) {
@@ -209,28 +217,40 @@ class WordsListActivity : LocalizedActivity(), WordsListActivityInput {
                     binding.noItemsMessageText.visibility = View.VISIBLE
                     binding.noItemsMessageText.setText(R.string.screen_unspeakable_list_learned_empty_title)
                     binding.noItemsMessageText.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                        0, R.drawable.ic_words_70, 0, 0,
+                        0,
+                        R.drawable.ic_words_70,
+                        0,
+                        0
                     )
                 }
                 WordsCollectionKind.IN_PROGRESS -> {
                     binding.noItemsMessageText.visibility = View.VISIBLE
                     binding.noItemsMessageText.setText(R.string.screen_unspeakable_list_inProgress_empty_title)
                     binding.noItemsMessageText.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                        0, R.drawable.ic_words_70, 0, 0,
+                        0,
+                        R.drawable.ic_words_70,
+                        0,
+                        0
                     )
                 }
                 WordsCollectionKind.FAVORITES -> {
                     binding.noItemsMessageText.visibility = View.VISIBLE
                     binding.noItemsMessageText.setText(R.string.screen_favorites_empty_clarification)
                     binding.noItemsMessageText.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                        0, R.drawable.ic_favorites_add_white_70, 0, 0,
+                        0,
+                        R.drawable.ic_favorites_add_white_70,
+                        0,
+                        0
                     )
                 }
                 WordsCollectionKind.USER_PACKS -> {
                     binding.noItemsMessageText.visibility = View.VISIBLE
                     binding.noItemsMessageText.setText(R.string.words_collections_empty_clarification)
                     binding.noItemsMessageText.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                        0, R.drawable.ic_collection_add_white_70, 0, 0,
+                        0,
+                        R.drawable.ic_collection_add_white_70,
+                        0,
+                        0
                     )
                 }
                 else -> {
@@ -249,7 +269,13 @@ class WordsListActivity : LocalizedActivity(), WordsListActivityInput {
             binding.wordsTimerTextView.visibility = View.GONE
             wordsTimer.stop()
         }
-        wordsListHeaderAdapter?.updateData(wordsCollectionKind, packTitle, packIcon, packEmoji, items.size)
+        wordsListHeaderAdapter?.updateData(
+            wordsCollectionKind,
+            packTitle,
+            packIcon,
+            packEmoji,
+            items.size
+        )
         wordsListItemAdapter?.submitList(items)
     }
 
@@ -264,35 +290,32 @@ class WordsListActivity : LocalizedActivity(), WordsListActivityInput {
         binding.startButtonLockIcon.visibility = View.VISIBLE
         binding.startButtonText.setText(R.string.screen_journey_unlock)
         binding.wordsTimerTextView.visibility = View.VISIBLE
-        wordsTimer.setOnFinishListener { interactor.wordsTimerFinished() }
+        wordsTimer.setOnFinishListener {
+            interactor.wordsTimerFinished()
+        }
         wordsTimer.setOnTickListener { hours, minutes, seconds, _ ->
             binding.wordsTimerTextView.text = getString(
                 R.string.words_collections_adding_collection_practice_locked,
-                "$hours:$minutes:$seconds",
+                "$hours:$minutes:$seconds"
             )
         }
         wordsTimer.start(expiresInMillis, 0L)
     }
 
     override fun displayItemUpdate(items: List<WordListItem>) {
-        binding.noItemsMessageText.visibility = if (items.isEmpty()) View.VISIBLE else View.GONE
+        if (items.isEmpty()) {
+            binding.noItemsMessageText.visibility = View.VISIBLE
+        } else {
+            binding.noItemsMessageText.visibility = View.GONE
+        }
         wordsListItemAdapter?.submitList(items)
     }
 
     override fun displayPlay(text: String) {
         val mediaItem = MediaItem.fromUri(Uri.parse(text))
-        val player = wordAudioPlayer
-        if (player != null) {
-            player.setMediaItem(mediaItem)
-        }
-        val preparedPlayer = wordAudioPlayer
-        if (preparedPlayer != null) {
-            preparedPlayer.prepare()
-        }
-        val playingPlayer = wordAudioPlayer
-        if (playingPlayer != null) {
-            playingPlayer.play()
-        }
+        wordAudioPlayer?.setMediaItem(mediaItem)
+        wordAudioPlayer?.prepare()
+        wordAudioPlayer?.play()
     }
 
     override fun displayStop() {
@@ -308,7 +331,7 @@ class WordsListActivity : LocalizedActivity(), WordsListActivityInput {
         selectedWords: List<Int>,
         packId: Int,
         difficulty: String,
-        wordsCount: Int,
+        wordsCount: Int
     ) {
         router.openWordsPractice(
             wordsPracticeResultLauncher,
@@ -316,7 +339,7 @@ class WordsListActivity : LocalizedActivity(), WordsListActivityInput {
             selectedWords,
             packId,
             difficulty,
-            wordsCount,
+            wordsCount
         )
     }
 
@@ -341,7 +364,7 @@ class WordsListActivity : LocalizedActivity(), WordsListActivityInput {
             -2,
             ModalTextTooltip.HighlightShape.ROUND_RECT,
             ModalTextTooltip.AnchorActionType.CLICK,
-            R.string.words_tooltip_in_progress_review,
+            R.string.words_tooltip_in_progress_review
         ).show()
     }
 
@@ -354,8 +377,14 @@ class WordsListActivity : LocalizedActivity(), WordsListActivityInput {
     }
 
     override fun displayDeleteCollectionAlert(packTitle: String) {
-        val title = getString(R.string.words_collections_adding_collection_remove_with_name_title, packTitle)
-        val message = getString(R.string.words_collections_adding_collection_remove_with_name_description, packTitle)
+        val title = getString(
+            R.string.words_collections_adding_collection_remove_with_name_title,
+            packTitle
+        )
+        val message = getString(
+            R.string.words_collections_adding_collection_remove_with_name_description,
+            packTitle
+        )
         val dialog = AlertDialog.Builder(this, R.style.Dialog)
             .setTitle(title)
             .setMessage(message)
@@ -367,25 +396,15 @@ class WordsListActivity : LocalizedActivity(), WordsListActivityInput {
             .create()
         dialog.show()
         val negativeButton = dialog.getButton(AlertDialog.BUTTON_NEGATIVE)
-        if (negativeButton != null) {
-            negativeButton.setTextColor(getColor(R.color.warnings_blue))
-            val layoutParams = negativeButton.layoutParams
-            if (layoutParams != null) {
-                val params = layoutParams as LinearLayout.LayoutParams
-                params.gravity = Gravity.CENTER_HORIZONTAL
-                negativeButton.layoutParams = params
-            }
-        }
+        negativeButton.setTextColor(getColor(R.color.warnings_blue))
+        val negativeParams = negativeButton.layoutParams as LinearLayout.LayoutParams
+        negativeParams.gravity = Gravity.CENTER
+        negativeButton.layoutParams = negativeParams
         val positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-        if (positiveButton != null) {
-            positiveButton.setTextColor(getColor(R.color.warnings_red))
-            val layoutParams = positiveButton.layoutParams
-            if (layoutParams != null) {
-                val params = layoutParams as LinearLayout.LayoutParams
-                params.gravity = Gravity.CENTER_HORIZONTAL
-                positiveButton.layoutParams = params
-            }
-        }
+        positiveButton.setTextColor(getColor(R.color.warnings_red))
+        val positiveParams = positiveButton.layoutParams as LinearLayout.LayoutParams
+        positiveParams.gravity = Gravity.CENTER
+        positiveButton.layoutParams = positiveParams
     }
 
     override fun displayRenameCollection(packId: Int, packTitle: String, packEmoji: String) {

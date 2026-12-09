@@ -12,6 +12,7 @@ import com.lolaspeak.lolaspeak.services.analytics.internal_v2.InternalAnalyticsV
 import java.lang.ref.WeakReference
 
 object EnglishLevelConfigurator {
+
     fun configure(activity: EnglishLevelActivity) {
         val englishLevelRouter = EnglishLevelRouter(WeakReference(activity))
         val englishLevelPresenter = EnglishLevelPresenter(WeakReference(activity))
@@ -22,14 +23,19 @@ object EnglishLevelConfigurator {
                 EnglishLevelNetworking(NetworkApi.INSTANCE.service),
                 application.mixpanelAnalytics,
                 InternalAnalyticsV2(WeakReference(activity)),
-                getCurrentEnglishLevel(activity),
+                getCurrentEnglishLevel(activity)
             ),
-            englishLevelRouter,
+            englishLevelRouter
         )
     }
 
     private fun getCurrentEnglishLevel(activity: EnglishLevelActivity): EnglishLevel? {
-        val serializableExtra = activity.intent.getSerializableExtra(EnglishLevelActivity.CURRENT_ENGLISH_LEVEL_EXTRA)
-        return serializableExtra as? EnglishLevel
+        val serializableExtra =
+            activity.intent.getSerializableExtra(EnglishLevelActivity.CURRENT_ENGLISH_LEVEL_EXTRA)
+        return if (serializableExtra is EnglishLevel) {
+            serializableExtra
+        } else {
+            null
+        }
     }
 }

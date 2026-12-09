@@ -1,11 +1,11 @@
 package com.lolaspeak.lolaspeak.modules.achievementlist.presenter
 
-import java.lang.ref.WeakReference
 import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem
 import com.lolaspeak.lolaspeak.modules.achievementlist.activity.AchievementListActivityInput
+import java.lang.ref.WeakReference
 
 class AchievementListPresenter(
-    private val activity: WeakReference<AchievementListActivityInput>,
+    private val activity: WeakReference<AchievementListActivityInput>
 ) : AchievementListPresenterInput {
 
     override fun close() {

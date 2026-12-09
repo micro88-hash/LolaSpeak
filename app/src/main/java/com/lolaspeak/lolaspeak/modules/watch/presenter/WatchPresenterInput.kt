@@ -9,20 +9,22 @@ import com.lolaspeak.lolaspeak.networking.model.youtubevideo.YoutubeVideo
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 
 interface WatchPresenterInput {
-
-    fun presentAchievement(achievement: AchievementItem): Unit
-    fun presentGiftPurchaseScreen(): Unit
-    fun presentInbox(): Unit
-    fun presentLeaderboardResult(data: LeaderboardResultData): Unit
-    fun presentLoaderState(visible: Boolean): Unit
-    fun presentLockedGiftContentHint(): Unit
-    fun presentPaywall(source: Source): Unit
-    fun presentProfile(): Unit
-    fun presentRecent(): Unit
-    fun presentStreakDayCompleted(streakProgress: StreakProgress): Unit
-    fun presentWatchList(watchPackItems: List<WatchPackItem>, recommendedWatchVideos: List<RecommendedWatchVideo>): Unit
-    fun presentWatchPack(watchPackId: Int): Unit
-    fun presentWatchVideo(tipId: Int): Unit
-    fun presentYoutubePack(): Unit
-    fun presentYoutubeVideo(youtubeVideo: YoutubeVideo): Unit
+    fun presentPaywall(source: Source)
+    fun presentLoaderState(visible: Boolean)
+    fun presentWatchList(
+        watchPackItems: List<WatchPackItem>,
+        recommendedWatchVideos: List<RecommendedWatchVideo>
+    )
+    fun presentWatchVideo(tipId: Int)
+    fun presentWatchPack(watchPackId: Int)
+    fun presentYoutubeVideo(youtubeVideo: YoutubeVideo)
+    fun presentYoutubePack()
+    fun presentRecent()
+    fun presentInbox()
+    fun presentAchievement(achievement: AchievementItem)
+    fun presentLockedGiftContentHint()
+    fun presentStreakDayCompleted(streakProgress: StreakProgress)
+    fun presentProfile()
+    fun presentLeaderboardResult(data: LeaderboardResultData)
+    fun presentGiftPurchaseScreen()
 }

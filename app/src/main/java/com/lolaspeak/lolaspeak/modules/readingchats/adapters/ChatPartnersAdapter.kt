@@ -12,35 +12,38 @@ import com.lolaspeak.lolaspeak.modules.readingchats.model.ChatPartnerItem
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 
 class ChatPartnersAdapter(
-    private val onItemClicked: (ChatPartnerItem) -> Unit = {},
+    private val onItemClicked: (ChatPartnerItem) -> Unit = {}
 ) : ListAdapter<ChatPartnerItem, RecyclerView.ViewHolder>(ChatPartnerDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = ChatPartnerItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return ViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        (holder as ViewHolder).bind(getItem(position))
+        val item = getItem(position)
+        (holder as ViewHolder).bind(item)
     }
 
     private inner class ViewHolder(
-        private val binding: ChatPartnerItemBinding,
+        private val binding: ChatPartnerItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
-            itemView.context?.let { context ->
+            if (itemView.context != null) {
                 binding.bottomLine.background =
-                    BackgroundFactory.segmentedProgressCurrent(context, 3f, 1f)
+                    BackgroundFactory.segmentedProgressCurrent(itemView.context, 3f, 1f)
             }
         }
 
         fun bind(item: ChatPartnerItem) {
-            itemView.setOnClickListener { onItemClicked(item) }
+            itemView.setOnClickListener {
+                onItemClicked(item)
+            }
 
             if (item.selected) {
                 binding.partnerLogoGradient.visibility = View.VISIBLE
@@ -50,7 +53,7 @@ class ChatPartnersAdapter(
                 binding.bottomLine.visibility = View.GONE
             }
 
-            DownloadImageTask(binding.logoView).execute(item.cover, false, null)
+            DownloadImageTask(binding.logoView).execute(item.cover, false)
             binding.partnerNameView.text = item.name
             binding.partnerDescriptionView.text = item.description
             binding.progressView.visibility = if (item.started) View.VISIBLE else View.GONE

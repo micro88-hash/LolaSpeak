@@ -6,22 +6,21 @@ import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
 import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 
 interface SettingsRouterInput {
-
-    fun close(): Unit
-    fun openCancelSubscriptionActivity(): Unit
-    fun openChangeLanguageScreen(): Unit
-    fun openDailyWordsWidgetModal(): Unit
-    fun openEnglishLevelActivity(launcher: ActivityResultLauncher<Intent>, currentEnglishLevel: EnglishLevel): Unit
-    fun openFamilyPlanListScreen(): Unit
-    fun openFaqList(): Unit
-    fun openGiftActivationScreen(): Unit
-    fun openGiftPurchaseList(): Unit
-    fun openGiftPurchaseScreen(launcher: ActivityResultLauncher<Intent>): Unit
-    fun openIssueReportModal(): Unit
-    fun openJourneySettingsActivity(launcher: ActivityResultLauncher<Intent>): Unit
-    fun openLanguagesScreen(screenType: LanguagesScreenType): Unit
-    fun openMainActivity(fromLogout: Boolean): Unit
-    fun openPaywall(launcher: ActivityResultLauncher<Intent>): Unit
-    fun openSettings(launcher: ActivityResultLauncher<Intent>): Unit
-    fun openWinbackOffer(launcher: ActivityResultLauncher<Intent>): Unit
+    fun openEnglishLevelActivity(launcher: ActivityResultLauncher<Intent>, currentEnglishLevel: EnglishLevel)
+    fun openLanguagesScreen(screenType: LanguagesScreenType)
+    fun openChangeLanguageScreen()
+    fun openJourneySettingsActivity(launcher: ActivityResultLauncher<Intent>)
+    fun openCancelSubscriptionActivity()
+    fun openMainActivity(fromLogout: Boolean)
+    fun close()
+    fun openIssueReportModal()
+    fun openSettings(launcher: ActivityResultLauncher<Intent>)
+    fun openFaqList()
+    fun openDailyWordsWidgetModal()
+    fun openGiftPurchaseScreen(launcher: ActivityResultLauncher<Intent>)
+    fun openGiftPurchaseList()
+    fun openGiftActivationScreen()
+    fun openFamilyPlanListScreen()
+    fun openPaywall(launcher: ActivityResultLauncher<Intent>)
+    fun openWinbackOffer(launcher: ActivityResultLauncher<Intent>)
 }

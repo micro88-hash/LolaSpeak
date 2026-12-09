@@ -5,13 +5,25 @@ import androidx.activity.result.ActivityResultLauncher
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 
 interface GrammarSpeakingRouterInput {
-
-    fun close(): Unit
-    fun openFavoritesScreen(phraseText: String, wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int): Unit
-    fun openGrammar(sentence: String, targetSentence: String, grammarTask: String, assignmentText: String): Unit
-    fun openIssueReportModal(grammarSpeakingId: Int): Unit
-    fun openLanguagesScreen(launcher: ActivityResultLauncher<Intent>): Unit
-    fun openRewardScreen(launcher: ActivityResultLauncher<Intent>, quality: Int, nextPracticeAvailable: Boolean): Unit
-    fun openTheory(theoryId: Int, isAiContent: Boolean): Unit
-    fun openWordsCollectionSelector(launcher: ActivityResultLauncher<Intent>): Unit
+    fun close()
+    fun openLanguagesScreen(launcher: ActivityResultLauncher<Intent>)
+    fun openWordsCollectionSelector(launcher: ActivityResultLauncher<Intent>)
+    fun openFavoritesScreen(
+        phraseText: String,
+        wordsCollectionKind: WordsCollectionKind,
+        wordsUserPackId: Int
+    )
+    fun openRewardScreen(
+        launcher: ActivityResultLauncher<Intent>,
+        quality: Int,
+        nextPracticeAvailable: Boolean
+    )
+    fun openGrammar(
+        sentence: String,
+        targetSentence: String,
+        grammarTask: String,
+        assignmentText: String
+    )
+    fun openIssueReportModal(grammarSpeakingId: Int)
+    fun openTheory(theoryId: Int, isAiContent: Boolean)
 }

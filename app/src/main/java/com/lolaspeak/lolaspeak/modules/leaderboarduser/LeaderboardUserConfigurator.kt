@@ -11,22 +11,21 @@ import com.lolaspeak.lolaspeak.services.analytics.internal_v2.InternalAnalyticsV
 import java.lang.ref.WeakReference
 
 object LeaderboardUserConfigurator {
+
     fun configure(activity: LeaderboardUserActivity) {
-        val leaderboardUserRouter = LeaderboardUserRouter(WeakReference(activity))
-        val leaderboardUserPresenter = LeaderboardUserPresenter(WeakReference(activity))
+        val router = LeaderboardUserRouter(WeakReference(activity))
+        val presenter = LeaderboardUserPresenter(WeakReference(activity))
         val application = activity.application as Application
-        activity.configure(
-            LeaderboardUserInteractor(
-                leaderboardUserPresenter,
-                LeaderboardNetworking(NetworkApi.INSTANCE.service),
-                application.mixpanelAnalytics,
-                InternalAnalyticsV2(WeakReference(activity)),
-                getIsEditModeExtra(activity),
-                getAvatarUrl(activity),
-                getUsername(activity),
-            ),
-            leaderboardUserRouter,
+        val interactor = LeaderboardUserInteractor(
+            presenter,
+            LeaderboardNetworking(NetworkApi.INSTANCE.service),
+            application.mixpanelAnalytics,
+            InternalAnalyticsV2(WeakReference(activity)),
+            getIsEditModeExtra(activity),
+            getAvatarUrl(activity),
+            getUsername(activity)
         )
+        activity.configure(interactor, router)
     }
 
     private fun getIsEditModeExtra(activity: LeaderboardUserActivity): Boolean {

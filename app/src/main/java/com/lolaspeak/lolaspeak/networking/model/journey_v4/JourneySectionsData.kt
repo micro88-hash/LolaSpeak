@@ -7,7 +7,7 @@ data class JourneySectionsData(
     @SerializedName("current_section")
     val currentSection: JourneySection,
     @SerializedName("next_section")
-    val nextSection: JourneyNextSection,
+    val nextSection: JourneyNextSection?,
     @SerializedName("disable_items_allowed")
     val itemTypesDisablingAllowed: Boolean
 )

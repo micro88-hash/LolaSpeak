@@ -24,9 +24,9 @@ object CustomPracticeConfigurator {
                 application.localStorage,
                 application.mixpanelAnalytics,
                 getSearchText(activity),
-                getSelectedTab(activity),
+                getSelectedTab(activity)
             ),
-            customPracticeRouter,
+            customPracticeRouter
         )
     }
 

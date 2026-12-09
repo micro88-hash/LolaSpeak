@@ -19,12 +19,12 @@ class WordsCollectionDataInteractor(
     private val internalAnalyticsV2: InternalAnalyticsV2Input,
     private val packId: Int,
     private val packTitle: String,
-    private val packEmoji: String,
+    private val packEmoji: String
 ) : WordsCollectionDataInteractorInput, CoroutineScope by MainScope() {
 
-    private val isLoading = AtomicBoolean(false)
-    private val initialEmoji: String = "😊"
-    private val initialTitle: String = ""
+    private var isLoading = AtomicBoolean(false)
+    private val initialEmoji = "😊"
+    private val initialTitle = ""
 
     override fun initialize() {
         if (packId != 0 && packTitle.isNotEmpty() && packEmoji.isNotEmpty()) {
@@ -32,12 +32,12 @@ class WordsCollectionDataInteractor(
             presenter.presentEditMode(true)
             presenter.presentCollectionEmoji(packEmoji)
             presenter.presentCollectionTitle(packTitle)
-        } else {
-            mixpanelAnalytics.WORDS_COLLECTIONS_VIEW_COLLECTION_EDITING(false)
-            presenter.presentEditMode(false)
-            presenter.presentCollectionEmoji(initialEmoji)
-            presenter.presentCollectionTitle(initialTitle)
+            return
         }
+        mixpanelAnalytics.WORDS_COLLECTIONS_VIEW_COLLECTION_EDITING(false)
+        presenter.presentEditMode(false)
+        presenter.presentCollectionEmoji(initialEmoji)
+        presenter.presentCollectionTitle(initialTitle)
     }
 
     override fun requestClose() {
@@ -52,23 +52,27 @@ class WordsCollectionDataInteractor(
         isLoading.set(true)
         presenter.presentSaveButtonLoadingState(true)
         launch(Dispatchers.IO) {
-            val request = WordsUserPackDataRequest(emoji, title)
             val response = if (packId != 0) {
-                networking.updateWordsUserPack(packId, request)
+                networking.updateWordsUserPack(
+                    packId,
+                    WordsUserPackDataRequest(emoji, title)
+                )
             } else {
-                networking.createWordsUserPack(request)
+                networking.createWordsUserPack(
+                    WordsUserPackDataRequest(emoji, title)
+                )
             }
             withContext(Dispatchers.Main) {
-                if (response == null || !response.ok) {
-                    isLoading.set(false)
-                } else {
+                if (response != null && response.ok) {
                     mixpanelAnalytics.WORDS_COLLECTIONS_SAVE_COLLECTION()
                     presenter.presentActivityResult(response.categoryId, title, emoji)
                     presenter.close()
+                } else {
+                    isLoading.set(false)
                 }
                 presenter.presentSaveButtonLoadingState(false)
             }
-            if (response?.ok == true && packId == 0) {
+            if (response != null && response.ok && packId == 0) {
                 internalAnalyticsV2.wordsCreateCollection(response.categoryId)
             }
         }

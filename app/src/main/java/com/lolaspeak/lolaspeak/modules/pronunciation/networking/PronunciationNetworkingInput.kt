@@ -4,9 +4,8 @@ import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationPhras
 import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationProgressRequestData
 
 interface PronunciationNetworkingInput {
-
-    suspend fun getAiPronunciationList(packId: Int): PronunciationPhrasesData?
-    suspend fun getPhrasesByEpisode(episodeId: Int): PronunciationPhrasesData?
     suspend fun getPhrasesByPack(packId: Int): PronunciationPhrasesData?
+    suspend fun getPhrasesByEpisode(episodeId: Int): PronunciationPhrasesData?
+    suspend fun getAiPronunciationList(packId: Int): PronunciationPhrasesData?
     suspend fun savePhraseProgress(data: PronunciationProgressRequestData)
 }

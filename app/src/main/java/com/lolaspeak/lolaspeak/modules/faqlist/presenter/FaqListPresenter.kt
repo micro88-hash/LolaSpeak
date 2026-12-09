@@ -1,11 +1,11 @@
 package com.lolaspeak.lolaspeak.modules.faqlist.presenter
 
-import java.lang.ref.WeakReference
 import com.lolaspeak.lolaspeak.modules.faqlist.activity.FaqListActivityInput
 import com.lolaspeak.lolaspeak.networking.model.faq.FaqItem
+import java.lang.ref.WeakReference
 
 class FaqListPresenter(
-    private val activity: WeakReference<FaqListActivityInput>,
+    private val activity: WeakReference<FaqListActivityInput>
 ) : FaqListPresenterInput {
 
     override fun close() {

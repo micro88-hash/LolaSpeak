@@ -20,29 +20,24 @@ class UniversalFeedbackInteractor(
     private val itemId: Int,
     private val containerId: Int?,
     private val feedbackKind: FeedbackKind,
-    reasons: List<UserComplaintReason>,
+    reasons: List<UserComplaintReason>
 ) : UniversalFeedbackInteractorInput, CoroutineScope by MainScope() {
 
     private var userComplaintReasons: List<UserComplaintReasonItem> =
-        reasons.map { UserComplaintReasonItem(it, selected = false) }
+        reasons.map { UserComplaintReasonItem(it, false) }
     private var reasonText: String = ""
 
     override fun initialize() {
         if (userComplaintReasons.isNotEmpty()) {
             presenter.presentUserComplaintReasons(userComplaintReasons)
-        } else {
-            presenter.presentNoComplaintReasons()
+            return
         }
+        presenter.presentNoComplaintReasons()
     }
 
     override fun reasonSelected(model: UserComplaintReasonItem) {
-        userComplaintReasons = userComplaintReasons.map { item ->
-            if (item.reason == model.reason) {
-                item.copy(selected = !model.selected)
-            } else {
-                item.copy(selected = false)
-            }
-        }
+        userComplaintReasons = userComplaintReasons.toList().map { it.copy() }
+        userComplaintReasons.find { it.reason == model.reason }?.isSelected = !model.isSelected
         presenter.presentUserComplaintReasons(userComplaintReasons)
         checkContinueButton()
     }
@@ -55,20 +50,18 @@ class UniversalFeedbackInteractor(
     override fun sendFeedback() {
         launch(Dispatchers.IO) {
             val selectedReasons = userComplaintReasons
-                .filter { it.selected }
+                .filter { it.isSelected }
                 .map { it.reason.toString() }
-            val deviceInfo = "${Build.MANUFACTURER} ${Build.MODEL}"
             val feedbackData = UniversalFeedbackRequestData(
-                appVersion = BuildConfig.VERSION_NAME,
-                containerId = containerId,
-                deviceModel = deviceInfo,
-                itemId = itemId,
-                kind = feedbackKind.toString(),
-                osVersion = Build.VERSION.RELEASE,
-                platform = "ANDROID",
-                rate = rate,
                 reasons = selectedReasons,
                 text = reasonText,
+                rate = rate,
+                itemId = itemId,
+                containerId = containerId,
+                osVersion = Build.VERSION.RELEASE,
+                appVersion = BuildConfig.VERSION_NAME,
+                deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}",
+                kind = feedbackKind.toString()
             )
             networking.sendFeedback(feedbackData)
         }
@@ -78,7 +71,7 @@ class UniversalFeedbackInteractor(
 
     private fun checkContinueButton() {
         val enabled = reasonText.trim().isNotEmpty() ||
-            userComplaintReasons.any { it.selected }
+            userComplaintReasons.any { it.isSelected }
         presenter.presentContinueButtonState(enabled)
     }
 

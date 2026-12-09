@@ -8,6 +8,7 @@ import com.lolaspeak.lolaspeak.modules.guidedspeakingreward.router.GuidedSpeakin
 import java.lang.ref.WeakReference
 
 object GuidedSpeakingRewardConfigurator {
+
     fun configure(activity: GuidedSpeakingRewardActivity) {
         val guidedSpeakingRewardRouter = GuidedSpeakingRewardRouter(WeakReference(activity))
         val guidedSpeakingRewardPresenter = GuidedSpeakingRewardPresenter(WeakReference(activity))
@@ -19,21 +20,25 @@ object GuidedSpeakingRewardConfigurator {
                 getScore(activity),
                 getPhrasesCount(activity),
                 getCorrectMeaning(activity),
-                getCorrectGrammar(activity),
+                getCorrectGrammar(activity)
             ),
-            guidedSpeakingRewardRouter,
+            guidedSpeakingRewardRouter
         )
     }
 
-    private fun getScore(activity: GuidedSpeakingRewardActivity): Int =
-        activity.intent.getIntExtra("SCORE_EXTRA", 0)
+    private fun getScore(activity: GuidedSpeakingRewardActivity): Int {
+        return activity.intent.getIntExtra(GuidedSpeakingRewardActivity.SCORE_EXTRA, 0)
+    }
 
-    private fun getPhrasesCount(activity: GuidedSpeakingRewardActivity): Int =
-        activity.intent.getIntExtra(GuidedSpeakingRewardActivity.PHRASES_COUNT_EXTRA, 0)
+    private fun getPhrasesCount(activity: GuidedSpeakingRewardActivity): Int {
+        return activity.intent.getIntExtra(GuidedSpeakingRewardActivity.PHRASES_COUNT_EXTRA, 0)
+    }
 
-    private fun getCorrectMeaning(activity: GuidedSpeakingRewardActivity): Int =
-        activity.intent.getIntExtra(GuidedSpeakingRewardActivity.CORRECT_MEANING_EXTRA, 0)
+    private fun getCorrectMeaning(activity: GuidedSpeakingRewardActivity): Int {
+        return activity.intent.getIntExtra(GuidedSpeakingRewardActivity.CORRECT_MEANING_EXTRA, 0)
+    }
 
-    private fun getCorrectGrammar(activity: GuidedSpeakingRewardActivity): Int =
-        activity.intent.getIntExtra(GuidedSpeakingRewardActivity.CORRECT_GRAMMAR_EXTRA, 0)
+    private fun getCorrectGrammar(activity: GuidedSpeakingRewardActivity): Int {
+        return activity.intent.getIntExtra(GuidedSpeakingRewardActivity.CORRECT_GRAMMAR_EXTRA, 0)
+    }
 }

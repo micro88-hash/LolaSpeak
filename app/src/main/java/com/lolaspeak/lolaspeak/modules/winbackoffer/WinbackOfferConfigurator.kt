@@ -15,35 +15,36 @@ import com.lolaspeak.lolaspeak.services.remoteconfig.RemoteConfigService
 import java.lang.ref.WeakReference
 
 object WinbackOfferConfigurator {
+
     fun configure(activity: WinbackOfferActivity) {
         val application = activity.application as Application
-        val winbackOfferRouter = WinbackOfferRouter(WeakReference(activity))
-        val winbackOfferPresenter = WinbackOfferPresenter(WeakReference(activity))
+        val router = WinbackOfferRouter(WeakReference(activity))
+        val presenter = WinbackOfferPresenter(WeakReference(activity))
         val remoteConfigService = RemoteConfigService()
-        activity.configure(
-            WinbackOfferInteractor(
-                winbackOfferPresenter,
-                WinbackOfferNetworking(NetworkApi.INSTANCE.service),
-                PaywallService(NetworkApi.INSTANCE.service),
-                InternalAnalytics(WeakReference(activity)),
-                InternalAnalyticsV2(WeakReference(activity)),
-                application.mixpanelAnalytics,
-                application.localStorage,
-                remoteConfigService,
-                getActivitySource(activity),
-                getEpisodeName(activity),
-                getIsFirstOffer(activity),
-            ),
-            winbackOfferRouter,
+        val paywallService = PaywallService(NetworkApi.INSTANCE.service)
+        val mixpanelAnalytics = application.mixpanelAnalytics
+        val interactor = WinbackOfferInteractor(
+            presenter,
+            WinbackOfferNetworking(NetworkApi.INSTANCE.service),
+            paywallService,
+            InternalAnalytics(WeakReference(activity)),
+            InternalAnalyticsV2(WeakReference(activity)),
+            mixpanelAnalytics,
+            application.localStorage,
+            remoteConfigService,
+            getActivitySource(activity),
+            getEpisodeName(activity),
+            getIsFirstOffer(activity)
         )
+        activity.configure(interactor, router)
     }
 
     private fun getActivitySource(activity: WinbackOfferActivity): Source {
-        return activity.intent.getSerializableExtra("ACTIVITY_SOURCE_EXTRA") as Source
+        return activity.intent.getSerializableExtra(WinbackOfferActivity.ACTIVITY_SOURCE_EXTRA) as Source
     }
 
     private fun getEpisodeName(activity: WinbackOfferActivity): String {
-        return activity.intent.getStringExtra("EPISODE_NAME_EXTRA") ?: ""
+        return activity.intent.getStringExtra(WinbackOfferActivity.EPISODE_NAME_EXTRA) ?: ""
     }
 
     private fun getIsFirstOffer(activity: WinbackOfferActivity): Boolean {

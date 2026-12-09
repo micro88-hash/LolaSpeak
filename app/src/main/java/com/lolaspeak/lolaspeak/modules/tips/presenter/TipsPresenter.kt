@@ -55,7 +55,11 @@ class TipsPresenter(
 
     override fun presentState(state: PracticeState) {
         when (state) {
-            PracticeState.PLAYING, PracticeState.PAUSED -> {
+            PracticeState.PLAYING -> {
+                activity.get()?.displayMicButtonState(View.GONE)
+                activity.get()?.displayRecognitionProgressState(View.GONE)
+            }
+            PracticeState.PAUSED -> {
                 activity.get()?.displayMicButtonState(View.GONE)
                 activity.get()?.displayRecognitionProgressState(View.GONE)
             }
@@ -76,41 +80,41 @@ class TipsPresenter(
     }
 
     override fun presentSubtitles(
-        segment: SegmentData,
+        segmentData: SegmentData?,
         subtitlesEnabled: Boolean,
         translationsEnabled: Boolean,
     ) {
-        if (segment.subtitlesSource.isEmpty() && segment.subtitlesTarget.isEmpty()) {
+        if (segmentData == null) {
             activity.get()?.displaySubtitleState(View.GONE)
             activity.get()?.displayTranslationState(View.GONE)
             return
         }
 
         val subtitleVisibility = if (
-            segment.subtitlesSource.isNotEmpty() &&
-            (subtitlesEnabled || segment.recognition)
+            segmentData.subtitlesSource.isEmpty() ||
+            (!subtitlesEnabled && !segmentData.recognition)
         ) {
-            View.VISIBLE
-        } else {
             View.GONE
+        } else {
+            View.VISIBLE
         }
 
         val translationVisibility = if (
-            segment.subtitlesTarget.isNotEmpty() &&
-            translationsEnabled
+            segmentData.subtitlesTarget.isEmpty() ||
+            !translationsEnabled
         ) {
-            View.VISIBLE
-        } else {
             View.GONE
+        } else {
+            View.VISIBLE
         }
 
-        activity.get()?.displaySubtitleText(segment.subtitlesSource)
+        activity.get()?.displaySubtitleText(segmentData.subtitlesSource)
         activity.get()?.displaySubtitleState(subtitleVisibility)
-        activity.get()?.displayTranslationText(segment.subtitlesTarget)
+        activity.get()?.displayTranslationText(segmentData.subtitlesTarget)
         activity.get()?.displayTranslationState(translationVisibility)
         presentFavoritesButtonState(true)
 
-        if (segment.recognition) {
+        if (segmentData.recognition) {
             activity.get()?.displaySubtitleStyles(
                 Color.parseColor("#121212"),
                 R.drawable.subtitles_background_white,
@@ -124,7 +128,7 @@ class TipsPresenter(
             )
         }
 
-        lastText = segment.subtitlesSource
+        lastText = segmentData.subtitlesSource
     }
 
     override fun presentFavoritesButtonState(enabled: Boolean) {

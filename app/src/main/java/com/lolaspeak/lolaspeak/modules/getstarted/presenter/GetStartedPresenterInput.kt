@@ -1,7 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.getstarted.presenter
 
-
-
 interface GetStartedPresenterInput {
 
     fun presentLanguagesActivity(): Unit

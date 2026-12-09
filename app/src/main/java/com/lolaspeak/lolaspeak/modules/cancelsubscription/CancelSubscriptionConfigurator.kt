@@ -11,15 +11,16 @@ import com.lolaspeak.lolaspeak.services.paywall.PaywallService
 import java.lang.ref.WeakReference
 
 object CancelSubscriptionConfigurator {
+
     fun configure(activity: CancelSubscriptionActivity) {
-        activity.configure(
-            CancelSubscriptionInteractor(
-                CancelSubscriptionPresenter(WeakReference(activity)),
-                CancelSubscriptionNetworking(NetworkApi.INSTANCE.service),
-                PaywallService(NetworkApi.INSTANCE.service),
-                InternalAnalytics(WeakReference(activity)),
-            ),
-            CancelSubscriptionRouter(WeakReference(activity)),
+        val router = CancelSubscriptionRouter(WeakReference(activity))
+        val presenter = CancelSubscriptionPresenter(WeakReference(activity))
+        val interactor = CancelSubscriptionInteractor(
+            presenter,
+            CancelSubscriptionNetworking(NetworkApi.INSTANCE.service),
+            PaywallService(NetworkApi.INSTANCE.service),
+            InternalAnalytics(WeakReference(activity))
         )
+        activity.configure(interactor, router)
     }
 }

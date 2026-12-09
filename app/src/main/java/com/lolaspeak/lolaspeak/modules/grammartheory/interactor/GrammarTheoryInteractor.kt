@@ -21,11 +21,11 @@ class GrammarTheoryInteractor(
     private val grammarProgramId: Int,
     private val showNextButton: Boolean,
     private val exerciseSource: GrammarExerciseSource,
-    private val isAiContent: Boolean,
+    private val isAiContent: Boolean
 ) : GrammarTheoryInteractorInput, CoroutineScope by MainScope() {
 
     private var nextPractice: GrammarNextPractice? = null
-    private var grammarTheoryIssueId = 0
+    private var grammarTheoryIssueId: Int = 0
 
     override fun initialize() {
         launch(Dispatchers.IO) {
@@ -34,16 +34,23 @@ class GrammarTheoryInteractor(
                 networking.getGrammarTheoryByAiContentId(grammarTheoryId)
             } else {
                 networking.postGrammarHistory(
-                    GrammarHistoryRequest(grammarProgramId, grammarTheoryId, GrammarExerciseType.THEORY),
+                    GrammarHistoryRequest(
+                        grammarProgramId,
+                        grammarTheoryId,
+                        GrammarExerciseType.THEORY
+                    )
                 )
-                if (grammarProgramId == 0) {
+                val grammarTheoryResponse = if (grammarProgramId == 0) {
                     networking.getGrammarTheoryById(grammarTheoryId)
                 } else {
                     networking.getGrammarTheoryByIdAndProgramId(grammarTheoryId, grammarProgramId)
                 }
+                if (grammarTheoryResponse != null) {
+                    networking.postGrammarTheoryProgress(grammarTheoryId)
+                }
+                grammarTheoryResponse
             }
             if (response != null) {
-                networking.postGrammarTheoryProgress(grammarTheoryId)
                 grammarTheoryIssueId = response.id
                 nextPractice = response.nextPractice
                 withContext(Dispatchers.Main) {
@@ -61,7 +68,10 @@ class GrammarTheoryInteractor(
     }
 
     override fun requestNextPractice() {
-        nextPractice?.let { presenter.presentActivityResult(it) }
+        val nextPractice = nextPractice
+        if (nextPractice != null) {
+            presenter.presentActivityResult(nextPractice)
+        }
         presenter.close()
     }
 

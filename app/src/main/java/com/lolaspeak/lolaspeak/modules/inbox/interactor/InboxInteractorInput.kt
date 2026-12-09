@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.inbox.model.InboxItem
 
 interface InboxInteractorInput {
 
-    fun close(): Unit
-    fun initialize(): Unit
-    fun requestInboxTip(item: InboxItem): Unit
+    fun close()
+    fun initialize()
+    fun requestInboxTip(item: InboxItem)
 }

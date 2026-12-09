@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.media.MediaPlayer
 import android.os.Bundle
 import android.view.animation.LinearInterpolator
+import androidx.core.animation.addListener
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.databinding.ActivityGuidedSpeakingRewardBinding
@@ -34,16 +35,25 @@ class GuidedSpeakingRewardActivity : LocalizedActivity(), GuidedSpeakingRewardAc
         interactor.initialize()
     }
 
-    fun configure(interactor: GuidedSpeakingRewardInteractorInput, router: GuidedSpeakingRewardRouterInput) {
+    fun configure(
+        interactor: GuidedSpeakingRewardInteractorInput,
+        router: GuidedSpeakingRewardRouterInput
+    ) {
         this.interactor = interactor
         this.router = router
     }
 
     private fun configureView() {
-        binding.closeButton.setOnClickListener { interactor.requestToClose() }
+        binding.closeButton.setOnClickListener {
+            interactor.requestToClose()
+        }
         binding.continueButton.background = BackgroundFactory.primaryButton(this)
-        binding.continueButton.setOnClickListener { interactor.requestToClose() }
-        binding.tryAgain.setOnClickListener { interactor.requestToRepeat() }
+        binding.continueButton.setOnClickListener {
+            interactor.requestToClose()
+        }
+        binding.tryAgain.setOnClickListener {
+            interactor.requestToRepeat()
+        }
         fillingProgressAudioPlayer = MediaPlayer.create(this, R.raw.filling_progress)
         fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)
     }
@@ -57,56 +67,55 @@ class GuidedSpeakingRewardActivity : LocalizedActivity(), GuidedSpeakingRewardAc
     }
 
     override fun displayInitialData(phrasesCount: Int) {
-        binding.meaningScore.text = formatFraction(0, phrasesCount)
-        binding.grammarScore.text = formatFraction(0, phrasesCount)
+        binding.meaningScore.text =
+            if (resources.isRtl) "${phrasesCount}/0" else "0/${phrasesCount}"
+        binding.grammarScore.text =
+            if (resources.isRtl) "${phrasesCount}/0" else "0/${phrasesCount}"
         binding.totalScore.text = if (resources.isRtl) "%0" else "0%"
     }
 
-    override fun displayScore(score: Int, phrasesCount: Int, correctMeaning: Int, correctGrammar: Int) {
-        val duration = (score * 2100f / 100f).roundToLong()
+    override fun displayScore(
+        score: Int,
+        phrasesCount: Int,
+        correctMeaning: Int,
+        correctGrammar: Int
+    ) {
+        val duration = ((score * 2100L).toFloat() / 100f).roundToLong()
         val phrasesCountFloat = phrasesCount.toFloat()
         binding.meaningProgress.setProgress(
             correctMeaning / phrasesCountFloat * 100f,
-            duration,
+            duration
         ) { progress ->
-            binding.meaningScore.text = formatFraction(
-                (progress * phrasesCount / 100f).roundToInt(),
-                phrasesCount,
-            )
+            val rounded = (progress * phrasesCount / 100f).roundToInt()
+            binding.meaningScore.text =
+                if (resources.isRtl) "${phrasesCount}/${rounded}" else "${rounded}/${phrasesCount}"
         }
         binding.grammarProgress.setProgress(
             correctGrammar / phrasesCountFloat * 100f,
-            duration,
+            duration
         ) { progress ->
-            binding.grammarScore.text = formatFraction(
-                (progress * phrasesCount / 100f).roundToInt(),
-                phrasesCount,
-            )
+            val rounded = (progress * phrasesCount / 100f).roundToInt()
+            binding.grammarScore.text =
+                if (resources.isRtl) "${phrasesCount}/${rounded}" else "${rounded}/${phrasesCount}"
         }
-        progressAnimation = ValueAnimator.ofFloat(0f, score.toFloat()).apply {
-            interpolator = LinearInterpolator()
-            this.duration = duration
-            addUpdateListener { animator ->
-                val animatedScore = animator.animatedValue as Float
-                binding.totalProgress.progress = animatedScore
-                val rounded = animatedScore.roundToInt()
-                binding.totalScore.text = if (resources.isRtl) "%$rounded" else "$rounded%"
+        progressAnimation = ValueAnimator.ofFloat(0f, score.toFloat())
+        progressAnimation!!.interpolator = LinearInterpolator()
+        progressAnimation!!.addUpdateListener { animator ->
+            val animatedScore = animator.animatedValue as Float
+            binding.totalProgress.progress = animatedScore
+            val rounded = animatedScore.roundToInt()
+            binding.totalScore.text =
+                if (resources.isRtl) "%${rounded}" else "${rounded}%"
+        }
+        progressAnimation!!.duration = duration
+        progressAnimation!!.addListener(
+            onEnd = {
+                interactor.notifyProgressAnimationEnd()
             }
-            addListener(object : android.animation.Animator.AnimatorListener {
-                override fun onAnimationStart(animation: android.animation.Animator) = Unit
-                override fun onAnimationCancel(animation: android.animation.Animator) = Unit
-                override fun onAnimationRepeat(animation: android.animation.Animator) = Unit
-                override fun onAnimationEnd(animation: android.animation.Animator) {
-                    interactor.notifyProgressAnimationEnd()
-                }
-            })
-            start()
-        }
+        )
+        progressAnimation!!.start()
         fillingProgressAudioPlayer?.start()
     }
-
-    private fun formatFraction(numerator: Int, denominator: Int): String =
-        if (resources.isRtl) "$denominator/$numerator" else "$numerator/$denominator"
 
     override fun stopProgressAudio() {
         progressAnimation?.cancel()
@@ -122,7 +131,8 @@ class GuidedSpeakingRewardActivity : LocalizedActivity(), GuidedSpeakingRewardAc
     }
 
     override fun playProgressCompletedAudio() {
-        fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)?.also { it.start() }
+        fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)
+        fillingProgressCompletedAudioPlayer?.start()
     }
 
     override fun onDestroy() {
@@ -131,10 +141,10 @@ class GuidedSpeakingRewardActivity : LocalizedActivity(), GuidedSpeakingRewardAc
     }
 
     companion object {
-        const val CORRECT_GRAMMAR_EXTRA = "CORRECT_GRAMMAR_EXTRA"
-        const val CORRECT_MEANING_EXTRA = "CORRECT_MEANING_EXTRA"
-        const val PHRASES_COUNT_EXTRA = "PHRASES_COUNT_EXTRA"
         const val SCORE_EXTRA = "SCORE_EXTRA"
+        const val PHRASES_COUNT_EXTRA = "PHRASES_COUNT_EXTRA"
+        const val CORRECT_MEANING_EXTRA = "CORRECT_MEANING_EXTRA"
+        const val CORRECT_GRAMMAR_EXTRA = "CORRECT_GRAMMAR_EXTRA"
         const val TRY_AGAIN_EXTRA = "TRY_AGAIN_EXTRA"
     }
 }

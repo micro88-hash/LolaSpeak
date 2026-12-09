@@ -6,32 +6,32 @@ import com.lolaspeak.lolaspeak.networking.model.words.main.WordsUserPack
 import kotlin.random.Random
 
 data class WordsPack(
+    val id: Int,
+    val title: String,
     val cover: String,
     val emoji: String,
-    val englishLevel: String,
-    val id: Int,
-    val isAvailable: Boolean,
-    val title: String,
-    val wordsCollectionKind: WordsCollectionKind,
+    val wordsTotal: Int,
     val wordsCompleted: Int,
     val wordsInProgress: Int,
-    val wordsTotal: Int
+    val isAvailable: Boolean,
+    val englishLevel: String,
+    val wordsCollectionKind: WordsCollectionKind
 ) {
     constructor(
         model: WordsBuildInPack,
         isSubscribed: Boolean,
-        wordsCollectionKind: WordsCollectionKind,
+        wordsCollectionKind: WordsCollectionKind
     ) : this(
         id = model.id,
         title = model.title,
-        cover = model.cover.orEmpty(),
+        cover = model.cover ?: "",
         emoji = "",
         wordsTotal = model.progress.total,
         wordsCompleted = model.progress.completed,
         wordsInProgress = model.progress.inProgress,
         isAvailable = model.availableForFree || isSubscribed,
-        englishLevel = model.englishLevel?.takeIf { it.isNotEmpty() } ?: "A1",
-        wordsCollectionKind = wordsCollectionKind,
+        englishLevel = if (model.englishLevel.isNullOrEmpty()) "A1" else model.englishLevel,
+        wordsCollectionKind = wordsCollectionKind
     )
 
     constructor(model: WordsFavoritesPack) : this(
@@ -44,19 +44,19 @@ data class WordsPack(
         wordsInProgress = model.progress.inProgress,
         isAvailable = true,
         englishLevel = "",
-        wordsCollectionKind = WordsCollectionKind.FAVORITES,
+        wordsCollectionKind = WordsCollectionKind.FAVORITES
     )
 
     constructor(model: WordsUserPack) : this(
         id = model.id,
         title = model.title,
         cover = "",
-        emoji = model.emoji.orEmpty(),
+        emoji = model.emoji ?: "",
         wordsTotal = model.progress?.total ?: 0,
         wordsCompleted = model.progress?.completed ?: 0,
         wordsInProgress = model.progress?.inProgress ?: 0,
         isAvailable = true,
         englishLevel = "",
-        wordsCollectionKind = WordsCollectionKind.USER_PACKS,
+        wordsCollectionKind = WordsCollectionKind.USER_PACKS
     )
 }

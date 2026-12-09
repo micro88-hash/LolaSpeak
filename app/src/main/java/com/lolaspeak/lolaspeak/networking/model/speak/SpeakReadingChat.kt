@@ -2,12 +2,11 @@ package com.lolaspeak.lolaspeak.networking.model.speak
 
 
 data class SpeakReadingChat(
-    val available: Boolean,
-    val completed: Boolean,
-    val cover: String?,
     val id: Int,
-    val level: String,
+    val title: String,
+    val cover: String?,
+    val available: Boolean,
     val partner: SpeakReadingChatPartner,
-    val theme: String,
-    val title: String
+    val completed: Boolean,
+    val level: String       //BEGINNER, INTERMEDIATE ADVANCED, GUIDED_SPEAKING
 )

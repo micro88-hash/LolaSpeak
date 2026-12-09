@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.paywall.model.OfferDuration
 import java.lang.ref.WeakReference
 
 class PaywallPresenter(
-    private val activity: WeakReference<PaywallActivityInput>,
+    private val activity: WeakReference<PaywallActivityInput>
 ) : PaywallPresenterInput {
 
     override fun presentFullPriceOfferScreen(isFreeTrialAvailable: Boolean, isDualOptionPaywall: Boolean) {
@@ -24,8 +24,28 @@ class PaywallPresenter(
         activity.get()?.displayOfferTimer(expiresMillis)
     }
 
-    override fun presentFullPriceOfferData(shortOfferDuration: OfferDuration, shortOfferPrice: String, shortOfferPricePerMonthOrWeek: String, shortOfferTrialPeriod: Int, longOfferDuration: OfferDuration, longOfferPrice: String, longOfferPricePerMonthOrWeek: String, longOfferTrialPeriod: Int, longSubscribeButtonText: Boolean) {
-        activity.get()?.displayFullPriceOfferData(shortOfferDuration, shortOfferPrice, shortOfferPricePerMonthOrWeek, shortOfferTrialPeriod, longOfferDuration, longOfferPrice, longOfferPricePerMonthOrWeek, longOfferTrialPeriod, longSubscribeButtonText)
+    override fun presentFullPriceOfferData(
+        shortOfferDuration: OfferDuration,
+        shortOfferPrice: String,
+        shortOfferPricePerMonthOrWeek: String,
+        shortOfferTrialPeriod: Int,
+        longOfferDuration: OfferDuration,
+        longOfferPrice: String,
+        longOfferPricePerMonthOrWeek: String,
+        longOfferTrialPeriod: Int,
+        longSubscribeButtonText: Boolean
+    ) {
+        activity.get()?.displayFullPriceOfferData(
+            shortOfferDuration,
+            shortOfferPrice,
+            shortOfferPricePerMonthOrWeek,
+            shortOfferTrialPeriod,
+            longOfferDuration,
+            longOfferPrice,
+            longOfferPricePerMonthOrWeek,
+            longOfferTrialPeriod,
+            longSubscribeButtonText
+        )
     }
 
     override fun presentFreeTrialContinueButton(trialPeriod: Int, longText: Boolean) {
@@ -44,8 +64,22 @@ class PaywallPresenter(
         activity.get()?.displayNormalCloseButtons()
     }
 
-    override fun presentSpecialOfferData(shortOfferDuration: OfferDuration, shortOfferPrice: String, longOfferDuration: OfferDuration, longOfferPrice: String, longOfferBasePrice: String, longOfferPricePerMonth: String) {
-        activity.get()?.displaySpecialOfferData(shortOfferDuration, shortOfferPrice, longOfferDuration, longOfferPrice, longOfferBasePrice, longOfferPricePerMonth)
+    override fun presentSpecialOfferData(
+        shortOfferDuration: OfferDuration,
+        shortOfferPrice: String,
+        longOfferDuration: OfferDuration,
+        longOfferPrice: String,
+        longOfferBasePrice: String,
+        longOfferPricePerMonth: String
+    ) {
+        activity.get()?.displaySpecialOfferData(
+            shortOfferDuration,
+            shortOfferPrice,
+            longOfferDuration,
+            longOfferPrice,
+            longOfferBasePrice,
+            longOfferPricePerMonth
+        )
     }
 
     override fun presentBestOfferData(longOfferPrice: String, longOfferBasePrice: String) {
@@ -103,5 +137,4 @@ class PaywallPresenter(
     override fun presentLanguagesActivity() {
         activity.get()?.displayLanguagesActivity()
     }
-
 }

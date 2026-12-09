@@ -11,9 +11,10 @@ data class EpisodeInfoItem(
     val percent: Int? = null,
     val tipsCount: Int? = null,
     val tipsWithProgress: Int? = null,
-    var prevItemState: ButtonState? = null,
-    var nextItemState: ButtonState? = null,
 ) {
+    var prevItemState: ButtonState? = null
+    var nextItemState: ButtonState? = null
+
     enum class ButtonState {
         DISABLED,
         ENABLED,
@@ -24,7 +25,8 @@ data class EpisodeInfoItem(
         val icon: Int
             get() = when (this) {
                 DISABLED -> R.drawable.ic_ep_info_state_closed
-                ENABLED, ACTIVE -> R.drawable.ic_ep_info_state_ready
+                ENABLED -> R.drawable.ic_ep_info_state_ready
+                ACTIVE -> R.drawable.ic_ep_info_state_ready
                 COMPLETED -> R.drawable.ic_ep_info_state_done
             }
 
@@ -40,7 +42,9 @@ data class EpisodeInfoItem(
         val titleColor: Int
             get() = when (this) {
                 DISABLED -> R.color.text_label03
-                ENABLED, ACTIVE, COMPLETED -> R.color.text_label01
+                ENABLED -> R.color.text_label01
+                ACTIVE -> R.color.text_label01
+                COMPLETED -> R.color.text_label01
             }
     }
 

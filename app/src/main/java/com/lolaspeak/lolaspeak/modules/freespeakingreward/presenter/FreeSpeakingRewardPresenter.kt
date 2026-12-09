@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.freespeakingreward.activity.FreeSpeakingR
 import java.lang.ref.WeakReference
 
 class FreeSpeakingRewardPresenter(
-    private val activity: WeakReference<FreeSpeakingRewardActivityInput>,
+    private val activity: WeakReference<FreeSpeakingRewardActivityInput>
 ) : FreeSpeakingRewardPresenterInput {
 
     override fun close() {

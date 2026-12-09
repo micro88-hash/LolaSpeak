@@ -35,7 +35,10 @@ class WordsCollectionListActivity : LocalizedActivity(), WordsCollectionListActi
         interactor.onCreate()
     }
 
-    fun configure(interactor: WordsCollectionListInteractorInput, router: WordsCollectionListRouterInput) {
+    fun configure(
+        interactor: WordsCollectionListInteractorInput,
+        router: WordsCollectionListRouterInput
+    ) {
         this.interactor = interactor
         this.router = router
     }
@@ -43,19 +46,22 @@ class WordsCollectionListActivity : LocalizedActivity(), WordsCollectionListActi
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.collectionsRecyclerView) { v, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             v.setPadding(v.paddingLeft, systemBars.top, v.paddingRight, systemBars.bottom)
             insets
         }
-        val headerAdapter = GenericListHeaderAdapter { interactor.close() }.apply {
-            setTitleText(getString(R.string.words_collections_selector_header))
-            setCloseButtonType(GenericListHeaderAdapter.CloseButtonType.CROSS)
+        val headerAdapter = GenericListHeaderAdapter {
+            interactor.close()
         }
+        headerAdapter.setTitleText(getString(R.string.words_collections_selector_header))
+        headerAdapter.setCloseButtonType(GenericListHeaderAdapter.CloseButtonType.CROSS)
         binding.collectionsRecyclerView.itemAnimator = null
         val gridLayoutManager = GridLayoutManager(this, 2, GridLayoutManager.VERTICAL, false)
         gridLayoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-            override fun getSpanSize(position: Int): Int = if (position == 0) 2 else 1
+            override fun getSpanSize(position: Int): Int {
+                return if (position == 0) 2 else 1
+            }
         }
         binding.collectionsRecyclerView.layoutManager = gridLayoutManager
         wordsCollectionListAdapter = WordsCollectionListAdapter { item ->
@@ -93,7 +99,7 @@ class WordsCollectionListActivity : LocalizedActivity(), WordsCollectionListActi
         packCover: String,
         packEmoji: String,
         difficulty: String,
-        wordsCount: Int,
+        wordsCount: Int
     ) {
         router.openWordsList(
             wordsCollectionKind,
@@ -102,18 +108,15 @@ class WordsCollectionListActivity : LocalizedActivity(), WordsCollectionListActi
             packCover,
             packEmoji,
             difficulty,
-            wordsCount,
+            wordsCount
         )
     }
 
     override fun displayActivityResult(wordsCollectionKind: WordsCollectionKind, packId: Int) {
-        setResult(
-            RESULT_OK,
-            Intent().apply {
-                putExtra(WORDS_COLLECTION_KIND_EXTRA, wordsCollectionKind)
-                putExtra(WORDS_USER_PACK_ID_EXTRA, packId)
-            },
-        )
+        val intent = Intent()
+        intent.putExtra(WORDS_COLLECTION_KIND_EXTRA, wordsCollectionKind)
+        intent.putExtra(WORDS_USER_PACK_ID_EXTRA, packId)
+        setResult(RESULT_OK, intent)
     }
 
     companion object {

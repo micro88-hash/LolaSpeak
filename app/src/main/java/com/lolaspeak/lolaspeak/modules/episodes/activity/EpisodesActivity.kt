@@ -4,13 +4,11 @@ import android.os.Bundle
 import android.util.DisplayMetrics
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSmoothScroller
-import androidx.recyclerview.widget.RecyclerView
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.databinding.ActivityEpisodesBinding
 import com.lolaspeak.lolaspeak.extensions.getSystemInsets
@@ -52,7 +50,7 @@ class EpisodesActivity : LocalizedActivity(), EpisodesActivityInput {
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val systemInsets = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             binding.backButton.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 topMargin = systemInsets.top + UIHelper.dip2px(this@EpisodesActivity, 24f)
@@ -76,10 +74,9 @@ class EpisodesActivity : LocalizedActivity(), EpisodesActivityInput {
     }
 
     override fun displayInitialData(course: CourseData) {
-        val existingAdapter = episodesViewAdapter
-        if (existingAdapter != null) {
+        if (episodesViewAdapter != null) {
             binding.episodeRecycleView.post {
-                existingAdapter.updateData(course)
+                episodesViewAdapter!!.updateData(course)
                 displayLoaderState(false)
             }
             return
@@ -89,21 +86,25 @@ class EpisodesActivity : LocalizedActivity(), EpisodesActivityInput {
             course,
             { episodeId -> interactor.requestOpenEpisodeInfo(episodeId) },
             { _, episodeName -> interactor.requestPaywall(Source.LOCKED_EPISODE, episodeName) },
-            { interactor.requestMoreAboutCourseActivity() },
+            { interactor.requestMoreAboutCourseActivity() }
         )
         binding.episodeRecycleView.post {
             binding.episodeRecycleView.layoutManager = layoutManager
             binding.episodeRecycleView.adapter = episodesViewAdapter
         }
-        if (course.nextEpisodePosition > 0) {
-            val smoothScroller = object : LinearSmoothScroller(this) {
-                override fun getVerticalSnapPreference() = SNAP_TO_START
-                override fun calculateDyToMakeVisible(view: View, snapPreference: Int) =
-                    super.calculateDyToMakeVisible(view, snapPreference) +
-                        UIHelper.dip2px(this@EpisodesActivity, 48f)
-                override fun calculateSpeedPerPixel(displayMetrics: DisplayMetrics) =
-                    70f / displayMetrics.densityDpi
+        val smoothScroller = object : LinearSmoothScroller(this) {
+            override fun getVerticalSnapPreference(): Int = SNAP_TO_START
+
+            override fun calculateDyToMakeVisible(view: View?, snapPreference: Int): Int {
+                return super.calculateDyToMakeVisible(view, snapPreference) +
+                    UIHelper.dip2px(this@EpisodesActivity, 48f)
             }
+
+            override fun calculateSpeedPerPixel(displayMetrics: DisplayMetrics): Float {
+                return 70f / displayMetrics.densityDpi
+            }
+        }
+        if (course.nextEpisodePosition > 0) {
             binding.episodeRecycleView.postDelayed({
                 smoothScroller.targetPosition = course.nextEpisodePosition + 1
                 layoutManager.startSmoothScroll(smoothScroller)
@@ -116,23 +117,27 @@ class EpisodesActivity : LocalizedActivity(), EpisodesActivityInput {
         binding.loader.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
-    override fun closeActivity() = router.goBack()
+    override fun closeActivity() {
+        router.goBack()
+    }
 
-    override fun displayEpisodeInfo(episodeId: Int) = router.openEpisodeInfo(episodeId)
+    override fun displayEpisodeInfo(episodeId: Int) {
+        router.openEpisodeInfo(episodeId)
+    }
 
     override fun displayOscarModal(
         oscarModeUnlocked: Boolean,
         episodesOscarModeCountTotal: Int,
         episodesCountTotal: Int,
         hasOscar: Boolean,
-        isWidget: Boolean,
+        isWidget: Boolean
     ) {
         binding.oscarModal.configure(
             oscarModeUnlocked,
             episodesOscarModeCountTotal,
             episodesCountTotal,
             hasOscar,
-            isWidget,
+            isWidget
         )
     }
 
@@ -141,17 +146,21 @@ class EpisodesActivity : LocalizedActivity(), EpisodesActivityInput {
         binding.episodeRecycleView.setPadding(0, 0, 0, bottomPadding)
     }
 
-    override fun displayPaywall(source: Source, episodeName: String) =
+    override fun displayPaywall(source: Source, episodeName: String) {
         router.openPaywall(source, episodeName)
+    }
 
-    override fun displayWinbackOffer(source: Source, episodeName: String) =
+    override fun displayWinbackOffer(source: Source, episodeName: String) {
         router.openWinbackOffer(source, episodeName)
+    }
 
-    override fun openMoreAboutCourseActivity(courseData: CourseData) =
+    override fun openMoreAboutCourseActivity(courseData: CourseData) {
         router.openMoreAboutCourseActivity(courseData)
+    }
 
-    override fun displayLoscarAward(loscarAwardItem: AchievementItem) =
+    override fun displayLoscarAward(loscarAwardItem: AchievementItem) {
         router.openLoscarAward(loscarAwardItem)
+    }
 
     companion object {
         const val COURSE_ID_EXTRA = "COURSE_ID_EXTRA"

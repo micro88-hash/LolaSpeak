@@ -22,22 +22,25 @@ class WordsRewardInteractor(
     private val correctAmount: Int,
     private val exercisesAmount: Int,
     private val wordsLearnedBeforePractice: Int,
-    private val wordsInProgressBeforePractice: Int,
+    private val wordsInProgressBeforePractice: Int
 ) : WordsRewardInteractorInput, CoroutineScope by MainScope() {
 
     override fun initialize() {
         presenter.presentShowTranslations(localStorage.currentLanguage != UserLanguageHelper.ENG_LANG_CODE)
-        presenter.presentScore(((correctAmount.toDouble() / exercisesAmount) * 100).roundToInt())
+        val score = ((correctAmount.toFloat() / exercisesAmount.toFloat()) * 100f).roundToInt()
+        presenter.presentScore(score)
         launch(Dispatchers.IO) {
             val statisticsData = networking.retrieveWordsPracticeStatistics(
-                WordsPracticeStatisticsRequest(words),
-            ) ?: return@launch
-            val newLearned = statisticsData.wordsLearnedTotal - wordsLearnedBeforePractice
-            val newInProgress = statisticsData.wordsInProgressTotal - wordsInProgressBeforePractice
-            withContext(Dispatchers.Main) {
-                presenter.presentActivityResult(statisticsData.completed.map { Integer.valueOf(it.id) })
-                presenter.presentCompletedWords(newLearned, statisticsData.completed)
-                presenter.presentInProgressWords(newInProgress, statisticsData.inProgress)
+                WordsPracticeStatisticsRequest(words)
+            )
+            if (statisticsData != null) {
+                val newLearned = statisticsData.wordsLearnedTotal - wordsLearnedBeforePractice
+                val newInProgress = statisticsData.wordsInProgressTotal - wordsInProgressBeforePractice
+                withContext(Dispatchers.Main) {
+                    presenter.presentActivityResult(statisticsData.completed.map { it.id })
+                    presenter.presentCompletedWords(newLearned, statisticsData.completed)
+                    presenter.presentInProgressWords(newInProgress, statisticsData.inProgress)
+                }
             }
         }
     }

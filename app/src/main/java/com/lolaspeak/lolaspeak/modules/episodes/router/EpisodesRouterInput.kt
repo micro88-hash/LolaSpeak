@@ -6,10 +6,15 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 
 interface EpisodesRouterInput {
 
-    fun goBack(): Unit
-    fun openEpisodeInfo(episodeId: Int): Unit
-    fun openLoscarAward(loscarAwardItem: AchievementItem): Unit
-    fun openMoreAboutCourseActivity(courseData: CourseData): Unit
-    fun openPaywall(source: Source, episodeName: String): Unit
-    fun openWinbackOffer(source: Source, episodeName: String): Unit
+    fun goBack()
+
+    fun openEpisodeInfo(episodeId: Int)
+
+    fun openPaywall(source: Source, episodeName: String)
+
+    fun openWinbackOffer(source: Source, episodeName: String)
+
+    fun openMoreAboutCourseActivity(courseData: CourseData)
+
+    fun openLoscarAward(loscarAwardItem: AchievementItem)
 }

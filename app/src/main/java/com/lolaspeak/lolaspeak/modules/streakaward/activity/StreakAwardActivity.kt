@@ -40,9 +40,13 @@ class StreakAwardActivity : LocalizedActivity(), StreakAwardActivityInput {
     }
 
     private fun configureView() {
-        binding.closeButton.setOnClickListener { interactor.close() }
+        binding.closeButton.setOnClickListener {
+            interactor.close()
+        }
         binding.continueButton.background = BackgroundFactory.primaryButton(this)
-        binding.continueButton.setOnClickListener { interactor.requestContinue() }
+        binding.continueButton.setOnClickListener {
+            interactor.requestContinue()
+        }
     }
 
     override fun close() {
@@ -56,25 +60,32 @@ class StreakAwardActivity : LocalizedActivity(), StreakAwardActivityInput {
     override fun displayStarImage(visible: Boolean) {
         if (visible) {
             binding.starImage.visibility = View.VISIBLE
-            starImageAnimator = ObjectAnimator.ofFloat(binding.starImage, View.ROTATION, 0f, 360f).apply {
-                duration = 30_000L
-                repeatCount = ObjectAnimator.INFINITE
-                interpolator = LinearInterpolator()
-                start()
-            }
+            val animator = ObjectAnimator.ofFloat(binding.starImage, View.ROTATION, 0f, 360f)
+            animator.duration = 30000L
+            animator.repeatCount = ObjectAnimator.INFINITE
+            animator.interpolator = LinearInterpolator()
+            animator.start()
+            starImageAnimator = animator
         } else {
             binding.starImage.visibility = View.GONE
         }
     }
 
     override fun displayGiftText(type: StreaksReachedGoalType, count: Int) {
-        binding.giftTextView.text = when (type) {
-            StreaksReachedGoalType.VIDEOS ->
-                getString(R.string.achievements_streak_exclusive_content_unlocked)
-            StreaksReachedGoalType.ICONS ->
-                getString(R.string.achievements_streak_new_icon_unlocked)
-            StreaksReachedGoalType.FREEZES ->
-                resources.getQuantityString(R.plurals.achievements_plural_streak_freezes, count, count)
+        when (type) {
+            StreaksReachedGoalType.VIDEOS -> {
+                binding.giftTextView.setText(R.string.achievements_streak_exclusive_content_unlocked)
+            }
+            StreaksReachedGoalType.ICONS -> {
+                binding.giftTextView.setText(R.string.achievements_streak_new_icon_unlocked)
+            }
+            StreaksReachedGoalType.FREEZES -> {
+                binding.giftTextView.text = resources.getQuantityString(
+                    R.plurals.achievements_plural_streak_freezes,
+                    count,
+                    count
+                )
+            }
         }
     }
 
@@ -82,48 +93,47 @@ class StreakAwardActivity : LocalizedActivity(), StreakAwardActivityInput {
         when (type) {
             StreaksReachedGoalType.VIDEOS -> {
                 binding.giftImageView.setImageResource(R.drawable.ic_gift_video)
-                binding.giftImageView.layoutParams = binding.giftImageView.layoutParams.apply {
-                    width = UIHelper.dip2px(this@StreakAwardActivity, 250f)
-                    height = UIHelper.dip2px(this@StreakAwardActivity, 100f)
-                }
+                val layoutParams = binding.giftImageView.layoutParams
+                layoutParams.width = UIHelper.dip2px(this, 250f)
+                layoutParams.height = UIHelper.dip2px(this, 100f)
+                binding.giftImageView.layoutParams = layoutParams
             }
             StreaksReachedGoalType.ICONS -> {
-                val iconRes = if (AppIconSelectorHelper.INSTANCE.hasIcon(iconId)) {
-                    AppIconSelectorHelper.INSTANCE.getIconData(iconId).iconResource
+                val iconResource = if (AppIconSelectorHelper.hasIcon(iconId)) {
+                    AppIconSelectorHelper.getIconData(iconId).iconResource
                 } else {
                     R.drawable.icon_lola_unknown
                 }
-                binding.giftImageView.setImageResource(iconRes)
-                binding.giftImageView.layoutParams = binding.giftImageView.layoutParams.apply {
-                    width = UIHelper.dip2px(this@StreakAwardActivity, 100f)
-                    height = UIHelper.dip2px(this@StreakAwardActivity, 100f)
-                }
+                binding.giftImageView.setImageResource(iconResource)
+                val layoutParams = binding.giftImageView.layoutParams
+                layoutParams.width = UIHelper.dip2px(this, 100f)
+                layoutParams.height = UIHelper.dip2px(this, 100f)
+                binding.giftImageView.layoutParams = layoutParams
             }
             StreaksReachedGoalType.FREEZES -> {
-                val freezeRes = when (count) {
+                val freezeResource = when (count) {
                     1 -> R.drawable.ic_freeze_one
                     2 -> R.drawable.ic_freeze_two
                     else -> R.drawable.ic_freeze_three
                 }
-                binding.giftImageView.setImageResource(freezeRes)
+                binding.giftImageView.setImageResource(freezeResource)
             }
         }
     }
 
     override fun displayContinueButton(type: StreaksReachedGoalType) {
-        binding.continueButton.setText(
-            when (type) {
-                StreaksReachedGoalType.VIDEOS -> R.string.achievements_streak_see_exclusive_content
-                StreaksReachedGoalType.ICONS -> R.string.achievements_streak_choose_icon
-                StreaksReachedGoalType.FREEZES -> R.string.common_continue
-            },
-        )
+        val textRes = when (type) {
+            StreaksReachedGoalType.VIDEOS -> R.string.achievements_streak_see_exclusive_content
+            StreaksReachedGoalType.ICONS -> R.string.achievements_streak_choose_icon
+            StreaksReachedGoalType.FREEZES -> R.string.common_continue
+        }
+        binding.continueButton.setText(textRes)
     }
 
     override fun displayContinueBroadcast(type: StreaksReachedGoalType) {
-        LocalBroadcastManager.getInstance(this).sendBroadcast(
-            Intent(STREAK_AWARD_CONTINUE_ACTION).putExtra(STREAK_AWARD_TYPE, type),
-        )
+        val intent = Intent(STREAK_AWARD_CONTINUE_ACTION)
+        intent.putExtra(STREAK_AWARD_TYPE, type)
+        LocalBroadcastManager.getInstance(this).sendBroadcast(intent)
     }
 
     override fun displayUpdateModal() {

@@ -13,7 +13,7 @@ class GuidedSpeakingRewardInteractor(
     private val score: Int,
     private val phrasesCount: Int,
     private val correctMeaning: Int,
-    private val correctGrammar: Int,
+    private val correctGrammar: Int
 ) : GuidedSpeakingRewardInteractorInput, CoroutineScope by MainScope() {
 
     override fun initialize() {

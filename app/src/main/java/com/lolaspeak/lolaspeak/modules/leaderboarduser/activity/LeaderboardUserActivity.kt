@@ -1,8 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.leaderboarduser.activity
 
 import android.os.Bundle
-import android.widget.ImageView
-import androidx.core.view.isVisible
+import android.view.View
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.databinding.ActivityLeaderboardUserBinding
@@ -53,10 +52,10 @@ class LeaderboardUserActivity : LocalizedActivity(), LeaderboardUserActivityInpu
         }
         binding.invitationNextButton.background = BackgroundFactory.primaryButton(this)
         binding.editContinueButton.background = BackgroundFactory.primaryButton(this)
-        binding.usernameUpdateButton.background = BackgroundFactory.cardViewNormal(this, 24f, 1f)
-        binding.generateUsernameText.background = BackgroundFactory.listItemNormal(this, 24f, 1f)
-        binding.avatarUpdateButton.background = BackgroundFactory.cardViewNormal(this, 24f, 1f)
-        binding.generateAvatarText.background = BackgroundFactory.listItemNormal(this, 24f, 1f)
+        binding.usernameUpdateButton.background = BackgroundFactory.cardViewNormal(this)
+        binding.generateUsernameText.background = BackgroundFactory.listItemNormal(this)
+        binding.avatarUpdateButton.background = BackgroundFactory.cardViewNormal(this)
+        binding.generateAvatarText.background = BackgroundFactory.listItemNormal(this)
     }
 
     override fun close() {
@@ -77,8 +76,8 @@ class LeaderboardUserActivity : LocalizedActivity(), LeaderboardUserActivityInpu
             it.performHapticFeedback()
             interactor.requestGenerateScreen()
         }
-        binding.editBackButton.isVisible = true
-        binding.editCloseButton.isVisible = false
+        binding.editBackButton.visibility = View.VISIBLE
+        binding.editCloseButton.visibility = View.GONE
         binding.editContinueButton.setText(R.string.screen_leaderboard_join_weekly_tournaments)
         binding.editContinueButton.setOnClickListener {
             it.performHapticFeedback()
@@ -88,8 +87,8 @@ class LeaderboardUserActivity : LocalizedActivity(), LeaderboardUserActivityInpu
 
     override fun displayEditMode() {
         binding.mainPager.removeViewAt(0)
-        binding.editBackButton.isVisible = false
-        binding.editCloseButton.isVisible = true
+        binding.editBackButton.visibility = View.GONE
+        binding.editCloseButton.visibility = View.VISIBLE
         binding.editContinueButton.setText(R.string.common_save)
         binding.editContinueButton.setOnClickListener {
             it.performHapticFeedback()
@@ -110,7 +109,7 @@ class LeaderboardUserActivity : LocalizedActivity(), LeaderboardUserActivityInpu
     }
 
     override fun displayAvatar(avatarUrl: String) {
-        DownloadImageTask(binding.avatarImage).execute(avatarUrl) { }
+        DownloadImageTask(binding.avatarImage).execute(avatarUrl)
     }
 
     override fun displayUsername(username: String) {
@@ -118,8 +117,8 @@ class LeaderboardUserActivity : LocalizedActivity(), LeaderboardUserActivityInpu
     }
 
     companion object {
-        const val AVATAR_URL_EXTRA = "AVATAR_URL_EXTRA"
         const val IS_EDIT_MODE_EXTRA = "IS_EDIT_MODE_EXTRA"
+        const val AVATAR_URL_EXTRA = "AVATAR_URL_EXTRA"
         const val USERNAME_EXTRA = "USERNAME_EXTRA"
     }
 }

@@ -11,7 +11,7 @@ import com.lolaspeak.lolaspeak.networking.model.progress.WordStatisticData
 class UniqueWordsSpokenComponent @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
+    defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr) {
 
     private val binding: UniqueWordsSpokenComponentBinding =
@@ -24,11 +24,11 @@ class UniqueWordsSpokenComponent @JvmOverloads constructor(
     fun setData(data: WordStatisticData) {
         binding.phrasalVerbsItem.setData(
             data.phrasalVerbs.amount,
-            data.phrasalVerbs.totalAmount,
+            data.phrasalVerbs.totalAmount
         )
         binding.advancedVocabularyItem.setData(
             data.advancedVocabulary.amount,
-            data.advancedVocabulary.totalAmount,
+            data.advancedVocabulary.totalAmount
         )
         binding.slangItem.setData(data.slang.amount, data.slang.totalAmount)
         binding.idiomsItem.setData(data.idioms.amount, data.idioms.totalAmount)

@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
@@ -31,11 +32,6 @@ class RecentActivity : LocalizedActivity(), RecentActivityInput {
         configureView()
     }
 
-    override fun onResume() {
-        super.onResume()
-        interactor.initialize()
-    }
-
     fun configure(interactor: RecentInteractorInput, router: RecentRouterInput) {
         this.interactor = interactor
         this.router = router
@@ -43,10 +39,10 @@ class RecentActivity : LocalizedActivity(), RecentActivityInput {
 
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.recentRecyclerView) { v, insets ->
-            val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            v.setPadding(v.paddingLeft, systemBars.top, v.paddingRight, systemBars.bottom)
+            v.updatePadding(top = bars.top, bottom = bars.bottom)
             insets
         }
         binding.recentRecyclerView.layoutManager = LinearLayoutManager(this)
@@ -54,9 +50,16 @@ class RecentActivity : LocalizedActivity(), RecentActivityInput {
             interactor.requestRecentItem(item)
         }
         binding.recentRecyclerView.adapter = ConcatAdapter(
-            RecentHeaderAdapter { interactor.close() },
-            recentItemAdapter,
+            RecentHeaderAdapter {
+                interactor.close()
+            },
+            recentItemAdapter
         )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        interactor.initialize()
     }
 
     override fun hideLoader() {

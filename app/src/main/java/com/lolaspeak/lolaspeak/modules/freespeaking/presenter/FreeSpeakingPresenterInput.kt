@@ -6,20 +6,22 @@ import com.lolaspeak.lolaspeak.modules.freespeaking.model.FreeSpeakingSelectedTo
 import com.lolaspeak.lolaspeak.modules.freespeaking.model.ProgramSectionsScrollingParams
 
 interface FreeSpeakingPresenterInput {
-
-    fun close(): Unit
-    fun presentCategoryItems(items: List<FreeSpeakingCategoryItem>): Unit
-    fun presentCategoryTopicItemsList(category: FreeSpeakingCategoryItem): Unit
-    fun presentChatPractice(chatId: Int, chatDifficulty: String): Unit
-    fun presentFeedbackModal(topicId: Int): Unit
-    fun presentFreeSpeakingProgram(): Unit
-    fun presentFreeSpeakingTopics(): Unit
-    fun presentLoaderState(visible: Boolean): Unit
-    fun presentLockedContentHint(): Unit
-    fun presentMyTopicItemsList(): Unit
-    fun presentPaywall(): Unit
-    fun presentProgramSections(sections: List<FreeSpeakingProgramSection>, scrollingParams: ProgramSectionsScrollingParams): Unit
-    fun presentSelectedTopicItems(topics: List<FreeSpeakingSelectedTopicItem>, currentPosition: Int): Unit
-    fun presentStartTopicItemButton(available: Boolean, started: Boolean): Unit
-    fun presentWinbackOffer(): Unit
+    fun close()
+    fun presentCategoryItems(items: List<FreeSpeakingCategoryItem>)
+    fun presentCategoryTopicItemsList(category: FreeSpeakingCategoryItem)
+    fun presentChatPractice(chatId: Int, chatDifficulty: String)
+    fun presentFeedbackModal(topicId: Int)
+    fun presentFreeSpeakingProgram()
+    fun presentFreeSpeakingTopics()
+    fun presentLoaderState(visible: Boolean)
+    fun presentLockedContentHint()
+    fun presentMyTopicItemsList()
+    fun presentPaywall()
+    fun presentProgramSections(
+        sections: List<FreeSpeakingProgramSection>,
+        scrollingParams: ProgramSectionsScrollingParams
+    )
+    fun presentSelectedTopicItems(topics: List<FreeSpeakingSelectedTopicItem>, currentPosition: Int)
+    fun presentStartTopicItemButton(available: Boolean, started: Boolean)
+    fun presentWinbackOffer()
 }

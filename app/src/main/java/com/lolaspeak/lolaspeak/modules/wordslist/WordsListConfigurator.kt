@@ -15,6 +15,7 @@ import com.lolaspeak.lolaspeak.services.paywall.PaywallService
 import java.lang.ref.WeakReference
 
 object WordsListConfigurator {
+
     fun configure(activity: WordsListActivity) {
         val wordsListRouter = WordsListRouter(WeakReference(activity))
         val wordsListPresenter = WordsListPresenter(WeakReference(activity))
@@ -26,7 +27,7 @@ object WordsListConfigurator {
                 PaywallService(NetworkApi.INSTANCE.service),
                 LeaderboardMyXpService(
                     WeakReference(activity),
-                    LeaderboardNetworking(NetworkApi.INSTANCE.service),
+                    LeaderboardNetworking(NetworkApi.INSTANCE.service)
                 ),
                 application.localStorage,
                 application.mixpanelAnalytics,
@@ -37,26 +38,26 @@ object WordsListConfigurator {
                 getPackIcon(activity),
                 getPackEmoji(activity),
                 getDifficulty(activity),
-                getWordsCount(activity),
+                getWordsCount(activity)
             ),
-            wordsListRouter,
+            wordsListRouter
         )
     }
 
     private fun getSource(activity: WordsListActivity): Source {
-        return activity.intent.getSerializableExtra("ACTIVITY_SOURCE_EXTRA") as Source
+        return activity.intent.getSerializableExtra(WordsListActivity.ACTIVITY_SOURCE_EXTRA) as Source
     }
 
     private fun getWordsCollectionKind(activity: WordsListActivity): WordsCollectionKind {
-        return activity.intent.getSerializableExtra("WORDS_COLLECTION_KIND_EXTRA") as WordsCollectionKind
+        return activity.intent.getSerializableExtra(WordsListActivity.WORDS_COLLECTION_KIND_EXTRA) as WordsCollectionKind
     }
 
     private fun getPackId(activity: WordsListActivity): Int {
-        return activity.intent.getIntExtra("PACK_ID_EXTRA", 0)
+        return activity.intent.getIntExtra(WordsListActivity.PACK_ID_EXTRA, 0)
     }
 
     private fun getPackTitle(activity: WordsListActivity): String {
-        return activity.intent.getStringExtra("PACK_TITLE_EXTRA") ?: ""
+        return activity.intent.getStringExtra(WordsListActivity.PACK_TITLE_EXTRA) ?: ""
     }
 
     private fun getPackIcon(activity: WordsListActivity): String {
@@ -64,14 +65,14 @@ object WordsListConfigurator {
     }
 
     private fun getPackEmoji(activity: WordsListActivity): String {
-        return activity.intent.getStringExtra("PACK_EMOJI_EXTRA") ?: ""
+        return activity.intent.getStringExtra(WordsListActivity.PACK_EMOJI_EXTRA) ?: ""
     }
 
     private fun getDifficulty(activity: WordsListActivity): String {
-        return activity.intent.getStringExtra("DIFFICULTY_EXTRA") ?: ""
+        return activity.intent.getStringExtra(WordsListActivity.DIFFICULTY_EXTRA) ?: ""
     }
 
     private fun getWordsCount(activity: WordsListActivity): Int {
-        return activity.intent.getIntExtra("WORDS_COUNT_EXTRA", 0)
+        return activity.intent.getIntExtra(WordsListActivity.WORDS_COUNT_EXTRA, 0)
     }
 }

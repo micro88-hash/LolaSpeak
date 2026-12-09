@@ -4,12 +4,23 @@ import com.lolaspeak.lolaspeak.modules.freespeakingcategory.model.FreeSpeakingCa
 
 interface FreeSpeakingCategoryActivityInput {
 
-    fun close(): Unit
-    fun displayCategoryList(categoryImage: String, categoryName: String, items: List<FreeSpeakingCategoryTopicItem>): Unit
-    fun displayFeedbackModal(topicId: Int): Unit
-    fun displayLoaderState(visible: Boolean): Unit
-    fun displayMyTopicsList(items: List<FreeSpeakingCategoryTopicItem>): Unit
-    fun displayPaywall(): Unit
-    fun displayTopic(topicId: Int, difficulty: String, isUserGenerated: Boolean): Unit
-    fun displayWinbackOffer(): Unit
+    fun close()
+
+    fun displayLoaderState(visible: Boolean)
+
+    fun displayTopic(topicId: Int, difficulty: String, isUserGenerated: Boolean)
+
+    fun displayFeedbackModal(topicId: Int)
+
+    fun displayPaywall()
+
+    fun displayWinbackOffer()
+
+    fun displayCategoryList(
+        categoryImage: String,
+        categoryName: String,
+        items: List<FreeSpeakingCategoryTopicItem>
+    )
+
+    fun displayMyTopicsList(items: List<FreeSpeakingCategoryTopicItem>)
 }

@@ -9,15 +9,15 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 
 interface EpisodeInfoActivityInput {
 
-    fun closeActivity(): Unit
-    fun displayAchievement(item: AchievementItem): Unit
     fun displayButtons(title: String, list: List<EpisodeInfoItem>): Unit
-    fun displayFeedbackModal(dialogKind: FeedbackDialogKind, episodeId: Int, courseId: Int): Unit
-    fun displayLoader(): Unit
-    fun displayOscar(episodeId: Int): Unit
     fun displayPractice(episodeId: Int, source: Source): Unit
-    fun displayPronunciation(episodeId: Int): Unit
-    fun displayReview(episode: EpisodeInfoData): Unit
-    fun displayStreakDayCompleted(streakProgress: StreakProgress): Unit
     fun displayTips(episodeId: Int): Unit
+    fun displayOscar(episodeId: Int): Unit
+    fun displayLoader(): Unit
+    fun displayReview(episode: EpisodeInfoData): Unit
+    fun displayPronunciation(episodeId: Int): Unit
+    fun displayAchievement(item: AchievementItem): Unit
+    fun displayFeedbackModal(dialogKind: FeedbackDialogKind, episodeId: Int, courseId: Int): Unit
+    fun closeActivity(): Unit
+    fun displayStreakDayCompleted(streakProgress: StreakProgress): Unit
 }

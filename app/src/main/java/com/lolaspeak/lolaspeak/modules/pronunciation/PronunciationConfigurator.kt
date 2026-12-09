@@ -16,6 +16,7 @@ import com.lolaspeak.lolaspeak.services.remoteconfig.RemoteConfigService
 import java.lang.ref.WeakReference
 
 object PronunciationConfigurator {
+
     fun configure(activity: PronunciationActivity) {
         val pronunciationRouter = PronunciationRouter(WeakReference(activity))
         val pronunciationPresenter = PronunciationPresenter(WeakReference(activity))
@@ -51,8 +52,8 @@ object PronunciationConfigurator {
     }
 
     private fun getUnitId(activity: PronunciationActivity): Int? {
-        val intExtra = activity.intent.getIntExtra("UNIT_ID_EXTRA", 0)
-        return if (intExtra == 0) null else intExtra
+        val unitId = activity.intent.getIntExtra("UNIT_ID_EXTRA", 0)
+        return if (unitId == 0) null else unitId
     }
 
     private fun getIsAiContent(activity: PronunciationActivity): Boolean {

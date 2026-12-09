@@ -21,15 +21,15 @@ class ChatDifficultySelector : EdgeToEdgeBottomSheetDialogFragment() {
     private var selectedDifficulty: ChatDifficulty = ChatDifficulty.INTERMEDIATE
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return super.onCreateDialog(savedInstanceState).apply {
-            context.setTheme(R.style.BottomSheetDialogTheme)
-        }
+        val dialog = super.onCreateDialog(savedInstanceState)
+        dialog.context.setTheme(R.style.BottomSheetDialogTheme)
+        return dialog
     }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
         _binding = ChatDifficultySelectorBinding.inflate(inflater, container, false)
         return binding.root
@@ -41,8 +41,12 @@ class ChatDifficultySelector : EdgeToEdgeBottomSheetDialogFragment() {
     }
 
     private fun configureView() {
-        selectedDifficulty = arguments?.getSerializable(DIFFICULTY_PARAM) as? ChatDifficulty
-            ?: ChatDifficulty.INTERMEDIATE
+        val argument = arguments?.getSerializable(DIFFICULTY_PARAM)
+        selectedDifficulty = if (argument is ChatDifficulty) {
+            argument
+        } else {
+            ChatDifficulty.INTERMEDIATE
+        }
         binding.difficultyBeginnerButton.setOnClickListener {
             selectDifficulty(ChatDifficulty.BEGINNER)
         }
@@ -62,7 +66,7 @@ class ChatDifficultySelector : EdgeToEdgeBottomSheetDialogFragment() {
         selectedDifficulty = difficulty
         setFragmentResult(
             DIFFICULTY_REQUEST_KEY,
-            bundleOf(DIFFICULTY_PARAM to difficulty),
+            bundleOf(DIFFICULTY_PARAM to difficulty)
         )
         showCurrentDifficulty()
         dismiss()
@@ -92,13 +96,12 @@ class ChatDifficultySelector : EdgeToEdgeBottomSheetDialogFragment() {
         const val DIFFICULTY_PARAM = "DIFFICULTY_PARAM"
         const val DIFFICULTY_REQUEST_KEY = "DIFFICULTY_REQUEST_KEY"
 
-        @JvmField
-        val INSTANCE = Companion
-
         fun newInstance(difficulty: ChatDifficulty): ChatDifficultySelector {
-            return ChatDifficultySelector().apply {
-                arguments = bundleOf(DIFFICULTY_PARAM to difficulty)
-            }
+            val selector = ChatDifficultySelector()
+            val args = Bundle()
+            args.putSerializable(DIFFICULTY_PARAM, difficulty)
+            selector.arguments = args
+            return selector
         }
     }
 }

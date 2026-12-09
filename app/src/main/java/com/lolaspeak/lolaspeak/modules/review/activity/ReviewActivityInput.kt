@@ -11,7 +11,12 @@ interface ReviewActivityInput {
     fun displayLoadingProgress(progress: Int, label: String, description: String)
     fun displayProgress(progress: Int)
     fun displayRecognitionPhrase(spannable: Spannable)
-    fun displaySettingMenu(active: Boolean, translation: Boolean, parentPhrases: Boolean, translationIsNeeded: Boolean)
+    fun displaySettingMenu(
+        active: Boolean,
+        translation: Boolean,
+        parentPhrases: Boolean,
+        translationIsNeeded: Boolean
+    )
     fun displaySubtitles(subtitles: Subtitles)
     fun displayVideo(uri: Uri, isNative: Boolean)
     fun pause()

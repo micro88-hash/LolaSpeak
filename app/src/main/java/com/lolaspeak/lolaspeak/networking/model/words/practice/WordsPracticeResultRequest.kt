@@ -3,9 +3,9 @@ package com.lolaspeak.lolaspeak.networking.model.words.practice
 import com.google.gson.annotations.SerializedName
 
 data class WordsPracticeResultRequest(
-    @SerializedName("mistake_total")
-    val mistakeTotal: Int?,
+    val word: Int,
     @SerializedName("train_total")
     val trainTotal: Int,
-    val word: Int
+    @SerializedName("mistake_total")
+    val mistakeTotal: Int?
 )

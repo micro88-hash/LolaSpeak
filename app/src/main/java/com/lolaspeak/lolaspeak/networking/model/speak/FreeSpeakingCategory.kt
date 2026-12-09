@@ -4,11 +4,11 @@ import com.google.gson.annotations.SerializedName
 
 data class FreeSpeakingCategory(
     val id: Int,
-    val image: String?,
     val name: String,
     val position: Int,
-    val progress: FreeSpeakingCategoryProgress?,
+    val image: String?,
     @SerializedName("small_image")
     val smallImage: String?,
-    val topics: List<FreeSpeakingTopicItem>
+    val topics: List<FreeSpeakingTopicItem>,
+    val progress: FreeSpeakingCategoryProgress?
 )

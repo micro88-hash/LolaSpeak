@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.modules.journeysectionslist.activity.JourneySecti
 import java.lang.ref.WeakReference
 
 class JourneySectionsListRouter(
-    private val activity: WeakReference<JourneySectionsListActivity>,
+    private val activity: WeakReference<JourneySectionsListActivity>
 ) : JourneySectionsListRouterInput {
 
     override fun close() {
@@ -15,11 +15,10 @@ class JourneySectionsListRouter(
 
     override fun openFutureContentHint() {
         activity.get()?.let { journeySectionsListActivity ->
-            LockedContentHint.INSTANCE.newInstance(
+            LockedContentHint.newInstance(
                 R.drawable.ic_locked_content_glassy,
-                R.string.screen_journey_locked_content_hint_text,
-                0,
-            ).show(journeySectionsListActivity.supportFragmentManager, LockedContentHint.TAG)
+                R.string.screen_journey_locked_content_hint_text
+            ).show(journeySectionsListActivity.supportFragmentManager, "LockedContentHint")
         }
     }
 }

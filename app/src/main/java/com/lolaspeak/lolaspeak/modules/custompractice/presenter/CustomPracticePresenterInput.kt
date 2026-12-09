@@ -6,35 +6,34 @@ import com.lolaspeak.lolaspeak.modules.custompractice.model.SearchHistoryItem
 import com.lolaspeak.lolaspeak.modules.custompractice.model.SearchPromptItem
 
 interface CustomPracticePresenterInput {
-
-    fun close(): Unit
-    fun presentBottomPromptItems(items: List<SearchPromptItem>): Unit
-    fun presentBottomPromptsVisibility(show: Boolean): Unit
-    fun presentChatPractice(chatId: Int, chatDifficulty: String): Unit
-    fun presentClearButtonVisibility(show: Boolean): Unit
-    fun presentGeneratedAiContentData(data: AiContentDisplayData, available: Boolean): Unit
-    fun presentGeneratedAiContentVisibility(show: Boolean, animate: Boolean): Unit
-    fun presentGrammarExercise(aiContentId: Int): Unit
-    fun presentGrammarSpeaking(aiContentId: Int): Unit
-    fun presentHideKeyboard(): Unit
-    fun presentHistoryButtonVisibility(show: Boolean): Unit
-    fun presentHistoryItems(historyItems: List<SearchHistoryItem>): Unit
-    fun presentHistoryItemsVisibility(show: Boolean): Unit
-    fun presentNotFoundVisibility(show: Boolean): Unit
-    fun presentPaywall(): Unit
-    fun presentPhrasePack(packId: Int): Unit
-    fun presentSearchErrorState(show: Boolean): Unit
-    fun presentSearchNotFoundText(searchTerm: String): Unit
-    fun presentSearchText(text: String): Unit
-    fun presentSearchTypeIcon(type: AiTabLayoutItemType): Unit
-    fun presentSearchTypeTab(type: AiTabLayoutItemType): Unit
-    fun presentSearchTypeVisibility(show: Boolean): Unit
-    fun presentSendButtonVisibility(show: Boolean): Unit
-    fun presentShowKeyboard(): Unit
-    fun presentSkeletonVisibility(show: Boolean): Unit
-    fun presentTopPromptItems(items: List<SearchPromptItem>): Unit
-    fun presentTopPromptsVisibility(show: Boolean): Unit
-    fun presentWinbackOffer(): Unit
-    fun presentWordsPractice(selectedWords: List<Int>): Unit
-    fun presentWordsToLearn(aiContentId: Int): Unit
+    fun close()
+    fun presentHistoryItems(historyItems: List<SearchHistoryItem>)
+    fun presentPaywall()
+    fun presentWinbackOffer()
+    fun presentChatPractice(chatId: Int, chatDifficulty: String)
+    fun presentGrammarExercise(aiContentId: Int)
+    fun presentGrammarSpeaking(aiContentId: Int)
+    fun presentPhrasePack(packId: Int)
+    fun presentWordsPractice(selectedWords: List<Int>)
+    fun presentWordsToLearn(aiContentId: Int)
+    fun presentSkeletonVisibility(show: Boolean)
+    fun presentGeneratedAiContentData(data: AiContentDisplayData, available: Boolean)
+    fun presentGeneratedAiContentVisibility(show: Boolean, animate: Boolean)
+    fun presentSendButtonVisibility(show: Boolean)
+    fun presentSearchTypeIcon(type: AiTabLayoutItemType)
+    fun presentSearchTypeTab(type: AiTabLayoutItemType)
+    fun presentTopPromptItems(items: List<SearchPromptItem>)
+    fun presentBottomPromptItems(items: List<SearchPromptItem>)
+    fun presentNotFoundVisibility(show: Boolean)
+    fun presentSearchText(text: String)
+    fun presentSearchNotFoundText(searchTerm: String)
+    fun presentShowKeyboard()
+    fun presentHideKeyboard()
+    fun presentHistoryButtonVisibility(show: Boolean)
+    fun presentHistoryItemsVisibility(show: Boolean)
+    fun presentTopPromptsVisibility(show: Boolean)
+    fun presentBottomPromptsVisibility(show: Boolean)
+    fun presentSearchTypeVisibility(show: Boolean)
+    fun presentSearchErrorState(show: Boolean)
+    fun presentClearButtonVisibility(show: Boolean)
 }

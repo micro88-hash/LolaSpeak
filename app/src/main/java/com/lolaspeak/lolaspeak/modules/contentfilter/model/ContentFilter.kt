@@ -11,5 +11,5 @@ data class ContentFilter(
     val titleText: String = "",
     val titleResId: Int = 0,
     val imageUrl: String = "",
-    val imageResId: Int = 0,
+    val imageResId: Int = 0
 ) : Parcelable

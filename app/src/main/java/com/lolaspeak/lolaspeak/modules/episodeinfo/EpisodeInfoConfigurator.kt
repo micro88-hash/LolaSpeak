@@ -14,33 +14,32 @@ import com.lolaspeak.lolaspeak.services.leaderboard.LeaderboardMyXpService
 import java.lang.ref.WeakReference
 
 object EpisodeInfoConfigurator {
+
     fun configure(activity: EpisodeInfoActivity) {
-        val episodeInfoRouter = EpisodeInfoRouter(WeakReference(activity))
-        val episodeInfoPresenter = EpisodeInfoPresenter(WeakReference(activity))
+        val router = EpisodeInfoRouter(WeakReference(activity))
+        val presenter = EpisodeInfoPresenter(WeakReference(activity))
         val application = activity.application as Application
-        activity.configure(
-            EpisodeInfoInteractor(
-                episodeInfoPresenter,
-                EpisodeInfoNetworking(NetworkApi.INSTANCE.service),
-                ProfileNetworking(NetworkApi.INSTANCE.service),
-                LeaderboardMyXpService(
-                    WeakReference(activity),
-                    LeaderboardNetworking(NetworkApi.INSTANCE.service),
-                ),
-                application.mixpanelAnalytics,
-                application.localStorage,
-                getEpisodeId(activity),
-                getSource(activity),
+        val interactor = EpisodeInfoInteractor(
+            presenter,
+            EpisodeInfoNetworking(NetworkApi.INSTANCE.service),
+            ProfileNetworking(NetworkApi.INSTANCE.service),
+            LeaderboardMyXpService(
+                WeakReference(activity),
+                LeaderboardNetworking(NetworkApi.INSTANCE.service),
             ),
-            episodeInfoRouter,
+            application.mixpanelAnalytics,
+            application.localStorage,
+            getEpisodeId(activity),
+            getSource(activity),
         )
+        activity.configure(interactor, router)
     }
 
     private fun getEpisodeId(activity: EpisodeInfoActivity): Int {
-        return activity.intent.getIntExtra("EPISODE_ID_EXTRA", 0)
+        return activity.intent.getIntExtra(EpisodeInfoActivity.EPISODE_ID_EXTRA, 0)
     }
 
     private fun getSource(activity: EpisodeInfoActivity): Source {
-        return activity.intent.getSerializableExtra("ACTIVITY_SOURCE_EXTRA") as Source
+        return activity.intent.getSerializableExtra(EpisodeInfoActivity.ACTIVITY_SOURCE_EXTRA) as Source
     }
 }

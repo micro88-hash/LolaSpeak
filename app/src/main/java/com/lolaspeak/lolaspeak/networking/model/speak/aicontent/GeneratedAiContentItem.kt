@@ -2,9 +2,9 @@ package com.lolaspeak.lolaspeak.networking.model.speak.aicontent
 
 
 data class GeneratedAiContentItem(
-    val completed: Boolean,
     val id: Int,
-    val ids: List<Int>?,
+    val started: Boolean,
+    val completed: Boolean,
     val progress: GeneratedAiContentItemProgress,
-    val started: Boolean
+    val ids: List<Int>?
 )

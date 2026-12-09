@@ -1,16 +1,13 @@
 package com.lolaspeak.lolaspeak.modules.favoritesadd.interactor
 
-
-
 interface FavoritesAddInteractorInput {
-
-    fun close(): Unit
-    fun initialize(): Unit
-    fun requestAdd(): Unit
-    fun requestPlay(): Unit
-    fun requestRemove(): Unit
-    fun requestSpeechFinished(): Unit
-    fun requestStop(): Unit
-    fun setCurrentWordByTextClick(index: Int): Unit
-    fun setCurrentWordIndex(index: Int): Unit
+    fun initialize()
+    fun close()
+    fun requestPlay()
+    fun requestStop()
+    fun requestSpeechFinished()
+    fun requestAdd()
+    fun requestRemove()
+    fun setCurrentWordIndex(index: Int)
+    fun setCurrentWordByTextClick(index: Int)
 }

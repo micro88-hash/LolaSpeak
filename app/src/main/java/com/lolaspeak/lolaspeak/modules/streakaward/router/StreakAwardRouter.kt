@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.streakaward.activity.StreakAwardActivity
 import java.lang.ref.WeakReference
 
 class StreakAwardRouter(
-    private val activity: WeakReference<StreakAwardActivity>,
+    private val activity: WeakReference<StreakAwardActivity>
 ) : StreakAwardRouterInput {
 
     override fun close() {
@@ -13,9 +13,10 @@ class StreakAwardRouter(
     }
 
     override fun openUpdateModal() {
-        activity.get()?.let { streakAwardActivity ->
-            UpdateNeededModal.INSTANCE.newInstance()
-                .show(streakAwardActivity.supportFragmentManager, UpdateNeededModal.TAG)
+        val streakAwardActivity = activity.get()
+        if (streakAwardActivity != null) {
+            UpdateNeededModal.newInstance()
+                .show(streakAwardActivity.supportFragmentManager, "UpdateNeededModal")
         }
     }
 }

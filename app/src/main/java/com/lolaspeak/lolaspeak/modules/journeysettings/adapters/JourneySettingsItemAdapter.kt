@@ -12,24 +12,25 @@ import com.lolaspeak.lolaspeak.modules.journey.model.JourneyItemType
 import com.lolaspeak.lolaspeak.modules.journeysettings.model.JourneySettingsItem
 
 class JourneySettingsItemAdapter(
-    private val onItemChanged: (JourneySettingsItem, Boolean) -> Unit,
+    private val onItemChanged: (item: JourneySettingsItem, disabled: Boolean) -> Unit
 ) : ListAdapter<JourneySettingsItem, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = JourneySettingsListItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return JourneySettingsItemViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        (holder as JourneySettingsItemViewHolder).bind(getItem(position))
+        val item = getItem(position)
+        (holder as JourneySettingsItemViewHolder).bind(item)
     }
 
     private inner class JourneySettingsItemViewHolder(
-        private val binding: JourneySettingsListItemBinding,
+        private val binding: JourneySettingsListItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: JourneySettingsItem) {
@@ -41,30 +42,39 @@ class JourneySettingsItemAdapter(
                 }
             }
             binding.typeSwitch.isChecked = !item.disabled
-
-            val titleRes = if (item.itemType == JourneyItemType.WORDS) {
-                R.string.content_kind_settings_words
-            } else {
-                item.itemType.titleTextRes
-            }
-            binding.typeTextView.setText(titleRes)
+            binding.typeTextView.setText(
+                if (item.itemType == JourneyItemType.WORDS) {
+                    R.string.content_kind_settings_words
+                } else {
+                    item.itemType.titleTextRes
+                }
+            )
             binding.typeTextView.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                item.itemType.icon24Res, 0, 0, 0,
+                item.itemType.icon24Res,
+                0,
+                0,
+                0
             )
             itemView.context?.let { context ->
                 binding.typeTextView.setTextColor(
-                    context.getColor(item.itemType.titleColorRes),
+                    context.getColor(item.itemType.titleColorRes)
                 )
             }
         }
     }
 
     private class ItemDiffCallBack : DiffUtil.ItemCallback<JourneySettingsItem>() {
-        override fun areItemsTheSame(oldItem: JourneySettingsItem, newItem: JourneySettingsItem): Boolean {
+        override fun areItemsTheSame(
+            oldItem: JourneySettingsItem,
+            newItem: JourneySettingsItem
+        ): Boolean {
             return oldItem.itemType == newItem.itemType
         }
 
-        override fun areContentsTheSame(oldItem: JourneySettingsItem, newItem: JourneySettingsItem): Boolean {
+        override fun areContentsTheSame(
+            oldItem: JourneySettingsItem,
+            newItem: JourneySettingsItem
+        ): Boolean {
             return oldItem == newItem
         }
     }

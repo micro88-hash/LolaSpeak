@@ -40,11 +40,6 @@ class CourseListActivity : LocalizedActivity(), CourseListActivityInput {
         configureView()
     }
 
-    override fun onResume() {
-        super.onResume()
-        interactor.onResume()
-    }
-
     fun configure(interactor: CourseListInteractorInput, router: CourseListRouterInput) {
         this.interactor = interactor
         this.router = router
@@ -53,23 +48,25 @@ class CourseListActivity : LocalizedActivity(), CourseListActivityInput {
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.courseListRecyclerView) { v, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             v.setPadding(v.paddingLeft, systemBars.top, v.paddingRight, systemBars.bottom)
             insets
         }
         binding.courseListRecyclerView.layoutManager = LinearLayoutManager(this)
-        courseListHeaderAdapter = SpeakListHeaderAdapter(
-            { interactor.close() },
-            {},
-            { },
-        )
+        courseListHeaderAdapter = SpeakListHeaderAdapter({ interactor.close() })
         courseListHeaderAdapter.setData(SpeakPracticeType.EXPERIENCES, false)
         courseListItemAdapter = CourseListItemAdapter { course ->
             binding.courseListRecyclerView.performHapticFeedback()
             interactor.requestCourse(course)
         }
-        binding.courseListRecyclerView.adapter = ConcatAdapter(courseListHeaderAdapter, courseListItemAdapter)
+        binding.courseListRecyclerView.adapter =
+            ConcatAdapter(courseListHeaderAdapter, courseListItemAdapter)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        interactor.onResume()
     }
 
     override fun close() {

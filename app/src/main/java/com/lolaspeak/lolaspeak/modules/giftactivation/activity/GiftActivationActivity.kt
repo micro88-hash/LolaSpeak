@@ -61,8 +61,8 @@ class GiftActivationActivity : LocalizedActivity(), GiftActivationActivityInput 
     private fun processActivationCode() {
         binding.codeInput.performHapticFeedback()
         binding.codeInput.hideKeyboard()
-        val code = binding.codeInput.text?.toString()?.trim().orEmpty()
-        if (code.isNotEmpty()) {
+        val code = (binding.codeInput.text ?: "").trim().toString()
+        if (code.length > 0) {
             interactor.requestCodeActivation(code)
         }
     }
@@ -77,14 +77,15 @@ class GiftActivationActivity : LocalizedActivity(), GiftActivationActivityInput 
             binding.applyButton.text = ""
         } else {
             binding.applyButtonProgress.visibility = View.GONE
-            binding.applyButton.setText(R.string.common_apply)
+            binding.applyButton.text = resources.getString(R.string.common_apply)
         }
     }
 
     override fun displaySuccessDialog(totalMonths: Int) {
+        val message = getString(R.string.screen_gift_activation_successful_message, totalMonths)
         AlertDialog.Builder(this, R.style.Dialog)
             .setTitle(R.string.screen_gift_activation_successful_title)
-            .setMessage(getString(R.string.screen_gift_activation_successful_message, totalMonths))
+            .setMessage(message)
             .setCancelable(false)
             .setPositiveButton(R.string.common_ok) { _, _ ->
                 interactor.requestSuccessScreen()

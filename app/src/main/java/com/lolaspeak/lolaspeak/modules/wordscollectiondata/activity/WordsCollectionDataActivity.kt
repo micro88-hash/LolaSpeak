@@ -2,14 +2,12 @@ package com.lolaspeak.lolaspeak.modules.wordscollectiondata.activity
 
 import android.content.Intent
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
-import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doOnTextChanged
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.EmojiPickerModal
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
@@ -36,7 +34,10 @@ class WordsCollectionDataActivity : LocalizedActivity(), WordsCollectionDataActi
         interactor.initialize()
     }
 
-    fun configure(interactor: WordsCollectionDataInteractorInput, router: WordsCollectionDataRouterInput) {
+    fun configure(
+        interactor: WordsCollectionDataInteractorInput,
+        router: WordsCollectionDataRouterInput
+    ) {
         this.interactor = interactor
         this.router = router
     }
@@ -46,18 +47,28 @@ class WordsCollectionDataActivity : LocalizedActivity(), WordsCollectionDataActi
             val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
             val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            val bottomPadding = if (imeVisible) imeBottom else systemBars.bottom
-            binding.root.setPadding(
-                binding.root.paddingLeft,
-                systemBars.top,
-                binding.root.paddingRight,
-                bottomPadding,
-            )
+            if (imeVisible) {
+                binding.root.setPadding(
+                    binding.root.paddingLeft,
+                    systemBars.top,
+                    binding.root.paddingRight,
+                    imeBottom
+                )
+            } else {
+                binding.root.setPadding(
+                    binding.root.paddingLeft,
+                    systemBars.top,
+                    binding.root.paddingRight,
+                    systemBars.bottom
+                )
+            }
             insets
         }
-        binding.closeButton.setOnClickListener { interactor.requestClose() }
+        binding.closeButton.setOnClickListener {
+            interactor.requestClose()
+        }
         binding.collectionTitleInput.background =
             BackgroundFactory.textInput(this, 16f, 1f)
         binding.collectionTitleInput.setOnEditorActionListener { _, actionId, _ ->
@@ -68,27 +79,25 @@ class WordsCollectionDataActivity : LocalizedActivity(), WordsCollectionDataActi
                 true
             }
         }
-        binding.collectionTitleInput.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                interactor.collectionTitleChanged(s?.toString().orEmpty())
-            }
-            override fun afterTextChanged(s: Editable?) = Unit
-        })
-        binding.saveButton.background = BackgroundFactory.primaryButton(this, 24f, 1f)
-        binding.saveButton.setOnClickListener { processUserPackData() }
+        binding.collectionTitleInput.doOnTextChanged { text, _, _, _ ->
+            interactor.collectionTitleChanged((text ?: "").toString())
+        }
+        binding.saveButton.background = BackgroundFactory.primaryButton(this)
+        binding.saveButton.setOnClickListener {
+            processUserPackData()
+        }
         binding.collectionEmojiView.background =
             BackgroundFactory.secondaryButton(this, 16f, 1f)
-        binding.collectionEmojiView.setOnClickListener {
-            it.performHapticFeedback()
+        binding.collectionEmojiView.setOnClickListener { view ->
+            view.performHapticFeedback()
             interactor.requestEmojiPicker()
         }
         supportFragmentManager.setFragmentResultListener(
             EmojiPickerModal.EMOJI_PICKER_MODAL_RESULT_KEY,
-            this,
+            this
         ) { _, bundle ->
             binding.collectionEmojiView.performHapticFeedback()
-            val emoji = bundle.getString(EmojiPickerModal.EMOJI_PICKER_MODAL_RESULT_PARAM).orEmpty()
+            val emoji = bundle.getString(EmojiPickerModal.EMOJI_PICKER_MODAL_RESULT_PARAM, "")
             interactor.emojiSelected(emoji)
         }
     }
@@ -96,11 +105,11 @@ class WordsCollectionDataActivity : LocalizedActivity(), WordsCollectionDataActi
     private fun processUserPackData() {
         binding.collectionTitleInput.performHapticFeedback()
         binding.collectionTitleInput.hideKeyboard()
-        val title = binding.collectionTitleInput.text?.toString()?.trim().orEmpty()
+        val title = (binding.collectionTitleInput.text ?: "").trim().toString()
         if (title.isNotEmpty()) {
             interactor.requestWordsUserPackCreateOrUpdate(
                 title,
-                binding.collectionEmojiView.text.toString(),
+                binding.collectionEmojiView.text.toString()
             )
         }
     }
@@ -149,19 +158,16 @@ class WordsCollectionDataActivity : LocalizedActivity(), WordsCollectionDataActi
     }
 
     override fun displayActivityResult(packId: Int, packTitle: String, packEmoji: String) {
-        setResult(
-            RESULT_OK,
-            Intent().apply {
-                putExtra(PACK_ID_EXTRA, packId)
-                putExtra(PACK_TITLE_EXTRA, packTitle)
-                putExtra(PACK_EMOJI_EXTRA, packEmoji)
-            },
-        )
+        val intent = Intent()
+        intent.putExtra(PACK_ID_EXTRA, packId)
+        intent.putExtra(PACK_TITLE_EXTRA, packTitle)
+        intent.putExtra(PACK_EMOJI_EXTRA, packEmoji)
+        setResult(RESULT_OK, intent)
     }
 
     companion object {
-        const val PACK_EMOJI_EXTRA = "PACK_EMOJI_EXTRA"
         const val PACK_ID_EXTRA = "PACK_ID_EXTRA"
+        const val PACK_EMOJI_EXTRA = "PACK_EMOJI_EXTRA"
         const val PACK_TITLE_EXTRA = "PACK_TITLE_EXTRA"
     }
 }

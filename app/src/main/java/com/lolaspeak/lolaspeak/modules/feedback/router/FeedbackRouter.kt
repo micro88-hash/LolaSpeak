@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.feedback.model.FeedbackDialogKind
 import java.lang.ref.WeakReference
 
 class FeedbackRouter(
-    private val fragment: WeakReference<FeedbackFragment>,
+    private val fragment: WeakReference<FeedbackFragment>
 ) : FeedbackRouterInput {
 
     override fun close() {
@@ -13,21 +13,8 @@ class FeedbackRouter(
     }
 
     override fun openEmailDialog() {
-        fragment.get()?.let { feedbackFragment ->
-            FeedbackFragment.newInstance(
-                FeedbackDialogKind.EMAIL,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-            ).show(feedbackFragment.parentFragmentManager, FeedbackFragment.TAG)
-        }
+        val feedbackFragment = fragment.get() ?: return
+        FeedbackFragment.newInstance(FeedbackDialogKind.EMAIL)
+            .show(feedbackFragment.parentFragmentManager, FeedbackFragment.TAG)
     }
 }

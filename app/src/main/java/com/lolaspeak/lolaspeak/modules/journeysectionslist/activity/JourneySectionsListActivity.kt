@@ -25,14 +25,20 @@ class JourneySectionsListActivity : LocalizedActivity(), JourneySectionsListActi
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         binding = ActivityJourneySectionsListBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
         JourneySectionsListConfigurator.configure(this)
         configureView()
+
         interactor.initialize()
     }
 
-    fun configure(interactor: JourneySectionsListInteractorInput, router: JourneySectionsListRouterInput) {
+    fun configure(
+        interactor: JourneySectionsListInteractorInput,
+        router: JourneySectionsListRouterInput
+    ) {
         this.interactor = interactor
         this.router = router
     }
@@ -40,18 +46,21 @@ class JourneySectionsListActivity : LocalizedActivity(), JourneySectionsListActi
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.sectionsRecyclerView) { v, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, systemBars.bottom)
             insets
         }
+
         binding.closeButton.setOnClickListener {
             interactor.close()
         }
+
         journeySectionsListItemAdapter = JourneySectionsListItemAdapter { item ->
             binding.sectionsRecyclerView.performHapticFeedback()
             interactor.requestJourneySection(item)
         }
+
         binding.sectionsRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.sectionsRecyclerView.adapter = journeySectionsListItemAdapter
     }
@@ -73,7 +82,8 @@ class JourneySectionsListActivity : LocalizedActivity(), JourneySectionsListActi
     }
 
     override fun displaySelectedSectionResult(selectedSectionId: Int) {
-        val intent = Intent().putExtra(SELECTED_SECTION_ID_EXTRA, selectedSectionId)
+        val intent = Intent()
+        intent.putExtra(SELECTED_SECTION_ID_EXTRA, selectedSectionId)
         setResult(RESULT_OK, intent)
     }
 

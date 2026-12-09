@@ -27,7 +27,7 @@ class PaywallInteractor(
     private val localStorage: LocalStorageInput,
     private val remoteConfigService: RemoteConfigServiceInput,
     private val activitySource: Source,
-    private val episodeName: String,
+    private val episodeName: String
 ) : PaywallInteractorInput, CoroutineScope by MainScope() {
 
     private val paywallSessionId: String = UUID.randomUUID().toString()
@@ -40,13 +40,16 @@ class PaywallInteractor(
 
     override fun initialize() {
         val currentPaywallInfo = paywallService.getCurrentPaywallInfo()
-        val paywallType = currentPaywallInfo?.paywallType ?: PaywallType.NONE
+        // TODO: make paywall type to be Special Offer with 3 months duration
+        //val paywallType = currentPaywallInfo?.paywallType ?: PaywallType.NONE
+        val paywallType = PaywallType.SPECIAL_OFFER
         val annualFreeTrialAvailable = currentPaywallInfo?.annualFreeTrial?.isAvailable == true
-        offerDuration = if (isWeeklyThreeMonthTest && annualFreeTrialAvailable) {
-            OfferDuration.THREE_MONTH
-        } else {
-            OfferDuration.ANNUAL
-        }
+        offerDuration = OfferDuration.THREE_MONTH
+        //offerDuration = if (isWeeklyThreeMonthTest && annualFreeTrialAvailable) {
+        //    OfferDuration.THREE_MONTH
+        //} else {
+        //    OfferDuration.ANNUAL
+        //}
         launch(Dispatchers.IO) {
             mixpanelAnalytics.PAYWALL_VIEW(activitySource, paywallType.analyticsName, episodeName)
             internalAnalyticsV2.paywallOpen(paywallSessionId, paywallType.analyticsName)
@@ -77,20 +80,20 @@ class PaywallInteractor(
     }
 
     private fun processSubscriptionData() {
-        val currentPaywallInfo = paywallService.getCurrentPaywallInfo() ?: run {
+        val currentPaywallInfo = paywallService.getCurrentPaywallInfo()
+        if (currentPaywallInfo == null) {
             requestClose()
             return
         }
         val priceFormatter = paywallService.getPriceFormatter(localStorage.currentLanguage)
         val annualFreeTrialAvailable = currentPaywallInfo.annualFreeTrial.isAvailable
         val weeklyThreeMonthVariant = isWeeklyThreeMonthTest && annualFreeTrialAvailable
-        val shortPrice = when (currentPaywallInfo.paywallType) {
-            PaywallType.FREE_TRIAL -> if (weeklyThreeMonthVariant) {
-                currentPaywallInfo.prices.baseWeeklyPrice
-            } else {
-                currentPaywallInfo.prices.baseThreeMonthPrice
-            }
-            else -> currentPaywallInfo.prices.baseMonthlyPrice
+        val shortPrice = if (currentPaywallInfo.paywallType != PaywallType.FREE_TRIAL) {
+            currentPaywallInfo.prices.baseMonthlyPrice
+        } else if (weeklyThreeMonthVariant) {
+            currentPaywallInfo.prices.baseWeeklyPrice
+        } else {
+            currentPaywallInfo.prices.baseThreeMonthPrice
         }
         val shortPriceText = priceFormatter.format(shortPrice)
         val longPrice = when (currentPaywallInfo.paywallType) {
@@ -108,7 +111,7 @@ class PaywallInteractor(
         when (currentPaywallInfo.paywallType) {
             PaywallType.FREE_TRIAL -> {
                 if (weeklyThreeMonthVariant) {
-                    val weeklyPriceText = priceFormatter.format(currentPaywallInfo.prices.baseWeeklyPrice)
+                    val weeklyPriceText = priceFormatter.format(shortPrice)
                     val threeMonthPerWeekText = priceFormatter.format(longPrice / 13f)
                     presenter.presentFullPriceOfferData(
                         OfferDuration.WEEKLY,
@@ -119,11 +122,11 @@ class PaywallInteractor(
                         longPriceText,
                         threeMonthPerWeekText,
                         currentPaywallInfo.threeMonthFreeTrial.days,
-                        remoteConfigService.showLongSubscribeButtonText(),
+                        remoteConfigService.showLongSubscribeButtonText()
                     )
                     presenter.presentFreeTrialContinueButton(
                         currentPaywallInfo.threeMonthFreeTrial.days,
-                        remoteConfigService.showLongSubscribeButtonText(),
+                        remoteConfigService.showLongSubscribeButtonText()
                     )
                 } else {
                     val threeMonthPerMonthText = priceFormatter.format(shortPrice / 3f)
@@ -137,12 +140,12 @@ class PaywallInteractor(
                         longPriceText,
                         annualPerMonthText,
                         currentPaywallInfo.annualFreeTrial.days,
-                        remoteConfigService.showLongSubscribeButtonText(),
+                        remoteConfigService.showLongSubscribeButtonText()
                     )
                     if (annualFreeTrialAvailable) {
                         presenter.presentFreeTrialContinueButton(
                             currentPaywallInfo.annualFreeTrial.days,
-                            remoteConfigService.showLongSubscribeButtonText(),
+                            remoteConfigService.showLongSubscribeButtonText()
                         )
                     } else {
                         presenter.presentSubscribeButton()
@@ -158,7 +161,7 @@ class PaywallInteractor(
                     OfferDuration.ANNUAL,
                     longPriceText,
                     baseAnnualPriceText,
-                    monthlyPriceText,
+                    monthlyPriceText
                 )
             }
             PaywallType.BEST_OFFER -> {
@@ -187,7 +190,7 @@ class PaywallInteractor(
         mixpanelAnalytics.PAYWALL_PRESS_PURCHASE(
             activitySource,
             paywallType.analyticsName,
-            offerDuration.name,
+            offerDuration.name
         )
         launch(Dispatchers.IO) {
             val isFreeTrialAvailable = currentPaywallInfo?.annualFreeTrial?.isAvailable == true
@@ -196,13 +199,13 @@ class PaywallInteractor(
                 activity,
                 productPackage,
                 isFreeTrialType && isFreeTrialAvailable,
-                paywallSessionId,
+                paywallSessionId
             )
             if (purchaseResult.success) {
                 mixpanelAnalytics.PAYWALL_PURCHASE_COMPLETED(
                     activitySource,
                     paywallType.analyticsName,
-                    offerDuration.name,
+                    offerDuration.name
                 )
                 withContext(Dispatchers.Main) {
                     presenter.setActivityResult(-1)
@@ -213,10 +216,10 @@ class PaywallInteractor(
                 internalAnalytics.eventSubscriptionSuccessful(
                     System.currentTimeMillis() - startTimeMillis,
                     paywallActivitiesCount,
-                    activitySource.toString(),
+                    activitySource.toString()
                 )
-            } else if (purchaseResult.userCancelled
-                && (activitySource == Source.FIRST_LAUNCH || activitySource == Source.SHORT_ONBOARDING)
+            } else if (purchaseResult.userCancelled &&
+                (activitySource == Source.FIRST_LAUNCH || activitySource == Source.SHORT_ONBOARDING)
             ) {
                 withContext(Dispatchers.Main) {
                     presenter.presentNormalCloseButtons()
@@ -237,7 +240,7 @@ class PaywallInteractor(
             paywallType.analyticsName,
             episodeName,
             this.offerDuration.name,
-            isSameDuration,
+            isSameDuration
         )
         if (isSameDuration) {
             presenter.presentRepeatTap()
@@ -252,7 +255,7 @@ class PaywallInteractor(
         val annualFreeTrialAvailable = currentPaywallInfo?.annualFreeTrial?.isAvailable == true
         val useThreeMonth = isWeeklyThreeMonthTest && annualFreeTrialAvailable
         if (isDualOptionPaywall && annualFreeTrialAvailable) {
-            if (currentPaywallInfo.paywallType != PaywallType.SPECIAL_OFFER) {
+            if (currentPaywallInfo?.paywallType != PaywallType.SPECIAL_OFFER) {
                 return
             }
         }
@@ -319,7 +322,10 @@ class PaywallInteractor(
         }
         presenter.presentPriceAndDurationText(trialDays, priceText, offerDuration)
         if (trialDays > 0) {
-            presenter.presentFreeTrialContinueButton(trialDays, remoteConfigService.showLongSubscribeButtonText())
+            presenter.presentFreeTrialContinueButton(
+                trialDays,
+                remoteConfigService.showLongSubscribeButtonText()
+            )
         } else {
             presenter.presentSubscribeButton()
         }

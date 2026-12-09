@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.firstlaunch.interactor
 
-import androidx.media3.exoplayer.upstream.CmcdData
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.FirstLaunchListItem
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.FirstLaunchPageType
 

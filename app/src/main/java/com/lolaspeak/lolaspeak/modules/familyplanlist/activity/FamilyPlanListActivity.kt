@@ -53,9 +53,12 @@ class FamilyPlanListActivity : LocalizedActivity(), FamilyPlanListActivityInput 
         binding.backButton.setOnClickListener {
             interactor.close()
         }
-        binding.accountsIconRecyclerView.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        binding.accountsIconRecyclerView.layoutManager =
+            LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
         binding.accountsIconRecyclerView.addItemDecoration(
-            RecyclerViewSpacerItemDecoration(0, UIHelper.dip2px(this, 12f), false),
+            RecyclerViewSpacerItemDecoration(
+                horizontalSpacing = UIHelper.dip2px(this, 12.0f)
+            )
         )
         familyPlanAccountIconAdapter = FamilyPlanAccountIconAdapter()
         binding.accountsIconRecyclerView.adapter = familyPlanAccountIconAdapter
@@ -98,7 +101,8 @@ class FamilyPlanListActivity : LocalizedActivity(), FamilyPlanListActivityInput 
         } else {
             "$usedAmount/$totalAmount"
         }
-        binding.accountsUsageText.text = getString(R.string.settings_family_members_main_description, usage)
+        binding.accountsUsageText.text =
+            getString(R.string.settings_family_members_main_description, usage)
     }
 
     override fun displayAddAccount() {

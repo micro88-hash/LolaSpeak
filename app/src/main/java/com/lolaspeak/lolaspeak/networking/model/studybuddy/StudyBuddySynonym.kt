@@ -4,8 +4,8 @@ import com.google.gson.annotations.SerializedName
 
 data class StudyBuddySynonym(
     val id: Int,
-    val localized: StudyBuddyLocalized,
+    val word: String,
     @SerializedName("voice_over")
     val voiceOver: String,
-    val word: String
+    val localized: StudyBuddyLocalized
 )

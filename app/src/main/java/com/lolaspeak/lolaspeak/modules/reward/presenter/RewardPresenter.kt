@@ -1,53 +1,76 @@
 package com.lolaspeak.lolaspeak.modules.reward.presenter
 
+import android.app.Activity
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
+import androidx.core.content.ContextCompat
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.helpers.StringRandomizer
 import com.lolaspeak.lolaspeak.modules.reward.activity.RewardActivityInput
 import com.lolaspeak.lolaspeak.modules.reward.model.SmoothnessIntonationAudio
-import android.app.Activity
-import android.text.SpannableString
-import android.text.style.ForegroundColorSpan
-import androidx.core.content.ContextCompat
 import java.lang.ref.WeakReference
+import kotlin.math.ceil
 
 class RewardPresenter(
-    private val activity: WeakReference<RewardActivityInput>,
+    private val activity: WeakReference<RewardActivityInput>
 ) : RewardPresenterInput {
 
     override fun presentTitle(quality: Int, isOscarMode: Boolean) {
-        val input = activity.get() as? Activity ?: return
+        val activityInput = activity.get() ?: return
+        val resources = (activityInput as Activity).resources
         val arrayRes = when {
             quality >= 80 && isOscarMode -> R.array.episode_info_oscar_success
-            quality >= 80 -> R.array.episode_info_practice_success
+            quality >= 80 && !isOscarMode -> R.array.episode_info_practice_success
             isOscarMode -> R.array.episode_info_oscar_failure
             else -> R.array.episode_info_practice_failure
         }
-        val title = StringRandomizer.getRandom(input.resources.getStringArray(arrayRes))
-        activity.get()?.displayTitle(title)
+        val title = StringRandomizer.getRandom(resources.getStringArray(arrayRes))
+        activityInput.displayTitle(title)
     }
 
-    override fun presentDescription(quality: Int, episodesCount: Int, finishedEpisodesCount: Int, animationPositionX: Double, animationPositionY: Double) {
-        val input = activity.get() as? Activity ?: return
+    override fun presentDescription(
+        quality: Int,
+        episodesCount: Int,
+        finishedEpisodesCount: Int,
+        animationPositionX: Double,
+        animationPositionY: Double
+    ) {
+        val activityInput = activity.get() ?: return
+        val resources = (activityInput as Activity).resources
         val highlighted = if (quality >= 80) {
-            input.resources.getQuantityString(R.plurals.episode_reward_oscar_success_higlighted, episodesCount, finishedEpisodesCount, episodesCount)
+            resources.getQuantityString(
+                R.plurals.episode_reward_oscar_success_higlighted,
+                episodesCount,
+                finishedEpisodesCount,
+                episodesCount
+            )
         } else {
-            input.resources.getString(R.string.episode_reward_oscar_failure_higlighted)
+            resources.getString(R.string.episode_reward_oscar_failure_higlighted)
         }
         val description = if (quality >= 80) {
-            input.resources.getString(R.string.episode_reward_oscar_success_description, highlighted)
+            resources.getString(R.string.episode_reward_oscar_success_description, highlighted)
         } else {
-            input.resources.getString(R.string.episode_reward_oscar_failure_description, highlighted)
+            resources.getString(R.string.episode_reward_oscar_failure_description, highlighted)
         }
         val start = description.indexOf(highlighted)
         val end = start + highlighted.length
         val spannable = SpannableString(description)
-        spannable.setSpan(ForegroundColorSpan(ContextCompat.getColor(input, R.color.interface_int01)), start, end, 33)
-        if (quality < 80) {
-            activity.get()?.animateNegativeScript(spannable)
-        } else if (episodesCount != 0) {
-            activity.get()?.displayOscarProgress((finishedEpisodesCount * 100) / episodesCount, true)
-            activity.get()?.animatePositiveScript(spannable, animationPositionX, animationPositionY)
+        spannable.setSpan(
+            ForegroundColorSpan(ContextCompat.getColor(activityInput as Activity, R.color.interface_int01)),
+            start,
+            end,
+            Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        if (quality >= 80) {
+            if (episodesCount == 0) {
+                return
+            }
+            activityInput.displayOscarProgress((finishedEpisodesCount * 100) / episodesCount, true)
+            activityInput.animatePositiveScript(spannable, animationPositionX, animationPositionY)
+            return
         }
+        activityInput.animateNegativeScript(spannable)
     }
 
     override fun presentModuleAsPracticeReward() {
@@ -55,10 +78,12 @@ class RewardPresenter(
     }
 
     override fun presentOscarProgress(episodesCount: Int, finishedEpisodesCount: Int) {
-        if (episodesCount != 0) {
-            activity.get()?.displayOscarProgress((finishedEpisodesCount * 100) / episodesCount, false)
+        if (episodesCount == 0) {
+            return
         }
+        activity.get()?.displayOscarProgress((finishedEpisodesCount * 100) / episodesCount, false)
     }
+
     override fun presentQuality(quality: Int, isOscarMode: Boolean) {
         activity.get()?.displayQuality(quality, isOscarMode)
     }
@@ -76,14 +101,15 @@ class RewardPresenter(
     }
 
     override fun presentCongratulationVideo() {
-        val act = activity.get() as? Activity ?: return
-        activity.get()?.displayTitle(act.resources.getString(R.string.episode_reward_congratulation_title))
-        activity.get()?.displayCongratulationVideo()
+        val activityInput = activity.get()
+        val act = activityInput as? Activity ?: return
+        activityInput.displayTitle(act.resources.getString(R.string.episode_reward_congratulation_title))
+        activityInput.displayCongratulationVideo()
     }
 
     override fun presentSmoothnessIntonationScreen(smoothness: Int, intonation: Int) {
-        val smoothnessLevel = kotlin.math.ceil(smoothness / 25.0).toInt()
-        val intonationLevel = kotlin.math.ceil(intonation / 25.0).toInt()
+        val smoothnessLevel = ceil((smoothness.toFloat() / 25.0f).toDouble()).toFloat().toInt()
+        val intonationLevel = ceil((intonation.toFloat() / 25.0f).toDouble()).toFloat().toInt()
         activity.get()?.displaySmoothnessIntonationScreen(smoothnessLevel, intonationLevel)
     }
 
@@ -123,5 +149,4 @@ class RewardPresenter(
     override fun presentProgressCompletedAudio() {
         activity.get()?.playProgressCompletedAudio()
     }
-
 }

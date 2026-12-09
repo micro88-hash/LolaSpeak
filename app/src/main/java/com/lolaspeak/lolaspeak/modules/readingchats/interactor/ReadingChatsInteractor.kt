@@ -28,7 +28,7 @@ class ReadingChatsInteractor(
     private val leaderboardMyXpService: LeaderboardMyXpServiceInput,
     private val localStorage: LocalStorageInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
-    private val proxy: HttpProxyCacheServer,
+    private val proxy: HttpProxyCacheServer
 ) : ReadingChatsInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
@@ -38,6 +38,52 @@ class ReadingChatsInteractor(
     private var completedNormalChatsCount = -1
     private var completedGuidedChatsCount = -1
 
+    private fun updateChats() {
+        launch(Dispatchers.IO) {
+            val chatsResponse = networking.getReadingChats()
+            if (chatsResponse != null) {
+                readingChatPartners = chatsResponse.data
+                if (selectedPartnerId == 0) {
+                    selectedPartnerId = readingChatPartners.firstOrNull()?.id ?: 0
+                }
+                val newCompletedNormalChatsCount = getCompletedChatsCount(false)
+                val newCompletedGuidedChatsCount = getCompletedChatsCount(true)
+                withContext(Dispatchers.Main) {
+                    presenter.presentChatPartners(getChatPartners())
+                    showSelectedPartnerData(false)
+                    setSelectedChatDifficulty(localStorage.selectedChatDifficulty, false)
+                    if (completedNormalChatsCount >= 0 &&
+                        completedNormalChatsCount < newCompletedNormalChatsCount
+                    ) {
+                        if (!localStorage.getChatDifficultyTooltipShown(user.id)) {
+                            localStorage.setChatDifficultyTooltipShown(user.id, true)
+                            presenter.presentChatDifficultyTooltip()
+                        }
+                    }
+                    if (completedGuidedChatsCount == 0 && newCompletedGuidedChatsCount == 1) {
+                        presenter.presentFeedbackModal(
+                            FeedbackDialogKind.FEEDBACK_CHAT,
+                            selectedChatId,
+                            localStorage.selectedChatDifficulty.toString()
+                        )
+                    }
+                    if (completedNormalChatsCount == 0 && newCompletedNormalChatsCount == 1) {
+                        presenter.presentFeedbackModal(
+                            FeedbackDialogKind.FEEDBACK_CHAT,
+                            selectedChatId,
+                            localStorage.selectedChatDifficulty.toString()
+                        )
+                    }
+                    completedGuidedChatsCount = newCompletedGuidedChatsCount
+                    completedNormalChatsCount = newCompletedNormalChatsCount
+                    presenter.presentLoaderState(false)
+                }
+            } else {
+                close()
+            }
+        }
+    }
+
     override fun close() {
         presenter.close()
     }
@@ -46,50 +92,6 @@ class ReadingChatsInteractor(
         mixpanelAnalytics.SPEAK_READING_CHATS_VIEW()
         updateChats()
         checkXpChange()
-    }
-
-    private fun updateChats() {
-        launch(Dispatchers.IO) {
-            val chatsResponse = networking.getReadingChats()
-            if (chatsResponse == null) {
-                close()
-                return@launch
-            }
-            readingChatPartners = chatsResponse.data
-            if (selectedPartnerId == 0) {
-                selectedPartnerId = readingChatPartners.firstOrNull()?.id ?: 0
-            }
-            val newCompletedNormalChatsCount = getCompletedChatsCount(isGuidedSpeaking = false)
-            val newCompletedGuidedChatsCount = getCompletedChatsCount(isGuidedSpeaking = true)
-            withContext(Dispatchers.Main) {
-                presenter.presentChatPartners(getChatPartners())
-                showSelectedPartnerData(animateChatPreviews = false)
-                setSelectedChatDifficulty(localStorage.selectedChatDifficulty, userInvoked = false)
-                if (completedNormalChatsCount >= 0 && completedNormalChatsCount < newCompletedNormalChatsCount) {
-                    if (!localStorage.getChatDifficultyTooltipShown(user.id)) {
-                        localStorage.setChatDifficultyTooltipShown(user.id, true)
-                        presenter.presentChatDifficultyTooltip()
-                    }
-                }
-                if (completedGuidedChatsCount == 0 && newCompletedGuidedChatsCount == 1) {
-                    presenter.presentFeedbackModal(
-                        FeedbackDialogKind.FEEDBACK_CHAT,
-                        selectedChatId,
-                        localStorage.selectedChatDifficulty.toString(),
-                    )
-                }
-                if (completedNormalChatsCount == 0 && newCompletedNormalChatsCount == 1) {
-                    presenter.presentFeedbackModal(
-                        FeedbackDialogKind.FEEDBACK_CHAT,
-                        selectedChatId,
-                        localStorage.selectedChatDifficulty.toString(),
-                    )
-                }
-                completedGuidedChatsCount = newCompletedGuidedChatsCount
-                completedNormalChatsCount = newCompletedNormalChatsCount
-                presenter.presentLoaderState(false)
-            }
-        }
     }
 
     private fun checkXpChange() {
@@ -114,38 +116,46 @@ class ReadingChatsInteractor(
             selectedPartnerId = chatPartner.id
             mixpanelAnalytics.SPEAK_READING_CHATS_PARTNER_TAP(chatPartner.id)
             presenter.presentChatPartners(getChatPartners())
-            showSelectedPartnerData(animateChatPreviews = true)
+            showSelectedPartnerData(true)
         }
     }
 
     override fun startSelectedChat() {
-        if (selectedPartnerId == 0) return
-        val partner = readingChatPartners.find { it.id == selectedPartnerId } ?: return
-        if (selectedChatId == 0) return
-        val chat = partner.chats.find { it.id == selectedChatId } ?: return
-        if (chat.available) {
-            presenter.presentChatPractice(selectedChatId, localStorage.selectedChatDifficulty.toString())
-        } else {
-            showPaywall()
+        if (selectedPartnerId != 0) {
+            val partner = readingChatPartners.find { it.id == selectedPartnerId }
+            if (selectedChatId != 0 && partner != null) {
+                val chat = partner.chats.find { it.id == selectedChatId } ?: return
+                if (chat.available) {
+                    presenter.presentChatPractice(
+                        selectedChatId,
+                        localStorage.selectedChatDifficulty.toString()
+                    )
+                } else {
+                    showPaywall()
+                }
+            }
         }
     }
 
     private fun showPaywall() {
-        val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType ?: PaywallType.NONE
-        if (paywallType == PaywallType.NONE) return
-        if (paywallType == PaywallType.WINBACK_OFFER) {
-            presenter.presentWinbackOffer()
-        } else {
-            presenter.presentPaywall()
+        val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
+        if (paywallType != null && paywallType != PaywallType.NONE) {
+            if (paywallType == PaywallType.WINBACK_OFFER)
+                presenter.presentWinbackOffer()
+            else
+                presenter.presentPaywall()
         }
     }
 
     override fun setSelectedChatId(position: Int) {
-        if (selectedPartnerId == 0) return
-        val partner = readingChatPartners.find { it.id == selectedPartnerId } ?: return
-        val chat = partner.chats.getOrNull(position) ?: return
-        selectedChatId = chat.id
-        updateStartChatButton()
+        if (selectedPartnerId != 0) {
+            val partner = readingChatPartners.find { it.id == selectedPartnerId }
+            val chat = partner?.chats?.getOrNull(position)
+            if (chat != null) {
+                selectedChatId = chat.id
+                updateStartChatButton()
+            }
+        }
     }
 
     override fun setSelectedChatDifficulty(chatDifficulty: ChatDifficulty, userInvoked: Boolean) {
@@ -158,31 +168,38 @@ class ReadingChatsInteractor(
     }
 
     private fun getCompletedChatsCount(isGuidedSpeaking: Boolean): Int {
-        val allChats = readingChatPartners.flatMap { it.chats }
-        return allChats.count { chat ->
-            chat.progress.firstOrNull { it.isGuidedSpeaking == isGuidedSpeaking }?.completed == true
-        }
+        return readingChatPartners
+            .flatMap { it.chats }
+            .count { chat ->
+                chat.progress.firstOrNull { it.isGuidedSpeaking == isGuidedSpeaking }?.completed == true
+            }
     }
 
     private fun showSelectedPartnerData(animateChatPreviews: Boolean) {
-        if (selectedPartnerId == 0) return
-        val partner = readingChatPartners.find { it.id == selectedPartnerId } ?: return
-        presenter.presentSelectedPartnerPreviews(
-            ChatPartnerItem(partner).chats,
-            animateChatPreviews,
-            localStorage.selectedChatDifficulty,
-        )
+        if (selectedPartnerId != 0) {
+            val partner = readingChatPartners.find { it.id == selectedPartnerId }
+            if (partner != null) {
+                presenter.presentSelectedPartnerPreviews(
+                    ChatPartnerItem(partner).chats,
+                    animateChatPreviews,
+                    localStorage.selectedChatDifficulty
+                )
+            }
+        }
     }
 
     private fun updateStartChatButton() {
-        if (selectedPartnerId == 0) return
-        val partner = readingChatPartners.find { it.id == selectedPartnerId } ?: return
-        val chat = partner.chats.find { it.id == selectedChatId } ?: return
-        val previewItem = ChatPreviewItem(chat)
-        presenter.presentStartChatButton(
-            previewItem.available,
-            previewItem.getIsStarted(localStorage.selectedChatDifficulty),
-        )
+        if (selectedPartnerId != 0) {
+            val partner = readingChatPartners.find { it.id == selectedPartnerId }
+            val chat = partner?.chats?.find { it.id == selectedChatId }
+            if (chat != null) {
+                val previewItem = ChatPreviewItem(chat)
+                presenter.presentStartChatButton(
+                    previewItem.available,
+                    previewItem.getIsStarted(localStorage.selectedChatDifficulty)
+                )
+            }
+        }
     }
 
     override fun requestChatDifficultySelector() {

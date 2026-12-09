@@ -10,6 +10,11 @@ import com.lolaspeak.lolaspeak.modules.firstlaunch.model.PracticeGoal
 import com.lolaspeak.lolaspeak.modules.firstlaunch.networking.FirstLaunchNetworkingInput
 import com.lolaspeak.lolaspeak.modules.firstlaunch.presenter.FirstLaunchPresenterInput
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.HowDidYouFindAndAgeResponse
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.HowsItem
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.OnboardingReview
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.Struggle
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.Topic
+import com.lolaspeak.lolaspeak.networking.model.firstlaunch.WhysItem
 import com.lolaspeak.lolaspeak.services.analytics.internal.InternalAnalyticsInput
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInput
 import com.lolaspeak.lolaspeak.services.localstorage.LocalStorageInput
@@ -24,7 +29,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -36,7 +40,7 @@ class FirstLaunchInteractor(
     private val networking: FirstLaunchNetworkingInput,
     private val remoteConfigService: RemoteConfigServiceInput,
     private val paywallService: PaywallServiceInput,
-    private val firstLaunchHelper: FirstLaunchHelper,
+    private val firstLaunchHelper: FirstLaunchHelper
 ) : FirstLaunchInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
@@ -53,11 +57,11 @@ class FirstLaunchInteractor(
     private var selectedStruggles: List<Int> = emptyList()
     private var howDidYouFindItems: List<HowDidYouFindAndAgeResponse.Item> = emptyList()
     private var ageItems: List<HowDidYouFindAndAgeResponse.Item> = emptyList()
-    private var hows: List<com.lolaspeak.lolaspeak.networking.model.firstlaunch.HowsItem> = emptyList()
-    private var whys: List<com.lolaspeak.lolaspeak.networking.model.firstlaunch.WhysItem> = emptyList()
-    private var struggles: List<com.lolaspeak.lolaspeak.networking.model.firstlaunch.Struggle> = emptyList()
-    private var topics: List<com.lolaspeak.lolaspeak.networking.model.firstlaunch.Topic> = emptyList()
-    private var reviews: List<com.lolaspeak.lolaspeak.networking.model.firstlaunch.OnboardingReview> = emptyList()
+    private var hows: List<HowsItem> = emptyList()
+    private var whys: List<WhysItem> = emptyList()
+    private var struggles: List<Struggle> = emptyList()
+    private var topics: List<Topic> = emptyList()
+    private var reviews: List<OnboardingReview> = emptyList()
     private val startTimeMillis: Long = System.currentTimeMillis()
     private var completedStrugglesCount: Int = 0
     private val skippableSteps: MutableSet<FirstLaunchPageType> = linkedSetOf()
@@ -66,42 +70,28 @@ class FirstLaunchInteractor(
 
     override fun initialize() {
         launch(Dispatchers.IO) {
-            coroutineScope {
-                val dataDeferred = async { networking.getData() }
-                val strugglesDeferred = async { networking.getStruggles() }
-                val howsDeferred = async { networking.getFirstLaunchHows() }
-                val whysDeferred = async { networking.getFirstLaunchWhys() }
-                val howDidYouFindDeferred = async { networking.getHowDidYouFindAndAge() }
-                val subscriptionDeferred = async { paywallService.getSubscriptionData() }
-                val data = dataDeferred.await()
-                val strugglesResponse = strugglesDeferred.await()
-                val howsResponse = howsDeferred.await()
-                val whysResponse = whysDeferred.await()
-                val howDidYouFindAndAgeResponse = howDidYouFindDeferred.await()
-                val subscriptionData = subscriptionDeferred.await()
-                if (data != null) {
-                    topics = data.topics
-                    reviews = data.reviews
-                }
-                if (strugglesResponse != null) {
-                    struggles = strugglesResponse.data
-                }
-                if (howsResponse != null) {
-                    hows = howsResponse.data
-                }
-                if (whysResponse != null) {
-                    whys = whysResponse.data
-                }
-                val howDidYouFindAndAgeData = howDidYouFindAndAgeResponse?.data
-                howDidYouFindItems = howDidYouFindAndAgeData?.howYouFind ?: emptyList()
-                ageItems = howDidYouFindAndAgeData?.age ?: emptyList()
-                val isFamilyMember = subscriptionData.isSubscribed &&
-                    subscriptionData.subscriptionSource == SubscriptionSource.FAMILY_ATTACHMENT
-                firstLaunchHelper.setScreenScenario(isNewFlow && !isFamilyMember)
-                val pages = getFirstLaunchPages()
-                withContext(Dispatchers.Main) {
-                    presenter.presentPager(pages)
-                }
+            val dataDeferred = async { networking.getData() }
+            val strugglesResponseDeferred = async { networking.getStruggles() }
+            val howsResponseDeferred = async { networking.getFirstLaunchHows() }
+            val whysResponseDeferred = async { networking.getFirstLaunchWhys() }
+            val howDidYouFindAndAgeResponseDeferred = async { networking.getHowDidYouFindAndAge() }
+            val subscriptionDataResponseDeferred = async { paywallService.getSubscriptionData() }
+            hows = howsResponseDeferred.await()?.data ?: emptyList()
+            whys = whysResponseDeferred.await()?.data ?: emptyList()
+            struggles = strugglesResponseDeferred.await()?.data ?: emptyList()
+            val data = dataDeferred.await()
+            topics = data?.topics ?: emptyList()
+            reviews = data?.reviews ?: emptyList()
+            val howDidYouFindAndAgeData = howDidYouFindAndAgeResponseDeferred.await()?.data
+            howDidYouFindItems = howDidYouFindAndAgeData?.howYouFind ?: emptyList()
+            ageItems = howDidYouFindAndAgeData?.age ?: emptyList()
+            val subscriptionData = subscriptionDataResponseDeferred.await()
+            val isFamilyMember = subscriptionData.isSubscribed &&
+                subscriptionData.subscriptionSource == SubscriptionSource.FAMILY_ATTACHMENT
+            firstLaunchHelper.setScreenScenario(isNewFlow && !isFamilyMember)
+            val pages = getFirstLaunchPages()
+            withContext(Dispatchers.Main) {
+                presenter.presentPager(pages)
             }
         }
     }
@@ -163,7 +153,7 @@ class FirstLaunchInteractor(
                     completedStrugglesCount,
                     username,
                     selectedHows,
-                    selectedWhys,
+                    selectedWhys
                 )
             }
             val size = skippableSteps.size + 1
@@ -179,106 +169,109 @@ class FirstLaunchInteractor(
                 progress,
                 ageTitle,
                 howId,
-                englishLevel.name,
+                englishLevel.name
             )
             return
         }
-        when (currentScreen) {
-            FirstLaunchPageType.HOW_DID_YOU_FIND -> launch(Dispatchers.IO) {
+        if (currentScreen == FirstLaunchPageType.HOW_DID_YOU_FIND) {
+            launch(Dispatchers.IO) {
                 skippableSteps.add(currentScreen)
                 skippableStepsAnswered.remove(currentScreen)
                 if (howDidYouFindId != -1) {
                     skippableStepsAnswered.add(currentScreen)
                     networking.saveHowYouFind(howDidYouFindId)
-                    howDidYouFindItems.firstOrNull { it.id == howDidYouFindId }?.let { item ->
+                    val item = howDidYouFindItems.firstOrNull { it.id == howDidYouFindId }
+                    if (item != null) {
                         mixpanelAnalytics.FIRST_LAUNCH_HOW_YOU_FIND_US_SELECTED(item.id, item.title)
                     }
                 }
             }
-            FirstLaunchPageType.NAME -> {
-                skippableSteps.add(currentScreen)
-                skippableStepsAnswered.remove(currentScreen)
-                launch(Dispatchers.IO) { networking.saveUsername(username) }
-                if (username.isEmpty()) {
-                    mixpanelAnalytics.FIRST_LAUNCH_SKIP()
-                } else {
-                    skippableStepsAnswered.add(currentScreen)
-                    mixpanelAnalytics.FIRST_LAUNCH_NAME_SENT()
-                }
+        }
+        if (currentScreen == FirstLaunchPageType.NAME) {
+            skippableSteps.add(currentScreen)
+            skippableStepsAnswered.remove(currentScreen)
+            launch(Dispatchers.IO) { networking.saveUsername(username) }
+            if (username.isEmpty()) {
+                mixpanelAnalytics.FIRST_LAUNCH_SKIP()
+            } else {
+                skippableStepsAnswered.add(currentScreen)
+                mixpanelAnalytics.FIRST_LAUNCH_NAME_SENT()
             }
-            FirstLaunchPageType.AGE -> launch(Dispatchers.IO) {
+        }
+        if (currentScreen == FirstLaunchPageType.AGE) {
+            launch(Dispatchers.IO) {
                 skippableSteps.add(currentScreen)
                 skippableStepsAnswered.remove(currentScreen)
                 if (ageId != -1) {
                     skippableStepsAnswered.add(currentScreen)
                     networking.saveAge(ageId)
-                    ageItems.firstOrNull { it.id == ageId }?.let { item ->
+                    val item = ageItems.firstOrNull { it.id == ageId }
+                    if (item != null) {
                         mixpanelAnalytics.FIRST_LAUNCH_AGE_SELECTED(item.id, item.title)
                     }
                 }
             }
-            FirstLaunchPageType.ENGLISH_LEVEL -> {
-                launch(Dispatchers.IO) {
-                    networking.saveUsersLevel(englishLevel.name)
-                    internalAnalytics.eventUsersLevel(englishLevel)
-                    withContext(Dispatchers.Main) {
-                        presenter.presentEnglishLevelChangedBroadcast(englishLevel)
-                    }
+        }
+        if (currentScreen == FirstLaunchPageType.ENGLISH_LEVEL) {
+            launch(Dispatchers.IO) {
+                networking.saveUsersLevel(englishLevel.name)
+                internalAnalytics.eventUsersLevel(englishLevel)
+                withContext(Dispatchers.Main) {
+                    presenter.presentEnglishLevelChangedBroadcast(englishLevel)
                 }
-                mixpanelAnalytics.FIRST_LAUNCH_LEVEL_SELECTED(englishLevel.toString())
             }
-            FirstLaunchPageType.HOWS -> {
-                skippableSteps.add(currentScreen)
-                skippableStepsAnswered.remove(currentScreen)
-                if (selectedHows.isNotEmpty()) {
-                    skippableStepsAnswered.add(currentScreen)
-                }
-                launch(Dispatchers.IO) { networking.saveFirstLaunchHows(selectedHows) }
-                mixpanelAnalytics.FIRST_LAUNCH_SOURCE_OPTIONS_SELECTED(selectedHows)
+            mixpanelAnalytics.FIRST_LAUNCH_LEVEL_SELECTED(englishLevel.toString())
+        }
+        if (currentScreen == FirstLaunchPageType.HOWS) {
+            skippableSteps.add(currentScreen)
+            skippableStepsAnswered.remove(currentScreen)
+            if (selectedHows.isNotEmpty()) {
+                skippableStepsAnswered.add(currentScreen)
             }
-            FirstLaunchPageType.WHYS -> {
-                skippableSteps.add(currentScreen)
-                skippableStepsAnswered.remove(currentScreen)
-                if (selectedWhys.isNotEmpty()) {
-                    skippableStepsAnswered.add(currentScreen)
-                }
-                launch(Dispatchers.IO) { networking.saveFirstLaunchWhys(selectedWhys) }
-                mixpanelAnalytics.FIRST_LAUNCH_REASON_OPTIONS_SELECTED(selectedWhys)
+            launch(Dispatchers.IO) { networking.saveFirstLaunchHows(selectedHows) }
+            mixpanelAnalytics.FIRST_LAUNCH_SOURCE_OPTIONS_SELECTED(selectedHows)
+        }
+        if (currentScreen == FirstLaunchPageType.WHYS) {
+            skippableSteps.add(currentScreen)
+            skippableStepsAnswered.remove(currentScreen)
+            if (selectedWhys.isNotEmpty()) {
+                skippableStepsAnswered.add(currentScreen)
             }
-            FirstLaunchPageType.STRUGGLES -> {
-                launch(Dispatchers.IO) { networking.saveUserStruggles(selectedStruggles) }
-                mixpanelAnalytics.FIRST_LAUNCH_STRUGGLE_OPTIONS_SELECTED(selectedStruggles)
-                val tips = struggles.filter { selectedStruggles.contains(it.id) }.map { it.watchVideo }
-                presenter.presentTips(tips)
-                return
+            launch(Dispatchers.IO) { networking.saveFirstLaunchWhys(selectedWhys) }
+            mixpanelAnalytics.FIRST_LAUNCH_REASON_OPTIONS_SELECTED(selectedWhys)
+        }
+        if (currentScreen == FirstLaunchPageType.STRUGGLES) {
+            launch(Dispatchers.IO) { networking.saveUserStruggles(selectedStruggles) }
+            mixpanelAnalytics.FIRST_LAUNCH_STRUGGLE_OPTIONS_SELECTED(selectedStruggles)
+            val tips = struggles.filter { selectedStruggles.contains(it.id) }.map { it.watchVideo }
+            presenter.presentTips(tips)
+            return
+        }
+        if (currentScreen == FirstLaunchPageType.LANGUAGE_TEST) {
+            skippableSteps.add(currentScreen)
+            skippableStepsAnswered.remove(currentScreen)
+            presenter.presentLanguageTest(!isNewFlow)
+            return
+        }
+        if (currentScreen == FirstLaunchPageType.FAVORITE_TOPIC) {
+            skippableSteps.add(currentScreen)
+            skippableStepsAnswered.remove(currentScreen)
+            if (selectedTopics.isNotEmpty()) {
+                skippableStepsAnswered.add(currentScreen)
             }
-            FirstLaunchPageType.LANGUAGE_TEST -> {
-                skippableSteps.add(currentScreen)
-                skippableStepsAnswered.remove(currentScreen)
-                presenter.presentLanguageTest(!isNewFlow)
-                return
-            }
-            FirstLaunchPageType.FAVORITE_TOPIC -> {
-                skippableSteps.add(currentScreen)
-                skippableStepsAnswered.remove(currentScreen)
-                if (selectedTopics.isNotEmpty()) {
-                    skippableStepsAnswered.add(currentScreen)
-                }
-                launch(Dispatchers.IO) { networking.saveFavoriteTopics(selectedTopics) }
-                mixpanelAnalytics.FIRST_LAUNCH_TOPICS_SELECTED(selectedTopics)
-            }
-            FirstLaunchPageType.PRACTICE_GOAL -> {
-                launch(Dispatchers.IO) { networking.savePracticeGoal(practiceGoal.toString()) }
-                mixpanelAnalytics.FIRST_LAUNCH_GOAL_SELECTED(practiceGoal.toString())
-            }
-            FirstLaunchPageType.NOTIFICATION_TIME -> {
-                val time = notificationTime ?: return
-                localStorage.dailyNotificationTime = time
-                presenter.requestNotificationPermission()
-                mixpanelAnalytics.FIRST_LAUNCH_NOTIFICATIONS_TIME_SELECTED(time.toString())
-                return
-            }
-            else -> Unit
+            launch(Dispatchers.IO) { networking.saveFavoriteTopics(selectedTopics) }
+            mixpanelAnalytics.FIRST_LAUNCH_TOPICS_SELECTED(selectedTopics)
+        }
+        if (currentScreen == FirstLaunchPageType.PRACTICE_GOAL) {
+            launch(Dispatchers.IO) { networking.savePracticeGoal(practiceGoal.toString()) }
+            mixpanelAnalytics.FIRST_LAUNCH_GOAL_SELECTED(practiceGoal.toString())
+        }
+        if (currentScreen == FirstLaunchPageType.NOTIFICATION_TIME) {
+            val time = notificationTime ?: return
+            localStorage.dailyNotificationTime = time
+            presenter.requestNotificationPermission()
+            mixpanelAnalytics.FIRST_LAUNCH_NOTIFICATIONS_TIME_SELECTED(time.toString())
+            return
         }
         moveToNextStep()
     }
@@ -334,43 +327,45 @@ class FirstLaunchInteractor(
                 }
                 presenter.presentPersonalizingStep(
                     currentScreenIndex,
-                    selectedTopicItems.shuffled().take(3),
+                    selectedTopicItems.shuffled().take(3)
                 )
                 mixpanelAnalytics.FIRST_LAUNCH_START_PERSONALIZATION()
             }
             FirstLaunchPageType.GOOD_HANDS -> presenter.presentGoodHandsStep(position)
             FirstLaunchPageType.STRUGGLES -> presenter.presentContinueButtonEnabled(selectedStruggles.isNotEmpty())
             FirstLaunchPageType.LANGUAGE_TEST -> presenter.presentContinueButtonAsStart(true)
-            FirstLaunchPageType.SUMMARY -> presentSummaryStep(position)
+            FirstLaunchPageType.SUMMARY -> {
+                val struggleItems = struggles.filter { selectedStruggles.contains(it.id) }.map {
+                    val image = it.image
+                    FirstLaunchSummaryListItem(title = it.title, icon = if (image == null) "" else image)
+                }
+                val whyItems = whys.filter { selectedWhys.contains(it.id) }.map {
+                    val image = it.image
+                    FirstLaunchSummaryListItem(title = it.title, icon = if (image == null) "" else image)
+                }
+                val topicItems = topics.filter { selectedTopics.contains(it.id) }.map {
+                    val icon = it.icon
+                    FirstLaunchSummaryListItem(title = it.title, icon = if (icon == null) "" else icon)
+                }
+                val howItems = hows.filter { selectedHows.contains(it.id) }.map {
+                    val image = it.image
+                    FirstLaunchSummaryListItem(title = it.title, icon = if (image == null) "" else image)
+                }
+                presenter.presentSummaryStep(
+                    position,
+                    username,
+                    englishLevel,
+                    practiceGoal,
+                    localStorage.currentLanguage,
+                    localStorage.currentLanguageName,
+                    struggleItems,
+                    whyItems,
+                    topicItems,
+                    howItems
+                )
+            }
             else -> Unit
         }
-    }
-
-    private fun presentSummaryStep(position: Int) {
-        val struggleItems = struggles.filter { selectedStruggles.contains(it.id) }.map {
-            FirstLaunchSummaryListItem(title = it.title, icon = it.image.orEmpty())
-        }
-        val whyItems = whys.filter { selectedWhys.contains(it.id) }.map {
-            FirstLaunchSummaryListItem(title = it.title, icon = it.image.orEmpty())
-        }
-        val topicItems = topics.filter { selectedTopics.contains(it.id) }.map {
-            FirstLaunchSummaryListItem(title = it.title, icon = it.icon.orEmpty())
-        }
-        val howItems = hows.filter { selectedHows.contains(it.id) }.map {
-            FirstLaunchSummaryListItem(title = it.title, icon = it.image.orEmpty())
-        }
-        presenter.presentSummaryStep(
-            position,
-            username,
-            englishLevel,
-            practiceGoal,
-            localStorage.currentLanguage,
-            localStorage.currentLanguageName,
-            struggleItems,
-            whyItems,
-            topicItems,
-            howItems,
-        )
     }
 
     override fun struggleTipsCompleted(completedStrugglesCount: Int) {
@@ -396,24 +391,52 @@ class FirstLaunchInteractor(
 
     override fun onListItemsSelected(pageType: FirstLaunchPageType, selectedItems: List<FirstLaunchListItem>) {
         when (pageType) {
-            FirstLaunchPageType.HOW_DID_YOU_FIND ->
-                selectedItems.firstOrNull()?.let { howDidYouFindId = it.id }
-            FirstLaunchPageType.AGE ->
-                selectedItems.firstOrNull()?.let { ageId = it.id }
+            FirstLaunchPageType.HOW_DID_YOU_FIND -> {
+                val item = selectedItems.firstOrNull()
+                if (item != null) {
+                    howDidYouFindId = item.id
+                }
+            }
+            FirstLaunchPageType.AGE -> {
+                val item = selectedItems.firstOrNull()
+                if (item != null) {
+                    ageId = item.id
+                }
+            }
             FirstLaunchPageType.STRUGGLES -> {
                 selectedStruggles = selectedItems.map { it.id }
                 presenter.presentContinueButtonEnabled(selectedStruggles.isNotEmpty())
             }
             FirstLaunchPageType.FAVORITE_TOPIC ->
                 selectedTopics = selectedItems.map { it.id }
-            FirstLaunchPageType.PRACTICE_GOAL ->
-                selectedItems.firstOrNull()?.value?.let { value ->
-                    practiceGoal = PracticeGoal.entries.firstOrNull { it.name == value } ?: practiceGoal
+            FirstLaunchPageType.PRACTICE_GOAL -> {
+                val item = selectedItems.firstOrNull()
+                if (item != null) {
+                    val value = item.value
+                    var goal: PracticeGoal? = null
+                    for (entry in PracticeGoal.entries) {
+                        if (entry.name == value) {
+                            goal = entry
+                            break
+                        }
+                    }
+                    practiceGoal = goal ?: practiceGoal
                 }
-            FirstLaunchPageType.ENGLISH_LEVEL ->
-                selectedItems.firstOrNull()?.value?.let { value ->
-                    englishLevel = EnglishLevel.entries.firstOrNull { it.name == value } ?: englishLevel
+            }
+            FirstLaunchPageType.ENGLISH_LEVEL -> {
+                val item = selectedItems.firstOrNull()
+                if (item != null) {
+                    val value = item.value
+                    var level: EnglishLevel? = null
+                    for (entry in EnglishLevel.entries) {
+                        if (entry.name == value) {
+                            level = entry
+                            break
+                        }
+                    }
+                    englishLevel = level ?: englishLevel
                 }
+            }
             FirstLaunchPageType.HOWS ->
                 selectedHows = selectedItems.map { it.id }
             FirstLaunchPageType.WHYS ->

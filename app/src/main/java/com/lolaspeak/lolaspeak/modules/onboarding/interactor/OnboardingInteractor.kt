@@ -1,14 +1,13 @@
 package com.lolaspeak.lolaspeak.modules.onboarding.interactor
 
-import android.net.Uri
 import android.util.Log
+import androidx.core.net.toUri
 import com.arthenica.ffmpegkit.FFmpegKit
 import com.google.gson.Gson
 import com.lolaspeak.lolaspeak.extensions.getRecognizedWordsIndices
 import com.lolaspeak.lolaspeak.modules.onboarding.model.Onboarding
 import com.lolaspeak.lolaspeak.modules.onboarding.model.OnboardingEpisode
 import com.lolaspeak.lolaspeak.modules.onboarding.model.OnboardingEpisodeItem
-import com.lolaspeak.lolaspeak.modules.onboarding.model.OnboardingSegmentItem
 import com.lolaspeak.lolaspeak.modules.onboarding.presenter.OnboardingPresenterInput
 import com.lolaspeak.lolaspeak.modules.practice.model.PracticeMode
 import com.lolaspeak.lolaspeak.modules.practice.model.PracticeState
@@ -22,6 +21,7 @@ import com.lolaspeak.lolaspeak.services.localstorage.LocalStorageInput
 import com.lolaspeak.lolaspeak.services.recognizer.RecognizerInput
 import com.lolaspeak.lolaspeak.services.user.User
 import com.lolaspeak.lolaspeak.services.user.UserInput
+import java.util.ArrayList
 import kotlin.math.ceil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +38,7 @@ class OnboardingInteractor(
     externalDir: String,
     private val onboardingIntroStr: String?,
     private val onboardingReviewStr: String?,
-    private val onboardingReviewFilePath: String,
+    private val onboardingReviewFilePath: String
 ) : OnboardingInteractorInput, CoroutineScope by MainScope() {
 
     private var onboardingState: Onboarding = Onboarding.INTRO
@@ -64,40 +64,50 @@ class OnboardingInteractor(
         subtitlesService.setActorSubtitlesEnabledSetting(true)
         setRecognizerListener()
         localStorage.onboardingVideoCompleted = false
-        val introStr = onboardingIntroStr
-        val reviewStr = onboardingReviewStr
-        if (introStr.isNullOrEmpty() || reviewStr.isNullOrEmpty()) {
+        if (onboardingIntroStr.isNullOrEmpty() || onboardingReviewStr.isNullOrEmpty()) {
             requestClose()
             return
         }
         launch(Dispatchers.Default) {
             val gson = Gson()
-            val introEpisode = try {
-                gson.fromJson(introStr, OnboardingEpisode::class.java)
+            val onboardingIntro = try {
+                gson.fromJson(onboardingIntroStr, OnboardingEpisode::class.java)
             } catch (_: Exception) {
                 null
             }
-            val reviewEpisode = try {
-                gson.fromJson(reviewStr, OnboardingEpisode::class.java)
+            val onboardingReview = try {
+                gson.fromJson(onboardingReviewStr, OnboardingEpisode::class.java)
             } catch (_: Exception) {
                 null
             }
-            if (introEpisode == null || reviewEpisode == null) {
-                withContext(Dispatchers.Main) { requestClose() }
-                return@launch
-            }
-            val language = localStorage.currentLanguage
-            Onboarding.INTRO.setData(OnboardingEpisodeItem(introEpisode.localize(language, true)))
-            Onboarding.REVIEW.setData(OnboardingEpisodeItem(reviewEpisode.localize(language, true)))
-            withContext(Dispatchers.Main) {
-                presenter.presentVideo(onboardingState.fileName)
+            if (onboardingIntro != null && onboardingReview != null) {
+                Onboarding.INTRO.setData(
+                    OnboardingEpisodeItem(
+                        onboardingIntro.localize(localStorage.currentLanguage, true)
+                    )
+                )
+                Onboarding.REVIEW.setData(
+                    OnboardingEpisodeItem(
+                        onboardingReview.localize(localStorage.currentLanguage, true)
+                    )
+                )
+                withContext(Dispatchers.Main) {
+                    presenter.presentVideo(onboardingState.fileName)
+                }
+            } else {
+                withContext(Dispatchers.Main) {
+                    requestClose()
+                }
             }
         }
     }
 
     override fun setVideoProgress(milliseconds: Int, duration: Int) {
         presenter.presentCurrentProgress(
-            ceil(((onboardingState.timeOffset + milliseconds) * 1000).toDouble() / onboardingState.fullDuration()).toInt(),
+            ceil(
+                ((onboardingState.timeOffset + milliseconds) * 1000 / onboardingState.fullDuration())
+                    .toDouble()
+            ).toInt()
         )
         if (milliseconds >= TIME_TO_SEEK) {
             presenter.hideRewindForwardButton()
@@ -110,11 +120,14 @@ class OnboardingInteractor(
         }
         if (segmentIndex != currentIndex && currentSegmentIsInteractive() && wasNotRecognized) {
             requestRewindSegmentToStart()
-        } else if (segmentIndex != currentIndex || wasRewind) {
-            wasRewind = false
-            currentIndex = segmentIndex
-            applySegmentModifiers()
+            return
         }
+        if (segmentIndex == currentIndex && !wasRewind) {
+            return
+        }
+        wasRewind = false
+        currentIndex = segmentIndex
+        applySegmentModifiers()
     }
 
     override fun requestPause() {
@@ -151,15 +164,23 @@ class OnboardingInteractor(
     }
 
     override fun requestRecognition() {
-        if (currentIndex < 0) return
+        if (currentIndex < 0) {
+            return
+        }
         recognizedPhrases.remove(currentIndex)
-        presenter.presentRecognitionPhrase(emptyList())
-        val segment = onboardingState.data.timeline.getOrNull(currentIndex) ?: run {
+        presenter.presentRecognitionPhrase(ArrayList())
+        val segment = onboardingState.data.timeline.getOrNull(currentIndex)
+        if (segment == null) {
             setEmptySegment()
             return
         }
         currentPracticeState = PracticeState.RECOGNITION
-        recognizer.start("${segment.id.orEmpty()}-$currentIndex", currentIndex, false, segment.subtitlesSource.orEmpty())
+        recognizer.start(
+            "${segment.id}-$currentIndex",
+            currentIndex,
+            false,
+            segment.subtitlesSource!!
+        )
         presenter.presentCurrentState(currentPracticeState)
         presenter.presentPressToSpeakTooltip(false)
     }
@@ -170,11 +191,8 @@ class OnboardingInteractor(
         ) {
             return
         }
-        val startMs = if (currentIndex < 0) {
-            0
-        } else {
+        val startMs =
             onboardingState.data.timeline.getOrNull(currentIndex)?.startMilliseconds ?: 0
-        }
         recognizer.stop()
         wasRewind = true
         seeking = true
@@ -182,7 +200,7 @@ class OnboardingInteractor(
         seekVideoTo(startMs)
         presenter.presentCurrentState(currentPracticeState)
         recognizedPhrases.remove(currentIndex)
-        presenter.presentRecognitionPhrase(emptyList())
+        presenter.presentRecognitionPhrase(ArrayList())
     }
 
     override fun requestClose() {
@@ -197,7 +215,7 @@ class OnboardingInteractor(
             Onboarding.INTRO -> {
                 if (reviewPreparingComplete) {
                     onboardingState = Onboarding.REVIEW
-                    presenter.presentVideo(Uri.parse(outputFileName))
+                    presenter.presentVideo(outputFileName.toUri())
                     presenter.toggleWatchingReviewLabel(true)
                 } else {
                     waitingForPrepareReview = true
@@ -225,7 +243,11 @@ class OnboardingInteractor(
     }
 
     override fun trackMicrophonePermissionsResult(permissionsResult: PermissionsResult) {
-        mixpanelAnalytics.APPLICATION_PERMISSIONS(Source.ONBOARDING, PermissionsType.MICROPHONE, permissionsResult)
+        mixpanelAnalytics.APPLICATION_PERMISSIONS(
+            Source.ONBOARDING,
+            PermissionsType.MICROPHONE,
+            permissionsResult
+        )
     }
 
     private fun seekVideoTo(milliseconds: Int) {
@@ -234,27 +256,27 @@ class OnboardingInteractor(
 
     private fun setRecognizerListener() {
         recognizer.setListener(object : RecognizerInput.Callback {
-            override fun onFinalResult(index: Int, hypothesis: String) {}
+            override fun onFinalResult(index: Int, hypothesis: String) {
+            }
 
-            override fun onUserSpeechAmplitude(amplitude: Int) {}
+            override fun onUserSpeechAmplitude(amplitude: Int) {
+            }
 
             override fun onRecognized(index: Int, hypothesis: String) {
                 if (index >= 0 && index < onboardingState.data.timeline.size) {
                     val segment = onboardingState.data.timeline[index]
                     recognizedPhrases[index] = hypothesis
                     if (currentIndex == index) {
-                        presenter.presentRecognitionPhrase(
-                            segment.subtitlesSource.orEmpty().getRecognizedWordsIndices(hypothesis),
-                        )
+                        val recognizedIndices = segment.subtitlesSource!!
+                            .getRecognizedWordsIndices(hypothesis)
+                        presenter.presentRecognitionPhrase(recognizedIndices)
                         if (onboardingState == Onboarding.INTRO) {
-                            val recognizedCount = segment.subtitlesSource.orEmpty()
-                                .getRecognizedWordsIndices(hypothesis)
-                                .size
-                            val expectedWordCount = segment.subtitlesSource.orEmpty()
+                            val expectedWordCount = segment.subtitlesSource!!
                                 .split(Regex(" "))
                                 .dropLastWhile { it.isEmpty() }
+                                .toTypedArray()
                                 .size
-                            if (recognizedCount == expectedWordCount) {
+                            if (recognizedIndices.size == expectedWordCount) {
                                 congratulate()
                             }
                         }
@@ -285,64 +307,84 @@ class OnboardingInteractor(
 
     private fun findSegmentIndex(milliseconds: Int): Int {
         val timeline = onboardingState.data.timeline
-        for (i in timeline.indices) {
+        val size = timeline.size
+        var i = 0
+        while (i < size) {
             val segment = timeline[i]
             try {
-                if (segment.startMilliseconds <= milliseconds && segment.endMilliseconds >= milliseconds) {
+                if (segment.startMilliseconds <= milliseconds &&
+                    segment.endMilliseconds >= milliseconds
+                ) {
                     return i
                 }
             } catch (e: IllegalArgumentException) {
                 //Sentry.captureMessage("Illegal argument on onboarding. ${e.message}")
                 requestClose()
+                return -1
             }
+            i++
         }
         return -1
     }
 
     private fun setCurrentSegmentProgress(milliseconds: Int, index: Int) {
-        if (index < 0) return
-        val segment = onboardingState.data.timeline.getOrNull(index) ?: return
-        if (segment.recognition) {
-            val progress = ((milliseconds - segment.startMilliseconds).toFloat() /
-                (segment.endMilliseconds - segment.startMilliseconds)) * 100f
-            presenter.presentSegmentProgress(progress)
+        if (index < 0) {
+            return
         }
+        val segment = onboardingState.data.timeline.getOrNull(index) ?: return
+        if (!segment.recognition) {
+            return
+        }
+        val duration = (segment.endMilliseconds - segment.startMilliseconds).toFloat()
+        val progress = (milliseconds - segment.startMilliseconds).toFloat()
+        presenter.presentSegmentProgress(progress / duration * 100f)
     }
 
     private fun setEmptySegment() {
-        subtitlesService.setSubtitles(SubtitlesService.Subtitles("", "", false, "", ArrayList()))
+        subtitlesService.setSubtitles(
+            SubtitlesService.Subtitles(
+                "",
+                "",
+                false,
+                "",
+                ArrayList()
+            )
+        )
         currentPracticeState = PracticeState.PLAYING
         presenter.presentCurrentState(currentPracticeState)
         recognizer.stop()
     }
 
     private val currentSegmentStartTime: Int
-        get() = if (currentIndex >= 0) {
-            onboardingState.data.timeline.getOrNull(currentIndex)?.startMilliseconds ?: 0
-        } else {
-            0
+        get() {
+            if (currentIndex < 0) {
+                return 0
+            }
+            return onboardingState.data.timeline.getOrNull(currentIndex)?.startMilliseconds ?: 0
         }
 
     private fun startReviewPreparing() {
         reviewPreparingStarted = true
-        exe = if (recordedFiles.isEmpty()) {
-            "-y -i $onboardingReviewFilePath -c copy $outputFileName"
+        if (recordedFiles.isEmpty()) {
+            exe = "-y -i $onboardingReviewFilePath -c copy $outputFileName"
         } else {
             val phrasesOffset = Onboarding.INTRO.data.getPhrasesOffset(START_PRACTICE_WIZARD_ID)
             val data = Onboarding.REVIEW.data
             val firstFilePath = recordedFiles.values.first()
             val firstIndex = recordedFiles.keys.first()
-            val delaySeconds = data.timeline[firstIndex - phrasesOffset].startMilliseconds / 1000.0
-            "-y -i $onboardingReviewFilePath -i $firstFilePath " +
-                "-filter_complex \"anullsrc=channel_layout=stereo:sample_rate=48000:duration=$delaySeconds[silence];" +
-                "[silence][1:a]concat=n=2:v=0:a=1[delayed];[0:a][delayed]amix=inputs=2:duration=first[a]\" " +
+            val delaySeconds =
+                data.timeline[firstIndex - phrasesOffset].startMilliseconds / 1000.0
+            exe = "-y -i $onboardingReviewFilePath -i $firstFilePath " +
+                "-filter_complex \"anullsrc=channel_layout=stereo:sample_rate=48000:duration=" +
+                delaySeconds +
+                "[silence];[silence][1:a]concat=n=2:v=0:a=1[delayed];[0:a][delayed]amix=inputs=2:duration=first[a]\" " +
                 "-map 0:v -map [a] -c:v copy -f mp4 -async 1 $outputFileName"
         }
         FFmpegKit.executeAsync(exe) {
             if (waitingForPrepareReview) {
                 onboardingState = Onboarding.REVIEW
                 launch(Dispatchers.Main) {
-                    presenter.presentVideo(Uri.parse(outputFileName))
+                    presenter.presentVideo(outputFileName.toUri())
                     presenter.toggleWatchingReviewLabel(true)
                 }
             }
@@ -351,8 +393,11 @@ class OnboardingInteractor(
     }
 
     private fun currentSegmentIsInteractive(): Boolean {
-        if (currentIndex < 0 || currentIndex >= onboardingState.data.timeline.size) return false
-        return onboardingState.data.timeline[currentIndex]?.recognition == true
+        if (currentIndex < 0 || onboardingState.data.timeline.size <= currentIndex) {
+            return false
+        }
+        val segment = onboardingState.data.timeline.getOrNull(currentIndex) ?: return false
+        return segment.recognition
     }
 
     private fun congratulate() {
@@ -361,9 +406,12 @@ class OnboardingInteractor(
     }
 
     private fun applySegmentModifiers() {
-        val timeline = onboardingState.data.timeline
-        if (currentIndex < 0 || currentIndex >= timeline.size) return
-        val segment = timeline[currentIndex] ?: run {
+        val timelineSize = onboardingState.data.timeline.size
+        if (currentIndex < 0 || currentIndex >= timelineSize) {
+            return
+        }
+        val segment = onboardingState.data.timeline.getOrNull(currentIndex)
+        if (segment == null) {
             setEmptySegment()
             return
         }
@@ -375,36 +423,45 @@ class OnboardingInteractor(
         }
         subtitlesService.setSubtitles(
             SubtitlesService.Subtitles(
-                original = segment.subtitlesSource.orEmpty(),
-                translation = segment.subtitlesTarget.orEmpty(),
-                isInteractive = segment.recognition,
-                audioTrack = segment.subtitleAudio.orEmpty(),
-                hiddenIndexes = segment.getHiddenWordsIndexes(PracticeMode.HIDDEN_WORDS),
-            ),
+                segment.subtitlesSource!!,
+                segment.subtitlesTarget!!,
+                segment.recognition,
+                segment.subtitleAudio!!,
+                segment.getHiddenWordsIndexes(PracticeMode.HIDDEN_WORDS)
+            )
         )
-        currentPracticeState = if (segment.recognition) {
+        if (segment.recognition) {
             if (onboardingState == Onboarding.REVIEW) {
-                val subtitlesSource = timeline[currentIndex].subtitlesSource.orEmpty()
-                val phrasesOffset = Onboarding.INTRO.data.getPhrasesOffset(START_PRACTICE_WIZARD_ID)
+                currentPracticeState = PracticeState.PLAYING
+                val subtitlesSource = onboardingState.data.timeline[currentIndex].subtitlesSource!!
+                val phrasesOffset =
+                    Onboarding.INTRO.data.getPhrasesOffset(START_PRACTICE_WIZARD_ID)
                 val mappedPhrases = Onboarding.introMapToReview(recognizedPhrases, phrasesOffset)
-                val hypothesis = mappedPhrases[currentIndex].orEmpty()
+                val hypothesis = mappedPhrases[currentIndex] ?: ""
                 presenter.presentRecognitionPhrase(
-                    subtitlesSource.getRecognizedWordsIndices(hypothesis),
+                    subtitlesSource.getRecognizedWordsIndices(hypothesis)
                 )
-                PracticeState.PLAYING
             } else {
-                PracticeState.WAITING_FOR_RECOGNITION
+                currentPracticeState = PracticeState.WAITING_FOR_RECOGNITION
             }
         } else {
-            PracticeState.PLAYING
+            currentPracticeState = PracticeState.PLAYING
         }
         when (currentPracticeState) {
-            PracticeState.PLAYING -> recognizer.stop()
+            PracticeState.PLAYING,
+            PracticeState.WAITING_FOR_RECOGNITION,
+            PracticeState.PAUSED -> {
+                recognizer.stop()
+            }
             PracticeState.RECOGNITION -> {
                 presenter.presentSpeakAnimation(false)
-                recognizer.start("${segment.id.orEmpty()}-$currentIndex", currentIndex, false, segment.subtitlesSource.orEmpty())
+                recognizer.start(
+                    "${segment.id}-$currentIndex",
+                    currentIndex,
+                    false,
+                    segment.subtitlesSource!!
+                )
             }
-            PracticeState.WAITING_FOR_RECOGNITION, PracticeState.PAUSED -> recognizer.stop()
         }
         presenter.presentCurrentState(currentPracticeState)
         if (segment.wizardID == PERMISSIONS_WIZARD_ID && onboardingState == Onboarding.INTRO) {
@@ -418,15 +475,17 @@ class OnboardingInteractor(
     }
 
     private fun checkPressToSpeakTooltip() {
-        if (localStorage.getOnboardingMicTooltipShown(user.id)) return
+        if (localStorage.getOnboardingMicTooltipShown(user.id)) {
+            return
+        }
         localStorage.setOnboardingMicTooltipShown(user.id, true)
         presenter.presentPressToSpeakTooltip(true)
     }
 
     companion object {
+        private const val TIME_TO_SEEK = 38000
+        private const val START_PRACTICE_WIZARD_ID = "start_practice"
         private const val PERMISSIONS_WIZARD_ID = "permissions"
         private const val PREPARE_REVIEW_WIZARD_ID = "prepare_review"
-        private const val START_PRACTICE_WIZARD_ID = "start_practice"
-        private const val TIME_TO_SEEK = 38000
     }
 }

@@ -4,9 +4,9 @@ import com.lolaspeak.lolaspeak.modules.estimatedresults.model.EstimatedResultIte
 
 interface EstimatedResultsActivityInput {
 
+    fun displayPaywall(): Unit
     fun closeActivity(): Unit
     fun displayEstimatedResults(items: List<EstimatedResultItem>): Unit
     fun displayNext(): Unit
-    fun displayPaywall(): Unit
     fun displayPrevious(): Unit
 }

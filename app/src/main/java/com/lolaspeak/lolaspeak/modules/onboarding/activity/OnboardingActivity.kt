@@ -9,23 +9,27 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.Spannable
 import android.text.SpannableString
 import android.text.style.ForegroundColorSpan
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import com.bumptech.glide.Glide
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.databinding.ActivityOnboardingBinding
+import com.lolaspeak.lolaspeak.extensions.gone
 import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.extensions.visible
-import com.lolaspeak.lolaspeak.extensions.gone
 import com.lolaspeak.lolaspeak.helpers.UIHelper
 import com.lolaspeak.lolaspeak.modules.onboarding.OnboardingConfigurator
 import com.lolaspeak.lolaspeak.modules.onboarding.interactor.OnboardingInteractorInput
@@ -34,8 +38,9 @@ import com.lolaspeak.lolaspeak.modules.practice.model.PracticeState
 import com.lolaspeak.lolaspeak.modules.practice.services.SubtitlesService
 import com.lolaspeak.lolaspeak.networking.model.practice.WordIndex
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.PermissionsResult
-import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
+import java.io.InputStream
 
 class OnboardingActivity :
     LocalizedActivity(),
@@ -56,6 +61,7 @@ class OnboardingActivity :
     private val progressUpdateInterval = 40
     private var lastText = ""
     private var speakAnimate = false
+    private var alertDialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,12 +70,14 @@ class OnboardingActivity :
         OnboardingConfigurator.configure(this)
         configureView()
         progressUpdateRunnable = Runnable {
-            val currentPosition = binding.videoView.currentPosition
-            val duration = binding.videoView.duration
-            interactor.setVideoProgress(currentPosition, duration)
-            progressUpdateRunnable?.let {
-                progressUpdateHandler.postDelayed(it, progressUpdateInterval.toLong())
-            }
+            interactor.setVideoProgress(
+                binding.videoView.currentPosition,
+                binding.videoView.duration
+            )
+            progressUpdateHandler.postDelayed(
+                progressUpdateRunnable!!,
+                progressUpdateInterval.toLong()
+            )
         }
         interactor.initialize()
     }
@@ -82,101 +90,138 @@ class OnboardingActivity :
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            (binding.closeButton.layoutParams as ViewGroup.MarginLayoutParams).topMargin =
-                systemBars.top + UIHelper.dip2px(this, 24f)
-            (binding.rewindForward.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin =
-                systemBars.bottom + UIHelper.dip2px(this, 8f)
-            (binding.pressToSpeakWizardAnimation.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin =
-                systemBars.bottom + UIHelper.dip2px(this, 110f)
+            binding.closeButton.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = systemBars.top + UIHelper.dip2px(this@OnboardingActivity, 24f)
+            }
+            binding.rewindForward.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = systemBars.bottom + UIHelper.dip2px(this@OnboardingActivity, 8f)
+            }
+            binding.pressToSpeakWizardAnimation.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                bottomMargin = systemBars.bottom + UIHelper.dip2px(this@OnboardingActivity, 110f)
+            }
             insets
         }
         progressUpdateHandler = Handler(Looper.getMainLooper())
-        binding.rewindForward.setOnClickListener { interactor.requestRewindForward() }
-        binding.pressToSpeakWizardText.text =
-            getString(R.string.wizard_practice_press_and_speak, "Let\u2019s go!")
-        binding.videoView.setOnErrorListener(this)
-        binding.videoView.setOnPreparedListener(this)
-        binding.videoView.setOnCompletionListener(this)
-        binding.videoView.setOnInfoListener(this)
-        binding.mic.setOnClickListener {
-            it.performHapticFeedback()
-            interactor.requestRecognition()
-        }
-        binding.videoView.setOnClickListener {
-            if (binding.videoView.isPlaying) {
-                interactor.requestPause()
-            } else {
-                interactor.requestPlay()
+        with(binding) {
+            rewindForward.setOnClickListener {
+                interactor.requestRewindForward()
             }
-        }
-        binding.closeButton.setOnClickListener { interactor.requestClose() }
-        binding.micAnimation.setAnimation("DancingDots.json")
-        binding.micAnimation.repeatMode = 1
-        binding.micAnimation.repeatCount = -1
-        binding.micAnimation.addAnimatorListener(object : Animator.AnimatorListener {
-            override fun onAnimationStart(animation: Animator) = Unit
-            override fun onAnimationEnd(animation: Animator) = Unit
-            override fun onAnimationCancel(animation: Animator) = Unit
-            override fun onAnimationRepeat(animation: Animator) {
-                binding.micAnimation.setAnimation(if (speakAnimate) "Amplitude.json" else "DancingDots.json")
-                binding.micAnimation.playAnimation()
+            pressToSpeakWizardText.text = resources.getString(
+                R.string.wizard_practice_press_and_speak,
+                "Let\u2019s go!"
+            )
+            videoView.setOnErrorListener(this@OnboardingActivity)
+            videoView.setOnPreparedListener(this@OnboardingActivity)
+            videoView.setOnCompletionListener(this@OnboardingActivity)
+            videoView.setOnInfoListener(this@OnboardingActivity)
+            mic.setOnClickListener { view ->
+                view.performHapticFeedback()
+                interactor.requestRecognition()
             }
-        })
-        binding.micAnimation.playAnimation()
-        Glide.with(this).asGif().load(R.drawable.fire_animation).into(binding.fire)
+            videoView.setOnClickListener {
+                if (videoView.isPlaying) {
+                    interactor.requestPause()
+                } else {
+                    interactor.requestPlay()
+                }
+            }
+            closeButton.setOnClickListener {
+                interactor.requestClose()
+            }
+            micAnimation.setAnimation("DancingDots.json")
+            micAnimation.repeatMode = 1
+            micAnimation.repeatCount = -1
+            micAnimation.addAnimatorListener(object : Animator.AnimatorListener {
+                override fun onAnimationStart(animator: Animator) {
+                }
+
+                override fun onAnimationEnd(animator: Animator) {
+                }
+
+                override fun onAnimationCancel(animator: Animator) {
+                }
+
+                override fun onAnimationRepeat(animator: Animator) {
+                    if (speakAnimate) {
+                        micAnimation.setAnimation("Amplitude.json")
+                    } else {
+                        micAnimation.setAnimation("DancingDots.json")
+                    }
+                    micAnimation.playAnimation()
+                }
+            })
+            micAnimation.playAnimation()
+            Glide.with(this@OnboardingActivity)
+                .asGif()
+                .load(R.drawable.fire_animation)
+                .into(fire)
+        }
         setupBackPressedHandler()
     }
 
     private fun setupBackPressedHandler() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() = Unit
+            override fun handleOnBackPressed() {
+            }
         })
     }
 
     private fun play() {
-        if (binding.videoView.isPlaying) return
+        if (binding.videoView.isPlaying) {
+            return
+        }
         binding.videoView.start()
-        progressUpdateRunnable?.let { progressUpdateHandler.post(it) }
+        progressUpdateHandler.post(progressUpdateRunnable!!)
     }
 
     private fun pause() {
-        if (binding.videoView.isPlaying) {
-            binding.videoView.pause()
-            progressUpdateRunnable?.let { progressUpdateHandler.removeCallbacks(it) }
+        if (!binding.videoView.isPlaying) {
+            return
         }
+        binding.videoView.pause()
+        progressUpdateHandler.removeCallbacks(progressUpdateRunnable!!)
     }
 
-    override fun onCompletion(mp: MediaPlayer?) {
+    override fun onCompletion(mediaPlayer: MediaPlayer?) {
         binding.videoView.pause()
-        progressUpdateRunnable?.let { progressUpdateHandler.removeCallbacks(it) }
+        progressUpdateHandler.removeCallbacks(progressUpdateRunnable!!)
         interactor.setVideoCompleted()
         binding.loader.visibility = View.VISIBLE
     }
 
-    override fun onError(mp: MediaPlayer?, what: Int, extra: Int) = false
+    override fun onError(mediaPlayer: MediaPlayer, i: Int, i1: Int): Boolean {
+        return false
+    }
 
-    override fun onInfo(mp: MediaPlayer?, what: Int, extra: Int) = false
+    override fun onInfo(mediaPlayer: MediaPlayer, i: Int, i1: Int): Boolean {
+        return false
+    }
 
-    override fun onPrepared(mp: MediaPlayer) {
-        val scale = (mp.videoWidth.toFloat() / mp.videoHeight) /
-            (binding.videoView.width.toFloat() / binding.videoView.height)
+    override fun onPrepared(mediaPlayer: MediaPlayer) {
+        val videoAspect =
+            mediaPlayer.videoWidth.toFloat() / mediaPlayer.videoHeight.toFloat()
+        val viewAspect =
+            binding.videoView.width.toFloat() / binding.videoView.height.toFloat()
+        val scale = videoAspect / viewAspect
         if (scale >= 1f) {
             binding.videoView.scaleX = scale
         } else {
             binding.videoView.scaleY = 1f / scale
         }
-        mediaPlayer = mp
+        this.mediaPlayer = mediaPlayer
         interactor.requestPlay()
         binding.loader.visibility = View.GONE
-        mp.setOnSeekCompleteListener { interactor.notifySeekingCompleted() }
+        mediaPlayer.setOnSeekCompleteListener {
+            interactor.notifySeekingCompleted()
+        }
         binding.rewindForward.visibility = View.VISIBLE
     }
 
     override fun displayVideo(rawId: Int) {
-        val uri = Uri.parse("android.resource://$packageName/$rawId")
-        binding.videoView.setVideoURI(uri)
+        val uriString = "android.resource://$packageName/$rawId"
+        binding.videoView.setVideoURI(Uri.parse(uriString))
     }
 
     override fun displayVideo(uri: Uri) {
@@ -208,12 +253,16 @@ class OnboardingActivity :
     }
 
     override fun displayPermissionsRequest() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
-            != PackageManager.PERMISSION_GRANTED
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
         ) {
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 1)
-        } else {
             interactor.requestPlay()
+        } else {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.RECORD_AUDIO),
+                1
+            )
         }
     }
 
@@ -236,21 +285,29 @@ class OnboardingActivity :
     }
 
     fun getVideoFilePath(name: Int): String {
-        return try {
-            val path = "${externalCacheDir!!.absolutePath}/review-onboard.mp4"
-            resources.openRawResource(name).use { input ->
-                FileOutputStream(path).use { output ->
-                    val buffer = ByteArray(1024)
-                    var read = input.read(buffer)
-                    while (read > 0) {
-                        output.write(buffer, 0, read)
-                        read = input.read(buffer)
-                    }
-                }
+        var inputStream: InputStream? = null
+        var outputStream: FileOutputStream? = null
+        try {
+            val path = externalCacheDir!!.absolutePath + "/review-onboard.mp4"
+            inputStream = resources.openRawResource(name)
+            outputStream = FileOutputStream(path)
+            val buffer = ByteArray(1024)
+            var read: Int
+            while (inputStream.read(buffer).also { read = it } > 0) {
+                outputStream.write(buffer, 0, read)
             }
-            path
+            return path
         } catch (_: Exception) {
-            ""
+            return ""
+        } finally {
+            try {
+                inputStream?.close()
+            } catch (_: IOException) {
+            }
+            try {
+                outputStream?.close()
+            } catch (_: IOException) {
+            }
         }
     }
 
@@ -306,21 +363,27 @@ class OnboardingActivity :
 
     override fun seekVideoTo(milliseconds: Int) {
         try {
-            mediaPlayer?.seekTo(milliseconds.toLong(), MediaPlayer.SEEK_CLOSEST)
-                ?: binding.videoView.seekTo(milliseconds)
+            val player = mediaPlayer
+            if (player != null) {
+                player.seekTo(milliseconds.toLong(), MediaPlayer.SEEK_CLOSEST)
+            } else {
+                binding.videoView.seekTo(milliseconds)
+            }
         } catch (_: Exception) {
         }
     }
 
     override fun displayRecognitionPhrase(indices: List<WordIndex>) {
-        val spannable = SpannableString(lastText)
+        val spannable: Spannable = SpannableString(lastText)
         for (index in indices) {
-            if (index.end > lastText.length) return
+            if (index.end > lastText.length) {
+                return
+            }
             spannable.setSpan(
                 ForegroundColorSpan(ContextCompat.getColor(this, R.color.m_green)),
                 index.start,
                 index.end,
-                SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
+                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
             )
         }
         binding.subtitle.setText(spannable, TextView.BufferType.SPANNABLE)
@@ -331,38 +394,40 @@ class OnboardingActivity :
     }
 
     override fun mute() {
-        mediaPlayer?.setVolume(0f, 0f)
+        mediaPlayer!!.setVolume(0f, 0f)
     }
 
     override fun unMute() {
-        mediaPlayer?.setVolume(1f, 1f)
+        mediaPlayer!!.setVolume(1f, 1f)
     }
 
     override fun stop() {
         binding.closeButton.isEnabled = false
         binding.videoView.pause()
-        progressUpdateRunnable?.let { progressUpdateHandler.removeCallbacks(it) }
+        progressUpdateHandler.removeCallbacks(progressUpdateRunnable!!)
     }
 
     override fun toggleWatchingReviewLabel(visible: Boolean) {
-        binding.watchingReviewLabel.visibility = if (visible) View.VISIBLE else View.GONE
+        binding.watchingReviewLabel.isVisible = visible
     }
 
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,
-        grantResults: IntArray,
+        grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode != 1) return
-        for (result in grantResults) {
-            if (result != PackageManager.PERMISSION_GRANTED) {
+        if (requestCode == 1) {
+            for (i in permissions.indices) {
+                if (grantResults[i] == PackageManager.PERMISSION_GRANTED) {
+                    continue
+                }
                 interactor.trackMicrophonePermissionsResult(PermissionsResult.DENIED)
                 interactor.requestClose()
                 return
             }
+            interactor.trackMicrophonePermissionsResult(PermissionsResult.GRANTED)
+            interactor.requestPlay()
         }
-        interactor.trackMicrophonePermissionsResult(PermissionsResult.GRANTED)
-        interactor.requestPlay()
     }
 }

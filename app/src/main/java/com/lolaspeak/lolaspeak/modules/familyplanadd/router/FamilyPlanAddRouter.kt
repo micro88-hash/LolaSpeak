@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.familyplanadd.activity.FamilyPlanAddActiv
 import java.lang.ref.WeakReference
 
 class FamilyPlanAddRouter(
-    private val activity: WeakReference<FamilyPlanAddActivity>,
+    private val activity: WeakReference<FamilyPlanAddActivity>
 ) : FamilyPlanAddRouterInput {
 
     override fun close() {

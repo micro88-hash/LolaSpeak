@@ -24,8 +24,8 @@ class FreeSpeakingCategoryActivity : LocalizedActivity(), FreeSpeakingCategoryAc
     private lateinit var interactor: FreeSpeakingCategoryInteractorInput
     private lateinit var router: FreeSpeakingCategoryRouterInput
     private lateinit var binding: ActivityFreeSpeakingCategoryBinding
-    private lateinit var headerAdapter: FreeSpeakingCategoryHeaderAdapter
-    private lateinit var topicItemAdapter: FreeSpeakingCategoryTopicItemAdapter
+    private lateinit var freeSpeakingCategoryHeaderAdapter: FreeSpeakingCategoryHeaderAdapter
+    private lateinit var freeSpeakingCategoryTopicItemAdapter: FreeSpeakingCategoryTopicItemAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,7 +40,7 @@ class FreeSpeakingCategoryActivity : LocalizedActivity(), FreeSpeakingCategoryAc
 
     fun configure(
         interactor: FreeSpeakingCategoryInteractorInput,
-        router: FreeSpeakingCategoryRouterInput,
+        router: FreeSpeakingCategoryRouterInput
     ) {
         this.interactor = interactor
         this.router = router
@@ -49,21 +49,24 @@ class FreeSpeakingCategoryActivity : LocalizedActivity(), FreeSpeakingCategoryAc
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.topicsRecyclerView) { v, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             v.setPadding(v.paddingLeft, systemBars.top, v.paddingRight, systemBars.bottom)
             insets
         }
         binding.topicsRecyclerView.itemAnimator = null
         binding.topicsRecyclerView.layoutManager = LinearLayoutManager(this)
-        topicItemAdapter = FreeSpeakingCategoryTopicItemAdapter { item ->
+        freeSpeakingCategoryTopicItemAdapter = FreeSpeakingCategoryTopicItemAdapter { item ->
             binding.topicsRecyclerView.performHapticFeedback()
             interactor.requestTopic(item)
         }
-        headerAdapter = FreeSpeakingCategoryHeaderAdapter {
+        freeSpeakingCategoryHeaderAdapter = FreeSpeakingCategoryHeaderAdapter {
             interactor.close()
         }
-        binding.topicsRecyclerView.adapter = ConcatAdapter(headerAdapter, topicItemAdapter)
+        binding.topicsRecyclerView.adapter = ConcatAdapter(
+            freeSpeakingCategoryHeaderAdapter,
+            freeSpeakingCategoryTopicItemAdapter
+        )
     }
 
     override fun onResume() {
@@ -100,21 +103,21 @@ class FreeSpeakingCategoryActivity : LocalizedActivity(), FreeSpeakingCategoryAc
     override fun displayCategoryList(
         categoryImage: String,
         categoryName: String,
-        items: List<FreeSpeakingCategoryTopicItem>,
+        items: List<FreeSpeakingCategoryTopicItem>
     ) {
-        headerAdapter.setData(categoryImage, categoryName)
-        topicItemAdapter.submitList(items)
+        freeSpeakingCategoryHeaderAdapter.setData(categoryImage, categoryName)
+        freeSpeakingCategoryTopicItemAdapter.submitList(items)
     }
 
     override fun displayMyTopicsList(items: List<FreeSpeakingCategoryTopicItem>) {
-        headerAdapter.setIsMyItems()
-        topicItemAdapter.submitList(items)
+        freeSpeakingCategoryHeaderAdapter.setIsMyItems()
+        freeSpeakingCategoryTopicItemAdapter.submitList(items)
     }
 
     companion object {
         const val CATEGORY_ID_EXTRA = "CATEGORY_ID_EXTRA"
-        const val CATEGORY_IMAGE_EXTRA = "CATEGORY_IMAGE_EXTRA"
         const val CATEGORY_NAME_EXTRA = "CATEGORY_NAME_EXTRA"
+        const val CATEGORY_IMAGE_EXTRA = "CATEGORY_IMAGE_EXTRA"
         const val IS_MY_TOPICS_EXTRA = "IS_MY_TOPICS_EXTRA"
     }
 }

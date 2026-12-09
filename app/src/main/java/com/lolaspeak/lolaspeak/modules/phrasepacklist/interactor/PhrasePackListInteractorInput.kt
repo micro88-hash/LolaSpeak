@@ -5,11 +5,10 @@ import com.lolaspeak.lolaspeak.modules.contentfilter.model.ContentFilterKind
 import com.lolaspeak.lolaspeak.modules.phrasepacklist.model.PhrasePackListItem
 
 interface PhrasePackListInteractorInput {
-
-    fun close(): Unit
-    fun onResume(): Unit
-    fun removeContentFilters(): Unit
-    fun requestContentFilterPicker(contentFilterKind: ContentFilterKind): Unit
-    fun requestPhrasePack(pack: PhrasePackListItem): Unit
-    fun updateContentFilter(contentFilter: ContentFilter): Unit
+    fun onResume()
+    fun requestPhrasePack(pack: PhrasePackListItem)
+    fun close()
+    fun requestContentFilterPicker(contentFilterKind: ContentFilterKind)
+    fun updateContentFilter(contentFilter: ContentFilter)
+    fun removeContentFilters()
 }

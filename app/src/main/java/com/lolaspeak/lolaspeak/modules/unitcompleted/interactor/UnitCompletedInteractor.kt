@@ -31,7 +31,7 @@ class UnitCompletedInteractor(
     private val sectionNumber: Int,
     private val sectionName: String,
     private val sectionImage: String,
-    private val sectionLessons: Int,
+    private val sectionLessons: Int
 ) : UnitCompletedInteractorInput, CoroutineScope by MainScope() {
 
     private var earnedAwards: List<AchievementItem> = emptyList()
@@ -39,8 +39,12 @@ class UnitCompletedInteractor(
 
     override fun initialize() {
         launch(Dispatchers.IO) {
-            val achievementsProgressDeferred = async { profileNetworking.getAchievementsProgress() }
-            val leaderboardDeferred = async { leaderboardNetworking.getLeaderboard() }
+            val achievementsProgressDeferred = async {
+                profileNetworking.getAchievementsProgress()
+            }
+            val leaderboardDeferred = async {
+                leaderboardNetworking.getLeaderboard()
+            }
             val achievementsProgressData = achievementsProgressDeferred.await()
             val leaderboardData = leaderboardDeferred.await()
 
@@ -53,7 +57,7 @@ class UnitCompletedInteractor(
             val awardsInProgress = achievementsProgressData.inProgress.map { AchievementItem(it) }
 
             val sectionData = if (showSectionCompleted) {
-                SectionData(sectionImage, sectionLessons, sectionName, sectionNumber)
+                SectionData(sectionNumber, sectionName, sectionImage, sectionLessons)
             } else {
                 null
             }
@@ -73,16 +77,16 @@ class UnitCompletedInteractor(
             pages.add(
                 UnitCompletedPage(
                     type = UnitCompletedPageType.UNIT_COMPLETED,
-                    unitData = UnitData(unitNumber = unitNumber, shareImageUrl = ""),
-                ),
+                    unitData = UnitData(unitNumber = unitNumber, shareImageUrl = "")
+                )
             )
 
             if (sectionData != null) {
                 pages.add(
                     UnitCompletedPage(
                         type = UnitCompletedPageType.SECTION_COMPLETED,
-                        sectionData = sectionData,
-                    ),
+                        sectionData = sectionData
+                    )
                 )
             }
 
@@ -90,17 +94,17 @@ class UnitCompletedInteractor(
                 pages.add(
                     UnitCompletedPage(
                         type = UnitCompletedPageType.EARNED_AWARD,
-                        earnedAward = earnedAward,
-                    ),
+                        earnedAward = earnedAward
+                    )
                 )
             }
 
-            if (awardsInProgress.isNotEmpty()) {
+            awardsInProgress.takeIf { it.isNotEmpty() }?.let { inProgress ->
                 pages.add(
                     UnitCompletedPage(
                         type = UnitCompletedPageType.AWARDS_IN_PROGRESS,
-                        awardsInProgress = awardsInProgress,
-                    ),
+                        awardsInProgress = inProgress
+                    )
                 )
             }
 
@@ -111,15 +115,16 @@ class UnitCompletedInteractor(
                         leaderboardData = LeaderboardData(
                             leaderboardEndTimestamp,
                             leaderboardLeagues,
-                            leaderboardUsers,
-                        ),
-                    ),
+                            leaderboardUsers
+                        )
+                    )
                 )
             }
 
             withContext(Dispatchers.Main) {
                 presenter.presentViewPager(pages)
             }
+            // Analytics continues on IO (outer dispatcher after Main resume)
             mixpanelAnalytics.ACHIEVEMENTS_VIEW_TODAY_COMPLETED(unitNumber)
         }
     }
@@ -141,8 +146,13 @@ class UnitCompletedInteractor(
                 mixpanelAnalytics.ACHIEVEMENTS_VIEW_TODAY_COMPLETED(unitNumber)
             UnitCompletedPageType.SECTION_COMPLETED -> Unit
             UnitCompletedPageType.EARNED_AWARD -> {
-                page.earnedAward?.let {
-                    mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(Source.UNIT_COMPLETED, it.kind, it.level)
+                val earnedAward = page.earnedAward
+                if (earnedAward != null) {
+                    mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
+                        Source.UNIT_COMPLETED,
+                        earnedAward.kind,
+                        earnedAward.level
+                    )
                 }
             }
             UnitCompletedPageType.AWARDS_IN_PROGRESS ->

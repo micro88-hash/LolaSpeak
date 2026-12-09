@@ -5,8 +5,8 @@ import com.lolaspeak.lolaspeak.networking.model.tips.TipData
 
 data class Struggle(
     val id: Int,
-    val image: String?,
     val title: String,
+    val image: String?,
     @SerializedName("watch_video")
     val watchVideo: TipData
 )

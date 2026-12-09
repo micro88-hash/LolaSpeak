@@ -4,9 +4,8 @@ import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem
 import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementKind
 
 interface HallOfFameInteractorInput {
-
-    fun close(): Unit
-    fun onResume(): Unit
-    fun openAchievement(item: AchievementItem): Unit
-    fun openAchievementList(kind: AchievementKind): Unit
+    fun onResume()
+    fun close()
+    fun openAchievement(item: AchievementItem)
+    fun openAchievementList(kind: AchievementKind)
 }

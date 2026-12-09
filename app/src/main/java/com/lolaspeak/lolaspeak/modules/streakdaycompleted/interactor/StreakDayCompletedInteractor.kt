@@ -7,26 +7,33 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInpu
 class StreakDayCompletedInteractor(
     private val presenter: StreakDayCompletedPresenterInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
-    private val streakProgress: StreakProgress?,
+    private val streakProgress: StreakProgress?
 ) : StreakDayCompletedInteractorInput {
 
     override fun initialize() {
-        val progress = streakProgress ?: return
+        if (streakProgress == null) {
+            return
+        }
         presenter.presentUserStreak(
-            progress.currentStreaksCount,
-            progress.lastWeek,
-            progress.challengeStreaksDays,
-            progress.challengeStreaksProgress,
+            streakProgress.currentStreaksCount,
+            streakProgress.lastWeek,
+            streakProgress.challengeStreaksDays,
+            streakProgress.challengeStreaksProgress
         )
     }
 
     override fun requestShareStreak() {
-        val progress = streakProgress ?: return
-        presenter.presentShareStreak(progress.currentStreaksCount)
+        if (streakProgress == null) {
+            return
+        }
+        presenter.presentShareStreak(streakProgress.currentStreaksCount)
     }
 
     override fun requestContinue() {
-        streakProgress?.reachedGoal?.let { presenter.presentStreakAward(it) }
+        val reachedGoal = streakProgress?.reachedGoal
+        if (reachedGoal != null) {
+            presenter.presentStreakAward(reachedGoal)
+        }
         close()
     }
 

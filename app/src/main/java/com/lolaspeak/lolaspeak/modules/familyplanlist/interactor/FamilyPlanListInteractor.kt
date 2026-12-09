@@ -16,7 +16,7 @@ import kotlinx.coroutines.withContext
 class FamilyPlanListInteractor(
     private val presenter: FamilyPlanListPresenterInput,
     private val networking: FamilyPlanListNetworkingInput,
-    private val mixpanelAnalytics: MixpanelAnalyticsInput,
+    private val mixpanelAnalytics: MixpanelAnalyticsInput
 ) : FamilyPlanListInteractorInput, CoroutineScope by MainScope() {
 
     private var initializationJob: Job? = null
@@ -50,7 +50,7 @@ class FamilyPlanListInteractor(
     override fun requestDeleteAccount(account: FamilyPlanAccount) {
         launch(Dispatchers.IO) {
             val response = networking.deleteFamilyPlanAccount(account.id)
-            if (response?.ok == true) {
+            if (response != null && response.ok) {
                 initialize()
             }
         }

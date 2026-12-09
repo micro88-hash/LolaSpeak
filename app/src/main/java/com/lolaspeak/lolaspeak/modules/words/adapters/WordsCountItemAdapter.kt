@@ -3,6 +3,7 @@ package com.lolaspeak.lolaspeak.modules.words.adapters
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.isGone
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -12,14 +13,14 @@ import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCountItem
 
 class WordsCountItemAdapter(
-    private val onWordsCountSelected: (WordsCountItem) -> Unit,
+    private val onWordsCountSelected: (WordsCountItem) -> Unit
 ) : ListAdapter<WordsCountItem, RecyclerView.ViewHolder>(WordsCountItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = WordsCountItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return WordsCountItemViewHolder(binding)
     }
@@ -29,7 +30,7 @@ class WordsCountItemAdapter(
     }
 
     private inner class WordsCountItemViewHolder(
-        private val binding: WordsCountItemBinding,
+        private val binding: WordsCountItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: WordsCountItem) {
@@ -37,12 +38,11 @@ class WordsCountItemAdapter(
                 view.performHapticFeedback()
                 onWordsCountSelected(item)
             }
-            binding.bottomLineView.visibility =
-                if (bindingAdapterPosition == itemCount - 1) View.GONE else View.VISIBLE
+            binding.bottomLineView.isGone = (bindingAdapterPosition == itemCount - 1)
             binding.wordsCountTextView.text = itemView.resources.getQuantityString(
                 R.plurals.common_plural_words,
                 item.count,
-                item.count,
+                item.count
             )
             val iconRes = when {
                 !item.available -> R.drawable.ic_lock_glassy_24

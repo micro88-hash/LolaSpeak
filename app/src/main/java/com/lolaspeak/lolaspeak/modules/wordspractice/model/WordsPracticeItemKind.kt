@@ -12,7 +12,7 @@ enum class WordsPracticeItemKind(@StringRes val descriptionRes: Int) {
     TRANSLATE_PAIRS(R.string.screen_unspeakable_modes_translate_pairs_title),
     LISTEN_PAIRS(R.string.screen_unspeakable_modes_translate_pairs_title),
     READ_SPEAK(R.string.words_practice_header_read_and_speak),
-    TRANSLATE_SPEAK(R.string.words_practice_header_translate_and_speak),
+    TRANSLATE_SPEAK(R.string.words_practice_header_translate_and_speak)
     ;
 
     companion object {

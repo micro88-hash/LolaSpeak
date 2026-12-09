@@ -12,26 +12,26 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 
 interface GrammarFragmentInput {
 
+    fun displayLoaderState(visible: Boolean): Unit
+    fun displayStreakDayCompleted(streakProgress: StreakProgress): Unit
     fun displayAchievement(achievementItem: AchievementItem): Unit
-    fun displayCurrentTopicBannerData(topic: GrammarTopic): Unit
-    fun displayCurrentTopicBannerVisibility(visible: Boolean): Unit
-    fun displayFeedbackModal(): Unit
-    fun displayFirstLoadTooltip(): Unit
-    fun displayGiftPurchaseScreen(): Unit
-    fun displayGrammarLevels(levels: List<GrammarLevel>, currentLevelIndex: Int): Unit
-    fun displayGrammarSpeaking(id: Int, programId: Int): Unit
-    fun displayGrammarTheory(id: Int, programId: Int, exerciseSource: GrammarExerciseSource): Unit
-    fun displayGrammarTopic(id: Int, programId: Int): Unit
-    fun displayHeaderState(oldState: GrammarHeaderState, newState: GrammarHeaderState): Unit
     fun displayLeaderboardResult(leaderboardResult: LeaderboardResultData): Unit
+    fun displayProfile(): Unit
+    fun displayPaywall(source: Source): Unit
+    fun displayGrammarLevels(levels: List<GrammarLevel>, currentLevelIndex: Int): Unit
     fun displayLevelData(level: GrammarLevel): Unit
     fun displayLevelTopics(topics: List<GrammarTopic>, expandedTopicIndex: Int, currentExerciseIndex: Int): Unit
-    fun displayLoaderState(visible: Boolean): Unit
-    fun displayNoResultState(visible: Boolean): Unit
-    fun displayPaywall(source: Source): Unit
-    fun displayProfile(): Unit
-    fun displaySearchClose(): Unit
+    fun displayHeaderState(oldState: GrammarHeaderState, newState: GrammarHeaderState): Unit
     fun displaySearchOpen(): Unit
+    fun displaySearchClose(): Unit
     fun displaySearchResult(searchItems: List<GrammarSearchItem>): Unit
-    fun displayStreakDayCompleted(streakProgress: StreakProgress): Unit
+    fun displayNoResultState(visible: Boolean): Unit
+    fun displayGrammarTheory(id: Int, programId: Int, exerciseSource: GrammarExerciseSource): Unit
+    fun displayGrammarTopic(id: Int, programId: Int): Unit
+    fun displayGrammarSpeaking(id: Int, programId: Int): Unit
+    fun displayFeedbackModal(): Unit
+    fun displayFirstLoadTooltip(): Unit
+    fun displayCurrentTopicBannerVisibility(visible: Boolean): Unit
+    fun displayCurrentTopicBannerData(topic: GrammarTopic): Unit
+    fun displayGiftPurchaseScreen(): Unit
 }

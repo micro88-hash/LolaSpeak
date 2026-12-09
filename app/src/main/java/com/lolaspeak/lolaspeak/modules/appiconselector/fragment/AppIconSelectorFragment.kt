@@ -33,15 +33,15 @@ class AppIconSelectorFragment : EdgeToEdgeBottomSheetDialogFragment(), AppIconSe
     private val binding get() = _binding!!
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        return super.onCreateDialog(savedInstanceState).apply {
-            context?.setTheme(R.style.BottomSheetDialogTheme)
-        }
+        val dialog = super.onCreateDialog(savedInstanceState)
+        dialog.context.setTheme(R.style.BottomSheetDialogTheme)
+        return dialog
     }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
         _binding = FragmentAppIconSelectorBinding.inflate(inflater, container, false)
         return binding.root
@@ -59,15 +59,18 @@ class AppIconSelectorFragment : EdgeToEdgeBottomSheetDialogFragment(), AppIconSe
         _binding = null
     }
 
-    fun configure(interactor: AppIconSelectorInteractorInput, router: AppIconSelectorRouterInput) {
+    fun configure(
+        interactor: AppIconSelectorInteractorInput,
+        router: AppIconSelectorRouterInput
+    ) {
         this.interactor = interactor
         this.router = router
     }
 
     private fun configureView() {
-        context?.let {
+        if (context != null) {
             binding.applyIconButton.background =
-                BackgroundFactory.primaryButton(it, 16f, 1f)
+                BackgroundFactory.primaryButton(requireContext(), 16f, 1f)
         }
         binding.applyIconButton.setOnClickListener {
             interactor.applySelectedIcon()
@@ -85,19 +88,19 @@ class AppIconSelectorFragment : EdgeToEdgeBottomSheetDialogFragment(), AppIconSe
     override fun displayIconChange(selectedIconId: Int) {
         val activity = activity ?: return
         val packageManager = activity.packageManager
-        val component = AppIconSelectorHelper.INSTANCE.getIconData(selectedIconId).component
+        val component = AppIconSelectorHelper.getIconData(selectedIconId).component
         packageManager.setComponentEnabledSetting(
             ComponentName(activity, component),
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-            PackageManager.DONT_KILL_APP,
+            PackageManager.DONT_KILL_APP
         )
-        AppIconSelectorHelper.INSTANCE.appIcons
+        AppIconSelectorHelper.appIcons
             .filter { it.component != component }
             .forEach { icon ->
                 packageManager.setComponentEnabledSetting(
                     ComponentName(activity, icon.component),
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                    PackageManager.DONT_KILL_APP,
+                    PackageManager.DONT_KILL_APP
                 )
             }
         setFragmentResult(APP_ICON_SELECTOR_REQUEST_KEY, bundleOf())
@@ -129,11 +132,8 @@ class AppIconSelectorFragment : EdgeToEdgeBottomSheetDialogFragment(), AppIconSe
         const val LAST_AVAILABLE_ICON_NUMBER_PARAM = "LAST_AVAILABLE_ICON_NUMBER_PARAM"
         const val APP_ICON_SELECTOR_REQUEST_KEY = "APP_ICON_SELECTOR_REQUEST_KEY"
 
-        @JvmStatic
-        fun newInstance(lastAvailableIconNumber: Int): AppIconSelectorFragment {
-            return AppIconSelectorFragment().apply {
-                arguments = bundleOf(LAST_AVAILABLE_ICON_NUMBER_PARAM to lastAvailableIconNumber)
-            }
+        fun newInstance(lastAvailableIconNumber: Int) = AppIconSelectorFragment().apply {
+            arguments = bundleOf(LAST_AVAILABLE_ICON_NUMBER_PARAM to lastAvailableIconNumber)
         }
     }
 }

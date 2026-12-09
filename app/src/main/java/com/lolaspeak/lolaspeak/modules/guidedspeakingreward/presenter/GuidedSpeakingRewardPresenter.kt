@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.guidedspeakingreward.activity.GuidedSpeak
 import java.lang.ref.WeakReference
 
 class GuidedSpeakingRewardPresenter(
-    private val activity: WeakReference<GuidedSpeakingRewardActivityInput>,
+    private val activity: WeakReference<GuidedSpeakingRewardActivityInput>
 ) : GuidedSpeakingRewardPresenterInput {
 
     override fun close() {
@@ -23,7 +23,7 @@ class GuidedSpeakingRewardPresenter(
         score: Int,
         phrasesCount: Int,
         correctMeaning: Int,
-        correctGrammar: Int,
+        correctGrammar: Int
     ) {
         activity.get()?.displayScore(score, phrasesCount, correctMeaning, correctGrammar)
     }

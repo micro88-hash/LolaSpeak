@@ -6,11 +6,13 @@ enum class StreaksReachedGoalType {
     FREEZES;
 
     companion object {
-        fun parse(type: String?): StreaksReachedGoalType = when (type?.uppercase()) {
-            VIDEOS.name -> VIDEOS
-            ICONS.name -> ICONS
-            FREEZES.name -> FREEZES
-            else -> FREEZES
+        fun parse(value: String): StreaksReachedGoalType {
+            return when (value) {
+                "VIDEOS" -> VIDEOS
+                "ICONS" -> ICONS
+                "FREEZES" -> FREEZES
+                else -> FREEZES
+            }
         }
     }
 }

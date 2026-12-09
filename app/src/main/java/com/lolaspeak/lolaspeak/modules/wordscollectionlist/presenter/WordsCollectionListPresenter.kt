@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.modules.wordscollectionlist.model.WordsCollection
 import java.lang.ref.WeakReference
 
 class WordsCollectionListPresenter(
-    private val activity: WeakReference<WordsCollectionListActivityInput>,
+    private val activity: WeakReference<WordsCollectionListActivityInput>
 ) : WordsCollectionListPresenterInput {
 
     override fun close() {
@@ -32,7 +32,7 @@ class WordsCollectionListPresenter(
         packCover: String,
         packEmoji: String,
         difficulty: String,
-        wordsCount: Int,
+        wordsCount: Int
     ) {
         activity.get()?.displayWordsList(
             wordsCollectionKind,
@@ -41,7 +41,7 @@ class WordsCollectionListPresenter(
             packCover,
             packEmoji,
             difficulty,
-            wordsCount,
+            wordsCount
         )
     }
 

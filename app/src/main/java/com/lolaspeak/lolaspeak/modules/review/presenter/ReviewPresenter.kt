@@ -1,28 +1,35 @@
 package com.lolaspeak.lolaspeak.modules.review.presenter
 
+import android.app.Activity
+import android.net.Uri
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
+import androidx.core.content.ContextCompat
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.modules.practice.services.SubtitlesService.Subtitles
 import com.lolaspeak.lolaspeak.modules.review.activity.ReviewActivityInput
 import com.lolaspeak.lolaspeak.networking.model.practice.WordIndex
-import android.app.Activity
-import android.net.Uri
-import android.text.SpannableString
-import android.text.style.ForegroundColorSpan
-import androidx.core.content.ContextCompat
 import java.lang.ref.WeakReference
 
 class ReviewPresenter(
-    private val activity: WeakReference<ReviewActivityInput>,
+    private val activity: WeakReference<ReviewActivityInput>
 ) : ReviewPresenterInput {
 
     override fun presentLoadingProgress(progress: Int) {
-        val seconds = progress / 1000
-        activity.get()?.displayLoadingProgress(progress, "$seconds%", getProgressDescription(seconds))
+        val activityInput = activity.get() ?: return
+        val percent = progress / 1000
+        activityInput.displayLoadingProgress(
+            progress,
+            "$percent%",
+            getProgressDescription(percent)
+        )
     }
 
     override fun presentVideo(src: String, isNative: Boolean) {
         activity.get()?.displayVideo(Uri.parse(src), isNative)
     }
+
     override fun presentProgress(progress: Int) {
         activity.get()?.displayProgress(progress)
     }
@@ -43,21 +50,39 @@ class ReviewPresenter(
         activity.get()?.close()
     }
 
-    override fun presentSettingMenu(active: Boolean, translation: Boolean, parentPhrases: Boolean, translationIsNeeded: Boolean) {
+    override fun presentSettingMenu(
+        active: Boolean,
+        translation: Boolean,
+        parentPhrases: Boolean,
+        translationIsNeeded: Boolean
+    ) {
         activity.get()?.displaySettingMenu(active, translation, parentPhrases, translationIsNeeded)
     }
 
-    override fun presentSubtitles(subtitles: Subtitles) {
+    override fun presentSubtitles(subtitles: Subtitles?) {
+        if (subtitles == null) {
+            return
+        }
         activity.get()?.displaySubtitles(subtitles)
     }
+
     override fun presentRecognitionPhrase(text: String, indices: List<WordIndex>) {
-        val input = activity.get() as? Activity ?: return
-        val spannable = SpannableString(text)
+        val activityInput = activity.get() ?: return
+        val spannable: Spannable = SpannableString(text)
         for (wordIndex in indices) {
-            if (wordIndex.end > text.length) return
-            spannable.setSpan(ForegroundColorSpan(ContextCompat.getColor(input, R.color.m_green)), wordIndex.start, wordIndex.end, 33)
+            if (wordIndex.end > text.length) {
+                return
+            }
+            spannable.setSpan(
+                ForegroundColorSpan(
+                    ContextCompat.getColor(activityInput as Activity, R.color.m_green)
+                ),
+                wordIndex.start,
+                wordIndex.end,
+                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
         }
-        activity.get()?.displayRecognitionPhrase(spannable)
+        activityInput.displayRecognitionPhrase(spannable)
     }
 
     override fun presentIssueReportModal(episodeId: Int) {
@@ -65,7 +90,8 @@ class ReviewPresenter(
     }
 
     private fun getProgressDescription(progress: Int): String {
-        val input = activity.get() as? Activity ?: return ""
+        val activityInput = activity.get() ?: return ""
+        val resources = (activityInput as Activity).resources
         val resId = when {
             progress < 25 -> R.string.screen_practice_review_processing_label_0
             progress < 50 -> R.string.screen_practice_review_processing_label_25
@@ -73,6 +99,6 @@ class ReviewPresenter(
             progress < 100 -> R.string.screen_practice_review_processing_label_75
             else -> R.string.screen_practice_review_processing_label_100
         }
-        return input.resources.getString(resId)
+        return resources.getString(resId)
     }
 }

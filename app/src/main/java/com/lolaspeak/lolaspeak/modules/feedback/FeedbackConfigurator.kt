@@ -14,6 +14,7 @@ import com.lolaspeak.lolaspeak.networking.NetworkApi
 import java.lang.ref.WeakReference
 
 object FeedbackConfigurator {
+
     fun configure(fragment: FeedbackFragment) {
         val activity = fragment.activity ?: return
         val feedbackRouter = FeedbackRouter(WeakReference(fragment))
@@ -36,9 +37,9 @@ object FeedbackConfigurator {
                 getIssueReportExtendedContent(fragment),
                 getNewJourneyItemFeedback(fragment),
                 getIssueReportWordId(fragment),
-                getIssueReportPhraseId(fragment),
+                getIssueReportPhraseId(fragment)
             ),
-            feedbackRouter,
+            feedbackRouter
         )
     }
 
@@ -49,15 +50,18 @@ object FeedbackConfigurator {
     }
 
     private fun getEpisodeId(fragment: FeedbackFragment): Int? {
-        return fragment.arguments?.getInt(FeedbackFragment.EPISODE_ID_PARAM)
+        val arguments = fragment.arguments ?: return null
+        return arguments.getInt(FeedbackFragment.EPISODE_ID_PARAM)
     }
 
     private fun getCourseId(fragment: FeedbackFragment): Int? {
-        return fragment.arguments?.getInt(FeedbackFragment.COURSE_ID_PARAM)
+        val arguments = fragment.arguments ?: return null
+        return arguments.getInt(FeedbackFragment.COURSE_ID_PARAM)
     }
 
     private fun getChatId(fragment: FeedbackFragment): Int? {
-        return fragment.arguments?.getInt(FeedbackFragment.CHAT_ID_PARAM)
+        val arguments = fragment.arguments ?: return null
+        return arguments.getInt(FeedbackFragment.CHAT_ID_PARAM)
     }
 
     private fun getIssueReportContentType(fragment: FeedbackFragment): IssueReportSource? {
@@ -66,7 +70,8 @@ object FeedbackConfigurator {
     }
 
     private fun getIssueReportContentId(fragment: FeedbackFragment): Int? {
-        return fragment.arguments?.getInt(FeedbackFragment.CONTENT_ID_PARAM)
+        val arguments = fragment.arguments ?: return null
+        return arguments.getInt(FeedbackFragment.CONTENT_ID_PARAM)
     }
 
     private fun getIssueReportEnglishLevel(fragment: FeedbackFragment): String? {
@@ -86,10 +91,12 @@ object FeedbackConfigurator {
     }
 
     private fun getIssueReportWordId(fragment: FeedbackFragment): Int? {
-        return fragment.arguments?.getInt(FeedbackFragment.WORD_ID_PARAM)
+        val arguments = fragment.arguments ?: return null
+        return arguments.getInt(FeedbackFragment.WORD_ID_PARAM)
     }
 
     private fun getIssueReportPhraseId(fragment: FeedbackFragment): Int? {
-        return fragment.arguments?.getInt(FeedbackFragment.PHRASE_ID_PARAM)
+        val arguments = fragment.arguments ?: return null
+        return arguments.getInt(FeedbackFragment.PHRASE_ID_PARAM)
     }
 }

@@ -1,6 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.languagetest.adapters
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.GridLayoutManager
@@ -14,11 +15,10 @@ import com.lolaspeak.lolaspeak.modules.languagetest.model.GrammarTestFillInBlank
 import com.lolaspeak.lolaspeak.modules.languagetest.model.LanguageTestOption
 import com.lolaspeak.lolaspeak.modules.languagetest.model.LanguageTestOptionType
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.GrammarTestItem
-import com.lolaspeak.lolaspeak.networking.model.firstlaunch.GrammarTestItemOption
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.GrammarTestItemType
 
 class GrammarTestPageAdapter(
-    private val onResultReceived: (itemId: Int, result: Boolean) -> Unit,
+    private val onResultReceived: (itemId: Int, result: Boolean) -> Unit
 ) : ListAdapter<GrammarTestItem, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -43,14 +43,14 @@ class GrammarTestPageAdapter(
             val context = binding.root.context ?: return
             when (item.type) {
                 GrammarTestItemType.MULTIPLE_CHOICE -> {
-                    binding.taskText.visibility = android.view.View.VISIBLE
+                    binding.taskText.visibility = View.VISIBLE
                     binding.taskText.text = item.question
-                    binding.sentenceRecycler.visibility = android.view.View.GONE
+                    binding.sentenceRecycler.visibility = View.GONE
                     binding.optionsRecycler.layoutManager = GridLayoutManager(context, 2)
                 }
                 GrammarTestItemType.FILL_IN_BLANK -> {
-                    binding.taskText.visibility = android.view.View.GONE
-                    binding.sentenceRecycler.visibility = android.view.View.VISIBLE
+                    binding.taskText.visibility = View.GONE
+                    binding.sentenceRecycler.visibility = View.VISIBLE
                     binding.sentenceRecycler.layoutManager = FlexboxLayoutManager(context).apply {
                         flexDirection = FlexDirection.ROW
                     }

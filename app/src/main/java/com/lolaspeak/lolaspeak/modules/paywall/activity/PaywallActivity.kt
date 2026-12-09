@@ -148,7 +148,7 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
 
         supportFragmentManager.setFragmentResultListener(
             PaywallOptionsModal.OFFER_DURATION_RESULT_KEY,
-            this,
+            this
         ) { _, bundle ->
             @Suppress("DEPRECATION")
             val offerDuration = bundle.getSerializable(PaywallOptionsModal.OFFER_DURATION_PARAM) as? OfferDuration
@@ -158,21 +158,21 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
 
         supportFragmentManager.setFragmentResultListener(
             PaywallOptionsModal.TERMS_RESULT_KEY,
-            this,
+            this
         ) { _, _ ->
             interactor.requestTermsAndConditions()
         }
 
         supportFragmentManager.setFragmentResultListener(
             PaywallOptionsModal.PRIVACY_RESULT_KEY,
-            this,
+            this
         ) { _, _ ->
             interactor.requestPrivacyPolicy()
         }
 
         supportFragmentManager.setFragmentResultListener(
             PaywallOptionsModal.CONTINUE_RESULT_KEY,
-            this,
+            this
         ) { _, _ ->
             interactor.requestPayment(this)
         }
@@ -199,7 +199,7 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
                 override fun handleOnBackPressed() {
                     // Consume back press without action
                 }
-            },
+            }
         )
     }
 
@@ -228,7 +228,7 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
 
             binding.mainOfferScreen.fullPriceOfferScreen.paywallTrialGuideTitle.setTextSize(
                 TypedValue.COMPLEX_UNIT_DIP,
-                28f,
+                28f
             )
             binding.mainOfferScreen.fullPriceOfferScreen.paywallTrialGuideTitle.lineHeight =
                 UIHelper.dip2px(this, 34f)
@@ -297,9 +297,9 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
             Uri.Builder()
                 .scheme("android.resource")
                 .path(videoResource.toString())
-                .build(),
+                .build()
         )
-        val player = ExoPlayerFactory.INSTANCE.create(this).apply {
+        val player = ExoPlayerFactory.create(this).apply {
             setVideoSurfaceView(surfaceView)
             repeatMode = Player.REPEAT_MODE_ONE
             playWhenReady = false
@@ -353,7 +353,7 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
                     ForegroundColorSpan(ContextCompat.getColor(this, R.color.warnings_red)),
                     startIndex,
                     startIndex + timeString.length,
-                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
             }
             binding.mainOfferScreen.specialOfferScreen.offerEndsView.setText(spannableString, TextView.BufferType.SPANNABLE)
@@ -370,9 +370,9 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
         longOfferPrice: String,
         longOfferPricePerMonthOrWeek: String,
         longOfferTrialPeriod: Int,
-        longSubscribeButtonText: Boolean,
+        longSubscribeButtonText: Boolean
     ) {
-        paywallOptionsModal = PaywallOptionsModal.INSTANCE.newInstance(
+        paywallOptionsModal = PaywallOptionsModal.newInstance(
             shortOfferDuration,
             shortOfferPrice,
             shortOfferPricePerMonthOrWeek,
@@ -383,18 +383,18 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
             longOfferPricePerMonthOrWeek,
             longOfferTrialPeriod,
             false,
-            longSubscribeButtonText,
+            longSubscribeButtonText
         )
 
         val quantityString = when (longOfferDuration) {
             OfferDuration.THREE_MONTH -> resources.getQuantityString(
                 R.plurals.common_plural_months,
                 longOfferDuration.duration,
-                longOfferDuration.duration,
+                longOfferDuration.duration
             )
             OfferDuration.ANNUAL -> resources.getQuantityString(
                 R.plurals.common_plural_years_without_digits,
-                longOfferDuration.duration,
+                longOfferDuration.duration
             )
             else -> ""
         }
@@ -405,7 +405,7 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
             val trialDays = resources.getQuantityString(
                 R.plurals.common_plural_days,
                 longOfferTrialPeriod,
-                longOfferTrialPeriod,
+                longOfferTrialPeriod
             )
             val freeTrialText = getString(R.string.paywall_some_days_free, trialDays)
             val thenPriceText = getString(R.string.paywall_then_price_per_period, pricePerPeriod)
@@ -415,28 +415,28 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
                 ForegroundColorSpan(ContextCompat.getColor(this, R.color.text_label01)),
                 startIndex,
                 startIndex + freeTrialText.length,
-                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
             )
 
             binding.mainOfferScreen.fullPriceOfferScreen.priceTextView.text = spannableString
             binding.trialGuideScreen.fullPriceOfferScreen.priceTextView.text = spannableString
             binding.mainOfferScreen.fullPriceOfferScreen.paywallTrialOptions.setOffersDurations(
                 longOfferDuration,
-                shortOfferDuration,
+                shortOfferDuration
             )
             binding.trialGuideScreen.fullPriceOfferScreen.paywallTrialOptions.setOffersDurations(
                 longOfferDuration,
-                shortOfferDuration,
+                shortOfferDuration
             )
             binding.mainOfferScreen.fullPriceOfferScreen.paywallTrialOptions.setPricePerMonthOrWeek(
                 longOfferPricePerMonthOrWeek,
                 shortOfferPricePerMonthOrWeek,
-                shortOfferDuration,
+                shortOfferDuration
             )
             binding.trialGuideScreen.fullPriceOfferScreen.paywallTrialOptions.setPricePerMonthOrWeek(
                 longOfferPricePerMonthOrWeek,
                 shortOfferPricePerMonthOrWeek,
-                shortOfferDuration,
+                shortOfferDuration
             )
             return
         }
@@ -487,9 +487,9 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
         longOfferDuration: OfferDuration,
         longOfferPrice: String,
         longOfferBasePrice: String,
-        longOfferPricePerMonth: String,
+        longOfferPricePerMonth: String
     ) {
-        paywallOptionsModal = PaywallOptionsModal.INSTANCE.newInstance(
+        paywallOptionsModal = PaywallOptionsModal.newInstance(
             shortOfferDuration,
             shortOfferPrice,
             shortOfferPrice,
@@ -500,7 +500,7 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
             longOfferPricePerMonth,
             0,
             true,
-            false,
+            false
         )
         setSpecialAndBestOffersPrices(longOfferPrice, longOfferBasePrice)
     }
@@ -620,19 +620,19 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
             OfferDuration.THREE_MONTH -> resources.getQuantityString(
                 R.plurals.common_plural_months,
                 offerDuration.duration,
-                offerDuration.duration,
+                offerDuration.duration
             )
             OfferDuration.ANNUAL -> resources.getQuantityString(
                 R.plurals.common_plural_years_without_digits,
-                offerDuration.duration,
+                offerDuration.duration
             )
             OfferDuration.WEEKLY -> resources.getQuantityString(
                 R.plurals.common_plural_weeks_without_digits,
-                offerDuration.duration,
+                offerDuration.duration
             )
             OfferDuration.MONTHLY -> resources.getQuantityString(
                 R.plurals.common_plural_months_without_digits,
-                offerDuration.duration,
+                offerDuration.duration
             )
         }
 
@@ -643,7 +643,7 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
         val trialDays = resources.getQuantityString(
             R.plurals.common_plural_days,
             trialPeriod,
-            trialPeriod,
+            trialPeriod
         )
         val freeTrialText = getString(R.string.paywall_some_days_free, trialDays)
         val thenPriceText = getString(R.string.paywall_then_price_per_period, pricePerPeriod)
@@ -653,7 +653,7 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
             ForegroundColorSpan(ContextCompat.getColor(this, R.color.text_label01)),
             startIndex,
             startIndex + freeTrialText.length,
-            Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
+            Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
         )
 
         binding.mainOfferScreen.fullPriceOfferScreen.priceTextView.text = spannableString
@@ -717,7 +717,7 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
     private data class VideoPlayerState(
         val player: ExoPlayer,
         val surfaceView: SurfaceView,
-        var isPlaying: Boolean = false,
+        var isPlaying: Boolean = false
     )
 
     companion object {

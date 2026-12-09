@@ -2,16 +2,15 @@ package com.lolaspeak.lolaspeak.modules.languages.activity
 
 import android.content.res.Resources
 import android.os.Bundle
+import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
-import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.lolaspeak.lolaspeak.R
-import com.lolaspeak.lolaspeak.components.AlphaGradientConstraintLayout
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.components.ScalingHeaderAdapter
 import com.lolaspeak.lolaspeak.components.ScalingHeaderView
@@ -41,46 +40,23 @@ class LanguagesActivity : LocalizedActivity(), LanguagesActivityInput {
         setContentView(binding.root)
         LanguagesConfigurator.configure(this)
         configureView()
-        val keyboardLanguages = buildKeyboardLanguages()
-        interactor.initialize(keyboardLanguages)
-    }
-
-    fun configure(interactor: LanguagesInteractorInput, router: LanguagesRouterInput) {
-        this.interactor = interactor
-        this.router = router
-    }
-
-    private fun configureView() {
-        binding.closeButton.setOnClickListener { interactor.requestClose() }
-        binding.skipTextView.setOnClickListener {
-            binding.skipTextView.performHapticFeedback()
-            interactor.requestClose()
-        }
-        binding.continueButton.background = BackgroundFactory.primaryButton(this)
-        binding.continueButton.setOnClickListener {
-            binding.continueButton.performHapticFeedback()
-            interactor.requestApply()
-        }
-        binding.languageRecyclerView.layoutManager = LinearLayoutManager(this)
-    }
-
-    private fun buildKeyboardLanguages(): List<String> {
-        val languages = mutableListOf<String>()
         val systemLanguage = try {
             val locale = Resources.getSystem().configuration.locales[0]
             if (locale == Locale("pt", "BR")) {
                 "pt-BR"
             } else {
-                locale.language.take(2).lowercase(Locale.ROOT)
+                locale.language.substring(0, 2).lowercase(Locale.ROOT)
             }
         } catch (_: Exception) {
             ""
         }
+        val languages = ArrayList<String>()
         if (systemLanguage.isNotEmpty()) {
             languages.add(systemLanguage)
         }
         val inputMethodManager = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-        inputMethodManager.getEnabledInputMethodSubtypeList(null, true).forEach { subtype ->
+        val subtypes = inputMethodManager.getEnabledInputMethodSubtypeList(null, true)
+        for (subtype in subtypes) {
             val languageTag = subtype.languageTag
             if (languageTag.length >= 2) {
                 val code = languageTag.substring(0, 2).lowercase(Locale.ROOT)
@@ -89,7 +65,28 @@ class LanguagesActivity : LocalizedActivity(), LanguagesActivityInput {
                 }
             }
         }
-        return languages
+        interactor.initialize(languages)
+    }
+
+    private fun configureView() {
+        binding.closeButton.setOnClickListener {
+            interactor.requestClose()
+        }
+        binding.skipTextView.setOnClickListener { view ->
+            view.performHapticFeedback()
+            interactor.requestClose()
+        }
+        binding.continueButton.background = BackgroundFactory.primaryButton(this)
+        binding.continueButton.setOnClickListener { view ->
+            view.performHapticFeedback()
+            interactor.requestApply()
+        }
+        binding.languageRecyclerView.layoutManager = LinearLayoutManager(this)
+    }
+
+    fun configure(interactor: LanguagesInteractorInput, router: LanguagesRouterInput) {
+        this.interactor = interactor
+        this.router = router
     }
 
     override fun displaySkipButtonState(visible: Boolean) {
@@ -98,46 +95,43 @@ class LanguagesActivity : LocalizedActivity(), LanguagesActivityInput {
 
     override fun displayHeadersAndList(screenType: LanguagesScreenType) {
         val scalingHeaderAdapter = if (screenType == LanguagesScreenType.FIRST_LAUNCH) {
-            binding.closeButton.visibility = android.view.View.GONE
-            binding.languagesAlphaGradientContainer.layoutParams =
-                (binding.languagesAlphaGradientContainer.layoutParams as ViewGroup.MarginLayoutParams).apply {
-                    topMargin = 0
-                }
+            binding.closeButton.visibility = View.GONE
+            val layoutParams = binding.languagesAlphaGradientContainer.layoutParams as ViewGroup.MarginLayoutParams
+            layoutParams.topMargin = 0
+            binding.languagesAlphaGradientContainer.layoutParams = layoutParams
             onBackPressedDispatcher.addCallback(
                 this,
                 object : OnBackPressedCallback(true) {
-                    override fun handleOnBackPressed() = Unit
-                },
+                    override fun handleOnBackPressed() {
+                    }
+                }
             )
             ScalingHeaderAdapter(ScalingHeaderView.TextStyle.BIG)
         } else {
-            binding.closeButton.visibility = android.view.View.VISIBLE
-            binding.languagesAlphaGradientContainer.layoutParams =
-                (binding.languagesAlphaGradientContainer.layoutParams as ViewGroup.MarginLayoutParams).apply {
-                    topMargin = UIHelper.dip2px(this@LanguagesActivity, 60f)
-                }
+            binding.closeButton.visibility = View.VISIBLE
+            val layoutParams = binding.languagesAlphaGradientContainer.layoutParams as ViewGroup.MarginLayoutParams
+            layoutParams.topMargin = UIHelper.dip2px(this, 60f)
+            binding.languagesAlphaGradientContainer.layoutParams = layoutParams
             ScalingHeaderAdapter(ScalingHeaderView.TextStyle.SMALL)
         }
         val titleResId = when (screenType) {
-            LanguagesScreenType.FIRST_LAUNCH,
-            LanguagesScreenType.COMMON_LANGUAGE,
-            -> R.string.screen_language_select_title
+            LanguagesScreenType.FIRST_LAUNCH -> R.string.screen_language_select_title
+            LanguagesScreenType.COMMON_LANGUAGE -> R.string.screen_language_select_title
             LanguagesScreenType.INTERFACE_LANGUAGE -> R.string.screen_language_select_interface_language_title
             LanguagesScreenType.NATIVE_LANGUAGE -> R.string.screen_language_select_native_language_title
         }
         scalingHeaderAdapter.setTitleText(getString(titleResId))
-        val languagesDescriptionAdapter = LanguagesDescriptionAdapter().apply {
-            setDescription(getString(R.string.screen_language_native_language_description))
-        }
+        val languagesDescriptionAdapter = LanguagesDescriptionAdapter()
+        languagesDescriptionAdapter.setDescription(getString(R.string.screen_language_native_language_description))
         viewAdapter = FirstLaunchListItemAdapter(true, false) { item ->
             interactor.chooseLanguage(item)
         }
-        val adapters = if (screenType == LanguagesScreenType.NATIVE_LANGUAGE) {
-            arrayOf(scalingHeaderAdapter, languagesDescriptionAdapter, viewAdapter)
+        val adapter = if (screenType == LanguagesScreenType.NATIVE_LANGUAGE) {
+            ConcatAdapter(scalingHeaderAdapter, languagesDescriptionAdapter, viewAdapter)
         } else {
-            arrayOf(scalingHeaderAdapter, viewAdapter)
+            ConcatAdapter(scalingHeaderAdapter, viewAdapter)
         }
-        binding.languageRecyclerView.adapter = ConcatAdapter(*adapters)
+        binding.languageRecyclerView.adapter = adapter
         binding.languageRecyclerView.addOnScrollListener(
             object : RecyclerView.OnScrollListener() {
                 private var currentOffset = 0
@@ -147,12 +141,12 @@ class LanguagesActivity : LocalizedActivity(), LanguagesActivityInput {
                     currentOffset += dy
                     scalingHeaderAdapter.onScrolled(currentOffset)
                 }
-            },
+            }
         )
     }
 
     override fun displayLanguages(languageList: List<FirstLaunchListItem>) {
-        binding.loader.visibility = android.view.View.GONE
+        binding.loader.visibility = View.GONE
         viewAdapter.submitList(languageList)
     }
 

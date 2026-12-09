@@ -10,17 +10,16 @@ import com.lolaspeak.lolaspeak.networking.NetworkApi
 import java.lang.ref.WeakReference
 
 object HallOfFameConfigurator {
+
     fun configure(activity: HallOfFameActivity) {
-        val hallOfFamePresenter = HallOfFamePresenter(WeakReference(activity))
-        val hallOfFameRouter = HallOfFameRouter(WeakReference(activity))
+        val presenter = HallOfFamePresenter(WeakReference(activity))
+        val router = HallOfFameRouter(WeakReference(activity))
         val application = activity.application as Application
-        activity.configure(
-            HallOfFameInteractor(
-                hallOfFamePresenter,
-                ProfileNetworking(NetworkApi.INSTANCE.service),
-                application.mixpanelAnalytics,
-            ),
-            hallOfFameRouter,
+        val interactor = HallOfFameInteractor(
+            presenter,
+            ProfileNetworking(NetworkApi.INSTANCE.service),
+            application.mixpanelAnalytics
         )
+        activity.configure(interactor, router)
     }
 }

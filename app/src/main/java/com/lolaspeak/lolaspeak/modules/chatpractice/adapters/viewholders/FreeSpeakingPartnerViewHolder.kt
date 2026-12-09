@@ -30,9 +30,9 @@ class FreeSpeakingPartnerViewHolder(
     private var translationButtonHold = false
 
     init {
-        itemView.context?.let { context ->
+        if (itemView.context != null) {
             binding.textMessageContainer.background =
-                BackgroundFactory.chatPartnerMessage(context)
+                BackgroundFactory.chatPartnerMessage(itemView.context)
         }
         binding.playMediaButton.setOnClickListener {
             binding.playMediaButton.performHapticFeedback()
@@ -140,18 +140,42 @@ class FreeSpeakingPartnerViewHolder(
             binding.partnerImageContainer.visibility = View.GONE
         } else {
             binding.partnerImageContainer.visibility = View.VISIBLE
-            DownloadImageTask(binding.partnerImage).execute(partnerImage, null)
+            DownloadImageTask(binding.partnerImage).execute(partnerImage)
         }
         if (partnerImage.isEmpty() || !item.translationsEnabled) {
-            setButtonContainerWidth(binding.partnerImageContainer, 0)
-            setButtonContainerWidth(binding.playMediaButton, 0)
-            setButtonContainerWidth(binding.favoritesButton, 0)
-            setButtonContainerWidth(binding.translateButton, 0)
+            val partnerParams =
+                binding.partnerImageContainer.layoutParams as ConstraintLayout.LayoutParams
+            partnerParams.width = 0
+            binding.partnerImageContainer.layoutParams = partnerParams
+            val playParams =
+                binding.playMediaButton.layoutParams as ConstraintLayout.LayoutParams
+            playParams.width = 0
+            binding.playMediaButton.layoutParams = playParams
+            val favoritesParams =
+                binding.favoritesButton.layoutParams as ConstraintLayout.LayoutParams
+            favoritesParams.width = 0
+            binding.favoritesButton.layoutParams = favoritesParams
+            val translateParams =
+                binding.translateButton.layoutParams as ConstraintLayout.LayoutParams
+            translateParams.width = 0
+            binding.translateButton.layoutParams = translateParams
         } else {
-            setButtonContainerWidth(binding.partnerImageContainer, adapter.dp64)
-            setButtonContainerWidth(binding.playMediaButton, adapter.dp64)
-            setButtonContainerWidth(binding.favoritesButton, adapter.dp64)
-            setButtonContainerWidth(binding.translateButton, adapter.dp64)
+            val partnerParams =
+                binding.partnerImageContainer.layoutParams as ConstraintLayout.LayoutParams
+            partnerParams.width = adapter.dp64
+            binding.partnerImageContainer.layoutParams = partnerParams
+            val playParams =
+                binding.playMediaButton.layoutParams as ConstraintLayout.LayoutParams
+            playParams.width = adapter.dp64
+            binding.playMediaButton.layoutParams = playParams
+            val favoritesParams =
+                binding.favoritesButton.layoutParams as ConstraintLayout.LayoutParams
+            favoritesParams.width = adapter.dp64
+            binding.favoritesButton.layoutParams = favoritesParams
+            val translateParams =
+                binding.translateButton.layoutParams as ConstraintLayout.LayoutParams
+            translateParams.width = adapter.dp64
+            binding.translateButton.layoutParams = translateParams
         }
         if (item.autoplay) {
             mainHandler.postDelayed({
@@ -159,11 +183,6 @@ class FreeSpeakingPartnerViewHolder(
                 playTextToSpeech()
             }, 500L)
         }
-    }
-
-    private fun setButtonContainerWidth(view: View, width: Int) {
-        (view.layoutParams as ConstraintLayout.LayoutParams).width = width
-        view.layoutParams = view.layoutParams
     }
 
     override fun stopPlaying(excludingIndex: Int) {

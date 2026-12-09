@@ -12,8 +12,6 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.LinearInterpolator
-import android.widget.ImageButton
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.doOnLayout
@@ -38,8 +36,6 @@ import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 import com.lolaspeak.lolaspeak.networking.model.common.AlignedTextItem
 import java.io.IOException
 import java.util.Locale
-import kotlin.math.roundToInt
-import kotlin.text.Regex
 
 class ChatMessageGenericViewHolder(
     private val binding: ChatMessageGenericItemBinding,
@@ -72,6 +68,8 @@ class ChatMessageGenericViewHolder(
         }
 
     init {
+        binding.mediaPlayer.setOnPlayListener(adapter.onVideoPlay)
+        binding.mediaPlayer.setOnPauseListener(adapter.onVideoPause)
         binding.mediaPlayer.setOnCompleteListener {
             binding.mediaPlayer.performHapticFeedback()
             onVideoCompleted()
@@ -83,6 +81,11 @@ class ChatMessageGenericViewHolder(
             } else {
                 onPlayVideoClick()
             }
+        }
+        binding.playMediaAnimation.apply {
+            setAnimation("PlayBack_wave.json")
+            repeatMode = LottieDrawable.RESTART
+            repeatCount = LottieDrawable.INFINITE
         }
         binding.favoritesButton.setOnClickListener {
             binding.favoritesButton.performHapticFeedback()
@@ -135,19 +138,6 @@ class ChatMessageGenericViewHolder(
             binding.closeButton.performHapticFeedback()
             onCloseButtonClick()
         }
-        binding.messageWaveContainer.setOnClickListener {
-            binding.messageWaveContainer.performHapticFeedback()
-            if (item?.videoSource.isNullOrEmpty()) {
-                toggleUserAudio()
-            } else {
-                onPlayVideoClick()
-            }
-        }
-        binding.playMediaAnimation.apply {
-            setAnimation("PlayBack_wave.json")
-            repeatMode = LottieDrawable.RESTART
-            repeatCount = LottieDrawable.INFINITE
-        }
         binding.messageWaveImage.setImageResource(
             listOf(
                 R.drawable.audio_wave_long_1,
@@ -162,6 +152,14 @@ class ChatMessageGenericViewHolder(
             repeatMode = LottieDrawable.RESTART
             repeatCount = LottieDrawable.INFINITE
             clipToCompositionBounds = false
+        }
+        binding.messageWaveContainer.setOnClickListener {
+            binding.messageWaveContainer.performHapticFeedback()
+            if (item?.videoSource.isNullOrEmpty()) {
+                toggleUserAudio()
+            } else {
+                onPlayVideoClick()
+            }
         }
     }
 
@@ -252,63 +250,55 @@ class ChatMessageGenericViewHolder(
         setViewState(item.currentState)
 
         if (item.isUserPhrase) {
-            bindUserPhrase(item)
-            return
-        }
-        bindPartnerPhrase(item, context)
-    }
-
-    private fun bindUserPhrase(item: ChatMessageItem) {
-        val isFreeSpeaking = item.contentType == ChatPhraseContentType.FREE_SPEAKING
-        val isGuidedSpeaking = item.chatDifficulty == ChatDifficulty.GUIDED_SPEAKING
-        when {
-            isFreeSpeaking || isGuidedSpeaking -> {
+            if (isFreeSpeaking || isGuidedSpeaking) {
                 val mistakeIndices = item.grammarResult?.getMistakeIndices(item.text).orEmpty()
                 binding.messageTextView.setText(item.text, mistakeIndices, R.color.new_chats_error)
-            }
-            item.contentType == ChatPhraseContentType.SPEECH_RECOGNITION -> {
+            } else if (item.contentType == ChatPhraseContentType.SPEECH_RECOGNITION) {
                 binding.messageTextView.setText(
                     item.text,
                     item.recognizedIndices,
                     R.color.warnings_green,
                 )
             }
+            if (item.contentType == ChatPhraseContentType.PRONUNCIATION &&
+                item.pronunciationResult != null
+            ) {
+                binding.transcriptionView.setPronunciationResult(item.pronunciationResult!!)
+                binding.transcriptionView.visibility = View.VISIBLE
+            }
+            if (item.contentType == ChatPhraseContentType.LINKING) {
+                binding.messageTextView.setLinkingResult(item.quality == 100f)
+            }
+            binding.textMessageContainer.background = userBackground
+            val userParams =
+                binding.textMessageContainer.layoutParams as ConstraintLayout.LayoutParams
+            userParams.marginStart = adapter.dp40
+            userParams.marginEnd = adapter.dp24
+            binding.textMessageContainer.layoutParams = userParams
+            if (item.coverImage.isNotEmpty()) {
+                DownloadImageTask(binding.maskedCoverImage).execute(item.coverImage, false)
+                binding.mediaPlayer.setCoverImage(item.coverImage)
+            }
+            binding.mediaPlayer.showCoverImage()
+            binding.mediaPlayer.setOnPositionListener(null)
+            applyMessagePlaybackSpeed(ChatMessagePlaybackSpeed.NORMAL)
+            return
         }
-        if (item.contentType == ChatPhraseContentType.PRONUNCIATION && item.pronunciationResult != null) {
-            binding.transcriptionView.setPronunciationResult(item.pronunciationResult!!)
-            binding.transcriptionView.visibility = View.VISIBLE
-        }
-        if (item.contentType == ChatPhraseContentType.LINKING) {
-            binding.messageTextView.setLinkingResult(item.quality == 100f)
-        }
-        binding.textMessageContainer.background = userBackground
-        (binding.textMessageContainer.layoutParams as ConstraintLayout.LayoutParams).apply {
-            marginStart = adapter.dp40
-            marginEnd = adapter.dp24
-        }
-        if (item.coverImage.isNotEmpty()) {
-            DownloadImageTask(binding.maskedCoverImage).execute(item.coverImage, false, null)
-            binding.mediaPlayer.setCoverImage(item.coverImage)
-        }
-        binding.mediaPlayer.showCoverImage()
-        binding.mediaPlayer.setOnPositionListener(null)
-        applyMessagePlaybackSpeed(ChatMessagePlaybackSpeed.NORMAL)
-    }
 
-    private fun bindPartnerPhrase(item: ChatMessageItem, context: Context) {
         binding.textMessageContainer.background = partnerBackground
-        (binding.textMessageContainer.layoutParams as ConstraintLayout.LayoutParams).apply {
-            marginStart = adapter.dp24
-            marginEnd = adapter.dp40
-        }
-        DownloadImageTask(binding.maskedCoverImage).execute(item.coverImage, false, null)
+        val partnerParams =
+            binding.textMessageContainer.layoutParams as ConstraintLayout.LayoutParams
+        partnerParams.marginStart = adapter.dp24
+        partnerParams.marginEnd = adapter.dp40
+        binding.textMessageContainer.layoutParams = partnerParams
+        DownloadImageTask(binding.maskedCoverImage).execute(item.coverImage, false)
         binding.mediaPlayer.setCoverImage(item.coverImage) {
             binding.mediaPlayer.showCoverImage()
             if (item.autoplay) {
                 binding.textMessageContainer.visibility = View.GONE
                 binding.maskedCoverImageContainer.visibility = View.INVISIBLE
                 binding.mediaPlayer.visibility = View.VISIBLE
-                val playerSize = UIHelper.dip2px(context, MINIMIZED_PLAYER_SIZE)
+                val playerSize = UIHelper.dip2px(context, INITIAL_PLAYER_SIZE)
                 val translationX =
                     (context.getFullScreenSize().width - playerSize) / 2f *
                         itemView.resources.layoutDirectionSign
@@ -401,7 +391,9 @@ class ChatMessageGenericViewHolder(
     private fun setViewState(state: MessageViewState) {
         val context = itemView.context ?: return
         item?.currentState = state
-        val (targetX, targetSize) = when (state) {
+        val targetX: Int
+        val targetSize: Int
+        when (state) {
             MessageViewState.LARGE_VIDEO_PLAYER -> {
                 binding.speedButton.visibility = View.VISIBLE
                 binding.closeButton.visibility = View.VISIBLE
@@ -409,8 +401,8 @@ class ChatMessageGenericViewHolder(
                 binding.maskedCoverImageContainer.visibility = View.INVISIBLE
                 binding.mediaPlayer.visibility = View.VISIBLE
                 val margin = UIHelper.dip2px(context, LARGE_PLAYER_X)
-                val size = context.getFullScreenSize().width - margin * 2
-                margin to size
+                targetX = margin
+                targetSize = context.getFullScreenSize().width - margin * 2
             }
             MessageViewState.MINIMIZED_VIDEO_PLAYER -> {
                 binding.speedButton.visibility = View.GONE
@@ -427,54 +419,72 @@ class ChatMessageGenericViewHolder(
                     binding.maskedCoverImageContainer.visibility = View.VISIBLE
                     binding.mediaPlayer.visibility = View.GONE
                 }
-                getMediaPlayerMinimizedPositionX() to UIHelper.dip2px(context, MINIMIZED_PLAYER_SIZE)
+                targetX = getMediaPlayerMinimizedPositionX()
+                targetSize = UIHelper.dip2px(context, MINIMIZED_PLAYER_SIZE)
             }
         }
-        binding.mediaPlayer.layoutParams =
-            binding.mediaPlayer.layoutParams.apply {
-                width = targetSize
-                height = targetSize
-            }
+        val mediaParams = binding.mediaPlayer.layoutParams
+        mediaParams.width = targetSize
+        mediaParams.height = targetSize
+        binding.mediaPlayer.layoutParams = mediaParams
         binding.mediaPlayer.translationX =
             targetX.toFloat() * itemView.resources.layoutDirectionSign
-        binding.subtitlesContainer.layoutParams =
-            binding.subtitlesContainer.layoutParams.apply {
-                height = ViewGroup.LayoutParams.WRAP_CONTENT
-            }
-        configureMediaButtons(item?.videoSource.isNullOrEmpty())
-        resetSubtitles()
-        setEnabledState(adapter.isEnabled)
-    }
+        val subtitlesParams = binding.subtitlesContainer.layoutParams
+        subtitlesParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
+        binding.subtitlesContainer.layoutParams = subtitlesParams
 
-    private fun configureMediaButtons(audioOnly: Boolean) {
-        if (audioOnly) {
-            binding.maskedCoverImageContainer.visibility = View.GONE
-            binding.playMediaImage.setImageResource(R.drawable.ic_sound_glassy)
-            setConstraintWidth(binding.playMediaButton, 0)
-            setConstraintWidth(binding.favoritesButton, 0)
-            setConstraintWidth(binding.grammarButton, 0)
-            setConstraintWidth(binding.translateButton, 0)
-            (binding.textMessageButtonsContainer.layoutParams as ConstraintLayout.LayoutParams).apply {
-                marginStart = adapter.dp8
-                marginEnd = adapter.dp8
-            }
-        } else {
+        val videoSource = item?.videoSource
+        if (videoSource != null && videoSource.isNotEmpty()) {
             binding.maskedCoverImageContainer.visibility = View.VISIBLE
             binding.playMediaImage.setImageResource(R.drawable.ic_play_round_glassy)
-            setConstraintWidth(binding.playMediaButton, adapter.dp96)
-            setConstraintWidth(binding.favoritesButton, adapter.dp64)
-            setConstraintWidth(binding.grammarButton, adapter.dp64)
-            setConstraintWidth(binding.translateButton, adapter.dp64)
-            (binding.textMessageButtonsContainer.layoutParams as ConstraintLayout.LayoutParams).apply {
-                marginStart = 0
-                marginEnd = 0
-            }
+            val playParams =
+                binding.playMediaButton.layoutParams as ConstraintLayout.LayoutParams
+            playParams.width = adapter.dp96
+            binding.playMediaButton.layoutParams = playParams
+            val favoritesParams =
+                binding.favoritesButton.layoutParams as ConstraintLayout.LayoutParams
+            favoritesParams.width = adapter.dp64
+            binding.favoritesButton.layoutParams = favoritesParams
+            val grammarParams =
+                binding.grammarButton.layoutParams as ConstraintLayout.LayoutParams
+            grammarParams.width = adapter.dp64
+            binding.grammarButton.layoutParams = grammarParams
+            val translateParams =
+                binding.translateButton.layoutParams as ConstraintLayout.LayoutParams
+            translateParams.width = adapter.dp64
+            binding.translateButton.layoutParams = translateParams
+            val buttonsParams =
+                binding.textMessageButtonsContainer.layoutParams as ConstraintLayout.LayoutParams
+            buttonsParams.marginStart = 0
+            buttonsParams.marginEnd = 0
+            binding.textMessageButtonsContainer.layoutParams = buttonsParams
+        } else {
+            binding.maskedCoverImageContainer.visibility = View.GONE
+            binding.playMediaImage.setImageResource(R.drawable.ic_sound_glassy)
+            val playParams =
+                binding.playMediaButton.layoutParams as ConstraintLayout.LayoutParams
+            playParams.width = 0
+            binding.playMediaButton.layoutParams = playParams
+            val favoritesParams =
+                binding.favoritesButton.layoutParams as ConstraintLayout.LayoutParams
+            favoritesParams.width = 0
+            binding.favoritesButton.layoutParams = favoritesParams
+            val grammarParams =
+                binding.grammarButton.layoutParams as ConstraintLayout.LayoutParams
+            grammarParams.width = 0
+            binding.grammarButton.layoutParams = grammarParams
+            val translateParams =
+                binding.translateButton.layoutParams as ConstraintLayout.LayoutParams
+            translateParams.width = 0
+            binding.translateButton.layoutParams = translateParams
+            val buttonsParams =
+                binding.textMessageButtonsContainer.layoutParams as ConstraintLayout.LayoutParams
+            buttonsParams.marginStart = adapter.dp8
+            buttonsParams.marginEnd = adapter.dp8
+            binding.textMessageButtonsContainer.layoutParams = buttonsParams
         }
-    }
-
-    private fun setConstraintWidth(view: View, width: Int) {
-        (view.layoutParams as ConstraintLayout.LayoutParams).width = width
-        view.layoutParams = view.layoutParams
+        resetSubtitles()
+        setEnabledState(adapter.isEnabled)
     }
 
     private fun getMediaPlayerMinimizedPositionX(): Int {
@@ -508,13 +518,12 @@ class ChatMessageGenericViewHolder(
                 targetX = margin
                 targetSize = context.getFullScreenSize().width - margin * 2
                 val currentItem = item
-                if (currentItem?.isUserPhrase != true &&
-                    currentItem?.showAudioOnly != true &&
-                    currentItem?.alignedTextItems?.isNotEmpty() == true
-                ) {
-                    animateSubtitlesSizeTo(UIHelper.dip2px(context, SUBTITLES_CONTAINER_SIZE))
+                if (currentItem?.isUserPhrase != true && currentItem?.showAudioOnly != true) {
+                    if (currentItem?.alignedTextItems?.isNotEmpty() == true) {
+                        animateSubtitlesSizeTo(UIHelper.dip2px(context, SUBTITLES_CONTAINER_SIZE))
+                    }
+                    applyMessagePlaybackSpeed(adapter.currentPlaybackSpeed)
                 }
-                applyMessagePlaybackSpeed(adapter.currentPlaybackSpeed)
             }
             MessageViewState.MINIMIZED_VIDEO_PLAYER -> {
                 showTextMessageContainer()
@@ -549,74 +558,66 @@ class ChatMessageGenericViewHolder(
     }
 
     private fun showTextMessageContainer() {
-        binding.textMessageContainer.apply {
-            alpha = 0f
-            scaleX = 0.7f
-            scaleY = 0.7f
-            pivotX = 0f
-            pivotY = height.toFloat()
-            visibility = View.VISIBLE
-            animate()
-                .alpha(1f)
-                .scaleX(1f)
-                .scaleY(1f)
-                .setDuration(300L)
-                .withLayer()
-                .start()
-        }
+        binding.textMessageContainer.alpha = 0f
+        binding.textMessageContainer.scaleX = 0.7f
+        binding.textMessageContainer.scaleY = 0.7f
+        binding.textMessageContainer.pivotX = 0f
+        binding.textMessageContainer.pivotY = binding.textMessageContainer.height.toFloat()
+        binding.textMessageContainer.visibility = View.VISIBLE
+        binding.textMessageContainer.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(300L)
+            .withLayer()
+            .start()
     }
 
     private fun hideTextMessageContainer() {
-        binding.textMessageContainer.apply {
-            pivotX = 0f
-            pivotY = height.toFloat()
-            animate()
-                .alpha(0f)
-                .scaleX(0.7f)
-                .scaleY(0.7f)
-                .setDuration(300L)
-                .withEndAction { binding.textMessageContainer.visibility = View.GONE }
-                .withLayer()
-                .start()
-        }
+        binding.textMessageContainer.pivotX = 0f
+        binding.textMessageContainer.pivotY = binding.textMessageContainer.height.toFloat()
+        binding.textMessageContainer.animate()
+            .alpha(0f)
+            .scaleX(0.7f)
+            .scaleY(0.7f)
+            .setDuration(300L)
+            .withEndAction { binding.textMessageContainer.visibility = View.GONE }
+            .withLayer()
+            .start()
     }
 
     private fun animateSubtitlesSizeTo(targetSize: Int) {
-        ValueAnimator.ofInt(binding.subtitlesContainer.height, targetSize).apply {
-            interpolator = LinearInterpolator()
-            duration = 300L
-            addUpdateListener { animator ->
-                binding.subtitlesContainer.layoutParams =
-                    binding.subtitlesContainer.layoutParams.apply {
-                        height = animator.animatedValue as Int
-                    }
-            }
-            start()
+        val animator = ValueAnimator.ofInt(binding.subtitlesContainer.height, targetSize)
+        animator.interpolator = LinearInterpolator()
+        animator.duration = 300L
+        animator.addUpdateListener { valueAnimator ->
+            val params = binding.subtitlesContainer.layoutParams
+            params.height = valueAnimator.animatedValue as Int
+            binding.subtitlesContainer.layoutParams = params
         }
+        animator.start()
     }
 
     private fun animatePlayerSizeTo(targetSize: Int, targetX: Int, doOnEnd: () -> Unit) {
-        ValueAnimator.ofInt(binding.mediaPlayer.width, targetSize).apply {
-            interpolator = LinearInterpolator()
-            duration = 300L
-            addUpdateListener { animator ->
-                val size = animator.animatedValue as Int
-                binding.mediaPlayer.layoutParams =
-                    binding.mediaPlayer.layoutParams.apply {
-                        width = size
-                        height = size
-                    }
-            }
-            addListener(object : Animator.AnimatorListener {
-                override fun onAnimationStart(animation: Animator) = Unit
-                override fun onAnimationCancel(animation: Animator) = Unit
-                override fun onAnimationRepeat(animation: Animator) = Unit
-                override fun onAnimationEnd(animation: Animator) {
-                    doOnEnd()
-                }
-            })
-            start()
+        val animator = ValueAnimator.ofInt(binding.mediaPlayer.width, targetSize)
+        animator.interpolator = LinearInterpolator()
+        animator.duration = 300L
+        animator.addUpdateListener { valueAnimator ->
+            val size = valueAnimator.animatedValue as Int
+            val params = binding.mediaPlayer.layoutParams
+            params.width = size
+            params.height = size
+            binding.mediaPlayer.layoutParams = params
         }
+        animator.addListener(object : Animator.AnimatorListener {
+            override fun onAnimationStart(animation: Animator) = Unit
+            override fun onAnimationCancel(animation: Animator) = Unit
+            override fun onAnimationRepeat(animation: Animator) = Unit
+            override fun onAnimationEnd(animation: Animator) {
+                doOnEnd()
+            }
+        })
+        animator.start()
         binding.mediaPlayer.animate()
             .setDuration(300L)
             .setInterpolator(LinearInterpolator())
@@ -626,12 +627,13 @@ class ChatMessageGenericViewHolder(
     }
 
     override fun stopPlaying(excludingIndex: Int) {
-        if (excludingIndex == bindingAdapterPosition) return
-        stopAudio()
-        binding.mediaPlayer.stop()
-        if (item?.currentState == MessageViewState.LARGE_VIDEO_PLAYER) {
-            animateViewState(MessageViewState.MINIMIZED_VIDEO_PLAYER) {
-                binding.mediaPlayer.stop()
+        if (excludingIndex != bindingAdapterPosition) {
+            stopAudio()
+            binding.mediaPlayer.stop()
+            if (item?.currentState == MessageViewState.LARGE_VIDEO_PLAYER) {
+                animateViewState(MessageViewState.MINIMIZED_VIDEO_PLAYER) {
+                    binding.mediaPlayer.stop()
+                }
             }
         }
     }
@@ -639,7 +641,8 @@ class ChatMessageGenericViewHolder(
     override fun setEnabledState(enabled: Boolean) {
         val currentItem = item ?: return
         if (currentItem.autoplay) return
-        val fullAlpha = currentItem.currentState != MessageViewState.MINIMIZED_VIDEO_PLAYER || enabled
+        val fullAlpha =
+            currentItem.currentState != MessageViewState.MINIMIZED_VIDEO_PLAYER || enabled
         binding.maskedCoverImage.alpha = if (fullAlpha) 1f else 0.5f
         binding.playMediaButton.alpha = if (enabled) 1f else 0.5f
         binding.favoritesButton.alpha = if (fullAlpha) 1f else 0.5f
@@ -661,28 +664,28 @@ class ChatMessageGenericViewHolder(
         adapter.onAudioPlay(bindingAdapterPosition)
         isAudioPlaying = true
         updateMediaButtonState()
-        audioPlayer = MediaPlayer().apply {
-            setOnCompletionListener {
-                isAudioPlaying = false
-                updateMediaButtonState()
-            }
-            setOnErrorListener { _, _, _ ->
-                isAudioPlaying = false
-                updateMediaButtonState()
-                false
-            }
-            setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .build(),
-            )
-            try {
-                setDataSource(audioSource)
-                setOnPreparedListener { it.start() }
-                prepareAsync()
-            } catch (_: IOException) {
-            }
+        val player = MediaPlayer()
+        audioPlayer = player
+        player.setOnCompletionListener {
+            isAudioPlaying = false
+            updateMediaButtonState()
+        }
+        player.setOnErrorListener { _, _, _ ->
+            isAudioPlaying = false
+            updateMediaButtonState()
+            false
+        }
+        player.setAudioAttributes(
+            AudioAttributes.Builder()
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .build(),
+        )
+        try {
+            player.setDataSource(audioSource)
+            player.setOnPreparedListener { it.start() }
+            player.prepareAsync()
+        } catch (_: IOException) {
         }
     }
 
@@ -690,13 +693,12 @@ class ChatMessageGenericViewHolder(
         isAudioPlaying = false
         updateMediaButtonState()
         try {
-            audioPlayer?.let { player ->
-                if (player.isPlaying) {
-                    player.stop()
-                }
-                player.reset()
-                player.release()
+            val player = audioPlayer
+            if (player != null && player.isPlaying) {
+                player.stop()
             }
+            audioPlayer?.reset()
+            audioPlayer?.release()
             audioPlayer = null
         } catch (_: Exception) {
             audioPlayer?.release()

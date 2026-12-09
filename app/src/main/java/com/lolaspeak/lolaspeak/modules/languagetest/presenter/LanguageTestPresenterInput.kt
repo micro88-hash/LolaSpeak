@@ -5,27 +5,26 @@ import com.lolaspeak.lolaspeak.networking.model.firstlaunch.GrammarTestItem
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.LexicalTestItem
 
 interface LanguageTestPresenterInput {
-
-    fun close(): Unit
-    fun presentGrammarPage(index: Int): Unit
-    fun presentGrammarPages(grammarPages: List<GrammarTestItem>): Unit
-    fun presentGrammarTest(): Unit
-    fun presentGrammarTestHidden(): Unit
-    fun presentGrammarTestInvitation(): Unit
-    fun presentGrammarTestResult(levelToday: String, levelNext: String): Unit
-    fun presentGrammarTestResultHidden(): Unit
-    fun presentLexicalPage(index: Int): Unit
-    fun presentLexicalPages(lexicalPages: List<LexicalTestItem>): Unit
-    fun presentLexicalTest(): Unit
-    fun presentLexicalTestInvitation(): Unit
-    fun presentLexicalTestResult(quality: Int, percentage: String, seconds: Int): Unit
-    fun presentLoaderState(visible: Boolean): Unit
-    fun presentPrepareScreen(): Unit
-    fun presentStartPracticeAfterResult(startPracticeAfter: Boolean): Unit
-    fun presentStopLexicalTestTimer(): Unit
-    fun presentTestCompletedActivityResult(): Unit
-    fun presentVocabularyPage(index: Int): Unit
-    fun presentVocabularyPages(vocabularyPages: List<VocabularyTestPage>): Unit
-    fun presentVocabularyTestResult(vocabSizeToday: Int, vocabSizeNext: Int): Unit
-    fun presentVocabularyTestResultHidden(): Unit
+    fun close()
+    fun presentLoaderState(visible: Boolean)
+    fun presentVocabularyPages(vocabularyPages: List<VocabularyTestPage>)
+    fun presentVocabularyPage(index: Int)
+    fun presentVocabularyTestResult(vocabSizeToday: Int, vocabSizeNext: Int)
+    fun presentVocabularyTestResultHidden()
+    fun presentStartPracticeAfterResult(startPracticeAfter: Boolean)
+    fun presentTestCompletedActivityResult()
+    fun presentPrepareScreen()
+    fun presentGrammarPages(grammarPages: List<GrammarTestItem>)
+    fun presentGrammarTestInvitation()
+    fun presentGrammarTest()
+    fun presentGrammarTestHidden()
+    fun presentGrammarTestResultHidden()
+    fun presentGrammarPage(index: Int)
+    fun presentGrammarTestResult(levelToday: String, levelNext: String)
+    fun presentLexicalPages(lexicalPages: List<LexicalTestItem>)
+    fun presentLexicalTestInvitation()
+    fun presentLexicalTest()
+    fun presentLexicalPage(index: Int)
+    fun presentStopLexicalTestTimer()
+    fun presentLexicalTestResult(quality: Int, percentage: String, seconds: Int)
 }

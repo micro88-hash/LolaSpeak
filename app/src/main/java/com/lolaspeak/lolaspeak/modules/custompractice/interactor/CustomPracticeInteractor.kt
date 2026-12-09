@@ -9,15 +9,11 @@ import com.lolaspeak.lolaspeak.modules.custompractice.networking.CustomPracticeN
 import com.lolaspeak.lolaspeak.modules.custompractice.presenter.CustomPracticePresenterInput
 import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarNextPractice
-import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.AiContentGenerateResponse
-import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.AiContentSearchPromptsResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.AiSearchHistoryResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.GeneratedAiContent
-import com.lolaspeak.lolaspeak.networking.model.speak.aicontent.GeneratedAiContentResponse
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInput
 import com.lolaspeak.lolaspeak.services.localstorage.LocalStorageInput
 import com.lolaspeak.lolaspeak.services.paywall.PaywallServiceInput
-import com.lolaspeak.lolaspeak.services.paywall.model.SubscriptionData
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,7 +31,7 @@ class CustomPracticeInteractor(
     private val localStorage: LocalStorageInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val initialSearchText: String,
-    private val initialSelectedTab: AiTabLayoutItemType,
+    private val initialSelectedTab: AiTabLayoutItemType
 ) : CustomPracticeInteractorInput, CoroutineScope by MainScope() {
 
     private var loadHeaderDataJob: Job? = null
@@ -64,7 +60,7 @@ class CustomPracticeInteractor(
         presenter.presentSearchTypeTab(initialSelectedTab)
         presenter.presentShowKeyboard()
         presenter.presentHistoryItemsVisibility(false)
-        presenter.presentGeneratedAiContentVisibility(false, animate = false)
+        presenter.presentGeneratedAiContentVisibility(false, false)
         presenter.presentHistoryButtonVisibility(false)
     }
 
@@ -83,7 +79,10 @@ class CustomPracticeInteractor(
     }
 
     override fun requestCurrentPageUpdate() {
-        lastOpenedItem?.let { fetchAiHistoryPage(it.page) }
+        val item = lastOpenedItem
+        if (item != null) {
+            fetchAiHistoryPage(item.page)
+        }
         loadHeaderData()
     }
 
@@ -134,12 +133,15 @@ class CustomPracticeInteractor(
             mixpanelAnalytics.SPEAK_SEARCH_START_PRACTICE(item.type.typeForAnalytics)
             when (item.type) {
                 AiContentType.AI_CHAT ->
-                    presenter.presentChatPractice(item.id, localStorage.selectedChatDifficulty.toString())
+                    presenter.presentChatPractice(
+                        item.id,
+                        localStorage.selectedChatDifficulty.toString()
+                    )
                 AiContentType.PHRASES -> presenter.presentPhrasePack(item.id)
                 AiContentType.GRAMMAR_EXERCISE -> presenter.presentGrammarExercise(item.id)
                 AiContentType.GRAMMAR_SPEAKING -> presenter.presentGrammarSpeaking(item.id)
                 AiContentType.WORDS -> {
-                    if (item.started && !item.ids.isNullOrEmpty()) {
+                    if (item.started && item.ids.isNotEmpty()) {
                         presenter.presentWordsPractice(item.ids)
                     } else {
                         presenter.presentWordsToLearn(item.id)
@@ -174,103 +176,129 @@ class CustomPracticeInteractor(
 
     private fun showPaywall() {
         val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
-        if (paywallType == null || paywallType == PaywallType.NONE) return
-        if (paywallType == PaywallType.WINBACK_OFFER) {
-            presenter.presentWinbackOffer()
-        } else {
-            presenter.presentPaywall()
+        if (paywallType != null && paywallType != PaywallType.NONE) {
+            if (paywallType == PaywallType.WINBACK_OFFER)
+                presenter.presentWinbackOffer()
+            else
+                presenter.presentPaywall()
         }
     }
 
     private fun loadHeaderData() {
         loadHeaderDataJob?.cancel()
         loadHeaderDataJob = launch(Dispatchers.IO) {
-            val lastGeneratedDeferred = async { searchHistoryNetworking.getLastGeneratedAiContent() }
-            val searchPromptsDeferred = async { searchHistoryNetworking.getAiContentSearchPrompts() }
-            val lastGeneratedResponse = lastGeneratedDeferred.await()
-            val searchPromptsResponse = searchPromptsDeferred.await()
-            if (lastGeneratedResponse != null) {
-                lastGeneratedAiContentType = AiContentType.parse(lastGeneratedResponse.contentType)
-                lastGeneratedAiContent = lastGeneratedResponse.content
-                lastGeneratedAiContentAvailable = lastGeneratedResponse.available
+            val lastGeneratedAiContentDeferred = async {
+                searchHistoryNetworking.getLastGeneratedAiContent()
             }
-            searchPromptsResponse?.data?.let { searchPromptsData = it }
+            val searchPromptsDeferred = async {
+                searchHistoryNetworking.getAiContentSearchPrompts()
+            }
+            val lastGeneratedResponse = lastGeneratedAiContentDeferred.await()
+            val searchPromptsResponse = searchPromptsDeferred.await()
+
+            lastGeneratedAiContentType = AiContentType.parse(lastGeneratedResponse?.contentType)
+
+            selectedTabItem = AiTabLayoutItemType.fromAiContentType(lastGeneratedAiContentType);
+            lastGeneratedAiContent = lastGeneratedResponse?.content
+            lastGeneratedAiContentAvailable = lastGeneratedResponse?.available ?: false
+            generationLimitExceeded = lastGeneratedResponse?.exceededLimit ?: false
+            searchPromptsData = searchPromptsResponse?.data ?: emptyList()
+
             withContext(Dispatchers.Main) {
+                presenter.presentSkeletonVisibility(false)
+                presenter.presentNotFoundVisibility(false)
+                presenter.presentSearchTypeIcon(selectedTabItem)
+                presenter.presentSearchTypeTab(selectedTabItem)
+                presenter.presentBottomPromptItems(
+                    getSearchPromptItems(lastGeneratedAiContent != null)
+                )
                 val displayData = buildAiContentDisplayData()
-                if (displayData != null) {
+                if (displayData == null) {
+                    isContentBlockExpanded = false
+                    if (isHistoryMode) {
+                        presenter.presentTopPromptItems(getSearchPromptItems(false))
+                    }
+
+                    val showPrompts = isHistoryMode && !getSearchPromptItems(false).isEmpty()
+
+                    presenter.presentTopPromptsVisibility(showPrompts)
+                    presenter.presentGeneratedAiContentVisibility(false, false)
+                } else {
                     presenter.presentGeneratedAiContentData(displayData, lastGeneratedAiContentAvailable)
+                    val hasCompleted =(displayData.completed > 0)
+                    if (isHistoryMode) {
+                        isContentBlockExpanded = !hasCompleted
+                        val prompts = getSearchPromptItems(hasCompleted)
+                        presenter.presentTopPromptItems(prompts)
+                        val showPrompts = getSearchPromptItems(hasCompleted).isEmpty()
+                        presenter.presentTopPromptsVisibility(!showPrompts)
+                        presenter.presentGeneratedAiContentVisibility(!hasCompleted, true)
+                    } else {
+                        isContentBlockExpanded = !hasCompleted
+                        presenter.presentGeneratedAiContentVisibility(false, false)
+                    }
                 }
-                presenter.presentBottomPromptItems(getSearchPromptItems(lastGeneratedAiContent != null))
-                if (isHistoryMode) {
-                    val showTopContent = displayData?.completed?.let { it > 0 } == true
-                    presenter.presentTopPromptItems(getSearchPromptItems(showTopContent))
-                    presenter.presentGeneratedAiContentVisibility(
-                        isContentBlockExpanded,
-                        animate = false,
-                    )
-                }
+
+                presentFilteredHistoryItems()
             }
         }
     }
 
     private fun buildAiContentDisplayData(): AiContentDisplayData? {
-        val content = lastGeneratedAiContent ?: return null
         return when (lastGeneratedAiContentType) {
             AiContentType.AI_CHAT -> {
-                val chatItem = content.aiChatItem ?: return null
+                val chatItem = lastGeneratedAiContent?.aiChatItem ?: return null
                 AiContentDisplayData(
-                    completed = chatItem.progress?.goalsPassed ?: 0,
-                    image = chatItem.image.orEmpty(),
-                    started = chatItem.progress != null,
-                    title = content.title,
-                    total = chatItem.goalsCount,
+                    image = chatItem.image ?: "",
+                    title = lastGeneratedAiContent?.title ?: "",
                     type = lastGeneratedAiContentType,
+                    started = chatItem.progress != null,
+                    total = chatItem.goalsCount,
+                    completed = chatItem.progress?.goalsPassed ?: 0
                 )
             }
             AiContentType.PHRASES -> {
-                val item = content.aiPronunciationItem ?: return null
+                val item = lastGeneratedAiContent?.aiPronunciationItem ?: return null
                 AiContentDisplayData(
-                    completed = item.progress.completed,
                     image = "",
-                    started = item.started,
-                    title = content.title,
-                    total = item.progress.total,
+                    title = lastGeneratedAiContent?.title ?: "",
                     type = lastGeneratedAiContentType,
+                    started = item.started,
+                    total = item.progress.total,
+                    completed = item.progress.completed
                 )
             }
             AiContentType.GRAMMAR_EXERCISE -> {
-                val item = content.aiGrammarExerciseItem ?: return null
-                val completed = if (item.started) item.progress.completed else 0
+                val item = lastGeneratedAiContent?.aiGrammarExerciseItem ?: return null
                 AiContentDisplayData(
-                    completed = completed,
                     image = "",
-                    started = item.started,
-                    title = content.title,
-                    total = 1,
+                    title = lastGeneratedAiContent?.title ?: "",
                     type = lastGeneratedAiContentType,
+                    started = item.started,
+                    total = 1,
+                    completed = if (item.started) item.progress.completed else 0
                 )
             }
             AiContentType.GRAMMAR_SPEAKING -> {
-                val item = content.aiGrammarSpeakingItem ?: return null
+                val item = lastGeneratedAiContent?.aiGrammarSpeakingItem ?: return null
                 AiContentDisplayData(
-                    completed = item.progress.completed,
                     image = "",
-                    started = item.started,
-                    title = content.title,
-                    total = item.progress.total,
+                    title = lastGeneratedAiContent?.title ?: "",
                     type = lastGeneratedAiContentType,
+                    started = item.started,
+                    total = item.progress.total,
+                    completed = item.progress.completed
                 )
             }
             AiContentType.WORDS -> {
-                val item = content.aiWordsItem ?: return null
-                val completed = if (item.started) item.progress.completed else 0
+                val item = lastGeneratedAiContent?.aiWordsItem ?: return null
                 AiContentDisplayData(
-                    completed = completed,
                     image = "",
-                    started = item.started,
-                    title = content.title,
-                    total = 1,
+                    title = lastGeneratedAiContent?.title ?: "",
                     type = lastGeneratedAiContentType,
+                    started = item.started,
+                    total = 1,
+                    completed = if (item.started) item.progress.completed else 0
                 )
             }
             AiContentType.UNKNOWN -> null
@@ -280,40 +308,39 @@ class CustomPracticeInteractor(
     private fun getSearchPromptItems(withContentItem: Boolean): List<SearchPromptItem> {
         val contentItems = if (lastGeneratedAiContent != null && withContentItem) {
             val image = if (lastGeneratedAiContentType == AiContentType.AI_CHAT) {
-                lastGeneratedAiContent?.aiChatItem?.image.orEmpty()
+                lastGeneratedAiContent?.aiChatItem?.image ?: ""
             } else {
                 ""
             }
-            val title = lastGeneratedAiContent?.title.orEmpty()
+            val title = lastGeneratedAiContent?.title ?: ""
             listOf(
                 SearchPromptItem(
-                    contentDisplayData = AiContentDisplayData(image, title, lastGeneratedAiContentType),
-                    isContentItem = true,
-                    promptText = "",
-                ),
+                    "",
+                    true,
+                    AiContentDisplayData(image, title, lastGeneratedAiContentType)
+                )
             )
         } else {
             emptyList()
         }
         val promptItems = searchPromptsData.map { prompt ->
-            SearchPromptItem(
-                contentDisplayData = null,
-                isContentItem = false,
-                promptText = prompt,
-            )
+            SearchPromptItem(prompt, false, null)
         }
         return contentItems + promptItems
     }
 
     override fun searchTextChanged(text: String) {
         currentSearchText = text.trim()
-        presenter.presentSendButtonVisibility(!isHistoryMode && currentSearchText.length >= MINIMAL_SEARCH_TERM_LENGTH)
+        presenter.presentSendButtonVisibility(
+            !isHistoryMode && currentSearchText.length >= MINIMAL_SEARCH_TERM_LENGTH
+        )
         presenter.presentClearButtonVisibility(isHistoryMode && currentSearchText.isNotEmpty())
     }
 
     override fun requestSearchQuerySubmit(text: String) {
         val searchTerm = text.trim()
         if (searchTerm.length < MINIMAL_SEARCH_TERM_LENGTH) return
+
         isHistoryMode = true
         presenter.presentSearchErrorState(false)
         presenter.presentSendButtonVisibility(false)
@@ -323,7 +350,7 @@ class CustomPracticeInteractor(
         presenter.presentBottomPromptsVisibility(false)
         presenter.presentSearchTypeVisibility(false)
         presenter.presentTopPromptsVisibility(false)
-        presenter.presentGeneratedAiContentVisibility(false, animate = false)
+        presenter.presentGeneratedAiContentVisibility(false, false)
         presenter.presentHistoryItemsVisibility(true)
         presenter.presentSkeletonVisibility(true)
         generationJob?.cancel()
@@ -341,16 +368,18 @@ class CustomPracticeInteractor(
                 withContext(Dispatchers.Main) {
                     mixpanelAnalytics.SPEAK_SEARCH_RETURN_RESULT(
                         NOT_FOUND_ANALYTICS_RESULT,
-                        selectedTabItem.aiContentType.typeForAnalytics,
+                        selectedTabItem.aiContentType.typeForAnalytics
                     )
                     if (isHistoryMode) {
                         isHistoryMode = false
                         presenter.presentSkeletonVisibility(false)
                         presenter.presentSearchErrorState(true)
                         presenter.presentSearchNotFoundText(searchTerm)
-                        presenter.presentSendButtonVisibility(currentSearchText.length >= MINIMAL_SEARCH_TERM_LENGTH)
+                        presenter.presentSendButtonVisibility(
+                            currentSearchText.length >= MINIMAL_SEARCH_TERM_LENGTH
+                        )
                         presenter.presentClearButtonVisibility(false)
-                        presenter.presentGeneratedAiContentVisibility(false, animate = false)
+                        presenter.presentGeneratedAiContentVisibility(false, false)
                         presenter.presentHistoryItemsVisibility(false)
                         presenter.presentTopPromptsVisibility(false)
                         presenter.presentBottomPromptsVisibility(true)
@@ -377,7 +406,8 @@ class CustomPracticeInteractor(
         withContext(Dispatchers.Main) {
             presenter.presentBottomPromptItems(getSearchPromptItems(lastGeneratedAiContent != null))
             if (isHistoryMode) {
-                val showTopContent = buildAiContentDisplayData()?.completed?.let { it > 0 } == true
+                val displayData = buildAiContentDisplayData()
+                val showTopContent = displayData != null && displayData.completed > 0
                 presenter.presentTopPromptItems(getSearchPromptItems(showTopContent))
             }
         }
@@ -396,7 +426,7 @@ class CustomPracticeInteractor(
                     val chatItem = lastGeneratedAiContent?.aiChatItem ?: return
                     presenter.presentChatPractice(
                         chatItem.id,
-                        localStorage.selectedChatDifficulty.toString(),
+                        localStorage.selectedChatDifficulty.toString()
                     )
                 }
                 AiContentType.PHRASES -> {
@@ -413,7 +443,7 @@ class CustomPracticeInteractor(
                 }
                 AiContentType.WORDS -> {
                     val item = lastGeneratedAiContent?.aiWordsItem ?: return
-                    if (item.started && !item.ids.isNullOrEmpty()) {
+                    if (item.started && item.ids != null) {
                         presenter.presentWordsPractice(item.ids)
                     } else {
                         presenter.presentWordsToLearn(item.id)
@@ -427,33 +457,35 @@ class CustomPracticeInteractor(
     }
 
     override fun onPromptItemClicked(item: SearchPromptItem) {
-        if (item.isContentItem) {
-            if (isHistoryMode) {
-                isContentBlockExpanded = true
-                presenter.presentTopPromptItems(getSearchPromptItems(withContentItem = false))
-                presenter.presentGeneratedAiContentVisibility(true, animate = true)
-                return
-            }
-            val animate = !isContentBlockExpanded
-            isContentBlockExpanded = true
-            isHistoryMode = true
-            presenter.presentHideKeyboard()
-            presenter.presentSearchErrorState(false)
-            presenter.presentNotFoundVisibility(false)
-            presenter.presentHistoryButtonVisibility(false)
-            presenter.presentSendButtonVisibility(false)
-            presenter.presentClearButtonVisibility(currentSearchText.isNotEmpty())
-            presenter.presentHistoryItemsVisibility(true)
-            presenter.presentBottomPromptsVisibility(false)
-            presenter.presentSearchTypeVisibility(false)
-            presenter.presentTopPromptsVisibility(true)
-            presenter.presentTopPromptItems(getSearchPromptItems(withContentItem = false))
-            presenter.presentGeneratedAiContentVisibility(true, animate)
+        if (!item.isContentItem) {
+            mixpanelAnalytics.SPEAK_SEARCH_PRESS_SUGGESTION(item.promptText)
+            presenter.presentSearchText(item.promptText)
+            presenter.presentShowKeyboard()
             return
         }
-        mixpanelAnalytics.SPEAK_SEARCH_PRESS_SUGGESTION(item.promptText)
-        presenter.presentSearchText(item.promptText)
-        presenter.presentShowKeyboard()
+
+        if (isHistoryMode) {
+            isContentBlockExpanded = true
+            presenter.presentTopPromptItems(getSearchPromptItems(false))
+            presenter.presentGeneratedAiContentVisibility(true, true)
+            return
+        }
+
+        val animate = !isContentBlockExpanded
+        isContentBlockExpanded = true
+        isHistoryMode = true
+        presenter.presentHideKeyboard()
+        presenter.presentSearchErrorState(false)
+        presenter.presentNotFoundVisibility(false)
+        presenter.presentHistoryButtonVisibility(false)
+        presenter.presentSendButtonVisibility(false)
+        presenter.presentClearButtonVisibility(currentSearchText.isNotEmpty())
+        presenter.presentHistoryItemsVisibility(true)
+        presenter.presentBottomPromptsVisibility(false)
+        presenter.presentSearchTypeVisibility(false)
+        presenter.presentTopPromptsVisibility(true)
+        presenter.presentTopPromptItems(getSearchPromptItems(false))
+        presenter.presentGeneratedAiContentVisibility(true, animate)
     }
 
     override fun requestClearText() {
@@ -476,14 +508,14 @@ class CustomPracticeInteractor(
         val topItems = getSearchPromptItems(showContentInTop)
         presenter.presentTopPromptItems(topItems)
         presenter.presentTopPromptsVisibility(topItems.isNotEmpty())
-        presenter.presentGeneratedAiContentVisibility(isContentBlockExpanded, animate = false)
+        presenter.presentGeneratedAiContentVisibility(isContentBlockExpanded, false)
     }
 
     override fun onHistoryScrolledUp() {
         if (isContentBlockExpanded) {
             isContentBlockExpanded = false
-            presenter.presentTopPromptItems(getSearchPromptItems(withContentItem = true))
-            presenter.presentGeneratedAiContentVisibility(false, animate = true)
+            presenter.presentTopPromptItems(getSearchPromptItems(true))
+            presenter.presentGeneratedAiContentVisibility(false, true)
         }
     }
 
@@ -496,7 +528,7 @@ class CustomPracticeInteractor(
             }
             presenter.presentSkeletonVisibility(false)
             presenter.presentHistoryItemsVisibility(false)
-            presenter.presentGeneratedAiContentVisibility(false, animate = false)
+            presenter.presentGeneratedAiContentVisibility(false, false)
             presenter.presentTopPromptsVisibility(false)
             presenter.presentBottomPromptsVisibility(true)
             presenter.presentSearchTypeVisibility(true)

@@ -11,7 +11,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class WatchPresenter(
-    private val fragment: WeakReference<WatchFragmentInput>,
+    private val fragment: WeakReference<WatchFragmentInput>
 ) : WatchPresenterInput {
 
     override fun presentPaywall(source: Source) {
@@ -24,7 +24,7 @@ class WatchPresenter(
 
     override fun presentWatchList(
         watchPackItems: List<WatchPackItem>,
-        recommendedWatchVideos: List<RecommendedWatchVideo>,
+        recommendedWatchVideos: List<RecommendedWatchVideo>
     ) {
         fragment.get()?.displayWatchList(watchPackItems, recommendedWatchVideos)
     }

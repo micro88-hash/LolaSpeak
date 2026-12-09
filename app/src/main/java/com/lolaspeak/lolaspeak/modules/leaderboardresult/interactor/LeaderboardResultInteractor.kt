@@ -16,28 +16,29 @@ class LeaderboardResultInteractor(
     private val leaderboardNetworking: LeaderboardNetworkingInput,
     private val localStorage: LocalStorageInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
-    private val leaderboardResultData: LeaderboardResultData?,
+    private val leaderboardResultData: LeaderboardResultData?
 ) : LeaderboardResultInteractorInput, CoroutineScope by MainScope() {
 
     override fun initialize() {
-        val data = leaderboardResultData ?: run {
+        if (leaderboardResultData != null) {
+            launch(Dispatchers.IO) {
+                mixpanelAnalytics.LEADERBOARD_FINISHED_WEEK_VIEW()
+                leaderboardNetworking.notifyLeaderboardResultSeen()
+            }
+            if (leaderboardResultData.zone == LeaderboardZone.MIDDLE ||
+                leaderboardResultData.zone == LeaderboardZone.DEMOTION
+            ) {
+                presenter.presentMiddleOrDemotionResult(leaderboardResultData)
+            } else if (leaderboardResultData.position <= 3) {
+                presenter.presentTopThreeResult(leaderboardResultData)
+            } else {
+                presenter.presentPromotionResult(
+                    leaderboardResultData,
+                    localStorage.currentLanguage
+                )
+            }
+        } else {
             presenter.close()
-            return
-        }
-        launch(Dispatchers.IO) {
-            mixpanelAnalytics.LEADERBOARD_FINISHED_WEEK_VIEW()
-            leaderboardNetworking.notifyLeaderboardResultSeen()
-        }
-        when {
-            data.zone == LeaderboardZone.MIDDLE || data.zone == LeaderboardZone.DEMOTION -> {
-                presenter.presentMiddleOrDemotionResult(data)
-            }
-            data.position <= 3 -> {
-                presenter.presentTopThreeResult(data)
-            }
-            else -> {
-                presenter.presentPromotionResult(data, localStorage.currentLanguage)
-            }
         }
     }
 

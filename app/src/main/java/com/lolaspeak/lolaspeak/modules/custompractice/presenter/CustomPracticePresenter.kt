@@ -1,14 +1,14 @@
 package com.lolaspeak.lolaspeak.modules.custompractice.presenter
 
-import java.lang.ref.WeakReference
 import com.lolaspeak.lolaspeak.modules.custompractice.activity.CustomPracticeActivityInput
 import com.lolaspeak.lolaspeak.modules.custompractice.model.AiContentDisplayData
 import com.lolaspeak.lolaspeak.modules.custompractice.model.AiTabLayoutItemType
 import com.lolaspeak.lolaspeak.modules.custompractice.model.SearchHistoryItem
 import com.lolaspeak.lolaspeak.modules.custompractice.model.SearchPromptItem
+import java.lang.ref.WeakReference
 
 class CustomPracticePresenter(
-    private val activity: WeakReference<CustomPracticeActivityInput>,
+    private val activity: WeakReference<CustomPracticeActivityInput>
 ) : CustomPracticePresenterInput {
 
     override fun close() {

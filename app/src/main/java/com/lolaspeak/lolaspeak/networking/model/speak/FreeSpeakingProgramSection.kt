@@ -2,12 +2,12 @@ package com.lolaspeak.lolaspeak.networking.model.speak
 
 
 data class FreeSpeakingProgramSection(
-    val available: Boolean,
-    val completed: Boolean,
     val id: Int,
-    val image: String?,
-    val items: List<FreeSpeakingProgramItem>,
-    val locked: Boolean,
     val name: String,
-    val smallImage: String?
+    val image: String?,
+    val smallImage: String?,
+    val completed: Boolean,
+    val locked: Boolean,
+    val available: Boolean,
+    val items: List<FreeSpeakingProgramItem>,
 )

@@ -5,16 +5,22 @@ import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReas
 
 interface ReadingChatRewardPresenterInput {
 
-    fun closeActivity(): Unit
-    fun presentContinueButton(): Unit
-    fun presentFeedbackScreen(rate: Int, itemId: Int, containerId: Int?, feedbackKind: FeedbackKind, reasons: Array<UserComplaintReason>)
-    fun presentFiveStarRateModal(): Unit
-    fun presentGratitudeBanner(): Unit
-    fun presentGuidedSpeakingButtons(): Unit
-    fun presentProgressCompletedAudio(): Unit
-    fun presentQuality(quality: Int): Unit
-    fun presentRepeatWithGuidedSpeaking(): Unit
-    fun presentTitle(quality: Int): Unit
-    fun presentTryAgain(): Unit
-    fun stopProgressAudio(): Unit
+    fun presentTitle(quality: Int)
+    fun presentQuality(quality: Int)
+    fun closeActivity()
+    fun presentTryAgain()
+    fun stopProgressAudio()
+    fun presentProgressCompletedAudio()
+    fun presentFiveStarRateModal()
+    fun presentFeedbackScreen(
+        rate: Int,
+        itemId: Int,
+        containerId: Int?,
+        feedbackKind: FeedbackKind,
+        reasons: Array<UserComplaintReason>
+    )
+    fun presentGratitudeBanner()
+    fun presentContinueButton()
+    fun presentRepeatWithGuidedSpeaking()
+    fun presentGuidedSpeakingButtons()
 }

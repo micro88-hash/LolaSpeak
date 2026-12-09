@@ -11,7 +11,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class StudyBuddyRewardRouter(
-    private val activity: WeakReference<StudyBuddyRewardActivity>,
+    private val activity: WeakReference<StudyBuddyRewardActivity>
 ) : StudyBuddyRewardRouterInput {
 
     override fun close() {
@@ -19,17 +19,15 @@ class StudyBuddyRewardRouter(
     }
 
     override fun openPaywall() {
-        val intent = Intent(activity.get(), PaywallActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.BUDDY)
-        }
+        val intent = Intent(activity.get(), PaywallActivity::class.java)
+        intent.putExtra(PaywallActivity.ACTIVITY_SOURCE_EXTRA, Source.BUDDY)
         activity.get()?.startActivity(intent)
     }
 
     override fun openWinbackOffer() {
-        val intent = Intent(activity.get(), WinbackOfferActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.BUDDY)
-            putExtra(WinbackOfferActivity.IS_FIRST_OFFER_EXTRA, false)
-        }
+        val intent = Intent(activity.get(), WinbackOfferActivity::class.java)
+        intent.putExtra(WinbackOfferActivity.ACTIVITY_SOURCE_EXTRA, Source.BUDDY)
+        intent.putExtra(WinbackOfferActivity.IS_FIRST_OFFER_EXTRA, false)
         activity.get()?.startActivity(intent)
     }
 
@@ -37,35 +35,14 @@ class StudyBuddyRewardRouter(
         val studyBuddyRewardActivity = activity.get() ?: return
         FeedbackFragment.newInstance(
             FeedbackDialogKind.REPORT,
-            null,
-            null,
-            null,
-            IssueReportSource.BUDDY,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            contentType = IssueReportSource.BUDDY
         ).show(studyBuddyRewardActivity.supportFragmentManager, FeedbackFragment.TAG)
     }
 
     override fun openFeedbackModal() {
         val studyBuddyRewardActivity = activity.get() ?: return
         FeedbackFragment.newInstance(
-            FeedbackDialogKind.FEEDBACK_STUDY_BUDDY,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            FeedbackDialogKind.FEEDBACK_STUDY_BUDDY
         ).show(studyBuddyRewardActivity.supportFragmentManager, FeedbackFragment.TAG)
     }
 }

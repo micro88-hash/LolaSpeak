@@ -6,9 +6,8 @@ import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.VocabularyTes
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.VocabularyTestResult
 
 interface LanguageTestNetworkingInput {
-
-    suspend fun getGrammarTestData(): GrammarTestDataResponse?
-    suspend fun getLexicalTestData(): LexicalTestDataResponse?
     suspend fun getVocabularyTestData(): VocabularyTestDataResponse?
     suspend fun saveVocabularyTestResult(result: VocabularyTestResult)
+    suspend fun getGrammarTestData(): GrammarTestDataResponse?
+    suspend fun getLexicalTestData(): LexicalTestDataResponse?
 }

@@ -5,17 +5,16 @@ import com.lolaspeak.lolaspeak.networking.model.watchpacks.RecommendedWatchVideo
 import com.lolaspeak.lolaspeak.networking.model.youtubevideo.YoutubeVideo
 
 interface WatchInteractorInput {
-
-    fun initialize(): Unit
-    fun onResume(): Unit
-    fun requestGiftPurchaseScreen(): Unit
-    fun requestInbox(): Unit
-    fun requestPaywallFromBadge(): Unit
-    fun requestProfile(): Unit
-    fun requestRecent(): Unit
-    fun requestRecommendedVideo(video: RecommendedWatchVideo): Unit
-    fun requestWatchPack(watchPackId: Int, watchPackName: String): Unit
-    fun requestWatchVideo(watchPackItemVideo: WatchPackItemVideo): Unit
-    fun requestYoutubePack(): Unit
-    fun requestYoutubeVideo(youtubeVideo: YoutubeVideo): Unit
+    fun onResume()
+    fun initialize()
+    fun requestInbox()
+    fun requestRecommendedVideo(video: RecommendedWatchVideo)
+    fun requestProfile()
+    fun requestPaywallFromBadge()
+    fun requestGiftPurchaseScreen()
+    fun requestWatchVideo(watchPackItemVideo: WatchPackItemVideo)
+    fun requestWatchPack(watchPackId: Int, watchPackName: String)
+    fun requestYoutubeVideo(youtubeVideo: YoutubeVideo)
+    fun requestYoutubePack()
+    fun requestRecent()
 }

@@ -6,21 +6,15 @@ import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyIsAvailable
 import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyVoiceOversResponse
 
 interface StudyBuddyNetworkingInput {
-
     suspend fun getStudyBuddyData(collaborative: Boolean): StudyBuddyDataResponse?
-
     suspend fun getStudyBuddyVoiceOvers(): StudyBuddyVoiceOversResponse?
-
     suspend fun saveStudyBuddyPhraseStatistics(
         phraseId: Int,
         skipped: Boolean,
         correct: Boolean,
-        attempts: Int?,
+        attempts: Int?
     )
-
     suspend fun getStudyBuddyIsAvailable(): StudyBuddyIsAvailableResponse?
-
     suspend fun notifyStudyBuddyFinished()
-
     suspend fun getStudyBuddyLanguages(): SupportedLanguagesResponse?
 }

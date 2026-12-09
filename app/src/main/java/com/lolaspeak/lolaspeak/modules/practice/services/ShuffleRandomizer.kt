@@ -1,21 +1,28 @@
 package com.lolaspeak.lolaspeak.modules.practice.services
 
 import com.lolaspeak.lolaspeak.modules.practice.model.PracticeMode
-import kotlin.random.Random
+import java.util.Arrays
+import java.util.concurrent.ThreadLocalRandom
 
 class ShuffleRandomizer {
-    private val modes = listOf(
+    private val modes: List<PracticeMode> = Arrays.asList(
         PracticeMode.READ_SPEAK,
         PracticeMode.HIDDEN_WORDS,
-        PracticeMode.LISTEN_SPEAK,
+        PracticeMode.LISTEN_SPEAK
     )
-    private val remaining = modes.toMutableList()
+    private val arr: MutableList<PracticeMode> = ArrayList()
+
+    init {
+        arr.addAll(modes)
+    }
 
     fun next(): PracticeMode {
-        if (remaining.isEmpty()) {
-            remaining.addAll(modes)
+        if (arr.isEmpty()) {
+            arr.addAll(modes)
         }
-        val index = Random.nextInt(remaining.size)
-        return remaining.removeAt(index)
+        val index = ThreadLocalRandom.current().nextInt(0, arr.size)
+        val mode = arr[index]
+        arr.removeAt(index)
+        return mode
     }
 }

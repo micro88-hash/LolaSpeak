@@ -3,11 +3,11 @@ package com.lolaspeak.lolaspeak.networking.model.words.main
 import com.google.gson.annotations.SerializedName
 
 data class WordsCategory(
+    val id: Int,
+    val title: String,
+    val position: Int,
+    val translation: String,
     @SerializedName("available_for_free")
     val availableForFree: Boolean,
-    val id: Int,
-    val packs: List<WordsBuildInPack>,
-    val position: Int,
-    val title: String,
-    val translation: String
+    val packs: List<WordsBuildInPack>
 )

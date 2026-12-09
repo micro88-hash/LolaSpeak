@@ -10,6 +10,7 @@ import com.lolaspeak.lolaspeak.networking.NetworkApi
 import java.lang.ref.WeakReference
 
 object InboxConfigurator {
+
     fun configure(activity: InboxActivity) {
         val inboxRouter = InboxRouter(WeakReference(activity))
         val inboxPresenter = InboxPresenter(WeakReference(activity))
@@ -19,9 +20,9 @@ object InboxConfigurator {
                 inboxPresenter,
                 InboxNetworking(NetworkApi.INSTANCE.service),
                 application.localStorage,
-                application.mixpanelAnalytics,
+                application.mixpanelAnalytics
             ),
-            inboxRouter,
+            inboxRouter
         )
     }
 }

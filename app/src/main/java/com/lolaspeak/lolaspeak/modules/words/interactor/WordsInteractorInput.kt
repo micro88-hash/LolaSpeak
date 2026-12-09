@@ -5,31 +5,30 @@ import com.lolaspeak.lolaspeak.modules.words.model.WordsCountItem
 import com.lolaspeak.lolaspeak.modules.words.model.WordsPack
 
 interface WordsInteractorInput {
-
-    fun closeVocabularyTestInvitation(): Unit
-    fun onResume(): Unit
-    fun openAchievement(item: AchievementItem): Unit
-    fun requestAlreadyLearnedWordsPractice(): Unit
-    fun requestFeedback(words: List<Int>): Unit
-    fun requestGiftPurchaseScreen(): Unit
-    fun requestInProgressWordsList(): Unit
-    fun requestLearnedWordsList(): Unit
-    fun requestPaywallFromBadge(): Unit
-    fun requestProfile(): Unit
-    fun requestSelectedWordsPractice(selectedWords: List<Int>, launchedFromWidget: Boolean): Unit
-    fun requestVocabularyTest(startPracticeAfter: Boolean): Unit
-    fun requestWordsBuiltInPack(item: WordsPack): Unit
-    fun requestWordsCollectionAdd(): Unit
-    fun requestWordsCollectionList(): Unit
-    fun requestWordsCount(selectedWordsCount: WordsCountItem): Unit
-    fun requestWordsCountModal(): Unit
-    fun requestWordsToLearn(): Unit
-    fun requestWordsToLearnAfterTest(): Unit
-    fun requestWordsUserPack(item: WordsPack): Unit
-    fun sendFiveStarRateResult(result: Int): Unit
-    fun sendFiveStarRateSkip(): Unit
-    fun setCanShowWidgetPicker(canShowWidgetPicker: Boolean): Unit
-    fun showFeedback(): Unit
-    fun trackDailyWordsWidgetModalResult(result: Boolean): Unit
-    fun wordsTimerFinished(): Unit
+    fun onResume()
+    fun setCanShowWidgetPicker(canShowWidgetPicker: Boolean)
+    fun requestProfile()
+    fun openAchievement(item: AchievementItem)
+    fun wordsTimerFinished()
+    fun requestWordsCountModal()
+    fun requestWordsCount(selectedWordsCount: WordsCountItem)
+    fun requestWordsBuiltInPack(item: WordsPack)
+    fun requestWordsUserPack(item: WordsPack)
+    fun requestLearnedWordsList()
+    fun requestInProgressWordsList()
+    fun requestWordsToLearn()
+    fun requestWordsToLearnAfterTest()
+    fun requestAlreadyLearnedWordsPractice()
+    fun requestSelectedWordsPractice(selectedWords: List<Int>, launchedFromWidget: Boolean)
+    fun requestFeedback(words: List<Int>?)
+    fun showFeedback()
+    fun sendFiveStarRateResult(result: Int)
+    fun sendFiveStarRateSkip()
+    fun requestVocabularyTest(startPracticeAfter: Boolean)
+    fun closeVocabularyTestInvitation()
+    fun trackDailyWordsWidgetModalResult(result: Boolean)
+    fun requestWordsCollectionList()
+    fun requestWordsCollectionAdd()
+    fun requestPaywallFromBadge()
+    fun requestGiftPurchaseScreen()
 }

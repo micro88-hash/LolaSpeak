@@ -15,22 +15,20 @@ import java.lang.ref.WeakReference
 
 object PhrasePackListConfigurator {
     fun configure(activity: PhrasePackListActivity) {
-        val phrasePackListRouter = PhrasePackListRouter(WeakReference(activity))
-        val phrasePackListPresenter = PhrasePackListPresenter(WeakReference(activity))
+        val router = PhrasePackListRouter(WeakReference(activity))
+        val presenter = PhrasePackListPresenter(WeakReference(activity))
         val application = activity.application as Application
-        activity.configure(
-            PhrasePackListInteractor(
-                phrasePackListPresenter,
-                PhrasePackListNetworking(NetworkApi.INSTANCE.service),
-                ProfileNetworking(NetworkApi.INSTANCE.service),
-                PaywallService(NetworkApi.INSTANCE.service),
-                LeaderboardMyXpService(
-                    WeakReference(activity),
-                    LeaderboardNetworking(NetworkApi.INSTANCE.service),
-                ),
-                application.mixpanelAnalytics,
+        val interactor = PhrasePackListInteractor(
+            presenter,
+            PhrasePackListNetworking(NetworkApi.INSTANCE.service),
+            ProfileNetworking(NetworkApi.INSTANCE.service),
+            PaywallService(NetworkApi.INSTANCE.service),
+            LeaderboardMyXpService(
+                WeakReference(activity),
+                LeaderboardNetworking(NetworkApi.INSTANCE.service)
             ),
-            phrasePackListRouter,
+            application.mixpanelAnalytics
         )
+        activity.configure(interactor, router)
     }
 }

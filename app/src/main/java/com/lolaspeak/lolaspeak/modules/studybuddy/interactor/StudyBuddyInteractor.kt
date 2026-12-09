@@ -1,19 +1,28 @@
 package com.lolaspeak.lolaspeak.modules.studybuddy.interactor
 
+import com.lolaspeak.lolaspeak.extensions.capitalizeFirstLetter
 import com.lolaspeak.lolaspeak.extensions.cleaned
 import com.lolaspeak.lolaspeak.extensions.noLeadingArticles
 import com.lolaspeak.lolaspeak.extensions.noPunctuation
 import com.lolaspeak.lolaspeak.modules.favoritesadd.model.FavoritesWordsAddedSource
 import com.lolaspeak.lolaspeak.modules.favoritesadd.networking.FavoritesAddNetworkingInput
-import com.lolaspeak.lolaspeak.modules.studybuddy.model.*
+import com.lolaspeak.lolaspeak.modules.studybuddy.model.StudyBuddyMessageStep
+import com.lolaspeak.lolaspeak.modules.studybuddy.model.StudyBuddyPhraseStep
+import com.lolaspeak.lolaspeak.modules.studybuddy.model.StudyBuddyStep
+import com.lolaspeak.lolaspeak.modules.studybuddy.model.StudyBuddyVoiceOverType
+import com.lolaspeak.lolaspeak.modules.studybuddy.model.StudyBuddyWordResult
+import com.lolaspeak.lolaspeak.modules.studybuddy.model.StudyBuddyWordStep
 import com.lolaspeak.lolaspeak.modules.studybuddy.networking.StudyBuddyNetworkingInput
 import com.lolaspeak.lolaspeak.modules.studybuddy.presenter.StudyBuddyPresenterInput
 import com.lolaspeak.lolaspeak.modules.studybuddyreward.model.StudyBuddyResultItem
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 import com.lolaspeak.lolaspeak.modules.wordspractice.networking.WordsPracticeNetworkingInput
 import com.lolaspeak.lolaspeak.modules.wordstolearn.networking.WordsToLearnNetworkingInput
-import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
-import com.lolaspeak.lolaspeak.networking.model.studybuddy.*
+import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyDataResponse
+import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddySynonym
+import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyVoiceOver
+import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyVoiceOverVariant
+import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyVoiceOversResponse
 import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeResultRequest
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordSelectionAnswer
 import com.lolaspeak.lolaspeak.services.analytics.internal_v2.InternalAnalyticsV2Input
@@ -26,11 +35,20 @@ import com.lolaspeak.lolaspeak.services.localstorage.LocalStorageInput
 import com.lolaspeak.lolaspeak.services.remoteconfig.RemoteConfigServiceInput
 import com.lolaspeak.lolaspeak.services.remoteconfig.model.StudyBuddyConfig
 import com.lolaspeak.lolaspeak.services.simplerecognizer.SimpleRecognizerType
-import kotlinx.coroutines.*
-import org.json.JSONObject
 import java.util.Locale
 import kotlin.math.ceil
 import kotlin.random.Random
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONException
+import org.json.JSONObject
 
 class StudyBuddyInteractor(
     private val presenter: StudyBuddyPresenterInput,
@@ -44,7 +62,7 @@ class StudyBuddyInteractor(
     private val grammarService: GrammarServiceType,
     private val remoteConfigService: RemoteConfigServiceInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
-    private val internalAnalyticsV2: InternalAnalyticsV2Input,
+    private val internalAnalyticsV2: InternalAnalyticsV2Input
 ) : StudyBuddyInteractorInput, CoroutineScope by MainScope() {
 
     private val studyBuddyConfig: StudyBuddyConfig = remoteConfigService.getStudyBuddyConfig()
@@ -64,14 +82,13 @@ class StudyBuddyInteractor(
         get() = steps.getOrNull(currentStepIndex)
 
     private fun getVariantForType(
-        voiceOvers: List<StudyBuddyVoiceOver>,
-        type: StudyBuddyVoiceOverType,
+        list: List<StudyBuddyVoiceOver>,
+        type: StudyBuddyVoiceOverType
     ): StudyBuddyVoiceOverVariant? {
-        return voiceOvers
-            .firstOrNull { it.phraseType == type.name }
-            ?.phrases
-            ?.takeIf { it.isNotEmpty() }
-            ?.random(Random.Default)
+        val voiceOver = list.firstOrNull { it.phraseType == type.name }
+        val phrases = voiceOver?.phrases
+        val nonEmpty = phrases?.takeUnless { it.isEmpty() }
+        return nonEmpty?.random(Random.Default)
     }
 
     override fun requestPermissions() {
@@ -126,14 +143,14 @@ class StudyBuddyInteractor(
     private suspend fun fetchData() {
         withContext(Dispatchers.IO) {
             advancedFiltering = Random.nextBoolean()
-            val dataDeferred = async {
+            val studyBuddyDataDeferred = async {
                 studyBuddyNetworking.getStudyBuddyData(advancedFiltering)
             }
-            val voiceOversDeferred = async {
+            val studyBuddyVoiceOversDeferred = async {
                 studyBuddyNetworking.getStudyBuddyVoiceOvers()
             }
-            studyBuddyData = dataDeferred.await()
-            studyBuddyVoiceOvers = voiceOversDeferred.await()
+            studyBuddyData = studyBuddyDataDeferred.await()
+            studyBuddyVoiceOvers = studyBuddyVoiceOversDeferred.await()
         }
     }
 
@@ -150,8 +167,10 @@ class StudyBuddyInteractor(
 
             val data = studyBuddyData
             val voiceOverResponse = studyBuddyVoiceOvers
-            if(data == null || voiceOverResponse == null) {
-                withContext(Dispatchers.Main) { presenter.close() }
+            if (data == null || voiceOverResponse == null) {
+                withContext(Dispatchers.Main) {
+                    presenter.close()
+                }
                 return@withContext
             }
 
@@ -161,20 +180,34 @@ class StudyBuddyInteractor(
             val voiceOvers = voiceOverResponse.data
             var practiceStepsProgress = 1
 
-            if(newWords.isEmpty() && progressWords.isEmpty() && phrases.isEmpty()) {
-                withContext(Dispatchers.Main) { presenter.close() }
+            if (newWords.isEmpty() && progressWords.isEmpty() && phrases.isEmpty()) {
+                withContext(Dispatchers.Main) {
+                    presenter.close()
+                }
                 return@withContext
             }
 
-            if(isFirstTime) {
-                getVariantForType(voiceOvers, StudyBuddyVoiceOverType.WELCOME_TO_SB)?.let {
-                    steps += StudyBuddyMessageStep(it.text, it.voiceOver, practiceStepsProgress)
+            if (isFirstTime) {
+                getVariantForType(voiceOvers, StudyBuddyVoiceOverType.WELCOME_TO_SB)?.let { variant ->
+                    steps.add(
+                        StudyBuddyMessageStep(
+                            variant.text,
+                            variant.voiceOver,
+                            practiceStepsProgress
+                        )
+                    )
                 }
             }
 
-            if(newWords.isNotEmpty()) {
-                getVariantForType(voiceOvers, StudyBuddyVoiceOverType.NEW_WORDS_START)?.let {
-                    steps += StudyBuddyMessageStep(it.text, it.voiceOver, practiceStepsProgress)
+            if (newWords.isNotEmpty()) {
+                getVariantForType(voiceOvers, StudyBuddyVoiceOverType.NEW_WORDS_START)?.let { variant ->
+                    steps.add(
+                        StudyBuddyMessageStep(
+                            variant.text,
+                            variant.voiceOver,
+                            practiceStepsProgress
+                        )
+                    )
                 }
 
                 val newWordsTitle = newWords.joinToString(", ") { it.word }
@@ -182,14 +215,21 @@ class StudyBuddyInteractor(
 
                 newWords.forEachIndexed { i, word ->
                     val isFavorites = wordsResponse?.data?.getOrNull(i)?.favorites ?: false
-                    steps += StudyBuddyWordStep(word, isFavorites, practiceStepsProgress++)
+                    steps.add(StudyBuddyWordStep(word, isFavorites, practiceStepsProgress))
+                    practiceStepsProgress++
                 }
             }
 
             if (progressWords.isNotEmpty()) {
-                if(isFirstTime) {
-                    getVariantForType(voiceOvers, StudyBuddyVoiceOverType.PROGRESS_WORDS_START)?.let {
-                        steps += StudyBuddyMessageStep(it.text, it.voiceOver, practiceStepsProgress)
+                if (isFirstTime) {
+                    getVariantForType(voiceOvers, StudyBuddyVoiceOverType.PROGRESS_WORDS_START)?.let { variant ->
+                        steps.add(
+                            StudyBuddyMessageStep(
+                                variant.text,
+                                variant.voiceOver,
+                                practiceStepsProgress
+                            )
+                        )
                     }
                 }
 
@@ -198,23 +238,37 @@ class StudyBuddyInteractor(
 
                 progressWords.forEachIndexed { i, word ->
                     val isFavorites = wordsResponse?.data?.getOrNull(i)?.favorites ?: false
-                    steps += StudyBuddyWordStep(word, isFavorites, practiceStepsProgress++)
+                    steps.add(StudyBuddyWordStep(word, isFavorites, practiceStepsProgress))
+                    practiceStepsProgress++
                 }
             }
 
             if (phrases.isNotEmpty()) {
-                getVariantForType(voiceOvers, StudyBuddyVoiceOverType.PHRASES_START)?.let {
-                    steps += StudyBuddyMessageStep(it.text, it.voiceOver, practiceStepsProgress)
+                getVariantForType(voiceOvers, StudyBuddyVoiceOverType.PHRASES_START)?.let { variant ->
+                    steps.add(
+                        StudyBuddyMessageStep(
+                            variant.text,
+                            variant.voiceOver,
+                            practiceStepsProgress
+                        )
+                    )
                 }
 
                 phrases.forEach { phrase ->
-                    steps.add(StudyBuddyPhraseStep(phrase, practiceStepsProgress++))
+                    steps.add(StudyBuddyPhraseStep(phrase, practiceStepsProgress))
+                    practiceStepsProgress++
                 }
             }
 
-            if(isFirstTime) {
-                getVariantForType(voiceOvers, StudyBuddyVoiceOverType.FINISH_PRACTICE)?.let {
-                    steps += StudyBuddyMessageStep(it.text, it.voiceOver, practiceStepsProgress)
+            if (isFirstTime) {
+                getVariantForType(voiceOvers, StudyBuddyVoiceOverType.FINISH_PRACTICE)?.let { variant ->
+                    steps.add(
+                        StudyBuddyMessageStep(
+                            variant.text,
+                            variant.voiceOver,
+                            practiceStepsProgress
+                        )
+                    )
                 }
             }
 
@@ -222,7 +276,7 @@ class StudyBuddyInteractor(
             withContext(Dispatchers.Main) {
                 presenter.presentInitialUIState(practiceStepsProgress - 1)
                 presenter.presentLoaderState(false)
-                startCurrentStep(isRepeatAfterMistake = false)
+                startCurrentStep()
             }
         }
     }
@@ -258,7 +312,7 @@ class StudyBuddyInteractor(
     private fun setSimpleRecognizerListener() {
         simpleRecognizer.setOnRecognitionHypothesisListener { hypothesis ->
             val step = currentStep
-            if (step is StudyBuddyWordStep && !step.isAnswered) {
+            if (step != null && step is StudyBuddyWordStep && !step.isAnswered) {
                 checkWordStepVosk(step, hypothesis)
             }
         }
@@ -338,7 +392,7 @@ class StudyBuddyInteractor(
                 }
             } catch (_: Exception) {
                 withContext(Dispatchers.Main) {
-                    startCurrentStep(isRepeatAfterMistake = false)
+                    startCurrentStep()
                 }
             }
         }
@@ -349,32 +403,41 @@ class StudyBuddyInteractor(
             try {
                 val wavData = audioRecorderService.getWavData()
                 val recognized = grammarService.recognizeText(wavData)
-                lastRecognizedText = recognized.cleaned.noPunctuation.noLeadingArticles
-                val grammarResult = grammarService.recognizeGrammar(
-                    recognizedText = lastRecognizedText,
-                    target = phraseStep.phrase.text,
-                    withNativeness = false,
-                    goalText = null,
-                )
-                lastGrammarResult = grammarResult
-                withContext(Dispatchers.Main) {
-                    val isGood = grammarResult.similarity >= studyBuddyConfig.similaritySensitivity &&
-                        grammarResult.isCorrectGrammar
-                    if (!isGood) {
-                        handleIncorrectPhraseAnswer(phraseStep)
-                    } else {
-                        phraseStep.isCorrect = true
-                        phraseStep.answerText = lastRecognizedText
-                        presenter.presentAnswerIsCorrect(lastRecognizedText)
-                        nextActionJob = launch(Dispatchers.Main) {
-                            delay(STATE_TRANSITION_TIMEOUT_NORMAL)
-                            goToNexStep()
+                lastRecognizedText = recognized.capitalizeFirstLetter
+                val cleanedRecognizedText = lastRecognizedText.cleaned.noPunctuation.trim()
+                if (cleanedRecognizedText.isNotEmpty()) {
+                    val grammarResult = grammarService.recognizeGrammar(
+                        recognizedText = lastRecognizedText,
+                        target = phraseStep.phrase.text,
+                        withNativeness = false,
+                        goalText = null
+                    )
+                    lastGrammarResult = grammarResult
+                    withContext(Dispatchers.Main) {
+                        val similarityOk =
+                            grammarResult.similarity >= studyBuddyConfig.similaritySensitivity
+                        val grammarOk = grammarResult.isCorrectGrammar
+                        if (!similarityOk || !grammarOk) {
+                            handleIncorrectPhraseAnswer(phraseStep)
+                        } else {
+                            phraseStep.isCorrect = true
+                            phraseStep.answerText = lastRecognizedText
+                            presenter.presentAnswerIsCorrect(lastRecognizedText)
+                            nextActionJob = launch(Dispatchers.Main) {
+                                delay(STATE_TRANSITION_TIMEOUT_NORMAL)
+                                goToNexStep()
+                            }
                         }
+                    }
+                } else {
+                    lastGrammarResult = null
+                    withContext(Dispatchers.Main) {
+                        handleIncorrectPhraseAnswer(phraseStep)
                     }
                 }
             } catch (_: Exception) {
                 withContext(Dispatchers.Main) {
-                    startCurrentStep(isRepeatAfterMistake = false)
+                    startCurrentStep()
                 }
             }
         }
@@ -393,7 +456,7 @@ class StudyBuddyInteractor(
         }
     }
 
-    private fun startCurrentStep(isRepeatAfterMistake: Boolean) {
+    private fun startCurrentStep(isRepeatAfterMistake: Boolean = false) {
         val step = currentStep
         if (step == null) {
             launch(Dispatchers.IO) {
@@ -401,7 +464,7 @@ class StudyBuddyInteractor(
                 withContext(Dispatchers.Main) {
                     val results = steps.filter {
                         it.isAnswered && (it is StudyBuddyWordStep || it is StudyBuddyPhraseStep)
-                    }.map { StudyBuddyResultItem(text = it.answerText, isCorrect = it.isCorrect) }
+                    }.map { StudyBuddyResultItem(it.answerText, it.isCorrect) }
                     presenter.presentRewardScreen(results)
                 }
             }
@@ -419,16 +482,19 @@ class StudyBuddyInteractor(
     override fun reportIssue() {
         requestPause()
         when (val step = currentStep) {
-            is StudyBuddyWordStep -> presenter.presentIssueReportModal(Integer(step.word.id), Integer(0))
-            is StudyBuddyPhraseStep -> presenter.presentIssueReportModal(Integer(0), Integer(step.phrase.id))
-            else -> presenter.presentIssueReportModal(Integer(0), Integer(0))
+            is StudyBuddyWordStep -> presenter.presentIssueReportModal(step.word.id, null)
+            is StudyBuddyPhraseStep -> presenter.presentIssueReportModal(null, step.phrase.id)
+            null -> Unit
+            else -> presenter.presentIssueReportModal(null, null)
         }
     }
 
     override fun requestClose() {
         launch(Dispatchers.IO) {
             saveNewWordsResults()
-            withContext(Dispatchers.Main) { presenter.close() }
+            withContext(Dispatchers.Main) {
+                presenter.close()
+            }
         }
     }
 
@@ -444,8 +510,8 @@ class StudyBuddyInteractor(
     }
 
     override fun onAudioPlaybackEnded() {
-        val step = currentStep ?: return
         if (isPaused) return
+        val step = currentStep ?: return
         when (step) {
             is StudyBuddyMessageStep -> goToNexStep()
             is StudyBuddyPhraseStep, is StudyBuddyWordStep -> {
@@ -459,7 +525,7 @@ class StudyBuddyInteractor(
         saveStepProgress()
         currentStepIndex++
         trackBuddyStartPhrasesEvent()
-        startCurrentStep(isRepeatAfterMistake = false)
+        startCurrentStep()
     }
 
     private fun saveStepProgress() {
@@ -467,14 +533,13 @@ class StudyBuddyInteractor(
         when (step) {
             is StudyBuddyWordStep -> {
                 if (step.word.fromProgress) {
+                    val request = WordsPracticeResultRequest(
+                        word = step.answerId,
+                        trainTotal = 1,
+                        mistakeTotal = if (step.isCorrect) null else 1
+                    )
                     launch(Dispatchers.IO) {
-                        wordsPracticeNetworking.saveWordsPracticeResult(
-                            WordsPracticeResultRequest(
-                                word = step.answerId,
-                                trainTotal = 1,
-                                mistakeTotal = if (step.isCorrect) 0 else 1
-                            ),
-                        )
+                        wordsPracticeNetworking.saveWordsPracticeResult(request)
                     }
                     return
                 }
@@ -490,14 +555,16 @@ class StudyBuddyInteractor(
                         hintViewed = step.hintViewed,
                         isCorrect = step.isCorrect,
                         answerText = step.answerText,
-                        answerId = step.answerId,
-                    ),
+                        answerId = step.answerId
+                    )
                 )
                 val lastNewWordStep = steps.asReversed().firstOrNull {
                     it is StudyBuddyWordStep && !it.word.fromProgress
                 }
                 if (step == lastNewWordStep) {
-                    launch(Dispatchers.IO) { saveNewWordsResults() }
+                    launch(Dispatchers.IO) {
+                        saveNewWordsResults()
+                    }
                 }
             }
             is StudyBuddyPhraseStep -> {
@@ -506,7 +573,7 @@ class StudyBuddyInteractor(
                         step.phrase.id,
                         step.skipped,
                         step.isCorrect,
-                        step.repeatAfterError + 1,
+                        step.repeatAfterError + 1
                     )
                 }
             }
@@ -518,7 +585,7 @@ class StudyBuddyInteractor(
         coroutineScope {
             val saveWordsJob = launch {
                 if (wordSelectionAnswers.isNotEmpty()) {
-                    wordsToLearnNetworking.saveSelectedWords(wordSelectionAnswers.toList(), false)
+                    wordsToLearnNetworking.saveSelectedWords(wordSelectionAnswers, false)
                     wordSelectionAnswers.clear()
                 }
             }
@@ -528,7 +595,7 @@ class StudyBuddyInteractor(
                 internalAnalyticsV2.studyBuddyNewWordsTest(
                     advancedFiltering,
                     newWords,
-                    newWordsResults.toList(),
+                    newWordsResults
                 )
                 newWordsResults.clear()
             }
@@ -539,9 +606,8 @@ class StudyBuddyInteractor(
 
     private fun startRecording() {
         if (isPaused) return
-        val step = currentStep ?: return
         val timeout = calculateRecognitionTimeout(getTextForRecognition())
-        when (step) {
+        when (val step = currentStep) {
             is StudyBuddyWordStep -> {
                 presenter.presentRecordingAnimation()
                 val words = listOf(step.word.word) + step.word.synonyms.map(StudyBuddySynonym::word)
@@ -549,7 +615,7 @@ class StudyBuddyInteractor(
                 audioRecorderService.start(
                     studyBuddyConfig.startTimeWord,
                     studyBuddyConfig.endTimeWord,
-                    timeout,
+                    timeout
                 )
             }
             is StudyBuddyPhraseStep -> {
@@ -557,7 +623,7 @@ class StudyBuddyInteractor(
                 audioRecorderService.start(
                     studyBuddyConfig.startTimePhrase,
                     studyBuddyConfig.endTimePhrase,
-                    timeout,
+                    timeout
                 )
             }
             else -> Unit
@@ -565,12 +631,11 @@ class StudyBuddyInteractor(
     }
 
     override fun requestToRepeatTask() {
-        currentStep?.let { step ->
-            step.repeatAfterError = step.repeatAfterError + 1
-            nextActionJob = launch(Dispatchers.Main) {
-                delay(STATE_TRANSITION_TIMEOUT_SHORT)
-                startCurrentStep(isRepeatAfterMistake = true)
-            }
+        val step = currentStep ?: return
+        step.repeatAfterError = step.repeatAfterError + 1
+        nextActionJob = launch(Dispatchers.Main) {
+            delay(STATE_TRANSITION_TIMEOUT_SHORT)
+            startCurrentStep(isRepeatAfterMistake = true)
         }
     }
 
@@ -597,7 +662,7 @@ class StudyBuddyInteractor(
                 goToNexStep()
             } else if (step.repeatAfterError < MAX_REPEAT_AFTER_ERROR) {
                 step.repeatAfterError = step.repeatAfterError + 1
-                startCurrentStep(isRepeatAfterMistake = false)
+                startCurrentStep()
             } else {
                 goToNexStep()
             }
@@ -606,7 +671,7 @@ class StudyBuddyInteractor(
         if (step is StudyBuddyMessageStep) {
             goToNexStep()
         } else {
-            startCurrentStep(isRepeatAfterMistake = false)
+            startCurrentStep()
         }
     }
 
@@ -626,7 +691,11 @@ class StudyBuddyInteractor(
             else -> null
         }
         if (text != null) {
-            val favoritesAvailable = step !is StudyBuddyWordStep || step.favoritesAvailable
+            val favoritesAvailable = if (step is StudyBuddyWordStep) {
+                step.favoritesAvailable
+            } else {
+                true
+            }
             step.hintViewed = true
             presenter.presentHint(text, favoritesAvailable)
         }
@@ -639,7 +708,9 @@ class StudyBuddyInteractor(
             is StudyBuddyPhraseStep -> step.phrase.audio
             else -> null
         }
-        audio?.let { presenter.presentHintAudio(it) }
+        if (audio != null) {
+            presenter.presentHintAudio(audio)
+        }
     }
 
     override fun requestWordsCollectionSelector() {
@@ -650,14 +721,14 @@ class StudyBuddyInteractor(
         val step = currentStep ?: return
         when (step) {
             is StudyBuddyWordStep -> launch(Dispatchers.IO) {
-                val response = when (wordsCollectionKind) {
+                val result = when (wordsCollectionKind) {
                     WordsCollectionKind.FAVORITES ->
                         favoritesAddNetworking.addWordToFavorites(step.word.id)
                     WordsCollectionKind.USER_PACKS ->
                         favoritesAddNetworking.addWordToCollection(wordsUserPackId, step.word.id)
                     else -> null
                 }
-                if (response?.ok == true) {
+                if (result != null && result.ok) {
                     sendWordAddedEvent(step.word.word)
                     withContext(Dispatchers.Main) {
                         presenter.presentWordAddedNotification(step.word.word)
@@ -671,7 +742,9 @@ class StudyBuddyInteractor(
     }
 
     override fun requestMistakeDetails() {
-        if (!isPaused) requestPause()
+        if (!isPaused) {
+            requestPause()
+        }
         val step = currentStep ?: return
         mixpanelAnalytics.BUDDY_MISTAKE_DETAILS()
         val localizedText = when (step) {
@@ -686,7 +759,7 @@ class StudyBuddyInteractor(
         }
         val grammarResult = lastGrammarResult
         if (grammarResult != null) {
-            val showGrammarMistakes = grammarResult.similarity < studyBuddyConfig.similaritySensitivity
+            val incorrectMeaning = grammarResult.similarity < studyBuddyConfig.similaritySensitivity
             presenter.presentMistakeDetails(
                 localizedText,
                 englishText,
@@ -694,7 +767,7 @@ class StudyBuddyInteractor(
                 grammarResult.correctedSentence,
                 grammarResult.getMistakeIndices(lastRecognizedText),
                 grammarResult.getImprovedIndices(),
-                showGrammarMistakes,
+                incorrectMeaning
             )
         } else {
             presenter.presentMistakeDetails(
@@ -704,7 +777,7 @@ class StudyBuddyInteractor(
                 "",
                 emptyList(),
                 emptyList(),
-                true,
+                true
             )
         }
     }
@@ -724,11 +797,14 @@ class StudyBuddyInteractor(
             is StudyBuddyWordStep -> StudyBuddyTaskKind.WORDS
             else -> null
         }
-        kind?.let { mixpanelAnalytics.BUDDY_PAUSE(it) }
+        if (kind != null) {
+            mixpanelAnalytics.BUDDY_PAUSE(kind)
+        }
     }
 
     private fun trackBuddyStartPhrasesEvent() {
-        val step = currentStep as? StudyBuddyPhraseStep ?: return
+        val step = currentStep
+        if (step == null || step !is StudyBuddyPhraseStep) return
         val firstPhrase = steps.firstOrNull { it is StudyBuddyPhraseStep }
         if (step == firstPhrase) {
             mixpanelAnalytics.BUDDY_START_PHRASES()
@@ -737,24 +813,26 @@ class StudyBuddyInteractor(
 
     private fun sendWordAddedEvent(word: String) {
         try {
-            val json = JSONObject().apply {
-                put("source", FavoritesWordsAddedSource.BUDDY)
-                put("word", word)
-            }
+            val json = JSONObject()
+            json.put("source", FavoritesWordsAddedSource.BUDDY)
+            json.put("word", word)
             mixpanelAnalytics.FAVORITES_WORDS_ADDED(json)
-        } catch (_: Exception) {
+        } catch (_: JSONException) {
         }
     }
 
-    private fun getTextForRecognition(): String = when (val step = currentStep) {
-        is StudyBuddyWordStep -> step.word.word
-        is StudyBuddyPhraseStep -> step.phrase.text
-        else -> ""
+    private fun getTextForRecognition(): String {
+        val step = currentStep ?: return ""
+        return when (step) {
+            is StudyBuddyWordStep -> step.word.word
+            is StudyBuddyPhraseStep -> step.phrase.text
+            else -> ""
+        }
     }
 
     private fun calculateRecognitionTimeout(text: String): Long {
-        return (ceil(text.length / studyBuddyConfig.phonemesPerSecond.toDouble()) * 1000).toLong() +
-            studyBuddyConfig.additionalTime
+        val seconds = ceil(text.length.toFloat() / studyBuddyConfig.phonemesPerSecond.toFloat()).toLong()
+        return seconds * 1000L + studyBuddyConfig.additionalTime
     }
 
     private companion object {

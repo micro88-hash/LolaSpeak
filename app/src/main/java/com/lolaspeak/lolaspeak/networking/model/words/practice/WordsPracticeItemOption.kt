@@ -1,8 +1,8 @@
 package com.lolaspeak.lolaspeak.networking.model.words.practice
 
 data class WordsPracticeItemOption(
-    val audio: String?,
     val id: Int,
+    val word: String,
     val translation: String?,
-    val word: String
+    val audio: String?,
 )

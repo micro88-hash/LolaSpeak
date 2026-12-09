@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.englishlevel.activity.EnglishLevelActivit
 import java.lang.ref.WeakReference
 
 class EnglishLevelRouter(
-    private val activity: WeakReference<EnglishLevelActivity>,
+    private val activity: WeakReference<EnglishLevelActivity>
 ) : EnglishLevelRouterInput {
 
     override fun close() {

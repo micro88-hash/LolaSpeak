@@ -8,7 +8,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class InboxRouter(
-    private val activity: WeakReference<InboxActivity>,
+    private val activity: WeakReference<InboxActivity>
 ) : InboxRouterInput {
 
     override fun close() {
@@ -17,8 +17,8 @@ class InboxRouter(
 
     override fun openTipsActivity(tipId: Int) {
         val intent = Intent(activity.get(), TipsActivity::class.java)
-        intent.putExtra("TIP_ID_EXTRA", tipId)
-        intent.putExtra("ACTIVITY_SOURCE_EXTRA", Source.INBOX)
+        intent.putExtra(TipsActivity.TIP_ID_EXTRA, tipId)
+        intent.putExtra(TipsActivity.ACTIVITY_SOURCE_EXTRA, Source.INBOX)
         intent.putExtra(TipsActivity.TIPS_SOURCE_EXTRA, TipsSource.INBOX_VIDEO)
         activity.get()?.startActivity(intent)
     }

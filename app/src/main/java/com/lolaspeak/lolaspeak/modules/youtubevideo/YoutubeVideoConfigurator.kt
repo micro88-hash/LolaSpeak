@@ -17,9 +17,9 @@ object YoutubeVideoConfigurator {
                 youtubeVideoPresenter,
                 application.mixpanelAnalytics,
                 getVideoId(activity),
-                getVideoCover(activity),
+                getVideoCover(activity)
             ),
-            youtubeVideoRouter,
+            youtubeVideoRouter
         )
     }
 

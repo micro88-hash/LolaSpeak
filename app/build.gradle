@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.ksp)
     alias(libs.plugins.google.services)
     //alias(libs.plugins.sentry.android)
     //alias(libs.plugins.firebase.crashlytics)
@@ -14,13 +15,16 @@ android {
 
     defaultConfig {
         applicationId "com.lolaspeak.lolaspeak"
-        minSdk 29
+        minSdk 28
         targetSdk 36
         versionCode 607
         versionName "12.12.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
+        ndk {
+            abiFilters "arm64-v8a", "armeabi-v7a", "x86_64"
+        }
         resConfigs "en", "ru", "ja", "ko", "zh"
 
         buildConfigField "boolean", "IS_CHALLENGE_APP", "false"
@@ -41,6 +45,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            minifyEnabled false
+            debuggable true
+        }
+
         release {
             minifyEnabled false
         }
@@ -59,21 +68,25 @@ android {
 
     kotlinOptions {
         jvmTarget = '11'
+        freeCompilerArgs += [
+                "-Xdebug"
+        ]
     }
 
     packaging {
         jniLibs {
-            useLegacyPackaging = false
+            useLegacyPackaging = true
         }
     }
 }
 
 dependencies {
     implementation project(':videocache')
+    //implementation(files("libs/ffmpeg-kit-v1.0.7.aar"))
+    implementation libs.ffmpeg
     implementation libs.kotlin.stdlib
     implementation libs.kotlinx.coroutines.android
     implementation libs.kotlinx.coroutines.play.services
-    implementation libs.ffmpeg
     implementation libs.kotlinx.serialization.json
 
     implementation libs.androidx.core.ktx
@@ -98,6 +111,7 @@ dependencies {
     implementation libs.androidx.work.ktx
     implementation libs.androidx.room.runtime
     implementation libs.androidx.room.ktx
+    ksp libs.androidx.room.compiler
 
     implementation platform(libs.firebase.bom)
     implementation libs.firebase.analytics
@@ -128,6 +142,7 @@ dependencies {
     implementation libs.slidr
     implementation libs.youtube.player
     implementation libs.looping.viewpager
+    implementation libs.swipe
     implementation libs.billing
     //implementation libs.jna
     implementation libs.vosk

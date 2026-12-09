@@ -15,6 +15,6 @@ data class SingleChoiceOption(
         SELECTED_INCORRECT,
         CORRECT,
         DISABLED_TEXT,
-        DISABLED_WAVE,
+        DISABLED_WAVE
     }
 }

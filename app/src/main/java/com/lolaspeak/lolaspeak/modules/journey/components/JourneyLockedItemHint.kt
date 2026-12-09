@@ -32,7 +32,7 @@ class JourneyLockedItemHint : EdgeToEdgeBottomSheetDialogFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
         _binding = JourneyLockedItemHintBinding.inflate(inflater, container, false)
         return binding.root

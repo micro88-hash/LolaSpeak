@@ -19,9 +19,9 @@ object ChangeLanguageConfigurator {
                 changeLanguagePresenter,
                 LanguagesNetworking(NetworkApi.INSTANCE.service),
                 application.mixpanelAnalytics,
-                application.localStorage,
+                application.localStorage
             ),
-            changeLanguageRouter,
+            changeLanguageRouter
         )
     }
 }

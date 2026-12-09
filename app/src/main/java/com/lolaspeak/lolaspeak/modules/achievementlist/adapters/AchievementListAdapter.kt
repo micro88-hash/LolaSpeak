@@ -24,78 +24,79 @@ import kotlin.math.roundToInt
 class AchievementListAdapter(
     private val onSeeMoreClicked: (AchievementKind) -> Unit = {},
     private val onItemClicked: (AchievementItem) -> Unit = {},
-    private val centerItems: Boolean = false,
+    private val centerItems: Boolean = false
 ) : ListAdapter<AchievementItem, RecyclerView.ViewHolder>(AchievementsDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
             TYPE_ITEM_LOSCAR_AWARD -> LoscarAwardsViewHolder(
-                LoscarAwardsListItemBinding.inflate(inflater, parent, false),
+                LoscarAwardsListItemBinding.inflate(inflater, parent, false)
             )
             TYPE_ITEM_ACHIEVEMENT -> AchievementViewHolder(
-                AchievementListItemBinding.inflate(inflater, parent, false),
+                AchievementListItemBinding.inflate(inflater, parent, false)
             )
             else -> SeeMoreItemViewHolder(
-                AchievementSeeMoreItemBinding.inflate(inflater, parent, false),
+                AchievementSeeMoreItemBinding.inflate(inflater, parent, false)
             )
         }
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val item = getItem(position)
         when (holder) {
-            is LoscarAwardsViewHolder -> holder.bind(item)
-            is AchievementViewHolder -> holder.bind(item)
-            is SeeMoreItemViewHolder -> holder.bind(item)
+            is LoscarAwardsViewHolder -> holder.bind(getItem(position))
+            is AchievementViewHolder -> holder.bind(getItem(position))
+            is SeeMoreItemViewHolder -> holder.bind(getItem(position))
         }
     }
 
     override fun getItemViewType(position: Int): Int {
-        val item = getItem(position)
-        return when {
-            item.isSeeMoreItem -> TYPE_ITEM_SEE_MORE
-            item.kind == AchievementKind.LOSCAR_AWARDS -> TYPE_ITEM_LOSCAR_AWARD
-            else -> TYPE_ITEM_ACHIEVEMENT
+        if (currentList[position].isSeeMoreItem) {
+            return TYPE_ITEM_SEE_MORE
+        }
+        return if (currentList[position].kind == AchievementKind.LOSCAR_AWARDS) {
+            TYPE_ITEM_LOSCAR_AWARD
+        } else {
+            TYPE_ITEM_ACHIEVEMENT
         }
     }
 
     val inProgressItemPosition: Int
         get() {
             val index = currentList.indexOfFirst { it.progress < 1f }
-            return when {
-                index == -1 || index == 0 -> 0
-                else -> index - 1
+            return if (index != -1 && index != 0) {
+                index - 1
+            } else {
+                0
             }
         }
 
     private inner class SeeMoreItemViewHolder(
-        private val binding: AchievementSeeMoreItemBinding,
+        private val binding: AchievementSeeMoreItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: AchievementItem) {
-            val clickListener = View.OnClickListener {
+            binding.borderView.setOnClickListener {
                 onSeeMoreClicked(item.kind)
             }
-            binding.borderView.setOnClickListener(clickListener)
-            binding.seeMoreText.setOnClickListener(clickListener)
+            binding.seeMoreText.setOnClickListener {
+                onSeeMoreClicked(item.kind)
+            }
 
             val topMarginDp = if (item.kind == AchievementKind.LOSCAR_AWARDS) 52f else 14f
-            (binding.borderView.layoutParams as ConstraintLayout.LayoutParams).apply {
-                topMargin = UIHelper.dip2px(itemView.context, topMarginDp)
-                binding.borderView.layoutParams = this
-            }
+            val topParams = binding.borderView.layoutParams as ConstraintLayout.LayoutParams
+            topParams.topMargin = UIHelper.dip2px(itemView.context, topMarginDp)
+            binding.borderView.layoutParams = topParams
 
             val leftMarginDp = if (item.kind == AchievementKind.LOSCAR_AWARDS) 0f else 16f
-            (binding.borderView.layoutParams as ConstraintLayout.LayoutParams).apply {
-                leftMargin = UIHelper.dip2px(itemView.context, leftMarginDp)
-                binding.borderView.layoutParams = this
-            }
+            val leftParams = binding.borderView.layoutParams as ConstraintLayout.LayoutParams
+            leftParams.leftMargin = UIHelper.dip2px(itemView.context, leftMarginDp)
+            binding.borderView.layoutParams = leftParams
         }
     }
 
     private inner class LoscarAwardsViewHolder(
-        private val binding: LoscarAwardsListItemBinding,
+        private val binding: LoscarAwardsListItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
@@ -110,21 +111,21 @@ class AchievementListAdapter(
                 onItemClicked(item)
             }
             binding.loscarProgress.setImageLevel((item.progress * 10000).roundToInt())
-            DownloadImageTask(binding.courseLogo).execute(item.image, null)
+            DownloadImageTask(binding.courseLogo).execute(item.image)
         }
     }
 
     private inner class AchievementViewHolder(
-        private val binding: AchievementListItemBinding,
+        private val binding: AchievementListItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
             if (centerItems) {
                 binding.root.layoutParams.width = ViewGroup.LayoutParams.MATCH_PARENT
             }
-            itemView.context?.let { context ->
+            if (itemView.context != null) {
                 binding.progressBackgroundView.background =
-                    BackgroundFactory.normalTextInput(context, 6f, 1f)
+                    BackgroundFactory.normalTextInput(itemView.context, 6f, 1f)
             }
         }
 
@@ -136,7 +137,7 @@ class AchievementListAdapter(
                 onItemClicked(item)
             }
 
-            DownloadImageTask(binding.achievementLogo).execute(item.image, null)
+            DownloadImageTask(binding.achievementLogo).execute(item.image)
 
             if (item.kind == AchievementKind.UNSPEAKABLE) {
                 binding.achievementUnit.text = itemView.resources
@@ -167,7 +168,7 @@ class AchievementListAdapter(
                 AchievementState.COMPLETED -> 100f
                 AchievementState.LOCKED -> 0f
             }
-            binding.achievementProgress.setProgress(progress, 0L, null)
+            binding.achievementProgress.setProgress(progress)
 
             when (item.state) {
                 AchievementState.STARTED -> {
@@ -210,7 +211,7 @@ class AchievementListAdapter(
         }
     }
 
-    private companion object {
+    companion object {
         private const val TYPE_ITEM_LOSCAR_AWARD = 0
         private const val TYPE_ITEM_ACHIEVEMENT = 1
         private const val TYPE_ITEM_SEE_MORE = 2

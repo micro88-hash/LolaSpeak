@@ -69,8 +69,11 @@ open class ArcProgress @JvmOverloads constructor(
     init {
         defaultTextSize = UIHelper.dip2px(context, 40f).toFloat()
         textSize = defaultTextSize
-        context.theme.obtainStyledAttributes(attrs, R.styleable.ArcProgress, defStyleAttr, 0).use { typedArray ->
+        val typedArray = context.theme.obtainStyledAttributes(attrs, R.styleable.ArcProgress, defStyleAttr, 0)
+        try {
             initByAttributes(typedArray)
+        } finally {
+            typedArray.recycle()
         }
         initPainters()
     }

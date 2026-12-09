@@ -10,22 +10,26 @@ data class JourneySectionsListItem(
     val description: String,
     val totalLessons: Int,
     val completedLessons: Int,
-    val state: State = State.LOCKED,
+    var state: State = State.LOCKED
 ) {
+    constructor(model: JourneySectionsItem) : this(
+        model.id,
+        "Section ${model.position}",
+        model.image ?: "",
+        model.position,
+        model.description ?: "",
+        model.progress.total,
+        model.progress.completed
+    ) {
+        // TODO: all sections to be completed
+        //if (model.progress.isCompleted) {
+        state = State.COMPLETED
+        //}
+    }
+
     enum class State {
         COMPLETED,
         CURRENT,
-        LOCKED,
+        LOCKED
     }
-
-    constructor(model: JourneySectionsItem) : this(
-        id = model.id,
-        name = "Section ${model.position}",
-        image = model.image.orEmpty(),
-        position = model.position,
-        description = model.description.orEmpty(),
-        totalLessons = model.progress.total,
-        completedLessons = model.progress.completed,
-        state = if (model.progress.isCompleted) State.COMPLETED else State.LOCKED,
-    )
 }

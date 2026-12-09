@@ -7,15 +7,16 @@ import com.lolaspeak.lolaspeak.modules.shareimage.router.ShareImageRouter
 import java.lang.ref.WeakReference
 
 object ShareImageConfigurator {
+
     fun configure(activity: ShareImageActivity) {
-        activity.configure(
-            ShareImageInteractor(
-                ShareImagePresenter(WeakReference(activity)),
-                getImageUrl(activity),
-                getStreakCount(activity),
-            ),
-            ShareImageRouter(WeakReference(activity)),
+        val router = ShareImageRouter(WeakReference(activity))
+        val presenter = ShareImagePresenter(WeakReference(activity))
+        val interactor = ShareImageInteractor(
+            presenter,
+            getImageUrl(activity),
+            getStreakCount(activity)
         )
+        activity.configure(interactor, router)
     }
 
     private fun getImageUrl(activity: ShareImageActivity): String {

@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.achievementlist.interactor
 
+import android.os.Parcelable
 import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem
 import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementKind
 import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementState
@@ -14,7 +15,7 @@ class AchievementListInteractor(
     private val presenter: AchievementListPresenterInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val localStorage: LocalStorageInput,
-    private val items: List<AchievementItem>,
+    private val items: List<AchievementItem>
 ) : AchievementListInteractorInput, CoroutineScope by MainScope() {
 
     override fun initialize() {
@@ -38,9 +39,15 @@ class AchievementListInteractor(
     override fun openAchievement(item: AchievementItem) {
         if (item.kind == AchievementKind.LOSCAR_AWARDS) {
             presenter.presentCourse(item.courseId)
-        } else if (item.state == AchievementState.COMPLETED) {
+            return
+        }
+        if (item.state == AchievementState.COMPLETED) {
             presenter.presentAchievement(item)
-            mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(Source.HALL_OF_FAME_NESTED_LIST, item.kind, item.level)
+            mixpanelAnalytics.ACHIEVEMENTS_VIEW_ACHIEVEMENT(
+                Source.HALL_OF_FAME_NESTED_LIST,
+                item.kind,
+                item.level
+            )
         }
     }
 }

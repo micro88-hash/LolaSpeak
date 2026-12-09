@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.favoritesadd.activity.FavoritesAddActivit
 import java.lang.ref.WeakReference
 
 class FavoritesAddRouter(
-    private val activity: WeakReference<FavoritesAddActivity>,
+    private val activity: WeakReference<FavoritesAddActivity>
 ) : FavoritesAddRouterInput {
 
     override fun close() {

@@ -1,9 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.words.fragment
 
 import android.app.Activity
-import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -11,7 +9,6 @@ import android.util.DisplayMetrics
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
@@ -110,7 +107,7 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?,
+        savedInstanceState: Bundle?
     ): View {
         binding = FragmentWordsBinding.inflate(inflater, container, false)
         return binding!!.root
@@ -151,14 +148,14 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
 
         ViewCompat.setOnApplyWindowInsetsListener(fragmentBinding.root) { _, insets ->
             val systemInsets = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             val bottomPadding = UIHelper.dip2px(context, 60f)
             fragmentBinding.wordsRecyclerView.setPadding(
                 fragmentBinding.wordsRecyclerView.paddingLeft,
                 fragmentBinding.wordsRecyclerView.paddingTop,
                 fragmentBinding.wordsRecyclerView.paddingRight,
-                systemInsets.bottom + bottomPadding,
+                systemInsets.bottom + bottomPadding
             )
             insets
         }
@@ -176,7 +173,8 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
                 it.performHapticFeedback()
                 interactor.requestProfile()
             }
-            headerBinding.achievementRecyclerView.layoutManager = LinearLayoutManager(context, RecyclerView.HORIZONTAL, false)
+            headerBinding.achievementRecyclerView.layoutManager =
+                LinearLayoutManager(context, RecyclerView.HORIZONTAL, false)
             achievementAdapter = WordsAchievementAdapter { achievement ->
                 interactor.openAchievement(achievement)
             }
@@ -222,7 +220,7 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
             collectionsBinding.userPacksRecyclerView.layoutManager =
                 LinearLayoutManager(context, RecyclerView.HORIZONTAL, false)
             collectionsBinding.userPacksRecyclerView.addItemDecoration(
-                RecyclerViewSpacerItemDecoration(0, UIHelper.dip2px(context, 12f), false),
+                RecyclerViewSpacerItemDecoration(0, UIHelper.dip2px(context, 12f), false)
             )
             userPacksAdapter = WordsPackAdapter { pack ->
                 collectionsBinding.userPacksRecyclerView.performHapticFeedback()
@@ -252,7 +250,7 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
         fragmentBinding.wordsRecyclerView.adapter = ConcatAdapter(
             wordsHeaderAdapter,
             wordsUserCollectionsAdapter,
-            wordsCategoryAdapter,
+            wordsCategoryAdapter
         )
         fragmentBinding.startVocabularyTestButton.background =
             BackgroundFactory.primaryButton(context)
@@ -261,25 +259,29 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
             interactor.requestVocabularyTest(false)
         }
 
-        childFragmentManager.setFragmentResultListener(WordsCountModal.WORDS_COUNT_RESULT_KEY, viewLifecycleOwner) { _, bundle ->
-            val item =
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    bundle.getParcelable(WordsCountModal.SELECTED_WORDS_COUNT_ITEM_PARAM, WordsCountItem::class.java)
-                } else {
-                    bundle.getParcelable(WordsCountModal.SELECTED_WORDS_COUNT_ITEM_PARAM) as? WordsCountItem
-                }
-                    ?: WordsCountItem(available = true, count = 2, selected = true)
+        childFragmentManager.setFragmentResultListener(
+            WordsCountModal.WORDS_COUNT_RESULT_KEY,
+            viewLifecycleOwner
+        ) { _, bundle ->
+            val item = bundle.getParcelable<WordsCountItem>(WordsCountModal.SELECTED_WORDS_COUNT_ITEM_PARAM)
+                ?: WordsCountItem(2, true, true)
             interactor.requestWordsCount(item)
         }
-        childFragmentManager.setFragmentResultListener(FiveStarRateModal.FIVE_STAR_RATE_MODAL_RESULT_KEY, viewLifecycleOwner) { _, bundle ->
+        childFragmentManager.setFragmentResultListener(
+            FiveStarRateModal.FIVE_STAR_RATE_MODAL_RESULT_KEY,
+            viewLifecycleOwner
+        ) { _, bundle ->
             interactor.sendFiveStarRateResult(bundle.getInt(FiveStarRateModal.RATE_RESULT_PARAM, 1))
         }
-        childFragmentManager.setFragmentResultListener(FiveStarRateModal.FIVE_STAR_RATE_MODAL_SKIP_KEY, viewLifecycleOwner) { _, _ ->
+        childFragmentManager.setFragmentResultListener(
+            FiveStarRateModal.FIVE_STAR_RATE_MODAL_SKIP_KEY,
+            viewLifecycleOwner
+        ) { _, _ ->
             interactor.sendFiveStarRateSkip()
         }
         childFragmentManager.setFragmentResultListener(
             DailyWordsWidgetModal.DAILY_WORDS_WIDGET_MODAL_REQUEST_KEY,
-            viewLifecycleOwner,
+            viewLifecycleOwner
         ) { _, bundle ->
             val result = bundle.getBoolean(DailyWordsWidgetModal.DAILY_WORDS_WIDGET_MODAL_RESULT_PARAM, false)
             interactor.trackDailyWordsWidgetModalResult(result)
@@ -359,7 +361,7 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
     }
 
     override fun displayWordsCountModal(wordsCountItems: List<WordsCountItem>) {
-        WordsCountModal.INSTANCE.newInstance(wordsCountItems)
+        WordsCountModal.newInstance(wordsCountItems)
             .show(childFragmentManager, WordsCountModal.TAG)
     }
 
@@ -394,9 +396,17 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
         packCover: String,
         packEmoji: String,
         difficulty: String,
-        wordsCount: Int,
+        wordsCount: Int
     ) {
-        router.openWordsList(wordsCollectionKind, packId, packTitle, packCover, packEmoji, difficulty, wordsCount)
+        router.openWordsList(
+            wordsCollectionKind,
+            packId,
+            packTitle,
+            packCover,
+            packEmoji,
+            difficulty,
+            wordsCount
+        )
     }
 
     override fun displayWordsToLearn(useWordFromWidget: Boolean) {
@@ -407,9 +417,15 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
         wordsCollectionKind: WordsCollectionKind,
         selectedWords: List<Int>,
         difficulty: String,
-        wordsCount: Int,
+        wordsCount: Int
     ) {
-        router.openWordsPractice(wordsPracticeResultLauncher, wordsCollectionKind, selectedWords, difficulty, wordsCount)
+        router.openWordsPractice(
+            wordsPracticeResultLauncher,
+            wordsCollectionKind,
+            selectedWords,
+            difficulty,
+            wordsCount
+        )
     }
 
     override fun displayFiveStarRateModal() {
@@ -455,7 +471,7 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
             -2,
             ModalTextTooltip.HighlightShape.ROUND_RECT,
             ModalTextTooltip.AnchorActionType.CLICK,
-            R.string.words_tooltip_first_entrance,
+            R.string.words_tooltip_first_entrance
         ).await()
     }
 
@@ -471,7 +487,7 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
             -2,
             ModalTextTooltip.HighlightShape.ROUND_RECT,
             ModalTextTooltip.AnchorActionType.CLICK,
-            R.string.words_tooltip_in_progress_see_what_to_learn,
+            R.string.words_tooltip_in_progress_see_what_to_learn
         ).await()
         ModalTextTooltip(
             ctx,
@@ -481,7 +497,7 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
             -2,
             ModalTextTooltip.HighlightShape.ROUND_RECT,
             ModalTextTooltip.AnchorActionType.CLICK,
-            R.string.words_tooltip_in_progress_more_words,
+            R.string.words_tooltip_in_progress_more_words
         ).await()
         ModalTextTooltip(
             ctx,
@@ -491,7 +507,7 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
             -2,
             ModalTextTooltip.HighlightShape.ROUND_RECT,
             ModalTextTooltip.AnchorActionType.CLICK,
-            R.string.words_tooltip_in_progress_review,
+            R.string.words_tooltip_in_progress_review
         ).await()
     }
 
@@ -506,7 +522,7 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
             -2,
             ModalTextTooltip.HighlightShape.ROUND_RECT,
             ModalTextTooltip.AnchorActionType.CLICK,
-            R.string.words_tooltip_learned_check,
+            R.string.words_tooltip_learned_check
         ).await()
     }
 
@@ -530,7 +546,7 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
         currentPaywallType: PaywallType,
         trialAvailable: Boolean,
         expirationMillis: Long,
-        discount: Int,
+        discount: Int
     ) {
         val headerBinding = wordsHeaderAdapter?.binding ?: return
         headerBinding.paywallBadge.visible()

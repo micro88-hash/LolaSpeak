@@ -4,7 +4,6 @@ import android.app.ActivityOptions
 import android.content.Intent
 import android.view.View
 import androidx.activity.result.ActivityResultLauncher
-import androidx.fragment.app.FragmentActivity
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.modules.achievement.activity.AchievementActivity
 import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem
@@ -34,14 +33,13 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class SpeakRouter(
-    private val fragment: WeakReference<SpeakFragment>,
+    private val fragment: WeakReference<SpeakFragment>
 ) : SpeakRouterInput {
 
     override fun openCourse(id: Int) {
         fragment.get()?.let { speakFragment ->
-            val intent = Intent(speakFragment.activity, EpisodesActivity::class.java).apply {
-                putExtra(EpisodesActivity.COURSE_ID_EXTRA, id)
-            }
+            val intent = Intent(speakFragment.activity, EpisodesActivity::class.java)
+            intent.putExtra(EpisodesActivity.COURSE_ID_EXTRA, id)
             speakFragment.activity?.startActivity(intent)
         }
     }
@@ -53,29 +51,26 @@ class SpeakRouter(
 
     override fun openPhrasePack(packId: Int, isAiContent: Boolean) {
         fragment.get()?.let { speakFragment ->
-            val intent = Intent(speakFragment.activity, PronunciationActivity::class.java).apply {
-                putExtra("PACK_ID_EXTRA", packId)
-                putExtra("IS_AI_CONTENT_EXTRA", isAiContent)
-                putExtra("ACTIVITY_SOURCE_EXTRA", Source.SPEAK)
-            }
+            val intent = Intent(speakFragment.activity, PronunciationActivity::class.java)
+            intent.putExtra(PronunciationActivity.PACK_ID_EXTRA, packId)
+            intent.putExtra(PronunciationActivity.IS_AI_CONTENT_EXTRA, isAiContent)
+            intent.putExtra(PronunciationActivity.ACTIVITY_SOURCE_EXTRA, Source.SPEAK)
             speakFragment.activity?.startActivity(intent)
         }
     }
 
     override fun openAchievement(achievement: AchievementItem) {
         val activity = fragment.get()?.activity ?: return
-        val intent = Intent(activity, AchievementActivity::class.java).apply {
-            putExtra(AchievementActivity.ACHIEVEMENT_ITEM_EXTRA, achievement)
-            putExtra(AchievementActivity.IS_NEW_ACHIEVEMENT_EXTRA, true)
-        }
+        val intent = Intent(activity, AchievementActivity::class.java)
+        intent.putExtra(AchievementActivity.ACHIEVEMENT_ITEM_EXTRA, achievement)
+        intent.putExtra(AchievementActivity.IS_NEW_ACHIEVEMENT_EXTRA, true)
         activity.startActivity(intent)
     }
 
     override fun openStreakDayCompleted(streakProgress: StreakProgress) {
         val activity = fragment.get()?.activity ?: return
-        val intent = Intent(activity, StreakDayCompletedActivity::class.java).apply {
-            putExtra(StreakDayCompletedActivity.STREAK_PROGRESS_EXTRA, streakProgress)
-        }
+        val intent = Intent(activity, StreakDayCompletedActivity::class.java)
+        intent.putExtra(StreakDayCompletedActivity.STREAK_PROGRESS_EXTRA, streakProgress)
         activity.startActivity(intent)
     }
 
@@ -118,34 +113,31 @@ class SpeakRouter(
         chatId: Int,
         chatDifficulty: String,
         isFreeSpeaking: Boolean,
-        isUserGenerated: Boolean,
+        isUserGenerated: Boolean
     ) {
         fragment.get()?.let { speakFragment ->
-            val intent = Intent(speakFragment.activity, ChatPracticeActivity::class.java).apply {
-                putExtra("CHAT_ID_EXTRA", chatId)
-                putExtra(ChatPracticeActivity.CHAT_DIFFICULTY_EXTRA, chatDifficulty)
-                putExtra(ChatPracticeActivity.IS_FREE_SPEAKING_EXTRA, isFreeSpeaking)
-                putExtra(ChatPracticeActivity.IS_USER_GENERATED_EXTRA, isUserGenerated)
-                putExtra("ACTIVITY_SOURCE_EXTRA", Source.SPEAK)
-            }
+            val intent = Intent(speakFragment.activity, ChatPracticeActivity::class.java)
+            intent.putExtra(ChatPracticeActivity.CHAT_ID_EXTRA, chatId)
+            intent.putExtra(ChatPracticeActivity.CHAT_DIFFICULTY_EXTRA, chatDifficulty)
+            intent.putExtra(ChatPracticeActivity.IS_FREE_SPEAKING_EXTRA, isFreeSpeaking)
+            intent.putExtra(ChatPracticeActivity.IS_USER_GENERATED_EXTRA, isUserGenerated)
+            intent.putExtra(ChatPracticeActivity.ACTIVITY_SOURCE_EXTRA, Source.SPEAK)
             speakFragment.activity?.startActivity(intent)
         }
     }
 
     override fun openLeaderboardResult(data: LeaderboardResultData) {
         fragment.get()?.let { speakFragment ->
-            val intent = Intent(speakFragment.activity, LeaderboardResultActivity::class.java).apply {
-                putExtra(LeaderboardResultActivity.LEADERBOARD_RESULT_DATA_EXTRA, data)
-            }
+            val intent = Intent(speakFragment.activity, LeaderboardResultActivity::class.java)
+            intent.putExtra(LeaderboardResultActivity.LEADERBOARD_RESULT_DATA_EXTRA, data)
             speakFragment.activity?.startActivity(intent)
         }
     }
 
     override fun openLanguagesScreen(launcher: ActivityResultLauncher<Intent>) {
         val activity = fragment.get()?.activity ?: return
-        val intent = Intent(activity, LanguagesActivity::class.java).apply {
-            putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, LanguagesScreenType.NATIVE_LANGUAGE)
-        }
+        val intent = Intent(activity, LanguagesActivity::class.java)
+        intent.putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, LanguagesScreenType.NATIVE_LANGUAGE)
         launcher.launch(intent)
     }
 
@@ -158,61 +150,56 @@ class SpeakRouter(
 
     override fun openWordsToLearn(launcher: ActivityResultLauncher<Intent>, aiContentId: Int) {
         fragment.get()?.let { speakFragment ->
-            val intent = Intent(speakFragment.activity, WordsToLearnActivity::class.java).apply {
-                putExtra(WordsToLearnActivity.AI_CONTENT_ID_EXTRA, aiContentId)
-            }
+            val intent = Intent(speakFragment.activity, WordsToLearnActivity::class.java)
+            intent.putExtra(WordsToLearnActivity.AI_CONTENT_ID_EXTRA, aiContentId)
             launcher.launch(intent)
         }
     }
 
     override fun openWordsPractice(selectedWords: List<Int>) {
         fragment.get()?.let { speakFragment ->
-            val intent = Intent(speakFragment.activity, WordsPracticeActivity::class.java).apply {
-                putExtra("ACTIVITY_SOURCE_EXTRA", Source.SPEAK)
-                putExtra("WORDS_COLLECTION_KIND_EXTRA", WordsCollectionKind.DEFAULT)
-                putExtra("WORDS_TO_LEARN_EXTRA", selectedWords.map { it.toInt() }.toIntArray())
-            }
+            val intent = Intent(speakFragment.activity, WordsPracticeActivity::class.java)
+            intent.putExtra(WordsPracticeActivity.ACTIVITY_SOURCE_EXTRA, Source.SPEAK)
+            intent.putExtra(WordsPracticeActivity.WORDS_COLLECTION_KIND_EXTRA, WordsCollectionKind.DEFAULT)
+            intent.putExtra(WordsPracticeActivity.WORDS_TO_LEARN_EXTRA, selectedWords.toIntArray())
             speakFragment.activity?.startActivity(intent)
         }
     }
 
     override fun openGrammarExercise(launcher: ActivityResultLauncher<Intent>, aiContentId: Int) {
         fragment.get()?.let { speakFragment ->
-            val intent = Intent(speakFragment.activity, WordsPracticeActivity::class.java).apply {
-                putExtra("WORDS_COLLECTION_KIND_EXTRA", WordsCollectionKind.DEFAULT)
-                putExtra(WordsPracticeActivity.GRAMMAR_TOPIC_ID_EXTRA, aiContentId)
-                putExtra("ACTIVITY_SOURCE_EXTRA", Source.SPEAK)
-            }
+            val intent = Intent(speakFragment.activity, WordsPracticeActivity::class.java)
+            intent.putExtra(WordsPracticeActivity.WORDS_COLLECTION_KIND_EXTRA, WordsCollectionKind.DEFAULT)
+            intent.putExtra(WordsPracticeActivity.GRAMMAR_TOPIC_ID_EXTRA, aiContentId)
+            intent.putExtra(WordsPracticeActivity.ACTIVITY_SOURCE_EXTRA, Source.SPEAK)
             launcher.launch(intent)
         }
     }
 
     override fun openGrammarSpeaking(aiContentId: Int) {
         fragment.get()?.let { speakFragment ->
-            val intent = Intent(speakFragment.activity, GrammarSpeakingActivity::class.java).apply {
-                putExtra(GrammarSpeakingActivity.GRAMMAR_SPEAKING_ID_EXTRA, aiContentId)
-                putExtra("IS_AI_CONTENT_EXTRA", true)
-            }
+            val intent = Intent(speakFragment.activity, GrammarSpeakingActivity::class.java)
+            intent.putExtra(GrammarSpeakingActivity.GRAMMAR_SPEAKING_ID_EXTRA, aiContentId)
+            intent.putExtra(GrammarSpeakingActivity.IS_AI_CONTENT_EXTRA, true)
             speakFragment.activity?.startActivity(intent)
         }
     }
 
     override fun openSearchHistory(searchText: String, selectedTab: Int) {
         fragment.get()?.let { speakFragment ->
-            val intent = Intent(speakFragment.activity, CustomPracticeActivity::class.java).apply {
-                if (searchText.isNotEmpty()) {
-                    putExtra(CustomPracticeActivity.SEARCH_TEXT_EXTRA, searchText)
-                }
-                if (selectedTab >= 0) {
-                    putExtra(CustomPracticeActivity.SELECTED_TAB_EXTRA, selectedTab)
-                }
+            val intent = Intent(speakFragment.activity, CustomPracticeActivity::class.java)
+            if (searchText.isNotEmpty()) {
+                intent.putExtra(CustomPracticeActivity.SEARCH_TEXT_EXTRA, searchText)
+            }
+            if (selectedTab >= 0) {
+                intent.putExtra(CustomPracticeActivity.SELECTED_TAB_EXTRA, selectedTab)
             }
             val searchContainer = speakFragment.view?.findViewById<View>(R.id.searchTextContainer)
             if (searchContainer != null && speakFragment.activity != null) {
                 val options = ActivityOptions.makeSceneTransitionAnimation(
                     speakFragment.requireActivity(),
                     searchContainer,
-                    "search_text_container_transition",
+                    "search_text_container_transition"
                 )
                 speakFragment.activity?.startActivity(intent, options.toBundle())
             } else {

@@ -10,6 +10,7 @@ import com.facebook.login.widget.ToolTipPopup
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.messaging.FirebaseMessaging
 import com.lolaspeak.lolaspeak.components.InnerNotificationBanner
+import com.lolaspeak.lolaspeak.database.BackendDatabase
 import com.lolaspeak.lolaspeak.networking.NetworkApi
 import com.lolaspeak.lolaspeak.networking.model.notifications.FcmTokenData
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalytics
@@ -34,6 +35,10 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
         LocalStorage.createInstance(applicationContext)
     }
 
+    val backendDatabase: BackendDatabase by lazy {
+        BackendDatabase.getInstance(applicationContext)
+    }
+
     val mixpanelAnalytics: MixpanelAnalyticsInput by lazy {
         MixpanelAnalytics.INSTANCE.createInstance(applicationContext)
     }
@@ -41,7 +46,9 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
     private val activityLifecycleCallbacks = object : ActivityLifecycleCallbacks {
         override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
 
-        override fun onActivityDestroyed(activity: Activity) {}
+        override fun onActivityDestroyed(activity: Activity) {
+            Log.e("APP", "onActivityDestroyed: ${activity.javaClass.simpleName}" )
+        }
 
         override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
 
@@ -51,10 +58,12 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
 
         override fun onActivityResumed(activity: Activity) {
             currentActivity = activity
+            Log.e("APP", "onActivityResumed: ${activity.javaClass.simpleName}" )
         }
 
         override fun onActivityPaused(activity: Activity) {
             currentActivity = null
+            Log.e("APP", "onActivityPaused: ${activity.javaClass.simpleName}" )
         }
     }
 
@@ -76,6 +85,7 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
             }
             defaultHandler?.uncaughtException(thread, throwable)
         }
+        NetworkApi.INSTANCE.init(this)
         NetworkApi.INSTANCE.onConnectionError = ::onConnectionError
         //initializeFCM()
     }

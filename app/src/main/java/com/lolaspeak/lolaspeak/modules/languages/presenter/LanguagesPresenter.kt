@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import java.lang.ref.WeakReference
 
 class LanguagesPresenter(
-    private val activity: WeakReference<LanguagesActivityInput>,
+    private val activity: WeakReference<LanguagesActivityInput>
 ) : LanguagesPresenterInput {
 
     override fun presentSkipButtonState(visible: Boolean) {

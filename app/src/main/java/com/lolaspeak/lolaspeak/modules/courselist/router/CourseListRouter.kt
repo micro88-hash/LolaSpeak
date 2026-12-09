@@ -10,7 +10,7 @@ import com.lolaspeak.lolaspeak.networking.model.streak.StreakProgress
 import java.lang.ref.WeakReference
 
 class CourseListRouter(
-    private val activity: WeakReference<CourseListActivity>,
+    private val activity: WeakReference<CourseListActivity>
 ) : CourseListRouterInput {
 
     override fun close() {

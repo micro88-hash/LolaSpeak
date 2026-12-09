@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.freespeaking.activity
 
+import android.content.res.Resources
 import android.os.Bundle
 import android.util.DisplayMetrics
 import android.view.View
@@ -28,7 +29,6 @@ import com.lolaspeak.lolaspeak.modules.freespeaking.adapters.FreeSpeakingProgram
 import com.lolaspeak.lolaspeak.modules.freespeaking.adapters.FreeSpeakingSelectedTopicItemAdapter
 import com.lolaspeak.lolaspeak.modules.freespeaking.interactor.FreeSpeakingInteractorInput
 import com.lolaspeak.lolaspeak.modules.freespeaking.model.FreeSpeakingCategoryItem
-import com.lolaspeak.lolaspeak.modules.freespeaking.model.FreeSpeakingProgramItem
 import com.lolaspeak.lolaspeak.modules.freespeaking.model.FreeSpeakingProgramSection
 import com.lolaspeak.lolaspeak.modules.freespeaking.model.FreeSpeakingSelectedTopicItem
 import com.lolaspeak.lolaspeak.modules.freespeaking.model.ProgramSectionsScrollingParams
@@ -63,13 +63,13 @@ class FreeSpeakingActivity : LocalizedActivity(), FreeSpeakingActivityInput {
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val systemInsets = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             binding.programRecyclerView.setPadding(
                 binding.programRecyclerView.paddingLeft,
                 binding.programRecyclerView.paddingTop,
                 binding.programRecyclerView.paddingRight,
-                systemInsets.bottom,
+                systemInsets.bottom
             )
             insets
         }
@@ -85,14 +85,14 @@ class FreeSpeakingActivity : LocalizedActivity(), FreeSpeakingActivityInput {
             interactor.requestFreeSpeakingTopics()
         }
         binding.freeSpeakingSelectedTopicItemPager.offscreenPageLimit = 1
-        (binding.freeSpeakingSelectedTopicItemPager.getChildAt(0) as? RecyclerView)?.overScrollMode =
+        (binding.freeSpeakingSelectedTopicItemPager.getChildAt(0) as RecyclerView).overScrollMode =
             View.OVER_SCROLL_NEVER
         binding.freeSpeakingSelectedTopicItemPager.setPageTransformer(
-            MarginPageTransformer((16 * resources.displayMetrics.density).toInt()),
+            MarginPageTransformer((16 * Resources.getSystem().displayMetrics.density).toInt())
         )
-        var firstTimeLoad = true
         binding.freeSpeakingSelectedTopicItemPager.registerOnPageChangeCallback(
             object : ViewPager2.OnPageChangeCallback() {
+                private var firstTimeLoad = true
 
                 override fun onPageSelected(position: Int) {
                     super.onPageSelected(position)
@@ -106,29 +106,21 @@ class FreeSpeakingActivity : LocalizedActivity(), FreeSpeakingActivityInput {
                     val itemCount = binding.freeSpeakingSelectedTopicItemPager.adapter?.itemCount ?: 0
                     binding.freeSpeakingTopicItemNext.isInvisible = position == itemCount - 1
                 }
-            },
+            }
         )
         binding.freeSpeakingTopicItemPrev.setOnTouchListener(
             TouchClickListener(
                 this,
-                { motionEvent ->
-                    binding.freeSpeakingSelectedTopicItemPager.dispatchTouchEvent(motionEvent)
-                },
-                {
-                    binding.freeSpeakingSelectedTopicItemPager.currentItem -= 1
-                },
-            ),
+                { binding.freeSpeakingSelectedTopicItemPager.dispatchTouchEvent(it) },
+                { binding.freeSpeakingSelectedTopicItemPager.currentItem -= 1 }
+            )
         )
         binding.freeSpeakingTopicItemNext.setOnTouchListener(
             TouchClickListener(
                 this,
-                { motionEvent ->
-                    binding.freeSpeakingSelectedTopicItemPager.dispatchTouchEvent(motionEvent)
-                },
-                {
-                    binding.freeSpeakingSelectedTopicItemPager.currentItem += 1
-                },
-            ),
+                { binding.freeSpeakingSelectedTopicItemPager.dispatchTouchEvent(it) },
+                { binding.freeSpeakingSelectedTopicItemPager.currentItem += 1 }
+            )
         )
         freeSpeakingSelectedTopicItemAdapter = FreeSpeakingSelectedTopicItemAdapter { position ->
             if (binding.freeSpeakingSelectedTopicItemPager.currentItem == position) {
@@ -143,7 +135,8 @@ class FreeSpeakingActivity : LocalizedActivity(), FreeSpeakingActivityInput {
             interactor.startSelectedTopicItem()
         }
         binding.categoriesRecyclerView.itemAnimator = null
-        binding.categoriesRecyclerView.layoutManager = GridLayoutManager(this, 2, GridLayoutManager.VERTICAL, false)
+        binding.categoriesRecyclerView.layoutManager =
+            GridLayoutManager(this, 2, GridLayoutManager.VERTICAL, false)
         freeSpeakingCategoryItemAdapter = FreeSpeakingCategoryItemAdapter { category ->
             binding.categoriesRecyclerView.performHapticFeedback()
             interactor.requestCategoryTopicItemsList(category)
@@ -157,7 +150,7 @@ class FreeSpeakingActivity : LocalizedActivity(), FreeSpeakingActivityInput {
             { _, item ->
                 binding.programRecyclerView.performHapticFeedback()
                 interactor.requestProgramItem(item)
-            },
+            }
         )
         binding.programRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.programRecyclerView.adapter = freeSpeakingProgramSectionAdapter
@@ -233,7 +226,7 @@ class FreeSpeakingActivity : LocalizedActivity(), FreeSpeakingActivityInput {
 
     override fun displayProgramSections(
         sections: List<FreeSpeakingProgramSection>,
-        scrollingParams: ProgramSectionsScrollingParams,
+        scrollingParams: ProgramSectionsScrollingParams
     ) {
         freeSpeakingProgramSectionAdapter.submitList(sections) {
             if (!scrollingParams.isScrollingNeeded) return@submitList
@@ -241,47 +234,47 @@ class FreeSpeakingActivity : LocalizedActivity(), FreeSpeakingActivityInput {
             if (scrollToSectionIndex < 0 || scrollToSectionIndex >= sections.size) return@submitList
             binding.programRecyclerView.postDelayed({
                 binding.programRecyclerView.post {
-                    scrollToSection(scrollingParams)
+                    val overScrollMode = binding.programRecyclerView.overScrollMode
+                    binding.programRecyclerView.overScrollMode = View.OVER_SCROLL_NEVER
+                    binding.programRecyclerView.addOnScrollListener(
+                        object : RecyclerView.OnScrollListener() {
+                            override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
+                                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                                    rv.removeOnScrollListener(this)
+                                    rv.overScrollMode = overScrollMode
+                                }
+                            }
+                        }
+                    )
+                    val smoothScroller = object : LinearSmoothScroller(this@FreeSpeakingActivity) {
+                        override fun getVerticalSnapPreference(): Int = SNAP_TO_START
+
+                        override fun calculateSpeedPerPixel(displayMetrics: DisplayMetrics): Float {
+                            return 50f / displayMetrics.densityDpi
+                        }
+
+                        override fun calculateDyToMakeVisible(
+                            view: View,
+                            snapPreference: Int
+                        ): Int {
+                            val extraOffset = if (scrollingParams.scrollToItemIndex >= 0) {
+                                ((binding.programRecyclerView.height / 2f) -
+                                    binding.programRecyclerView.paddingTop -
+                                    binding.programRecyclerView.paddingBottom) -
+                                    ((scrollingParams.scrollToItemIndex + 1.5f) *
+                                        UIHelper.dip2px(this@FreeSpeakingActivity, 112f))
+                            } else {
+                                0f
+                            }
+                            return super.calculateDyToMakeVisible(view, snapPreference) +
+                                extraOffset.toInt()
+                        }
+                    }
+                    smoothScroller.targetPosition = scrollingParams.scrollToSectionIndex
+                    binding.programRecyclerView.layoutManager?.startSmoothScroll(smoothScroller)
                 }
             }, 50L)
         }
-    }
-
-    private fun scrollToSection(scrollingParams: ProgramSectionsScrollingParams) {
-        val overScrollMode = binding.programRecyclerView.overScrollMode
-        binding.programRecyclerView.overScrollMode = View.OVER_SCROLL_NEVER
-        binding.programRecyclerView.addOnScrollListener(
-            object : RecyclerView.OnScrollListener() {
-                override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
-                    if (newState == RecyclerView.SCROLL_STATE_IDLE) {
-                        rv.removeOnScrollListener(this)
-                        rv.overScrollMode = overScrollMode
-                    }
-                }
-            },
-        )
-        val smoothScroller = object : LinearSmoothScroller(this) {
-            override fun getVerticalSnapPreference() = SNAP_TO_START
-
-            override fun calculateSpeedPerPixel(displayMetrics: DisplayMetrics): Float {
-                return 50f / displayMetrics.densityDpi
-            }
-
-            override fun calculateDyToMakeVisible(view: View, snapPreference: Int): Int {
-                val extraOffset = if (scrollingParams.scrollToItemIndex >= 0) {
-                    val recyclerHeight = binding.programRecyclerView.height
-                    val paddingTop = binding.programRecyclerView.paddingTop
-                    val paddingBottom = binding.programRecyclerView.paddingBottom
-                    val itemOffset = (scrollingParams.scrollToItemIndex + 1.5f) * UIHelper.dip2px(this@FreeSpeakingActivity, 112f)
-                    ((recyclerHeight / 2f) - paddingTop - paddingBottom) - itemOffset
-                } else {
-                    0f
-                }
-                return super.calculateDyToMakeVisible(view, snapPreference) + extraOffset.toInt()
-            }
-        }
-        smoothScroller.targetPosition = scrollingParams.scrollToSectionIndex
-        binding.programRecyclerView.layoutManager?.startSmoothScroll(smoothScroller)
     }
 
     override fun displayLockedContentHint() = router.openLockedContentHint()

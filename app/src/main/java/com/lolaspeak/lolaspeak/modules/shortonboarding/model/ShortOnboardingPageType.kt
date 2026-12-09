@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.R
 
 enum class ShortOnboardingPageType(
     @RawRes val bgVideoResId: Int,
-    @RawRes val loopVideoResId: Int,
+    @RawRes val loopVideoResId: Int
 ) {
     AI_POWERED(R.raw.short_onboarding_ai_powered, R.raw.short_onboarding_ai_powered_loop),
     GET_FEEDBACK(R.raw.short_onboarding_speaking, R.raw.short_onboarding_speaking_loop),

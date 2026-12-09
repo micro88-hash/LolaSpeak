@@ -1,7 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.getstarted.interactor
 
-
-
 interface GetStartedInteractorInput {
 
     fun initialize(): Unit

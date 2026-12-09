@@ -1,7 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.getstarted.activity
 
-
-
 interface GetStartedActivityInput {
 
     fun displayLanguagesActivity(): Unit

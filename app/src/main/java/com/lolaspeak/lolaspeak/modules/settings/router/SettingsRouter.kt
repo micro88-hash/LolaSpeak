@@ -27,7 +27,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class SettingsRouter(
-    private val activity: WeakReference<SettingsActivity>,
+    private val activity: WeakReference<SettingsActivity>
 ) : SettingsRouterInput {
 
     override fun close() {
@@ -35,31 +35,28 @@ class SettingsRouter(
     }
 
     override fun openIssueReportModal() {
-        activity.get()?.let { settingsActivity ->
-            FeedbackFragment.newInstance(
-                FeedbackDialogKind.REPORT,
-                null,
-                null,
-                null,
-                IssueReportSource.SETTINGS,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-            ).show(settingsActivity.supportFragmentManager, FeedbackFragment.TAG)
-        }
+        val settingsActivity = activity.get() ?: return
+        FeedbackFragment.newInstance(
+            FeedbackDialogKind.REPORT,
+            null,
+            null,
+            null,
+            IssueReportSource.SETTINGS,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+        ).show(settingsActivity.supportFragmentManager, FeedbackFragment.TAG)
     }
 
     override fun openSettings(launcher: ActivityResultLauncher<Intent>) {
-        activity.get()?.let { settingsActivity ->
-            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                putExtra(Settings.EXTRA_APP_PACKAGE, settingsActivity.packageName)
-            }
-            launcher.launch(intent)
-        }
+        val settingsActivity = activity.get() ?: return
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        intent.putExtra(Settings.EXTRA_APP_PACKAGE, settingsActivity.packageName)
+        launcher.launch(intent)
     }
 
     override fun openFaqList() {
@@ -68,16 +65,14 @@ class SettingsRouter(
     }
 
     override fun openDailyWordsWidgetModal() {
-        activity.get()?.let { settingsActivity ->
-            DailyWordsWidgetModal.INSTANCE.newInstance(true)
-                .show(settingsActivity.supportFragmentManager, DailyWordsWidgetModal.TAG)
-        }
+        val settingsActivity = activity.get() ?: return
+        DailyWordsWidgetModal.newInstance(true)
+            .show(settingsActivity.supportFragmentManager, DailyWordsWidgetModal.TAG)
     }
 
     override fun openGiftPurchaseScreen(launcher: ActivityResultLauncher<Intent>) {
-        val intent = Intent(activity.get(), GiftPurchaseActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.SETTINGS)
-        }
+        val intent = Intent(activity.get(), GiftPurchaseActivity::class.java)
+        intent.putExtra(GiftPurchaseActivity.ACTIVITY_SOURCE_EXTRA, Source.SETTINGS)
         launcher.launch(intent)
     }
 
@@ -97,40 +92,33 @@ class SettingsRouter(
     }
 
     override fun openPaywall(launcher: ActivityResultLauncher<Intent>) {
-        activity.get()?.let { settingsActivity ->
-            val intent = Intent(settingsActivity, PaywallActivity::class.java).apply {
-                putExtra("ACTIVITY_SOURCE_EXTRA", Source.SETTINGS)
-            }
-            launcher.launch(intent)
-        }
+        val settingsActivity = activity.get() ?: return
+        val intent = Intent(settingsActivity, PaywallActivity::class.java)
+        intent.putExtra(PaywallActivity.ACTIVITY_SOURCE_EXTRA, Source.SETTINGS)
+        launcher.launch(intent)
     }
 
     override fun openWinbackOffer(launcher: ActivityResultLauncher<Intent>) {
-        activity.get()?.let { settingsActivity ->
-            val intent = Intent(settingsActivity, WinbackOfferActivity::class.java).apply {
-                putExtra("ACTIVITY_SOURCE_EXTRA", Source.SETTINGS)
-                putExtra(WinbackOfferActivity.IS_FIRST_OFFER_EXTRA, false)
-            }
-            launcher.launch(intent)
-        }
+        val settingsActivity = activity.get() ?: return
+        val intent = Intent(settingsActivity, WinbackOfferActivity::class.java)
+        intent.putExtra(WinbackOfferActivity.ACTIVITY_SOURCE_EXTRA, Source.SETTINGS)
+        intent.putExtra(WinbackOfferActivity.IS_FIRST_OFFER_EXTRA, false)
+        launcher.launch(intent)
     }
 
     override fun openEnglishLevelActivity(
         launcher: ActivityResultLauncher<Intent>,
-        currentEnglishLevel: EnglishLevel,
+        currentEnglishLevel: EnglishLevel
     ) {
-        activity.get()?.let { settingsActivity ->
-            val intent = Intent(settingsActivity, EnglishLevelActivity::class.java).apply {
-                putExtra(EnglishLevelActivity.CURRENT_ENGLISH_LEVEL_EXTRA, currentEnglishLevel)
-            }
-            launcher.launch(intent)
-        }
+        val settingsActivity = activity.get() ?: return
+        val intent = Intent(settingsActivity, EnglishLevelActivity::class.java)
+        intent.putExtra(EnglishLevelActivity.CURRENT_ENGLISH_LEVEL_EXTRA, currentEnglishLevel)
+        launcher.launch(intent)
     }
 
     override fun openLanguagesScreen(screenType: LanguagesScreenType) {
-        val intent = Intent(activity.get(), LanguagesActivity::class.java).apply {
-            putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, screenType)
-        }
+        val intent = Intent(activity.get(), LanguagesActivity::class.java)
+        intent.putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, screenType)
         activity.get()?.startActivity(intent)
     }
 
@@ -140,12 +128,10 @@ class SettingsRouter(
     }
 
     override fun openJourneySettingsActivity(launcher: ActivityResultLauncher<Intent>) {
-        activity.get()?.let { settingsActivity ->
-            val intent = Intent(settingsActivity, JourneySettingsActivity::class.java).apply {
-                putExtra("ACTIVITY_SOURCE_EXTRA", Source.SETTINGS)
-            }
-            launcher.launch(intent)
-        }
+        val settingsActivity = activity.get() ?: return
+        val intent = Intent(settingsActivity, JourneySettingsActivity::class.java)
+        intent.putExtra(JourneySettingsActivity.ACTIVITY_SOURCE_EXTRA, Source.SETTINGS)
+        launcher.launch(intent)
     }
 
     override fun openCancelSubscriptionActivity() {
@@ -154,17 +140,16 @@ class SettingsRouter(
     }
 
     override fun openMainActivity(fromLogout: Boolean) {
-        activity.get()?.let { settingsActivity ->
-            settingsActivity.finishAffinity()
-            try {
-                val launchIntent = settingsActivity.packageManager
-                    ?.getLaunchIntentForPackage(settingsActivity.packageName)
-                if (launchIntent != null) {
-                    launchIntent.putExtra(MainActivity.OPENED_FROM_LOGOUT_EXTRA, fromLogout)
-                    settingsActivity.startActivity(launchIntent)
-                }
-            } catch (_: Exception) {
+        val settingsActivity = activity.get() ?: return
+        settingsActivity.finishAffinity()
+        try {
+            val launchIntent = settingsActivity.packageManager
+                ?.getLaunchIntentForPackage(settingsActivity.packageName)
+            if (launchIntent != null) {
+                launchIntent.putExtra(MainActivity.OPENED_FROM_LOGOUT_EXTRA, fromLogout)
+                settingsActivity.startActivity(launchIntent)
             }
+        } catch (_: Exception) {
         }
     }
 }

@@ -9,14 +9,14 @@ import com.lolaspeak.lolaspeak.databinding.StatsRecyclerRowBinding
 import com.lolaspeak.lolaspeak.modules.moreaboutcourse.model.StatsItem
 
 class StatsViewAdapter(
-    private val items: List<StatsItem>,
+    private val items: List<StatsItem>
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = StatsRecyclerRowBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return StatsViewHolder(binding)
     }
@@ -28,7 +28,7 @@ class StatsViewAdapter(
     override fun getItemCount(): Int = items.size
 
     private class StatsViewHolder(
-        private val binding: StatsRecyclerRowBinding,
+        private val binding: StatsRecyclerRowBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: StatsItem) {

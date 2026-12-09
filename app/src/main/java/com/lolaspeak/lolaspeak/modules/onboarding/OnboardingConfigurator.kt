@@ -13,6 +13,7 @@ import com.lolaspeak.lolaspeak.services.recognizer.Recognizer
 import java.lang.ref.WeakReference
 
 object OnboardingConfigurator {
+
     fun configure(activity: OnboardingActivity) {
         val onboardingRouter = OnboardingRouter(WeakReference(activity))
         val onboardingPresenter = OnboardingPresenter(WeakReference(activity))
@@ -29,9 +30,9 @@ object OnboardingConfigurator {
                 activity.getOutputDirectory()!!.absolutePath,
                 activity.readFileFromAssets("onboarding_intro.json"),
                 activity.readFileFromAssets("onboarding_review.json"),
-                activity.getVideoFilePath(Onboarding.REVIEW.fileName),
+                activity.getVideoFilePath(Onboarding.REVIEW.fileName)
             ),
-            onboardingRouter,
+            onboardingRouter
         )
     }
 }

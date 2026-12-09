@@ -19,7 +19,7 @@ import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 class FirstLaunchListItemAdapter(
     private val itemsMatchParentWidth: Boolean,
     private val multiselect: Boolean,
-    private val onItemSelected: (FirstLaunchListItem) -> Unit,
+    private val onItemSelected: (FirstLaunchListItem) -> Unit
 ) : ListAdapter<FirstLaunchListItem, FirstLaunchListItemAdapter.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -79,7 +79,7 @@ class FirstLaunchListItemAdapter(
             itemIcon.visibility = if (item.showIcon) View.VISIBLE else View.GONE
             when {
                 item.iconResource != 0 -> itemIcon.setImageResource(item.iconResource)
-                item.iconUrl.isNotEmpty() -> DownloadImageTask(itemIcon).execute(item.iconUrl, null)
+                item.iconUrl.isNotEmpty() -> DownloadImageTask(itemIcon).execute(item.iconUrl)
                 else -> itemIcon.setImageResource(R.color.transparent)
             }
             if (item.labelResource != 0) {

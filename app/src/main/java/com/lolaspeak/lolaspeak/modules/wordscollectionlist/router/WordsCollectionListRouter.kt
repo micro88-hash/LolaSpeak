@@ -9,7 +9,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class WordsCollectionListRouter(
-    private val activity: WeakReference<WordsCollectionListActivity>,
+    private val activity: WeakReference<WordsCollectionListActivity>
 ) : WordsCollectionListRouterInput {
 
     override fun close() {
@@ -19,7 +19,7 @@ class WordsCollectionListRouter(
     override fun openWordsCollectionAdd() {
         val wordsCollectionListActivity = activity.get() ?: return
         wordsCollectionListActivity.startActivity(
-            Intent(wordsCollectionListActivity, WordsCollectionDataActivity::class.java),
+            Intent(wordsCollectionListActivity, WordsCollectionDataActivity::class.java)
         )
     }
 
@@ -30,19 +30,18 @@ class WordsCollectionListRouter(
         packCover: String,
         packEmoji: String,
         difficulty: String,
-        wordsCount: Int,
+        wordsCount: Int
     ) {
         val wordsCollectionListActivity = activity.get() ?: return
-        val intent = Intent(wordsCollectionListActivity, WordsListActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.WORDS_COLLECTIONS)
-            putExtra("WORDS_COLLECTION_KIND_EXTRA", wordsCollectionKind)
-            putExtra("PACK_ID_EXTRA", packId)
-            putExtra("PACK_TITLE_EXTRA", packTitle)
-            putExtra(WordsListActivity.PACK_ICON_EXTRA, packCover)
-            putExtra("PACK_EMOJI_EXTRA", packEmoji)
-            putExtra("DIFFICULTY_EXTRA", difficulty)
-            putExtra("WORDS_COUNT_EXTRA", wordsCount)
-        }
+        val intent = Intent(wordsCollectionListActivity, WordsListActivity::class.java)
+        intent.putExtra(WordsListActivity.ACTIVITY_SOURCE_EXTRA, Source.WORDS_COLLECTIONS)
+        intent.putExtra(WordsListActivity.WORDS_COLLECTION_KIND_EXTRA, wordsCollectionKind)
+        intent.putExtra(WordsListActivity.PACK_ID_EXTRA, packId)
+        intent.putExtra(WordsListActivity.PACK_TITLE_EXTRA, packTitle)
+        intent.putExtra(WordsListActivity.PACK_ICON_EXTRA, packCover)
+        intent.putExtra(WordsListActivity.PACK_EMOJI_EXTRA, packEmoji)
+        intent.putExtra(WordsListActivity.DIFFICULTY_EXTRA, difficulty)
+        intent.putExtra(WordsListActivity.WORDS_COUNT_EXTRA, wordsCount)
         wordsCollectionListActivity.startActivity(intent)
     }
 }

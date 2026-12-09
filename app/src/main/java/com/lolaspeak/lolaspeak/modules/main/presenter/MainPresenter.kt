@@ -7,7 +7,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class MainPresenter(
-    private val activity: WeakReference<MainActivityInput>,
+    private val activity: WeakReference<MainActivityInput>
 ) : MainPresenterInput {
 
     override fun presentNavigationState(state: TabItemState) {
@@ -78,7 +78,12 @@ class MainPresenter(
         activity.get()?.hidePaywallBadge()
     }
 
-    override fun showPaywallBadge(currentPaywallType: PaywallType, trialAvailable: Boolean, expirationMillis: Long, discount: Int) {
+    override fun showPaywallBadge(
+        currentPaywallType: PaywallType,
+        trialAvailable: Boolean,
+        expirationMillis: Long,
+        discount: Int
+    ) {
         activity.get()?.showPaywallBadge(currentPaywallType, trialAvailable, expirationMillis, discount)
     }
 
@@ -113,5 +118,4 @@ class MainPresenter(
     override fun presentSuccessScreen(successVideoUrl: String) {
         activity.get()?.displaySuccessScreen(successVideoUrl)
     }
-
 }

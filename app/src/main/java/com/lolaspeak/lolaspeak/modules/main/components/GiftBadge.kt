@@ -12,7 +12,7 @@ import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 class GiftBadge @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
+    defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr) {
 
     private val binding: GiftBadgeBinding =
@@ -25,7 +25,7 @@ class GiftBadge @JvmOverloads constructor(
     fun setData(image: String, text: String) {
         if (image.isNotEmpty()) {
             binding.giftBadgeImage.setImageResource(R.color.transparent)
-            DownloadImageTask(binding.giftBadgeImage).execute(image, null)
+            DownloadImageTask(binding.giftBadgeImage).execute(image)
         }
         binding.giftBadgeText.text = text
     }

@@ -10,7 +10,7 @@ import com.lolaspeak.lolaspeak.modules.halloffame.activity.HallOfFameActivity
 import java.lang.ref.WeakReference
 
 class HallOfFameRouter(
-    private val activity: WeakReference<HallOfFameActivity>,
+    private val activity: WeakReference<HallOfFameActivity>
 ) : HallOfFameRouterInput {
 
     override fun close() {
@@ -22,7 +22,7 @@ class HallOfFameRouter(
             val intent = Intent(hallOfFameActivity, AchievementListActivity::class.java)
             intent.putExtra(
                 AchievementListActivity.ACHIEVEMENTS_LIST_EXTRA,
-                achievementsList.toTypedArray(),
+                achievementsList.toTypedArray()
             )
             hallOfFameActivity.startActivity(intent)
         }

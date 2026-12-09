@@ -8,7 +8,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class GrammarDetailsPresenter(
-    private val activity: WeakReference<GrammarDetailsActivityInput>,
+    private val activity: WeakReference<GrammarDetailsActivityInput>
 ) : GrammarDetailsPresenterInput {
 
     override fun close() {
@@ -27,7 +27,7 @@ class GrammarDetailsPresenter(
         source: Source,
         mistakeIndices: List<WordIndex>,
         improvedIndices: List<WordIndex>,
-        grammarDetailsItems: List<GrammarDetailsItem>,
+        grammarDetailsItems: List<GrammarDetailsItem>
     ) {
         activity.get()?.displayGrammarDetails(
             originalText,
@@ -37,7 +37,7 @@ class GrammarDetailsPresenter(
             source,
             mistakeIndices,
             improvedIndices,
-            grammarDetailsItems,
+            grammarDetailsItems
         )
     }
 
@@ -48,7 +48,7 @@ class GrammarDetailsPresenter(
     override fun presentFavoritesScreen(
         phraseText: String,
         wordsCollectionKind: WordsCollectionKind,
-        wordsUserPackId: Int,
+        wordsUserPackId: Int
     ) {
         activity.get()?.displayFavoritesScreen(phraseText, wordsCollectionKind, wordsUserPackId)
     }

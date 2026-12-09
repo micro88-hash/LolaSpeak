@@ -27,10 +27,11 @@ data class ChatPhraseContent(
     val soundsToEvaluate: List<String>?,
     @SerializedName("aligned_text")
     val alignedText: List<AlignedTextItem>?,
-    val id: Int?,
-    val preview: String?,
-    val duration: Float?,
-    val name: String?,
+    // for WATCH_VIDEO
+    val id: Int? = null,
+    val preview: String? = null,
+    val duration: Float? = null,
+    val name: String? = null,
 ) {
     val targetSymbols: List<String>
         get() = soundsToEvaluate?.map { it.trim() } ?: emptyList()

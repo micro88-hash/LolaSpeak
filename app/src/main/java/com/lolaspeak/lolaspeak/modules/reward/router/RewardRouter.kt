@@ -9,7 +9,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class RewardRouter(
-    private val activity: WeakReference<RewardActivity>,
+    private val activity: WeakReference<RewardActivity>
 ) : RewardRouterInput {
 
     override fun close() {
@@ -17,20 +17,17 @@ class RewardRouter(
     }
 
     override fun closeAndTryAgain() {
-        val intent = Intent().apply {
-            putExtra("TRY_AGAIN_EXTRA", true)
-        }
+        val intent = Intent()
+        intent.putExtra(RewardActivity.TRY_AGAIN_EXTRA, true)
         activity.get()?.setResult(Activity.RESULT_OK, intent)
         activity.get()?.finish()
     }
 
     override fun openPronunciation(launcher: ActivityResultLauncher<Intent>, episodeId: Int) {
-        activity.get()?.let { rewardActivity ->
-            val intent = Intent(rewardActivity, PronunciationActivity::class.java).apply {
-                putExtra("EPISODE_ID_EXTRA", episodeId)
-                putExtra("ACTIVITY_SOURCE_EXTRA", Source.REWARD_SCREEN)
-            }
-            launcher.launch(intent)
-        }
+        val rewardActivity = activity.get() ?: return
+        val intent = Intent(rewardActivity, PronunciationActivity::class.java)
+        intent.putExtra(PronunciationActivity.EPISODE_ID_EXTRA, episodeId)
+        intent.putExtra(PronunciationActivity.ACTIVITY_SOURCE_EXTRA, Source.REWARD_SCREEN)
+        launcher.launch(intent)
     }
 }

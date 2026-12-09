@@ -9,12 +9,7 @@ import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 import com.lolaspeak.lolaspeak.modules.wordslist.model.WordListItem
 import com.lolaspeak.lolaspeak.modules.wordslist.networking.WordsListNetworkingInput
 import com.lolaspeak.lolaspeak.modules.wordslist.presenter.WordsListPresenterInput
-import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.feedbacks.UnspeakableItemFeedbackRequestData
-import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsBuiltInPackResponse
-import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsCompletedPackResponse
-import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsInProgressPackResponse
-import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsUserPackResponse
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInput
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import com.lolaspeak.lolaspeak.services.leaderboard.LeaderboardMyXpServiceInput
@@ -43,21 +38,21 @@ class WordsListInteractor(
     private val packIcon: String,
     packEmoji: String,
     private val difficulty: String,
-    private val wordsCount: Int,
+    private val wordsCount: Int
 ) : WordsListInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
     private val translationsEnabled: Boolean =
         localStorage.currentLanguage != UserLanguageHelper.ENG_LANG_CODE
 
-    private var feedbackRequested: Boolean = false
+    private var feedbackRequested = false
     private var feedbackWords: List<Int>? = null
     private var feedbackPackId: Int? = null
     private var fetchItemsJob: Job? = null
     private var wordsItems: List<WordListItem> = emptyList()
-    private var practiceAvailable: Boolean = false
-    private var secondsNextPractice: Long = 0L
-    private var canShowWidgetPicker: Boolean = false
+    private var secondsNextPractice = 0L
+    private var practiceAvailable = false
+    private var canShowWidgetPicker = false
     private var packTitle: String = packTitle
     private var packEmoji: String = packEmoji
 
@@ -72,7 +67,6 @@ class WordsListInteractor(
             val wordsPracticeCount = localStorage.getWordsPracticeCount(user.id)
             val showWidgetModal = (wordsPracticeCount - 1) % 15 == 0 &&
                 !localStorage.getDailyWordsWidgetModalShown(user.id, wordsPracticeCount)
-
             if (canShowWidgetPicker && showWidgetModal) {
                 localStorage.setDailyWordsWidgetModalShown(user.id, wordsPracticeCount, true)
                 presenter.presentDailyWordsWidgetModal()
@@ -123,28 +117,31 @@ class WordsListInteractor(
                     networking.deleteWordFromCollection(packId, idToDelete)
                 else -> null
             }
-            if (result?.ok != true) return@launch
-
-            withContext(Dispatchers.Main) {
-                wordsItems = wordsItems.toMutableList().apply { removeAt(position) }.map { it.copy() }
-                wordsItems.firstOrNull()?.showTopLine = true
-                presenter.presentWordItems(
-                    wordsCollectionKind,
-                    packTitle,
-                    packIcon,
-                    packEmoji,
-                    wordsItems,
-                    practiceAvailable,
-                    secondsNextPractice,
-                    hasWordsAvailableForPractice,
-                )
+            if (result != null && result.ok) {
+                withContext(Dispatchers.Main) {
+                    wordsItems = wordsItems.toMutableList().apply {
+                        removeAt(position)
+                    }.map { it.copy() }
+                    wordsItems.firstOrNull()?.showTopLine = true
+                    presenter.presentWordItems(
+                        wordsCollectionKind,
+                        packTitle,
+                        packIcon,
+                        packEmoji,
+                        wordsItems,
+                        practiceAvailable,
+                        secondsNextPractice,
+                        hasWordsAvailableForPractice
+                    )
+                }
             }
         }
     }
 
     override fun wordItemClicked(item: WordListItem) {
-        if (item.isAvailableForPractice) return
-        presenter.presentWordInReviewHint()
+        if (!item.isAvailableForPractice) {
+            presenter.presentWordInReviewHint()
+        }
     }
 
     override fun requestWordsUserPackMenuModal() {
@@ -165,7 +162,9 @@ class WordsListInteractor(
     }
 
     override fun requestRenameCollection() {
-        if (packId == 0 || packTitle.isEmpty() || packEmoji.isEmpty()) return
+        if (packId == 0 || packTitle.isEmpty() || packEmoji.isEmpty()) {
+            return
+        }
         presenter.presentRenameCollection(packId, packTitle, packEmoji)
     }
 
@@ -180,7 +179,7 @@ class WordsListInteractor(
             wordsItems,
             practiceAvailable,
             secondsNextPractice,
-            hasWordsAvailableForPractice,
+            hasWordsAvailableForPractice
         )
     }
 
@@ -195,7 +194,7 @@ class WordsListInteractor(
             wordsItems,
             true,
             0L,
-            hasWordsAvailableForPractice,
+            hasWordsAvailableForPractice
         )
     }
 
@@ -203,55 +202,64 @@ class WordsListInteractor(
         fetchItemsJob?.cancel()
         fetchItemsJob = launch(Dispatchers.IO) {
             val sortKind = localStorage.currentWordsSortKind
-            val items = when (wordsCollectionKind) {
+            when (wordsCollectionKind) {
                 WordsCollectionKind.COMPLETED -> {
-                    val response = networking.getCompletedWords(sortKind) ?: return@launch
-                    secondsNextPractice =
-                        response.secondsNextPractice * 1000 - System.currentTimeMillis()
-                    practiceAvailable = response.practiceAvailable
-                    response.completed.map {
-                        WordListItem(it, translationsEnabled, wordsCollectionKind)
+                    val response = networking.getCompletedWords(sortKind)
+                    if (response != null) {
+                        wordsItems = response.completed.map {
+                            WordListItem(it, translationsEnabled, wordsCollectionKind)
+                        }
+                        secondsNextPractice =
+                            response.secondsNextPractice * 1000 - System.currentTimeMillis()
+                        practiceAvailable = true //response.practiceAvailable
                     }
                 }
                 WordsCollectionKind.IN_PROGRESS -> {
-                    val response = networking.getInProgressWords(sortKind) ?: return@launch
-                    secondsNextPractice =
-                        response.secondsNextPractice * 1000 - System.currentTimeMillis()
-                    practiceAvailable = response.practiceAvailable
-                    response.inProgress.map {
-                        WordListItem(it, translationsEnabled, wordsCollectionKind)
+                    val response = networking.getInProgressWords(sortKind)
+                    if (response != null) {
+                        wordsItems = response.inProgress.map {
+                            WordListItem(it, translationsEnabled, wordsCollectionKind)
+                        }
+                        secondsNextPractice =
+                            response.secondsNextPractice * 1000 - System.currentTimeMillis()
+                        practiceAvailable = true //response.practiceAvailable
                     }
                 }
                 WordsCollectionKind.PACKS -> {
-                    val response = networking.getBuiltInWordsPack(packId, sortKind) ?: return@launch
-                    secondsNextPractice =
-                        response.secondsNextPractice * 1000 - System.currentTimeMillis()
-                    practiceAvailable = response.practiceAvailable
-                    response.data.map {
-                        WordListItem(it, translationsEnabled, wordsCollectionKind)
+                    val response = networking.getBuiltInWordsPack(packId, sortKind)
+                    if (response != null) {
+                        wordsItems = response.data.map {
+                            WordListItem(it, translationsEnabled, wordsCollectionKind)
+                        }
+                        secondsNextPractice =
+                            response.secondsNextPractice * 1000 - System.currentTimeMillis()
+                        practiceAvailable = true //response.practiceAvailable
                     }
                 }
                 WordsCollectionKind.FAVORITES -> {
-                    val response = networking.getFavoriteWordsPack(sortKind) ?: return@launch
-                    secondsNextPractice =
-                        response.secondsNextPractice * 1000 - System.currentTimeMillis()
-                    practiceAvailable = response.practiceAvailable
-                    response.data.map {
-                        WordListItem(it, translationsEnabled, wordsCollectionKind)
+                    val response = networking.getFavoriteWordsPack(sortKind)
+                    if (response != null) {
+                        wordsItems = response.data.map {
+                            WordListItem(it, translationsEnabled, wordsCollectionKind)
+                        }
+                        secondsNextPractice =
+                            response.secondsNextPractice * 1000 - System.currentTimeMillis()
+                        practiceAvailable = true //response.practiceAvailable
                     }
                 }
                 WordsCollectionKind.USER_PACKS -> {
-                    val response = networking.getUserWordsPack(packId, sortKind) ?: return@launch
-                    secondsNextPractice =
-                        response.secondsNextPractice * 1000 - System.currentTimeMillis()
-                    practiceAvailable = response.practiceAvailable
-                    response.data.map {
-                        WordListItem(it, translationsEnabled, wordsCollectionKind)
+                    val response = networking.getUserWordsPack(packId, sortKind)
+                    if (response != null) {
+                        wordsItems = response.data.map {
+                            WordListItem(it, translationsEnabled, wordsCollectionKind)
+                        }
+                        secondsNextPractice =
+                            response.secondsNextPractice * 1000 - System.currentTimeMillis()
+                        practiceAvailable = true //response.practiceAvailable
                     }
                 }
-                else -> return@launch
+                else -> Unit
             }
-            wordsItems = items
             wordsItems.firstOrNull()?.showTopLine = true
             if (wordsCollectionKind == WordsCollectionKind.FAVORITES ||
                 wordsCollectionKind == WordsCollectionKind.USER_PACKS
@@ -268,14 +276,15 @@ class WordsListInteractor(
                     wordsItems,
                     practiceAvailable,
                     secondsNextPractice,
-                    hasWordsAvailableForPractice,
+                    hasWordsAvailableForPractice
                 )
                 presenter.presentLoaderState(false)
-                if (wordsCollectionKind == WordsCollectionKind.IN_PROGRESS && wordsItems.isNotEmpty()) {
-                    if (!localStorage.getWordsListReviewButtonTooltipShown(user.id)) {
-                        localStorage.setWordsListReviewButtonTooltipShown(user.id, true)
-                        presenter.presentWordsListReviewButtonTooltip()
-                    }
+                if (wordsCollectionKind == WordsCollectionKind.IN_PROGRESS &&
+                    wordsItems.isNotEmpty() &&
+                    !localStorage.getWordsListReviewButtonTooltipShown(user.id)
+                ) {
+                    localStorage.setWordsListReviewButtonTooltipShown(user.id, true)
+                    presenter.presentWordsListReviewButtonTooltip()
                 }
             }
         }
@@ -288,18 +297,23 @@ class WordsListInteractor(
     override fun requestPlay(position: Int) {
         wordsItems = wordsItems.map { it.copy() }
         var previousPlayingIndex = -1
-        wordsItems.forEachIndexed { index, item ->
+        for ((index, item) in wordsItems.withIndex()) {
             if (item.isPlaying) {
                 previousPlayingIndex = index
-                item.isPlaying = false
+                break
             }
+        }
+        if (previousPlayingIndex != -1) {
+            wordsItems.getOrNull(previousPlayingIndex)?.isPlaying = false
         }
         val itemToPlay = wordsItems.getOrNull(position)
         if (itemToPlay != null && itemToPlay.voiceOver.isNotEmpty()) {
             itemToPlay.isPlaying = true
             presenter.presentPlay(itemToPlay.voiceOver)
         }
-        if (previousPlayingIndex == -1 && itemToPlay == null) return
+        if (previousPlayingIndex == -1 && itemToPlay == null) {
+            return
+        }
         presenter.presentItemUpdate(wordsItems)
     }
 
@@ -310,12 +324,15 @@ class WordsListInteractor(
 
     override fun requestAudioFinished() {
         wordsItems = wordsItems.map { it.copy() }
-        val playingIndex = wordsItems.indexOfFirst { it.isPlaying }
-        if (playingIndex != -1) {
-            val playingItem = wordsItems.getOrNull(playingIndex)
-            if (playingItem != null) {
-                playingItem.isPlaying = false
+        var playingIndex = -1
+        for ((index, item) in wordsItems.withIndex()) {
+            if (item.isPlaying) {
+                playingIndex = index
+                break
             }
+        }
+        if (playingIndex != -1) {
+            wordsItems.getOrNull(playingIndex)?.isPlaying = false
             presenter.presentItemUpdate(wordsItems)
         }
     }
@@ -324,11 +341,11 @@ class WordsListInteractor(
         val currentWordsSortKind = localStorage.currentWordsSortKind
         presenter.presentSortModal(
             listOf(
-                SortKindItem(kind = SortKind.WORD_AZ, isSelected = currentWordsSortKind == SortKind.WORD_AZ),
-                SortKindItem(kind = SortKind.WORD_ZA, isSelected = currentWordsSortKind == SortKind.WORD_ZA),
-                SortKindItem(kind = SortKind.CREATED_DESC, isSelected = currentWordsSortKind == SortKind.CREATED_DESC),
-                SortKindItem(kind = SortKind.CREATED_ASC, isSelected = currentWordsSortKind == SortKind.CREATED_ASC),
-            ),
+                SortKindItem(SortKind.WORD_AZ, currentWordsSortKind == SortKind.WORD_AZ),
+                SortKindItem(SortKind.WORD_ZA, currentWordsSortKind == SortKind.WORD_ZA),
+                SortKindItem(SortKind.CREATED_DESC, currentWordsSortKind == SortKind.CREATED_DESC),
+                SortKindItem(SortKind.CREATED_ASC, currentWordsSortKind == SortKind.CREATED_ASC)
+            )
         )
     }
 
@@ -339,19 +356,21 @@ class WordsListInteractor(
 
     override fun requestWordsPractice() {
         if (practiceAvailable) {
-            var wordIds: List<Int> = emptyList()
+            var selectedWords: List<Int> = emptyList()
             if (wordsCollectionKind == WordsCollectionKind.USER_PACKS) {
-                wordIds = wordsItems
+                selectedWords = wordsItems
                     .filter { it.isAvailableForPractice }
                     .map { it.id }
-                if (wordIds.isEmpty()) return
+                if (selectedWords.isEmpty()) {
+                    return
+                }
             }
             presenter.presentWordsPractice(
                 wordsCollectionKind,
-                wordIds,
+                selectedWords,
                 packId,
                 difficulty,
-                wordsCount,
+                wordsCount
             )
         } else {
             showPaywall()
@@ -360,15 +379,15 @@ class WordsListInteractor(
 
     private fun showPaywall() {
         val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
-        if (paywallType == null || paywallType == PaywallType.NONE) return
-        if (paywallType == PaywallType.WINBACK_OFFER) {
-            presenter.presentWinbackOffer()
-        } else {
-            presenter.presentPaywall()
+        if (paywallType != null && paywallType != PaywallType.NONE) {
+            if (paywallType == PaywallType.WINBACK_OFFER)
+                presenter.presentWinbackOffer()
+            else
+                presenter.presentPaywall()
         }
     }
 
-    override fun requestFeedback(packId: Int, words: List<Int>?) {
+    override fun requestFeedback(packId: Int?, words: List<Int>?) {
         feedbackRequested = true
         feedbackPackId = packId
         feedbackWords = words
@@ -377,12 +396,11 @@ class WordsListInteractor(
     override fun sendFiveStarRateResult(result: Int) {
         launch(Dispatchers.IO) {
             val data = UnspeakableItemFeedbackRequestData(
-                appName = "Lola Speak",
-                appVersion = BuildConfig.VERSION_NAME,
-                pack = feedbackPackId,
-                platform = "android",
-                rate = result,
-                words = feedbackWords,
+                feedbackPackId,
+                feedbackWords,
+                result,
+                BuildConfig.VERSION_NAME,
+                "Lola Speak"
             )
             networking.sendUnspeakableItemFeedback(data)
         }

@@ -12,24 +12,25 @@ import com.lolaspeak.lolaspeak.modules.sortkindselector.model.SortKind
 import com.lolaspeak.lolaspeak.modules.sortkindselector.model.SortKindItem
 
 class SortKindItemAdapter(
-    private val onSortKindSelected: (SortKind) -> Unit,
+    private val onSortKindSelected: (sortKind: SortKind) -> Unit
 ) : ListAdapter<SortKindItem, RecyclerView.ViewHolder>(SortKindItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = SortKindItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return SortKindItemViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        (holder as SortKindItemViewHolder).bind(getItem(position))
+        val item = getItem(position)
+        (holder as SortKindItemViewHolder).bind(item)
     }
 
     private inner class SortKindItemViewHolder(
-        private val binding: SortKindItemBinding,
+        private val binding: SortKindItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: SortKindItem) {
@@ -41,7 +42,8 @@ class SortKindItemAdapter(
                 if (bindingAdapterPosition == itemCount - 1) View.GONE else View.VISIBLE
             binding.sortIcon.setImageResource(item.kind.iconRes)
             binding.sortTitle.setText(item.kind.titleRes)
-            binding.isSelectedTick.visibility = if (item.isSelected) View.VISIBLE else View.INVISIBLE
+            binding.isSelectedTick.visibility =
+                if (item.isSelected) View.VISIBLE else View.INVISIBLE
         }
     }
 

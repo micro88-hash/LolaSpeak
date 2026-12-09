@@ -6,38 +6,46 @@ import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarNextPractice
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingPhrase
 
 interface GrammarSpeakingPresenterInput {
-
-    fun close(): Unit
-    fun presentActivityResult(nextPractice: GrammarNextPractice): Unit
-    fun presentChatComponentReset(): Unit
-    fun presentChatComponentWaiting(): Unit
-    fun presentCongratulation(): Unit
-    fun presentContinueViewHidden(): Unit
-    fun presentCurrentTask(currentTask: GrammarSpeakingPhrase): Unit
-    fun presentEmptyResult(): Unit
-    fun presentFavoritesScreen(phraseText: String, wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int): Unit
-    fun presentFinishView(): Unit
-    fun presentGrammar(sentence: String, targetSentence: String, grammarTask: String, assignmentText: String): Unit
-    fun presentHintButtonState(visible: Boolean): Unit
-    fun presentIssueReportModal(grammarSpeakingId: Int): Unit
-    fun presentLanguagesScreen(): Unit
-    fun presentLoaderState(visible: Boolean): Unit
-    fun presentProgressBarProgress(progress: Int): Unit
-    fun presentProgressBarTotal(totalPhrasesCount: Int): Unit
-    fun presentRecognitionError(): Unit
-    fun presentRecordingFinished(): Unit
-    fun presentReplayUserAudioButtonState(isPlaying: Boolean): Unit
-    fun presentRewardScreen(quality: Int, nextPracticeAvailable: Boolean): Unit
-    fun presentStartOverView(): Unit
-    fun presentTaskItems(taskItems: List<GrammarSpeakingTaskItem>): Unit
-    fun presentTaskResult(recognizedText: String, isCorrect: Boolean): Unit
-    fun presentTheory(theoryId: Int, isAiContent: Boolean): Unit
-    fun presentTheoryButtonState(visible: Boolean): Unit
-    fun presentTryAgainView(): Unit
-    fun presentUserAudioPreview(filepath: String): Unit
-    fun presentUserInputControlsView(): Unit
-    fun presentUserInputControlsViewHidden(): Unit
-    fun presentUserIsSpeaking(isSpeaking: Boolean): Unit
-    fun presentUserSpeechAmplitude(amplitude: Int): Unit
-    fun presentWordsCollectionSelector(): Unit
+    fun close()
+    fun presentLoaderState(visible: Boolean)
+    fun presentLanguagesScreen()
+    fun presentReplayUserAudioButtonState(isPlaying: Boolean)
+    fun presentProgressBarTotal(totalPhrasesCount: Int)
+    fun presentProgressBarProgress(progress: Int)
+    fun presentTaskItems(taskItems: List<GrammarSpeakingTaskItem>)
+    fun presentCurrentTask(currentTask: GrammarSpeakingPhrase)
+    fun presentHintButtonState(visible: Boolean)
+    fun presentTryAgainView()
+    fun presentStartOverView()
+    fun presentUserInputControlsView()
+    fun presentUserInputControlsViewHidden()
+    fun presentContinueViewHidden()
+    fun presentEmptyResult()
+    fun presentWordsCollectionSelector()
+    fun presentFavoritesScreen(
+        phraseText: String,
+        wordsCollectionKind: WordsCollectionKind,
+        wordsUserPackId: Int
+    )
+    fun presentRecordingFinished()
+    fun presentRecognitionError()
+    fun presentUserIsSpeaking(isSpeaking: Boolean)
+    fun presentUserSpeechAmplitude(amplitude: Int)
+    fun presentUserAudioPreview(filepath: String)
+    fun presentTaskResult(recognizedText: String, isCorrect: Boolean)
+    fun presentFinishView()
+    fun presentRewardScreen(quality: Int, nextPracticeAvailable: Boolean)
+    fun presentChatComponentWaiting()
+    fun presentChatComponentReset()
+    fun presentGrammar(
+        sentence: String,
+        targetSentence: String,
+        grammarTask: String,
+        assignmentText: String
+    )
+    fun presentIssueReportModal(grammarSpeakingId: Int)
+    fun presentTheoryButtonState(visible: Boolean)
+    fun presentTheory(theoryId: Int, isAiContent: Boolean)
+    fun presentActivityResult(nextPractice: GrammarNextPractice)
+    fun presentCongratulation()
 }

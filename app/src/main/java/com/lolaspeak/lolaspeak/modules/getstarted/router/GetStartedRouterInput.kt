@@ -1,7 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.getstarted.router
 
-
-
 interface GetStartedRouterInput {
 
     fun openLanguagesActivity(): Unit

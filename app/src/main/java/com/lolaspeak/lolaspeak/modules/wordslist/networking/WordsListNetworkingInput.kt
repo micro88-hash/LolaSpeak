@@ -9,14 +9,13 @@ import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsInProgressPackR
 import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsUserPackResponse
 
 interface WordsListNetworkingInput {
-
-    suspend fun deleteCollection(packId: Int): OkResponse?
-    suspend fun deleteWordFromCollection(packId: Int, wordId: Int): OkResponse?
-    suspend fun deleteWordFromFavorites(wordId: Int): OkResponse?
-    suspend fun getBuiltInWordsPack(packId: Int, sort: SortKind): WordsBuiltInPackResponse?
-    suspend fun getCompletedWords(sort: SortKind): WordsCompletedPackResponse?
-    suspend fun getFavoriteWordsPack(sort: SortKind): WordsUserPackResponse?
-    suspend fun getInProgressWords(sort: SortKind): WordsInProgressPackResponse?
-    suspend fun getUserWordsPack(packId: Int, sort: SortKind): WordsUserPackResponse?
+    suspend fun getInProgressWords(sortKind: SortKind): WordsInProgressPackResponse?
+    suspend fun getCompletedWords(sortKind: SortKind): WordsCompletedPackResponse?
+    suspend fun getBuiltInWordsPack(packId: Int, sortKind: SortKind): WordsBuiltInPackResponse?
+    suspend fun getFavoriteWordsPack(sortKind: SortKind): WordsUserPackResponse?
+    suspend fun getUserWordsPack(packId: Int, sortKind: SortKind): WordsUserPackResponse?
     suspend fun sendUnspeakableItemFeedback(data: UnspeakableItemFeedbackRequestData)
+    suspend fun deleteWordFromFavorites(wordId: Int): OkResponse?
+    suspend fun deleteWordFromCollection(packId: Int, wordId: Int): OkResponse?
+    suspend fun deleteCollection(packId: Int): OkResponse?
 }

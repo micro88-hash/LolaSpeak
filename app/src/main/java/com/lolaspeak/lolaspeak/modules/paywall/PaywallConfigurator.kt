@@ -31,17 +31,17 @@ object PaywallConfigurator {
                 application.localStorage,
                 remoteConfigService,
                 getActivitySource(activity),
-                getEpisodeName(activity),
+                getEpisodeName(activity)
             ),
-            paywallRouter,
+            paywallRouter
         )
     }
 
     private fun getActivitySource(activity: PaywallActivity): Source {
-        return activity.intent.getSerializableExtra("ACTIVITY_SOURCE_EXTRA") as Source
+        return activity.intent.getSerializableExtra(PaywallActivity.ACTIVITY_SOURCE_EXTRA) as Source
     }
 
     private fun getEpisodeName(activity: PaywallActivity): String {
-        return activity.intent.getStringExtra("EPISODE_NAME_EXTRA") ?: ""
+        return activity.intent.getStringExtra(PaywallActivity.EPISODE_NAME_EXTRA) ?: ""
     }
 }

@@ -10,6 +10,7 @@ import com.lolaspeak.lolaspeak.networking.NetworkApi
 import java.lang.ref.WeakReference
 
 object YoutubeListConfigurator {
+
     fun configure(activity: YoutubeListActivity) {
         val youtubeListRouter = YoutubeListRouter(WeakReference(activity))
         val youtubeListPresenter = YoutubeListPresenter(WeakReference(activity))
@@ -18,9 +19,9 @@ object YoutubeListConfigurator {
             YoutubeListInteractor(
                 youtubeListPresenter,
                 YoutubeListNetworking(NetworkApi.INSTANCE.service),
-                application.mixpanelAnalytics,
+                application.mixpanelAnalytics
             ),
-            youtubeListRouter,
+            youtubeListRouter
         )
     }
 }

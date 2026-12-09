@@ -13,6 +13,7 @@ import com.lolaspeak.lolaspeak.services.paywall.PaywallService
 import java.lang.ref.WeakReference
 
 object WatchListConfigurator {
+
     fun configure(activity: WatchListActivity) {
         val watchListRouter = WatchListRouter(WeakReference(activity))
         val watchListPresenter = WatchListPresenter(WeakReference(activity))
@@ -26,11 +27,11 @@ object WatchListConfigurator {
                 PaywallService(NetworkApi.INSTANCE.service),
                 LeaderboardMyXpService(
                     WeakReference(activity),
-                    LeaderboardNetworking(NetworkApi.INSTANCE.service),
+                    LeaderboardNetworking(NetworkApi.INSTANCE.service)
                 ),
-                getWatchPackId(activity),
+                getWatchPackId(activity)
             ),
-            watchListRouter,
+            watchListRouter
         )
     }
 

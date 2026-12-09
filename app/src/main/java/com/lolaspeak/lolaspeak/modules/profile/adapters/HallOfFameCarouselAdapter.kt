@@ -19,9 +19,9 @@ class HallOfFameCarouselAdapter :
     }
 
     fun getCenterPosition(): Int {
-        if (items.isEmpty()) return 0
-
-        // The center position of infinite list.
+        if (items.isEmpty()) {
+            return 0
+        }
         return (Int.MAX_VALUE / 2) - ((Int.MAX_VALUE / 2) % items.size)
     }
 
@@ -29,21 +29,24 @@ class HallOfFameCarouselAdapter :
         val binding = HallOfFameCarouselItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return CarouselViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: CarouselViewHolder, position: Int) {
-        if (items.isEmpty()) return
+        if (items.isEmpty()) {
+            return
+        }
         holder.bind(items[position % items.size])
     }
 
-    // This creates the illusion that the list is infinite.
-    override fun getItemCount(): Int = if (items.isEmpty()) 0 else Int.MAX_VALUE
+    override fun getItemCount(): Int {
+        return if (items.isEmpty()) 0 else Int.MAX_VALUE
+    }
 
     inner class CarouselViewHolder(
-        private val binding: HallOfFameCarouselItemBinding,
+        private val binding: HallOfFameCarouselItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: AchievementItem) {

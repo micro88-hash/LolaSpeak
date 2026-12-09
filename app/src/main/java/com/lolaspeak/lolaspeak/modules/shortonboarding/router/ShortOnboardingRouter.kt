@@ -9,22 +9,21 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class ShortOnboardingRouter(
-    private val activity: WeakReference<ShortOnboardingActivity>,
+    private val activity: WeakReference<ShortOnboardingActivity>
 ) : ShortOnboardingRouterInput {
 
     override fun openPaywall() {
-        val intent = Intent(activity.get(), PaywallActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.SHORT_ONBOARDING)
-        }
+        val intent = Intent(activity.get(), PaywallActivity::class.java)
+        intent.putExtra(PaywallActivity.ACTIVITY_SOURCE_EXTRA, Source.SHORT_ONBOARDING)
         activity.get()?.startActivity(intent)
         activity.get()?.finish()
     }
 
     override fun openLanguagesActivity() {
-        activity.get()?.let { shortOnboardingActivity ->
-            val intent = Intent(shortOnboardingActivity, LanguagesActivity::class.java).apply {
-                putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, LanguagesScreenType.FIRST_LAUNCH)
-            }
+        val shortOnboardingActivity = activity.get()
+        if (shortOnboardingActivity != null) {
+            val intent = Intent(shortOnboardingActivity, LanguagesActivity::class.java)
+            intent.putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, LanguagesScreenType.FIRST_LAUNCH)
             shortOnboardingActivity.startActivity(intent)
             shortOnboardingActivity.finish()
         }

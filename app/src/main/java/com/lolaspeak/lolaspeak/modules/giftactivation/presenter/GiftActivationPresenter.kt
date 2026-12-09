@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.giftactivation.activity.GiftActivationAct
 import java.lang.ref.WeakReference
 
 class GiftActivationPresenter(
-    private val activity: WeakReference<GiftActivationActivityInput>,
+    private val activity: WeakReference<GiftActivationActivityInput>
 ) : GiftActivationPresenterInput {
 
     override fun close() {

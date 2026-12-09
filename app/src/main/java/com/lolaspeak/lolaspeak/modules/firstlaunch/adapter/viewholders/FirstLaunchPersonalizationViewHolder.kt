@@ -188,7 +188,7 @@ class FirstLaunchPersonalizationViewHolder(
             .setDuration(200L)
             .withLayer()
             .withEndAction {
-                DownloadImageTask(binding.topicImage).execute(topic.coverImage, null)
+                DownloadImageTask(binding.topicImage).execute(topic.coverImage)
                 binding.topicContainer.visibility = View.VISIBLE
                 binding.topicTitle.text = topic.title
                 binding.topicCardView.scaleX = 0.7f

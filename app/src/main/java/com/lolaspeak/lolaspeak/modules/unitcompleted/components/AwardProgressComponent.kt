@@ -2,6 +2,7 @@ package com.lolaspeak.lolaspeak.modules.unitcompleted.components
 
 import android.content.Context
 import android.text.SpannableString
+import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.util.AttributeSet
 import android.view.LayoutInflater
@@ -26,7 +27,7 @@ import java.util.Locale
 class AwardProgressComponent @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
+    defStyleAttr: Int = 0
 ) : ConstraintLayout(context, attrs, defStyleAttr) {
 
     private val binding: AwardProgressComponentBinding =
@@ -36,7 +37,7 @@ class AwardProgressComponent @JvmOverloads constructor(
         setBackgroundResource(R.drawable.bg_award_progress_gradient)
         binding.awardProgressRecyclerView.layoutManager = LinearLayoutManager(context)
         binding.awardProgressRecyclerView.addItemDecoration(
-            RecyclerViewSpacerItemDecoration(UIHelper.dip2px(context, 24f), 0, false),
+            RecyclerViewSpacerItemDecoration(UIHelper.dip2px(context, 24f))
         )
     }
 
@@ -47,13 +48,13 @@ class AwardProgressComponent @JvmOverloads constructor(
     }
 
     private class AwardProgressAdapter :
-        ListAdapter<AchievementItem, AwardProgressAdapter.AwardProgressViewHolder>(AchievementsDiffCallback()) {
+        ListAdapter<AchievementItem, AwardProgressAdapter.AwardProgressViewHolder>(AchievementsDiffCallBack()) {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AwardProgressViewHolder {
             val itemBinding = AwardProgressItemBinding.inflate(
                 LayoutInflater.from(parent.context),
                 parent,
-                false,
+                false
             )
             return AwardProgressViewHolder(itemBinding)
         }
@@ -63,16 +64,16 @@ class AwardProgressComponent @JvmOverloads constructor(
         }
 
         private inner class AwardProgressViewHolder(
-            private val binding: AwardProgressItemBinding,
+            private val binding: AwardProgressItemBinding
         ) : RecyclerView.ViewHolder(binding.root) {
 
             fun bind(item: AchievementItem) {
-                DownloadImageTask(binding.awardLogo).execute(item.image, null)
+                DownloadImageTask(binding.awardLogo).execute(item.image)
                 binding.awardLevel.text = itemView.resources.getString(
                     R.string.achievements_level,
-                    item.level,
+                    item.level
                 )
-                binding.awardProgress.setProgress(item.progress * 100f, 0L, null)
+                binding.awardProgress.setProgress(100 * item.progress)
 
                 val titleRes = when (item.kind) {
                     AchievementKind.LOSCAR_AWARDS -> 0
@@ -83,7 +84,7 @@ class AwardProgressComponent @JvmOverloads constructor(
                     AchievementKind.UNSPEAKABLE -> R.string.achievements_word_wizard_title
                 }
                 if (titleRes != 0) {
-                    binding.awardKind.setText(titleRes)
+                    binding.awardKind.text = itemView.resources.getString(titleRes)
                 }
 
                 val amountStr = if (itemView.resources.isRtl) {
@@ -98,7 +99,7 @@ class AwardProgressComponent @JvmOverloads constructor(
                         val quantity = itemView.resources.getQuantityString(
                             R.plurals.common_plural_minutes,
                             item.totalAmount,
-                            amountStr,
+                            amountStr
                         )
                         itemView.resources.getString(R.string.achievements_lord_of_time_result, quantity)
                     }
@@ -106,7 +107,7 @@ class AwardProgressComponent @JvmOverloads constructor(
                         val quantity = itemView.resources.getQuantityString(
                             R.plurals.common_plural_phrases,
                             item.totalAmount,
-                            amountStr,
+                            amountStr
                         )
                         itemView.resources.getString(R.string.achievements_pronunciation_guru_result, quantity)
                     }
@@ -114,7 +115,7 @@ class AwardProgressComponent @JvmOverloads constructor(
                         val quantity = itemView.resources.getQuantityString(
                             R.plurals.common_plural_unique_words,
                             item.totalAmount,
-                            amountStr,
+                            amountStr
                         )
                         itemView.resources.getString(R.string.achievements_speaking_master_result, quantity)
                     }
@@ -122,7 +123,7 @@ class AwardProgressComponent @JvmOverloads constructor(
                         val quantity = itemView.resources.getQuantityString(
                             R.plurals.common_plural_days,
                             item.totalAmount,
-                            amountStr,
+                            amountStr
                         )
                         itemView.resources.getString(R.string.achievements_streak_power_result, quantity)
                     }
@@ -139,13 +140,13 @@ class AwardProgressComponent @JvmOverloads constructor(
                     ForegroundColorSpan(-1),
                     startIndex,
                     startIndex + amountStr.length,
-                    SpannableString.SPAN_EXCLUSIVE_EXCLUSIVE,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
                 )
                 binding.awardStats.setText(spannable, TextView.BufferType.SPANNABLE)
             }
         }
 
-        private class AchievementsDiffCallback : DiffUtil.ItemCallback<AchievementItem>() {
+        private class AchievementsDiffCallBack : DiffUtil.ItemCallback<AchievementItem>() {
             override fun areItemsTheSame(oldItem: AchievementItem, newItem: AchievementItem): Boolean {
                 return oldItem.courseId == newItem.courseId
             }

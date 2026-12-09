@@ -6,10 +6,11 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class CourseData(
+    val id: Int,
+    val title: String,
     val background: String?,
     @SerializedName("background_136_192")
     val background_136_192: String?,
-    val benefits: List<Benefit>,
     @SerializedName("course_cover_image_136_192")
     val courseCoverImage_136_192: String?,
     @SerializedName("course_stats_advanced_vocabulary")
@@ -27,17 +28,16 @@ data class CourseData(
     val description: String,
     @SerializedName("english_level")
     val englishLevel: String,
-    val episodes: List<EpisodePreview>,
-    @SerializedName("has_oscar")
-    val hasOscar: Boolean,
-    val id: Int,
-    @SerializedName("next_episode_position")
-    val nextEpisodePosition: Int,
     @SerializedName("overview_cover_image_375_280")
     val overviewCoverImage_375_280: String?,
     @SerializedName("overview_title_image_280_120")
     val overviewTitleImage_280_120: String?,
+    @SerializedName("has_oscar")
+    val hasOscar: Boolean,
+    val benefits: List<Benefit>,
+    val episodes: List<EpisodePreview>,
+    @SerializedName("next_episode_position")
+    val nextEpisodePosition: Int,
     @SerializedName("share_image")
-    val shareImage: String?,
-    val title: String
+    val shareImage: String?
 ) : Parcelable

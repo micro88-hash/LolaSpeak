@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.words.adapters
 
-import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -18,14 +17,14 @@ import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 import kotlin.math.roundToInt
 
 class WordsPackAdapter(
-    private val onPackClicked: (WordsPack) -> Unit,
+    private val onPackClicked: (WordsPack) -> Unit
 ) : ListAdapter<WordsPack, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = WordsPackViewBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return WordsPackViewHolder(binding)
     }
@@ -35,11 +34,12 @@ class WordsPackAdapter(
     }
 
     private inner class WordsPackViewHolder(
-        private val binding: WordsPackViewBinding,
+        private val binding: WordsPackViewBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
-            itemView.context?.let { context ->
+            val context = itemView.context
+            if (context != null) {
                 itemView.background = BackgroundFactory.secondaryButton(context)
                 binding.progressBackgroundView.background =
                     BackgroundFactory.normalTextInput(context, 6f, 1f)
@@ -63,7 +63,7 @@ class WordsPackAdapter(
                     binding.emojiView.text = item.emoji
                 }
                 else -> {
-                    DownloadImageTask(binding.iconView).execute(item.cover, null)
+                    DownloadImageTask(binding.iconView).execute(item.cover)
                     binding.emojiView.text = ""
                 }
             }

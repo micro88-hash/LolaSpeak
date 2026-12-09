@@ -26,7 +26,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class WordsRouter(
-    private val fragment: WeakReference<WordsFragment>,
+    private val fragment: WeakReference<WordsFragment>
 ) : WordsRouterInput {
 
     override fun openProfile() {
@@ -37,18 +37,16 @@ class WordsRouter(
 
     override fun openAchievement(achievement: AchievementItem, isNew: Boolean) {
         val activity = fragment.get()?.activity ?: return
-        val intent = Intent(activity, AchievementActivity::class.java).apply {
-            putExtra(AchievementActivity.ACHIEVEMENT_ITEM_EXTRA, achievement)
-            putExtra(AchievementActivity.IS_NEW_ACHIEVEMENT_EXTRA, isNew)
-        }
+        val intent = Intent(activity, AchievementActivity::class.java)
+        intent.putExtra(AchievementActivity.ACHIEVEMENT_ITEM_EXTRA, achievement)
+        intent.putExtra(AchievementActivity.IS_NEW_ACHIEVEMENT_EXTRA, isNew)
         activity.startActivity(intent)
     }
 
     override fun openStreakDayCompleted(streakProgress: StreakProgress) {
         val activity = fragment.get()?.activity ?: return
-        val intent = Intent(activity, StreakDayCompletedActivity::class.java).apply {
-            putExtra(StreakDayCompletedActivity.STREAK_PROGRESS_EXTRA, streakProgress)
-        }
+        val intent = Intent(activity, StreakDayCompletedActivity::class.java)
+        intent.putExtra(StreakDayCompletedActivity.STREAK_PROGRESS_EXTRA, streakProgress)
         activity.startActivity(intent)
     }
 
@@ -64,27 +62,25 @@ class WordsRouter(
         packCover: String,
         packEmoji: String,
         difficulty: String,
-        wordsCount: Int,
+        wordsCount: Int
     ) {
         val wordsFragment = fragment.get() ?: return
-        val intent = Intent(wordsFragment.activity, WordsListActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.WORDS)
-            putExtra("WORDS_COLLECTION_KIND_EXTRA", wordsCollectionKind)
-            putExtra("PACK_ID_EXTRA", packId)
-            putExtra("PACK_TITLE_EXTRA", packTitle)
-            putExtra(WordsListActivity.PACK_ICON_EXTRA, packCover)
-            putExtra("PACK_EMOJI_EXTRA", packEmoji)
-            putExtra("DIFFICULTY_EXTRA", difficulty)
-            putExtra("WORDS_COUNT_EXTRA", wordsCount)
-        }
+        val intent = Intent(wordsFragment.activity, WordsListActivity::class.java)
+        intent.putExtra(WordsListActivity.ACTIVITY_SOURCE_EXTRA, Source.WORDS)
+        intent.putExtra(WordsListActivity.WORDS_COLLECTION_KIND_EXTRA, wordsCollectionKind)
+        intent.putExtra(WordsListActivity.PACK_ID_EXTRA, packId)
+        intent.putExtra(WordsListActivity.PACK_TITLE_EXTRA, packTitle)
+        intent.putExtra(WordsListActivity.PACK_ICON_EXTRA, packCover)
+        intent.putExtra(WordsListActivity.PACK_EMOJI_EXTRA, packEmoji)
+        intent.putExtra(WordsListActivity.DIFFICULTY_EXTRA, difficulty)
+        intent.putExtra(WordsListActivity.WORDS_COUNT_EXTRA, wordsCount)
         wordsFragment.activity?.startActivity(intent)
     }
 
     override fun openWordsToLearn(launcher: ActivityResultLauncher<Intent>, useWordFromWidget: Boolean) {
         val wordsFragment = fragment.get() ?: return
-        val intent = Intent(wordsFragment.activity, WordsToLearnActivity::class.java).apply {
-            putExtra(WordsToLearnActivity.USE_WORD_FROM_WIDGET_EXTRA, useWordFromWidget)
-        }
+        val intent = Intent(wordsFragment.activity, WordsToLearnActivity::class.java)
+        intent.putExtra(WordsToLearnActivity.USE_WORD_FROM_WIDGET_EXTRA, useWordFromWidget)
         launcher.launch(intent)
     }
 
@@ -93,66 +89,51 @@ class WordsRouter(
         wordsCollectionKind: WordsCollectionKind,
         selectedWords: List<Int>,
         difficulty: String,
-        wordsCount: Int,
+        wordsCount: Int
     ) {
         val wordsFragment = fragment.get() ?: return
-        val intent = Intent(wordsFragment.activity, WordsPracticeActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.WORDS)
-            putExtra("WORDS_COLLECTION_KIND_EXTRA", wordsCollectionKind)
-            putExtra("WORDS_TO_LEARN_EXTRA", selectedWords.toIntArray())
-            putExtra("DIFFICULTY_EXTRA", difficulty)
-            putExtra("WORDS_COUNT_EXTRA", wordsCount)
-        }
+        val intent = Intent(wordsFragment.activity, WordsPracticeActivity::class.java)
+        intent.putExtra(WordsPracticeActivity.ACTIVITY_SOURCE_EXTRA, Source.WORDS)
+        intent.putExtra(WordsPracticeActivity.WORDS_COLLECTION_KIND_EXTRA, wordsCollectionKind)
+        intent.putExtra(WordsPracticeActivity.WORDS_TO_LEARN_EXTRA, selectedWords.toIntArray())
+        intent.putExtra(WordsPracticeActivity.DIFFICULTY_EXTRA, difficulty)
+        intent.putExtra(WordsPracticeActivity.WORDS_COUNT_EXTRA, wordsCount)
         launcher.launch(intent)
     }
 
     override fun openFiveStarRateModal() {
         val wordsFragment = fragment.get() ?: return
         FiveStarRateModal.newInstance(
-            showGratitude = true,
-            journeyItemTypeSettingsMode = FiveStarRateModal.JourneyItemTypeSettingsMode.HIDDEN,
-            journeyItemType = null,
+            true,
+            FiveStarRateModal.JourneyItemTypeSettingsMode.HIDDEN,
+            null
         ).show(wordsFragment.childFragmentManager, FiveStarRateModal.TAG)
     }
 
     override fun openFirstWordsFeedbackModal() {
         val wordsFragment = fragment.get() ?: return
-        FeedbackFragment.newInstance(
-            FeedbackDialogKind.FEEDBACK_WORDS,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-        ).show(wordsFragment.parentFragmentManager, FeedbackFragment.TAG)
+        FeedbackFragment.newInstance(FeedbackDialogKind.FEEDBACK_WORDS)
+            .show(wordsFragment.parentFragmentManager, FeedbackFragment.TAG)
     }
 
     override fun openLanguageTest(launcher: ActivityResultLauncher<Intent>, startPracticeAfter: Boolean) {
         val wordsFragment = fragment.get() ?: return
-        val intent = Intent(wordsFragment.activity, LanguageTestActivity::class.java).apply {
-            putExtra(LanguageTestActivity.START_PRACTICE_AFTER_EXTRA, startPracticeAfter)
-            putExtra(LanguageTestActivity.SHOW_PREPARE_SCREEN_EXTRA, true)
-        }
+        val intent = Intent(wordsFragment.activity, LanguageTestActivity::class.java)
+        intent.putExtra(LanguageTestActivity.START_PRACTICE_AFTER_EXTRA, startPracticeAfter)
+        intent.putExtra(LanguageTestActivity.SHOW_PREPARE_SCREEN_EXTRA, true)
         launcher.launch(intent)
     }
 
     override fun openDailyWordsWidgetModal() {
         val wordsFragment = fragment.get() ?: return
-        DailyWordsWidgetModal.INSTANCE.newInstance(false)
+        DailyWordsWidgetModal.newInstance()
             .show(wordsFragment.childFragmentManager, DailyWordsWidgetModal.TAG)
     }
 
     override fun openWordsCollectionList() {
         val wordsFragment = fragment.get() ?: return
-        val intent = Intent(wordsFragment.activity, WordsCollectionListActivity::class.java).apply {
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.WORDS)
-        }
+        val intent = Intent(wordsFragment.activity, WordsCollectionListActivity::class.java)
+        intent.putExtra(WordsCollectionListActivity.ACTIVITY_SOURCE_EXTRA, Source.WORDS)
         wordsFragment.activity?.startActivity(intent)
     }
 
@@ -164,9 +145,8 @@ class WordsRouter(
 
     override fun openLeaderboardResult(data: LeaderboardResultData) {
         val wordsFragment = fragment.get() ?: return
-        val intent = Intent(wordsFragment.activity, LeaderboardResultActivity::class.java).apply {
-            putExtra(LeaderboardResultActivity.LEADERBOARD_RESULT_DATA_EXTRA, data)
-        }
+        val intent = Intent(wordsFragment.activity, LeaderboardResultActivity::class.java)
+        intent.putExtra(LeaderboardResultActivity.LEADERBOARD_RESULT_DATA_EXTRA, data)
         wordsFragment.activity?.startActivity(intent)
     }
 

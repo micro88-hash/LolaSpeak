@@ -1,10 +1,10 @@
 package com.lolaspeak.lolaspeak.modules.settings.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.NotificationRequest
 
 class SettingsNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: BackendService
 ) : SettingsNetworkingInput {
 
     override suspend fun deleteAccount() {
@@ -14,9 +14,9 @@ class SettingsNetworking(
         }
     }
 
-    override suspend fun saveNotifications(z: Boolean, str: String) {
+    override suspend fun saveNotifications(enabled: Boolean, time: String) {
         try {
-            apiService.saveNotifications(NotificationRequest(z, str))
+            apiService.saveNotifications(NotificationRequest(enabled, time))
         } catch (_: Exception) {
         }
     }

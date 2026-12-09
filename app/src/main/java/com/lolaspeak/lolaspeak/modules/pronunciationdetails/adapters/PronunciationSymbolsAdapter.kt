@@ -1,11 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.pronunciationdetails.adapters
 
-import android.text.SpannableString
-import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.lolaspeak.lolaspeak.R
@@ -13,8 +9,8 @@ import com.lolaspeak.lolaspeak.databinding.PronunciationSymbolItemBinding
 import com.lolaspeak.lolaspeak.modules.pronunciationdetails.model.TranscriptionElementItem
 
 class PronunciationSymbolsAdapter(
-    private val onItemClicked: (Int) -> Unit,
-) : RecyclerView.Adapter<PronunciationSymbolsAdapter.SymbolViewHolder>() {
+    private val onItemClicked: (position: Int) -> Unit
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val data = ArrayList<TranscriptionElementItem>()
 
@@ -22,15 +18,17 @@ class PronunciationSymbolsAdapter(
         val binding = PronunciationSymbolItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return SymbolViewHolder(binding)
     }
 
-    override fun getItemCount(): Int = data.size
+    override fun getItemCount(): Int {
+        return data.size
+    }
 
-    override fun onBindViewHolder(holder: SymbolViewHolder, position: Int) {
-        holder.bind(data[position])
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        (holder as SymbolViewHolder).bind(data[position])
     }
 
     fun setData(data: ArrayList<TranscriptionElementItem>) {
@@ -40,7 +38,7 @@ class PronunciationSymbolsAdapter(
     }
 
     inner class SymbolViewHolder(
-        private val binding: PronunciationSymbolItemBinding,
+        private val binding: PronunciationSymbolItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(transcriptionElementItem: TranscriptionElementItem) {
@@ -55,7 +53,7 @@ class PronunciationSymbolsAdapter(
                 TranscriptionElementItem.RecognitionState.NONE -> R.color.text_label04
             }
             binding.symbolTextView.setTextColor(
-                ContextCompat.getColor(itemView.context, colorRes),
+                ContextCompat.getColor(itemView.context, colorRes)
             )
         }
     }

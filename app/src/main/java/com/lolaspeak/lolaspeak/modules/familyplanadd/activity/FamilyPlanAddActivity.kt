@@ -3,10 +3,8 @@ package com.lolaspeak.lolaspeak.modules.familyplanadd.activity
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.media3.common.C
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.InnerNotificationBanner
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
@@ -45,17 +43,25 @@ class FamilyPlanAddActivity : LocalizedActivity(), FamilyPlanAddActivityInput {
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { _, insets ->
             val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
-            val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            val imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime())
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            val root = binding.root as ConstraintLayout
-            root.setPadding(
-                root.paddingLeft,
-                systemBars.top,
-                root.paddingRight,
-                if (imeVisible) imeBottom else systemBars.bottom,
-            )
+            if (imeVisible) {
+                binding.root.setPadding(
+                    binding.root.paddingLeft,
+                    systemBars.top,
+                    binding.root.paddingRight,
+                    imeInsets.bottom
+                )
+            } else {
+                binding.root.setPadding(
+                    binding.root.paddingLeft,
+                    systemBars.top,
+                    binding.root.paddingRight,
+                    systemBars.bottom
+                )
+            }
             insets
         }
         binding.backButton.setOnClickListener {
@@ -63,17 +69,18 @@ class FamilyPlanAddActivity : LocalizedActivity(), FamilyPlanAddActivityInput {
         }
         binding.textEdit.background = BackgroundFactory.textInput(this)
         binding.textEdit.setOnEditorActionListener { textView, actionId, _ ->
-            if (actionId != EditorInfo.IME_ACTION_SEND) {
-                return@setOnEditorActionListener false
+            if (actionId == EditorInfo.IME_ACTION_SEND) {
+                binding.sendButton.performHapticFeedback()
+                interactor.requestAddAccount(textView.text.toString())
+                true
+            } else {
+                false
             }
-            binding.sendButton.performHapticFeedback()
-            interactor.requestAddAccount(textView.text.toString())
-            true
         }
         binding.sendButton.background = BackgroundFactory.primaryButton(this)
         binding.sendButton.setOnClickListener { view ->
             view.performHapticFeedback()
-            interactor.requestAddAccount(binding.textEdit.text?.toString().orEmpty())
+            interactor.requestAddAccount((binding.textEdit.text ?: "").toString())
         }
     }
 
@@ -98,7 +105,7 @@ class FamilyPlanAddActivity : LocalizedActivity(), FamilyPlanAddActivityInput {
     override fun displayIncorrectEmailBanner() {
         InnerNotificationBanner.Builder(this)
             .type(InnerNotificationBanner.NotificationType.ERROR)
-            .duration(C.DEFAULT_MAX_SEEK_TO_PREVIOUS_POSITION_MS)
+            .duration(3000L)
             .title(getString(R.string.screen_setting_auth_error_incorrect_email))
             .show()
     }

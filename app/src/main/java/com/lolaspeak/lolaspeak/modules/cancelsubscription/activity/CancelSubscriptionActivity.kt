@@ -5,7 +5,6 @@ import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isVisible
 import androidx.core.widget.doOnTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.lolaspeak.lolaspeak.R
@@ -27,8 +26,8 @@ class CancelSubscriptionActivity : LocalizedActivity(), CancelSubscriptionActivi
 
     private lateinit var interactor: CancelSubscriptionInteractorInput
     private lateinit var router: CancelSubscriptionRouterInput
-    private lateinit var binding: ActivityCancelSubscriptionBinding
     private lateinit var reasonAdapter: UserComplaintReasonAdapter
+    private lateinit var binding: ActivityCancelSubscriptionBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,14 +51,14 @@ class CancelSubscriptionActivity : LocalizedActivity(), CancelSubscriptionActivi
             val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
             val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             val systemInsets = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             if (imeVisible) {
                 binding.root.setPadding(
                     binding.root.paddingLeft,
                     systemInsets.top,
                     binding.root.paddingRight,
-                    imeBottom,
+                    imeBottom
                 )
                 binding.reasonsContainer.post {
                     binding.reasonsContainer.fullScroll(View.FOCUS_DOWN)
@@ -69,13 +68,17 @@ class CancelSubscriptionActivity : LocalizedActivity(), CancelSubscriptionActivi
                     binding.root.paddingLeft,
                     systemInsets.top,
                     binding.root.paddingRight,
-                    systemInsets.bottom,
+                    systemInsets.bottom
                 )
             }
             insets
         }
-        binding.closeButton.setOnClickListener { interactor.close() }
-        binding.backButton.setOnClickListener { interactor.close() }
+        binding.closeButton.setOnClickListener {
+            interactor.close()
+        }
+        binding.backButton.setOnClickListener {
+            interactor.close()
+        }
         binding.reasonsRecyclerView.layoutManager = LinearLayoutManager(this)
         reasonAdapter = UserComplaintReasonAdapter { item ->
             binding.reasonsRecyclerView.performHapticFeedback()
@@ -84,7 +87,7 @@ class CancelSubscriptionActivity : LocalizedActivity(), CancelSubscriptionActivi
         binding.reasonsRecyclerView.adapter = reasonAdapter
         binding.reasonTextInput.background = BackgroundFactory.textInput(this)
         binding.reasonTextInput.doOnTextChanged { text, _, _, _ ->
-            interactor.reasonTextChanged(text?.toString().orEmpty())
+            interactor.reasonTextChanged(text?.toString() ?: "")
         }
         binding.continueButton.background = BackgroundFactory.primaryButton(this)
         binding.continueButton.setOnClickListener {
@@ -94,7 +97,9 @@ class CancelSubscriptionActivity : LocalizedActivity(), CancelSubscriptionActivi
         }
     }
 
-    override fun close() = router.close()
+    override fun close() {
+        router.close()
+    }
 
     override fun displayCancellationReasons(reasons: List<UserComplaintReasonItem>) {
         reasonAdapter.submitList(reasons)
@@ -109,8 +114,10 @@ class CancelSubscriptionActivity : LocalizedActivity(), CancelSubscriptionActivi
             .setTitle(R.string.screen_settings_cancel_subscription_alert_title)
             .setMessage(R.string.screen_settings_cancel_subscription_alert_message)
             .setCancelable(false)
-            .setPositiveButton(R.string.common_ok) { _, _ -> interactor.continueCancellation() }
-            .setNegativeButton(R.string.common_cancel, null)
+            .setPositiveButton(R.string.common_ok) { _, _ ->
+                interactor.continueCancellation()
+            }
+            .setNegativeButton(R.string.common_cancel) { _, _ -> }
             .create()
             .show()
     }
@@ -125,17 +132,19 @@ class CancelSubscriptionActivity : LocalizedActivity(), CancelSubscriptionActivi
     }
 
     override fun displayWebInstructions() {
-        binding.continueButton.isVisible = false
+        binding.continueButton.visibility = View.GONE
         displayInstructions(binding.webInstructionsContainer)
     }
 
     private fun displayInstructions(instructionsContainer: View) {
         binding.continueButton.performHapticFeedback()
-        binding.reasonsContainer.isVisible = false
-        instructionsContainer.isVisible = true
-        binding.backButton.isVisible = false
-        binding.closeButton.isVisible = true
+        binding.reasonsContainer.visibility = View.GONE
+        instructionsContainer.visibility = View.VISIBLE
+        binding.backButton.visibility = View.GONE
+        binding.closeButton.visibility = View.VISIBLE
     }
 
-    override fun displayGooglePlayStartScreen() = openGooglePlayStartScreen()
+    override fun displayGooglePlayStartScreen() {
+        openGooglePlayStartScreen()
+    }
 }

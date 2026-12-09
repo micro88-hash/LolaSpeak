@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.modules.sortkindselector.presenter.SortKindSelect
 
 class SortKindSelectorInteractor(
     private val presenter: SortKindSelectorPresenterInput,
-    private val items: List<SortKindItem>,
+    private val items: List<SortKindItem>
 ) : SortKindSelectorInteractorInput {
 
     override fun initialize() {

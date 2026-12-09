@@ -131,15 +131,15 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
     private var chatPartnerTextToSpeech: TextToSpeech? = null
     private var congratulateSound: MediaPlayer? = null
     private var freeSpeakingErrorAnswerBackground: Drawable? = null
-        private var freeSpeakingTaskContainerNormal: Drawable? = null
+    private var freeSpeakingTaskContainerNormal: Drawable? = null
     private var grammarResultNormalBackground: Drawable? = null
     private var grammarResultSelectedBackground: Drawable? = null
-        private var hintExpandAnimator: Animator? = null
+    private var hintExpandAnimator: Animator? = null
     private var hintsTextToSpeech: TextToSpeech? = null
     private lateinit var interactor: ChatPracticeInteractorInput
-        private var meaningResultNormalBackground: Drawable? = null
+    private var meaningResultNormalBackground: Drawable? = null
     private var meaningResultSelectedBackground: Drawable? = null
-        private var readingChatTaskContainerNormal: Drawable? = null
+    private var readingChatTaskContainerNormal: Drawable? = null
     private var recordingProgressAnimator: ValueAnimator? = null
     private lateinit var router: ChatPracticeRouterInput
 
@@ -190,11 +190,11 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         grammarResultNormalBackground = BackgroundFactory.secondaryButton(this, 16f, 1f)
         grammarResultSelectedBackground = BackgroundFactory.greenButton(this, 16f, 1f)
 
-        hintsTextToSpeech = TextToSpeech(this) { status ->
+        hintsTextToSpeech = TextToSpeech(this, { status ->
             if (status != TextToSpeech.ERROR) {
                 hintsTextToSpeech?.language = Locale.US
             }
-        }
+        }, "com.google.android.tts")
 
         chatMessageAdapter = ChatMessageAdapter(
             this,
@@ -433,13 +433,13 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
     }
 
     override fun displayTextToSpeechInitialization() {
-        chatPartnerTextToSpeech = TextToSpeech(this) { status ->
+        chatPartnerTextToSpeech = TextToSpeech(this, { status ->
             if (status != TextToSpeech.ERROR) {
                 chatPartnerTextToSpeech?.language = Locale.US
-                val voices = chatPartnerTextToSpeech?.voices?.map { it.name } ?: emptyList()
-                interactor.textToSpeechInitializationComplete(voices)
             }
-        }
+            val voices = chatPartnerTextToSpeech?.voices?.map { it.name } ?: emptyList()
+            interactor.textToSpeechInitializationComplete(voices)
+        }, "com.google.android.tts")
         chatPartnerTextToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
             override fun onStart(utteranceId: String?) = Unit
             override fun onDone(utteranceId: String?) {
@@ -452,7 +452,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         })
         chatPartnerAudioPlayer = ExoPlayer.Builder(this).build().also { player ->
             player.addListener(object : Player.Listener {
-    override fun onPlaybackStateChanged(playbackState: Int) {
+                override fun onPlaybackStateChanged(playbackState: Int) {
                     if (playbackState == Player.STATE_ENDED) {
                         interactor.requestTtsCompleted()
                     }
@@ -481,7 +481,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
     override fun displayTasksUpdate(
         totalTasks: Int,
         completedTasks: Int,
-        newCompletedTasks: List<FreeSpeakingTask>,
+        newCompletedTasks: List<FreeSpeakingTask>
     ) {
         binding.tasksProgressComponent.setData(totalTasks, completedTasks)
         binding.taskCompletedNotificationView.addNotifications(newCompletedTasks, 0L)
@@ -528,7 +528,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
                     hintText = if (nextPhrase.targetSymbols.isEmpty()) {
                         getString(R.string.chats_conversation_hint_pronunciation)
                     } else {
-                        val symbols = nextPhrase.targetSymbols.joinToString(", ") { "\"$it\"" }
+                        val symbols = nextPhrase.targetSymbols.joinToString(", ") { "/$it/" }
                         getString(R.string.chats_conversation_hint_pronunciation_with_sounds, symbols)
                     }
                     rootVisibility = View.VISIBLE
@@ -604,8 +604,8 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
     private fun bindUserInputTextView(textView: TextView, text: String) {
         textView.text = ""
         textView.setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE)
-        textView.setTextSize(TypedValue.COMPLEX_UNIT_PX, UIHelper.dip2px(this, 24f).toFloat())
-        textView.setAutoSizeTextTypeUniformWithConfiguration(8, 24, 1, TypedValue.COMPLEX_UNIT_SP)
+        textView.setTextSize(UIHelper.dip2px(this, 24f).toFloat())
+        textView.setAutoSizeTextTypeUniformWithConfiguration(8, 24, 1, TypedValue.COMPLEX_UNIT_DIP)
         textView.text = text
         textView.visibility = View.VISIBLE
         textView.post { textView.requestLayout() }
@@ -615,8 +615,8 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         val scriptView = binding.userInputControlsView.transcriptionView
         scriptView.text = ""
         (scriptView as TextView).setAutoSizeTextTypeWithDefaults(TextView.AUTO_SIZE_TEXT_TYPE_NONE)
-        scriptView.setTextSize(TypedValue.COMPLEX_UNIT_PX, UIHelper.dip2px(this, 24f).toFloat())
-        (scriptView as TextView).setAutoSizeTextTypeUniformWithConfiguration(8, 24, 1, TypedValue.COMPLEX_UNIT_SP)
+        scriptView.setTextSize(UIHelper.dip2px(this, 24f).toFloat())
+        (scriptView as TextView).setAutoSizeTextTypeUniformWithConfiguration(8, 24, 1, TypedValue.COMPLEX_UNIT_DIP)
         scriptView.text = text
         scriptView.visibility = View.VISIBLE
         scriptView.post {
@@ -630,7 +630,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
                     oldLeft: Int,
                     oldTop: Int,
                     oldRight: Int,
-                    oldBottom: Int,
+                    oldBottom: Int
                 ) {
                     view.removeOnLayoutChangeListener(this)
                     scriptView.setTargetSymbols(targetSymbols)
@@ -658,7 +658,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
                 controls.freeAndGuidedSpeakingTextContainer.setBackgroundResource(R.color.transparent)
                 controls.chatAnswerComponent.showProgress = true
                 controls.phraseUIContainer.visibility = View.GONE
-                controls.freeAndGuidedSpeakingTextView.textAlignment = View.TEXT_ALIGNMENT_CENTER
+                controls.freeAndGuidedSpeakingTextView.textAlignment = View.TEXT_ALIGNMENT_TEXT_START
                 controls.freeAndGuidedSpeakingTextView.text = ""
                 controls.guidedSpeakingTargetTextView.text = ""
                 controls.guidedSpeakingTranslationView.text = ""
@@ -742,28 +742,28 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
     }
 
     private fun checkPermission(permission: String, result: (Boolean) -> Unit) {
+        val request = PermissionX.init(this)
+            .permissions(permission)
+            .onExplainRequestReason(ExplainReasonCallback { scope, deniedList ->
+                scope.showRequestReasonDialog(
+                    deniedList,
+                    getString(R.string.screen_chats_enable_permissions),
+                    getString(R.string.common_ok),
+                    getString(R.string.common_cancel),
+                )
+            })
+            .onForwardToSettings(ForwardToSettingsCallback { scope, deniedList ->
+                scope.showForwardToSettingsDialog(
+                    deniedList,
+                    getString(R.string.screen_chats_enable_permissions_in_settings),
+                    getString(R.string.common_settings),
+                    getString(R.string.common_cancel),
+                )
+            })
         try {
-            PermissionX.init(this)
-                .permissions(permission)
-                .onExplainRequestReason(ExplainReasonCallback { scope, deniedList ->
-                    scope.showRequestReasonDialog(
-                        deniedList,
-                        getString(R.string.screen_chats_enable_permissions),
-                        getString(R.string.common_ok),
-                        getString(R.string.common_cancel),
-                    )
-                })
-                .onForwardToSettings(ForwardToSettingsCallback { scope, deniedList ->
-                    scope.showForwardToSettingsDialog(
-                        deniedList,
-                        getString(R.string.screen_chats_enable_permissions_in_settings),
-                        getString(R.string.common_settings),
-                        getString(R.string.common_cancel),
-                    )
-                })
-                .request(RequestCallback { allGranted, _, _ ->
-                    result(allGranted)
-                })
+            request.request(RequestCallback { allGranted, _, _ ->
+                result(allGranted)
+            })
         } catch (_: Exception) {
             result(false)
         }
@@ -847,7 +847,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         quality: Int,
         chatId: Int,
         challengeId: Int?,
-        showGuidedSpeakingButton: Boolean,
+        showGuidedSpeakingButton: Boolean
     ) {
         router.openReadingChatRewardScreen(
             readingChatRewardResultLauncher,
@@ -865,7 +865,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         wordsSpoken: Int,
         nativeness: Int,
         level: String,
-        available: Boolean,
+        available: Boolean
     ) {
         router.openFreeSpeakingRewardScreen(
             freeSpeakingRewardResultLauncher,
@@ -883,7 +883,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         score: Int,
         phrasesCount: Int,
         correctMeaning: Int,
-        correctGrammar: Int,
+        correctGrammar: Int
     ) {
         router.openGuidedSpeakingRewardScreen(
             guidedSpeakingRewardResultLauncher,
@@ -903,10 +903,10 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
             drawable.stop()
             drawable.startFromFirstFrame()
         }
-        congratulateSound?.start()
+        congratulateSound!!.start()
         binding.fire.performHapticFeedback()
         binding.fire.post { binding.fire.visibility = View.VISIBLE }
-        congratulateSound?.setOnCompletionListener { binding.fire.visibility = View.GONE }
+        congratulateSound!!.setOnCompletionListener { binding.fire.visibility = View.GONE }
     }
 
     override fun displayNativeAudioAnimationPlay(slowMode: Boolean) {
@@ -942,7 +942,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         topicId: Int,
         speakerName: String,
         wordsCollectionKind: WordsCollectionKind,
-        wordsUserPackId: Int,
+        wordsUserPackId: Int
     ) {
         router.openFavoritesScreen(
             phraseId,
@@ -982,8 +982,8 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         correctedText: String,
         improvedIndices: List<WordIndex>,
         mistakeIndices: List<WordIndex>,
-        nativeness: GrammarResult.Nativeness,
-        goalCompleted: Boolean,
+        nativeness: GrammarResult.Nativeness?,
+        goalCompleted: Boolean
     ) {
         val controls = binding.userInputControlsView
         controls.freeAndGuidedSpeakingTextContainer.background = freeSpeakingErrorAnswerBackground
@@ -1017,7 +1017,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         recognizedText: String,
         correctedText: String,
         improvedIndices: List<WordIndex>,
-        mistakeIndices: List<WordIndex>,
+        mistakeIndices: List<WordIndex>
     ) {
         val controls = binding.userInputControlsView
         val padding = UIHelper.dip2px(this, 24f)
@@ -1040,7 +1040,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         recognizedText: String,
         correctedText: String,
         improvedIndices: List<WordIndex>,
-        mistakeIndices: List<WordIndex>,
+        mistakeIndices: List<WordIndex>
     ) {
         val controls = binding.userInputControlsView
         controls.grammarResultButton.visibility = View.VISIBLE
@@ -1121,7 +1121,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         improvedIndices: List<WordIndex>,
         playButtonVisible: Boolean,
         grammarButtonVisible: Boolean,
-        onDismiss: () -> Unit = {},
+        onDismiss: () -> Unit = {}
     ) {
         for (balloon in listOf(resultGrammarBalloon, resultMeaningBalloon)) {
             if (balloon != resultBalloon && balloon.isShowing) {
@@ -1173,10 +1173,10 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
             playButton.repeatCount = -1
             playButton.visibility = View.VISIBLE
             val margin = UIHelper.dip2px(this, 40f)
-            (hintTitleContainer.layoutParams as ViewGroup.MarginLayoutParams).apply {
-                marginStart = margin
-                marginEnd = margin
-            }
+            val titleLp = hintTitleContainer.layoutParams as ViewGroup.MarginLayoutParams
+            titleLp.marginStart = margin
+            titleLp.marginEnd = margin
+            hintTitleContainer.layoutParams = titleLp
             val resetPlayAnimation = {
                 playButton.post {
                     playButton.cancelAnimation()
@@ -1187,6 +1187,14 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
                 playButton.post {
                     playButton.setAnimation("playback_dynamic.json")
                     playButton.playAnimation()
+                }
+            }
+            playButton.setOnClickListener {
+                val tts = hintsTextToSpeech
+                if (tts?.isSpeaking == true) {
+                    tts.stop()
+                } else {
+                    tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString())
                 }
             }
             hintsTextToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -1205,28 +1213,20 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
                     resetPlayAnimation()
                 }
             })
-            playButton.setOnClickListener {
-                val tts = hintsTextToSpeech
-                if (tts?.isSpeaking == true) {
-                    tts.stop()
-                } else {
-                    tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, UUID.randomUUID().toString())
-                }
-            }
             return
         }
         playButton.visibility = View.INVISIBLE
-        (hintTitleContainer.layoutParams as ViewGroup.MarginLayoutParams).apply {
-            marginStart = 0
-            marginEnd = 0
-        }
+        val titleLp = hintTitleContainer.layoutParams as ViewGroup.MarginLayoutParams
+        titleLp.marginStart = 0
+        titleLp.marginEnd = 0
+        hintTitleContainer.layoutParams = titleLp
     }
 
     override fun displayGrammarSuggestions(
         recognizedText: String,
         correctedText: String,
         mistakeIndices: List<WordIndex>,
-        improvedIndices: List<WordIndex>,
+        improvedIndices: List<WordIndex>
     ) {
         router.openGrammarSuggestions(recognizedText, correctedText, mistakeIndices, improvedIndices)
     }
@@ -1482,7 +1482,24 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
     }
 
     override fun displayFreeSpeakingTooltips() {
-        lifecycleScope.launch { displayFreeSpeakingTooltipsBody() }
+        lifecycleScope.launch {
+            ModalTextTooltip(
+                this@ChatPracticeActivity, this@ChatPracticeActivity,
+                binding.userInputControlsView.userInputHint.userInputHintButton,
+                BalloonAlign.BOTTOM, -2,
+                ModalTextTooltip.HighlightShape.ROUND_RECT,
+                ModalTextTooltip.AnchorActionType.CLICK,
+                R.string.chats_conversation_free_speaking_hint_hint,
+            ).await()
+            ModalTextTooltip(
+                this@ChatPracticeActivity, this@ChatPracticeActivity,
+                binding.userInputControlsView.chatAnswerComponent.actionButton,
+                BalloonAlign.TOP, -2,
+                ModalTextTooltip.HighlightShape.OVAL,
+                ModalTextTooltip.AnchorActionType.CLICK,
+                R.string.chats_conversation_free_speaking_hint_answer,
+            ).await()
+        }
     }
 
     override fun displayTryAgainTooltip(visible: Boolean) {
@@ -1636,25 +1653,6 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
     override fun displayStopIntonationAudio() {
         binding.userInputControlsView.sampleIntonationPlayer.stopAudio()
         binding.userInputControlsView.userIntonationPlayer.stopAudio()
-    }
-
-    private suspend fun displayFreeSpeakingTooltipsBody() {
-        ModalTextTooltip(
-            this, this,
-            binding.userInputControlsView.userInputHint.userInputHintButton,
-            BalloonAlign.BOTTOM, -2,
-            ModalTextTooltip.HighlightShape.ROUND_RECT,
-            ModalTextTooltip.AnchorActionType.CLICK,
-            R.string.chats_conversation_free_speaking_hint_hint,
-        ).await()
-        ModalTextTooltip(
-            this, this,
-            binding.userInputControlsView.chatAnswerComponent.actionButton,
-            BalloonAlign.TOP, -2,
-            ModalTextTooltip.HighlightShape.OVAL,
-            ModalTextTooltip.AnchorActionType.CLICK,
-            R.string.chats_conversation_free_speaking_hint_answer,
-        ).await()
     }
 
     companion object {

@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.journeysettings.model.JourneySettingsItem
 import java.lang.ref.WeakReference
 
 class JourneySettingsPresenter(
-    private val activity: WeakReference<JourneySettingsActivityInput>,
+    private val activity: WeakReference<JourneySettingsActivityInput>
 ) : JourneySettingsPresenterInput {
 
     override fun close() {

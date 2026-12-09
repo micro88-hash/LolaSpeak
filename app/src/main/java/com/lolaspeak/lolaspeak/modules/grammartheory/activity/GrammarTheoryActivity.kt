@@ -1,10 +1,8 @@
 package com.lolaspeak.lolaspeak.modules.grammartheory.activity
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import android.webkit.WebView
+import androidx.core.view.isVisible
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.databinding.ActivityGrammarTheoryBinding
 import com.lolaspeak.lolaspeak.extensions.loadHtml
@@ -41,7 +39,7 @@ class GrammarTheoryActivity : LocalizedActivity(), GrammarTheoryActivityInput {
         binding.closeButton.setOnClickListener {
             interactor.requestClose()
         }
-        binding.nextButton.background = BackgroundFactory.primaryButton(this, 24f, 1f)
+        binding.nextButton.background = BackgroundFactory.primaryButton(this)
         binding.nextButton.setOnClickListener {
             interactor.requestNextPractice()
         }
@@ -52,7 +50,7 @@ class GrammarTheoryActivity : LocalizedActivity(), GrammarTheoryActivityInput {
     }
 
     override fun displayLoaderState(visible: Boolean) {
-        binding.loader.visibility = if (visible) View.VISIBLE else View.GONE
+        binding.loader.isVisible = visible
     }
 
     override fun displayGrammarTheory(data: String) {
@@ -62,10 +60,9 @@ class GrammarTheoryActivity : LocalizedActivity(), GrammarTheoryActivityInput {
     }
 
     override fun displayActivityResult(nextPractice: GrammarNextPractice) {
-        setResult(
-            Activity.RESULT_OK,
-            Intent().putExtra(NEXT_PRACTICE_EXTRA, nextPractice),
-        )
+        val intent = Intent()
+        intent.putExtra(NEXT_PRACTICE_EXTRA, nextPractice)
+        setResult(RESULT_OK, intent)
     }
 
     override fun displayIssueReportModal(contentId: Int) {
@@ -73,15 +70,15 @@ class GrammarTheoryActivity : LocalizedActivity(), GrammarTheoryActivityInput {
     }
 
     override fun displayNextButtonState(visible: Boolean) {
-        binding.nextButton.visibility = if (visible) View.VISIBLE else View.GONE
+        binding.nextButton.isVisible = visible
     }
 
     companion object {
         const val GRAMMAR_THEORY_ID_EXTRA = "GRAMMAR_THEORY_ID_EXTRA"
         const val GRAMMAR_PROGRAM_ID_EXTRA = "GRAMMAR_PROGRAM_ID_EXTRA"
-        const val GRAMMAR_EXERCISE_SOURCE_EXTRA = "GRAMMAR_EXERCISE_SOURCE_EXTRA"
-        const val IS_AI_CONTENT_EXTRA = "IS_AI_CONTENT_EXTRA"
         const val SHOW_NEXT_BUTTON_EXTRA = "SHOW_NEXT_BUTTON_EXTRA"
+        const val GRAMMAR_EXERCISE_SOURCE_EXTRA = "GRAMMAR_EXERCISE_SOURCE_EXTRA"
         const val NEXT_PRACTICE_EXTRA = "NEXT_PRACTICE_EXTRA"
+        const val IS_AI_CONTENT_EXTRA = "IS_AI_CONTENT_EXTRA"
     }
 }

@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.grammarspeaking.activity
 
+import android.Manifest
 import android.content.Intent
 import android.graphics.drawable.Drawable
 import android.media.MediaPlayer
@@ -31,14 +32,11 @@ import com.lolaspeak.lolaspeak.modules.grammarspeaking.interactor.GrammarSpeakin
 import com.lolaspeak.lolaspeak.modules.grammarspeaking.model.GrammarSpeakingTaskItem
 import com.lolaspeak.lolaspeak.modules.grammarspeaking.router.GrammarSpeakingRouterInput
 import com.lolaspeak.lolaspeak.modules.grammarreward.activity.GrammarRewardActivity
-import com.lolaspeak.lolaspeak.modules.wordscollectionlist.activity.WordsCollectionListActivity
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
+import com.lolaspeak.lolaspeak.modules.wordscollectionlist.activity.WordsCollectionListActivity
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarNextPractice
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingPhrase
 import com.permissionx.guolindev.PermissionX
-import com.permissionx.guolindev.callback.ExplainReasonCallback
-import com.permissionx.guolindev.callback.ForwardToSettingsCallback
-import com.permissionx.guolindev.callback.RequestCallback
 
 class GrammarSpeakingActivity : LocalizedActivity(), GrammarSpeakingActivityInput {
 
@@ -73,11 +71,14 @@ class GrammarSpeakingActivity : LocalizedActivity(), GrammarSpeakingActivityInpu
 
     private val wordsCollectionSelectorLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode != RESULT_OK || result.data == null) return@registerForActivityResult
-            val packId = result.data!!.getIntExtra(WordsCollectionListActivity.WORDS_USER_PACK_ID_EXTRA, 0)
-            val kind = result.data!!.getSerializableExtra(WordsCollectionListActivity.WORDS_COLLECTION_KIND_EXTRA)
-            val collectionKind = kind as? WordsCollectionKind ?: return@registerForActivityResult
-            interactor.requestFavoritesAdd(collectionKind, packId)
+            if (result.resultCode == RESULT_OK && result.data != null) {
+                val packId = result.data!!.getIntExtra(WordsCollectionListActivity.WORDS_USER_PACK_ID_EXTRA, 0)
+                val collectionKind =
+                    result.data!!.getSerializableExtra(WordsCollectionListActivity.WORDS_COLLECTION_KIND_EXTRA) as? WordsCollectionKind
+                if (collectionKind != null) {
+                    interactor.requestFavoritesAdd(collectionKind, packId)
+                }
+            }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -101,30 +102,29 @@ class GrammarSpeakingActivity : LocalizedActivity(), GrammarSpeakingActivityInpu
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
             val systemInsets = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             binding.headerView.setPadding(
                 binding.headerView.paddingLeft,
                 systemInsets.top,
                 binding.headerView.paddingRight,
-                binding.headerView.paddingBottom,
+                binding.headerView.paddingBottom
             )
             binding.userInputControlsContainer.setPadding(
                 binding.userInputControlsContainer.paddingLeft,
                 binding.userInputControlsContainer.paddingTop,
                 binding.userInputControlsContainer.paddingRight,
-                systemInsets.bottom,
+                systemInsets.bottom
             )
             binding.continueViewControlsContainer.setPadding(
                 binding.continueViewControlsContainer.paddingLeft,
                 binding.continueViewControlsContainer.paddingTop,
                 binding.continueViewControlsContainer.paddingRight,
-                systemInsets.bottom,
+                systemInsets.bottom
             )
-            binding.bottomPanelViewSpacer.layoutParams =
-                binding.bottomPanelViewSpacer.layoutParams.apply {
-                    height = systemInsets.bottom
-                }
+            val spacerParams = binding.bottomPanelViewSpacer.layoutParams
+            spacerParams.height = systemInsets.bottom
+            binding.bottomPanelViewSpacer.layoutParams = spacerParams
             insets
         }
 
@@ -218,7 +218,7 @@ class GrammarSpeakingActivity : LocalizedActivity(), GrammarSpeakingActivityInpu
 
     override fun displayReplayUserAudioButtonState(isPlaying: Boolean) {
         binding.replayUserAudioButton.setImageResource(
-            if (isPlaying) R.drawable.ic_stop_glassy else R.drawable.ic_record_voice_over_glassy,
+            if (isPlaying) R.drawable.ic_stop_glassy else R.drawable.ic_record_voice_over_glassy
         )
     }
 
@@ -301,7 +301,7 @@ class GrammarSpeakingActivity : LocalizedActivity(), GrammarSpeakingActivityInpu
     override fun displayFavoritesScreen(
         phraseText: String,
         wordsCollectionKind: WordsCollectionKind,
-        wordsUserPackId: Int,
+        wordsUserPackId: Int
     ) {
         router.openFavoritesScreen(phraseText, wordsCollectionKind, wordsUserPackId)
     }
@@ -339,7 +339,7 @@ class GrammarSpeakingActivity : LocalizedActivity(), GrammarSpeakingActivityInpu
                 binding.answerTextView.paddingLeft,
                 binding.answerTextView.paddingTop,
                 binding.answerTextView.paddingRight,
-                UIHelper.dip2px(this, 20f),
+                UIHelper.dip2px(this, 20f)
             )
         } else {
             binding.answerTextView.background = incorrectAnswerBackground
@@ -347,7 +347,7 @@ class GrammarSpeakingActivity : LocalizedActivity(), GrammarSpeakingActivityInpu
                 binding.answerTextView.paddingLeft,
                 binding.answerTextView.paddingTop,
                 binding.answerTextView.paddingRight,
-                UIHelper.dip2px(this, 40f),
+                UIHelper.dip2px(this, 40f)
             )
         }
     }
@@ -379,7 +379,7 @@ class GrammarSpeakingActivity : LocalizedActivity(), GrammarSpeakingActivityInpu
         sentence: String,
         targetSentence: String,
         grammarTask: String,
-        assignmentText: String,
+        assignmentText: String
     ) {
         router.openGrammar(sentence, targetSentence, grammarTask, assignmentText)
     }
@@ -432,28 +432,28 @@ class GrammarSpeakingActivity : LocalizedActivity(), GrammarSpeakingActivityInpu
     }
 
     private fun checkPermission(result: (Boolean) -> Unit) {
+        val builder = PermissionX.init(this)
+            .permissions(Manifest.permission.RECORD_AUDIO)
+            .onExplainRequestReason { scope, deniedList ->
+                scope.showRequestReasonDialog(
+                    deniedList,
+                    getString(R.string.screen_chats_enable_permissions),
+                    getString(R.string.common_ok),
+                    getString(R.string.common_cancel)
+                )
+            }
+            .onForwardToSettings { scope, deniedList ->
+                scope.showForwardToSettingsDialog(
+                    deniedList,
+                    getString(R.string.screen_chats_enable_permissions_in_settings),
+                    getString(R.string.common_settings),
+                    getString(R.string.common_cancel)
+                )
+            }
         try {
-            PermissionX.init(this)
-                .permissions(android.Manifest.permission.RECORD_AUDIO)
-                .onExplainRequestReason(ExplainReasonCallback { scope, deniedList ->
-                    scope.showRequestReasonDialog(
-                        deniedList,
-                        getString(R.string.screen_chats_enable_permissions),
-                        getString(R.string.common_ok),
-                        getString(R.string.common_cancel),
-                    )
-                })
-                .onForwardToSettings(ForwardToSettingsCallback { scope, deniedList ->
-                    scope.showForwardToSettingsDialog(
-                        deniedList,
-                        getString(R.string.screen_chats_enable_permissions_in_settings),
-                        getString(R.string.common_settings),
-                        getString(R.string.common_cancel),
-                    )
-                })
-                .request(RequestCallback { granted, _, _ ->
-                    result(granted)
-                })
+            builder.request { granted, _, _ ->
+                result(granted)
+            }
         } catch (_: Exception) {
             result(false)
         }

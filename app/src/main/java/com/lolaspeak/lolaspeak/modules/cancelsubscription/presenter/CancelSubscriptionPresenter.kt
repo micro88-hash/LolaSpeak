@@ -1,11 +1,11 @@
 package com.lolaspeak.lolaspeak.modules.cancelsubscription.presenter
 
-import java.lang.ref.WeakReference
 import com.lolaspeak.lolaspeak.modules.cancelsubscription.activity.CancelSubscriptionActivityInput
 import com.lolaspeak.lolaspeak.modules.universalfeedback.model.UserComplaintReasonItem
+import java.lang.ref.WeakReference
 
 class CancelSubscriptionPresenter(
-    private val activity: WeakReference<CancelSubscriptionActivityInput>,
+    private val activity: WeakReference<CancelSubscriptionActivityInput>
 ) : CancelSubscriptionPresenterInput {
 
     override fun close() {

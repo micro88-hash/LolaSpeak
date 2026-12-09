@@ -11,16 +11,13 @@ import com.lolaspeak.lolaspeak.modules.freespeaking.networking.FreeSpeakingNetwo
 import com.lolaspeak.lolaspeak.modules.freespeaking.presenter.FreeSpeakingPresenterInput
 import com.lolaspeak.lolaspeak.modules.freespeakingcategory.networking.FreeSpeakingCategoryNetworkingInput
 import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
-import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingCategory
-import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingProgramResponse
-import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingTopicItem
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInput
 import com.lolaspeak.lolaspeak.services.leaderboard.LeaderboardMyXpServiceInput
 import com.lolaspeak.lolaspeak.services.localstorage.LocalStorageInput
 import com.lolaspeak.lolaspeak.services.paywall.PaywallServiceInput
-import com.lolaspeak.lolaspeak.services.paywall.model.SubscriptionData
 import com.lolaspeak.lolaspeak.services.user.User
 import com.lolaspeak.lolaspeak.services.user.UserInput
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -28,7 +25,6 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.concurrent.atomic.AtomicBoolean
 
 class FreeSpeakingInteractor(
     private val presenter: FreeSpeakingPresenterInput,
@@ -37,11 +33,11 @@ class FreeSpeakingInteractor(
     private val paywallService: PaywallServiceInput,
     private val leaderboardMyXpService: LeaderboardMyXpServiceInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
-    private val localStorage: LocalStorageInput,
+    private val localStorage: LocalStorageInput
 ) : FreeSpeakingInteractorInput, CoroutineScope by MainScope() {
 
-    private val user: UserInput = User()
     private var initializationJob: Job? = null
+    private val user: UserInput = User()
     private var completedTopicItemsCount: Int = -1
     private var freeSpeakingByTopicAvailable: Boolean = false
     private var freeSpeakingSelectedTopicItems: List<FreeSpeakingSelectedTopicItem> = emptyList()
@@ -52,12 +48,6 @@ class FreeSpeakingInteractor(
     private var expandedSectionIndex: Int = -1
     private var speakingProgramSections: List<FreeSpeakingProgramSection> = emptyList()
     private var lastCurrentItemIndex: Int = -1
-
-    override fun onResume() {
-        mixpanelAnalytics.SPEAK_AI_CHATS_VIEW()
-        initialize()
-        checkXpChange()
-    }
 
     private fun initialize() {
         initializationJob?.cancel()
@@ -77,34 +67,30 @@ class FreeSpeakingInteractor(
     private suspend fun updateTopics() {
         val topicsResponseDeferred = async { freeSpeakingNetworking.getFreeSpeakingByTopics() }
         val myTopicsResponseDeferred = async { freeSpeakingCategoryNetworking.getGeneratedAiChatList() }
-        val topicsResponse = topicsResponseDeferred.await() ?: return
+        val topicsResponse = topicsResponseDeferred.await()
         val myTopicsResponse = myTopicsResponseDeferred.await()
-
-        val hasMyTopics = !myTopicsResponse?.data.isNullOrEmpty()
+        val showMyTopics = (myTopicsResponse?.data?.size ?: 0) > 0
+        if (topicsResponse == null) return
 
         val normalCategories = topicsResponse.categories.map { FreeSpeakingCategoryItem(it) }
-
-        val allCategoryItems =
-            if (hasMyTopics) {
-                listOf(FreeSpeakingCategoryItem.createMyTopicsItem()) + normalCategories
-            } else {
-                normalCategories
-            }
+        val allCategoryItems = if (showMyTopics) {
+            listOf(FreeSpeakingCategoryItem.createMyTopicsItem()) + normalCategories
+        } else {
+            normalCategories
+        }
 
         freeSpeakingByTopicAvailable = topicsResponse.freeSpeaking.available
 
         val newSelectedTopics = topicsResponse.freeSpeaking.data.map { topic ->
-
-                val category = topicsResponse.categories.firstOrNull { category ->
-                    category.topics.any { it.id == topic.id }
-                }
-
-                FreeSpeakingSelectedTopicItem(
-                    topic,
-                    category,
-                    freeSpeakingByTopicAvailable
-                )
+            val category = topicsResponse.categories.firstOrNull { category ->
+                category.topics.any { it.id == topic.id }
             }
+            FreeSpeakingSelectedTopicItem(
+                topic,
+                category,
+                freeSpeakingByTopicAvailable
+            )
+        }
 
         if (newSelectedTopics != freeSpeakingSelectedTopicItems) {
             freeSpeakingSelectedTopicItems = newSelectedTopics
@@ -113,83 +99,71 @@ class FreeSpeakingInteractor(
 
         withContext(Dispatchers.Main) {
             updateStartTopicItemButton()
-
-            val selectedIndex =
-                freeSpeakingSelectedTopicItems.indexOfFirst {
-                    it.id == currentSelectedTopicItemId
-                }
-
+            val selectedIndex = freeSpeakingSelectedTopicItems.indexOfFirst {
+                it.id == currentSelectedTopicItemId
+            }
             presenter.presentSelectedTopicItems(
                 freeSpeakingSelectedTopicItems,
                 selectedIndex
             )
-
             presenter.presentCategoryItems(allCategoryItems)
         }
-    }
-
-    private fun findCategoryForTopic(
-        topic: FreeSpeakingTopicItem,
-        categories: List<FreeSpeakingCategory>,
-    ): FreeSpeakingCategory? {
-        for (category in categories) {
-            if (category.topics.any { it.id == topic.id }) {
-                return category
-            }
-        }
-        return null
     }
 
     private suspend fun updateProgram() {
         val responseDeferred = async { freeSpeakingNetworking.getFreeSpeakingProgram() }
         val subscriptionDataDeferred = async { paywallService.getSubscriptionData() }
-        val response = responseDeferred.await() ?: return
+        val response = responseDeferred.await()
         val subscriptionData = subscriptionDataDeferred.await()
-        val isSubscribed = subscriptionData.isSubscribed
+        if (response == null) return
 
-        var currentItemIndex = -1
-        var currentItem: FreeSpeakingProgramItem? = null
-        val flatItems = mutableListOf<FreeSpeakingProgramItem>()
+        val flatNetworkItems = response.data.flatMap { it.items }
+        val currentItemIndex = flatNetworkItems.indexOfFirst { item ->
+            item.available && /*!item.locked &&*/
+                (item.progress == null || !item.progress.completed)
+        }
+        val currentNetworkItem = flatNetworkItems.getOrNull(currentItemIndex)
 
-        speakingProgramSections = response.data.map { section ->
+        speakingProgramSections = response.data.mapIndexed { sectionIndex, section ->
             val items = section.items.map { networkItem ->
-                val isCurrent = networkItem.progress?.completed != true &&
-                    networkItem.available &&
-                    (isSubscribed || !networkItem.locked)
                 val state = when {
-                    networkItem.locked && !isSubscribed -> FreeSpeakingProgramItemState.LOCKED
-                    !networkItem.available -> FreeSpeakingProgramItemState.FUTURE
-                    isCurrent && currentItem == null -> FreeSpeakingProgramItemState.CURRENT
-                    else -> FreeSpeakingProgramItemState.NORMAL
+                    networkItem == currentNetworkItem -> FreeSpeakingProgramItemState.CURRENT
+                    //networkItem.locked -> FreeSpeakingProgramItemState.LOCKED
+                    networkItem.available -> FreeSpeakingProgramItemState.NORMAL
+                    else -> FreeSpeakingProgramItemState.FUTURE
                 }
-                val uiItem = FreeSpeakingProgramItem(networkItem, state)
-                if (uiItem.state == FreeSpeakingProgramItemState.CURRENT) {
-                    currentItem = uiItem
-                    currentItemIndex = flatItems.size
-                }
-                flatItems.add(uiItem)
-                uiItem
+                FreeSpeakingProgramItem(networkItem, state)
             }
-            FreeSpeakingProgramSection(section, false, items)
+            if (lastCurrentItemIndex != currentItemIndex) {
+                if (items.any { it.state == FreeSpeakingProgramItemState.CURRENT }) {
+                    expandedSectionIndex = sectionIndex
+                }
+            }
+            FreeSpeakingProgramSection(
+                section,
+                sectionIndex == expandedSectionIndex,
+                items
+            )
         }
 
-        if (isFirstLoad.getAndSet(false) || expandedSectionIndex == -1) {
+        val needsFallback = if (lastCurrentItemIndex != currentItemIndex) {
+            expandedSectionIndex == -1
+        } else {
+            !subscriptionData.isSubscribed && expandedSectionIndex == -1
+        }
+        if (needsFallback) {
             expandedSectionIndex = speakingProgramSections.indexOfLast { section ->
                 section.items.any { it.state == FreeSpeakingProgramItemState.NORMAL }
-            }.takeIf { it >= 0 }
-                ?: speakingProgramSections.indexOfFirst { section ->
-                    section.items.any { it.state == FreeSpeakingProgramItemState.CURRENT }
-                }
-        }
-
-        speakingProgramSections = speakingProgramSections.mapIndexed { index, section ->
-            section.copy(expanded = index == expandedSectionIndex)
+            }
+            speakingProgramSections = speakingProgramSections.mapIndexed { index, section ->
+                section.copy(expanded = index == expandedSectionIndex)
+            }
         }
 
         val scrollingParams = ProgramSectionsScrollingParams(
-            isScrollingNeeded = expandedSectionIndex != -1,
-            scrollToSectionIndex = expandedSectionIndex,
-            scrollToItemIndex = getCurrentItemIndexInExpandedSection(),
+            lastCurrentItemIndex != currentItemIndex,
+            expandedSectionIndex,
+            getCurrentItemIndexInExpandedSection()
         )
         lastCurrentItemIndex = currentItemIndex
 
@@ -200,7 +174,9 @@ class FreeSpeakingInteractor(
 
     private fun getCurrentItemIndexInExpandedSection(): Int {
         val expandedSection = speakingProgramSections.firstOrNull { it.expanded } ?: return -1
-        return expandedSection.items.indexOfFirst { it.state == FreeSpeakingProgramItemState.CURRENT }
+        return expandedSection.items.indexOfFirst {
+            it.state == FreeSpeakingProgramItemState.CURRENT
+        }
     }
 
     private fun checkFeedbackNeeded() {
@@ -219,6 +195,12 @@ class FreeSpeakingInteractor(
 
     override fun close() {
         presenter.close()
+    }
+
+    override fun onResume() {
+        mixpanelAnalytics.SPEAK_AI_CHATS_VIEW()
+        initialize()
+        checkXpChange()
     }
 
     private fun checkXpChange() {
@@ -243,14 +225,22 @@ class FreeSpeakingInteractor(
     }
 
     private fun updateStartTopicItemButton() {
-        val selectedTopic = freeSpeakingSelectedTopicItems.firstOrNull { it.id == currentSelectedTopicItemId }
-        presenter.presentStartTopicItemButton(freeSpeakingByTopicAvailable, selectedTopic?.started == true)
+        val selectedTopic = freeSpeakingSelectedTopicItems.firstOrNull {
+            it.id == currentSelectedTopicItemId
+        }
+        presenter.presentStartTopicItemButton(
+            freeSpeakingByTopicAvailable,
+            selectedTopic?.started ?: false
+        )
     }
 
     override fun startSelectedTopicItem() {
         if (freeSpeakingByTopicAvailable) {
             lastPracticedTopicItemId = currentSelectedTopicItemId
-            presenter.presentChatPractice(currentSelectedTopicItemId, localStorage.selectedChatDifficulty.toString())
+            presenter.presentChatPractice(
+                currentSelectedTopicItemId,
+                localStorage.selectedChatDifficulty.toString()
+            )
         } else {
             showPaywall()
         }
@@ -278,29 +268,39 @@ class FreeSpeakingInteractor(
         presenter.presentProgramSections(
             speakingProgramSections,
             ProgramSectionsScrollingParams(
-                isScrollingNeeded = expandedSectionIndex != -1,
-                scrollToSectionIndex = expandedSectionIndex,
-                scrollToItemIndex = getCurrentItemIndexInExpandedSection(),
-            ),
+                expandedSectionIndex != -1,
+                expandedSectionIndex,
+                getCurrentItemIndexInExpandedSection()
+            )
         )
     }
 
     override fun requestProgramItem(item: FreeSpeakingProgramItem) {
         when (item.state) {
-            FreeSpeakingProgramItemState.NORMAL, FreeSpeakingProgramItemState.CURRENT -> {
+            FreeSpeakingProgramItemState.NORMAL,
+            FreeSpeakingProgramItemState.CURRENT -> {
                 lastPracticedTopicItemId = item.id
-                presenter.presentChatPractice(item.id, localStorage.selectedChatDifficulty.toString())
+                presenter.presentChatPractice(
+                    item.id,
+                    localStorage.selectedChatDifficulty.toString()
+                )
             }
-            FreeSpeakingProgramItemState.FUTURE -> presenter.presentLockedContentHint()
-            FreeSpeakingProgramItemState.LOCKED -> showPaywall()
+            FreeSpeakingProgramItemState.FUTURE -> {
+                presenter.presentLockedContentHint()
+            }
+            FreeSpeakingProgramItemState.LOCKED -> {
+                showPaywall()
+            }
         }
     }
 
     private fun showPaywall() {
-        when (paywallService.getCurrentPaywallInfo()?.paywallType) {
-            PaywallType.WINBACK_OFFER -> presenter.presentWinbackOffer()
-            PaywallType.NONE, null -> Unit
-            else -> presenter.presentPaywall()
+        val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType
+        if (paywallType != null && paywallType != PaywallType.NONE) {
+            if (paywallType == PaywallType.WINBACK_OFFER)
+                presenter.presentWinbackOffer()
+            else
+                presenter.presentPaywall()
         }
     }
 }

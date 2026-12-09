@@ -8,11 +8,10 @@ import com.lolaspeak.lolaspeak.networking.model.issues.IssueRequestData
 import com.lolaspeak.lolaspeak.networking.model.users.UsersEmailRequestData
 
 interface FeedbackNetworkingInput {
-
-    suspend fun sendChatFeedback(data: ChatFeedbackRequestData)
-    suspend fun sendCourseFeedback(data: CourseFeedbackRequestData)
-    suspend fun sendEmail(data: UsersEmailRequestData)
-    suspend fun sendEpisodeFeedback(data: EpisodeFeedbackRequestData)
-    suspend fun sendIssue(data: IssueRequestData)
-    suspend fun sendNewJourneyItemFeedback(data: NewJourneyItemFeedbackRequestData)
+    suspend fun sendIssue(body: IssueRequestData)
+    suspend fun sendEmail(body: UsersEmailRequestData)
+    suspend fun sendEpisodeFeedback(body: EpisodeFeedbackRequestData)
+    suspend fun sendCourseFeedback(body: CourseFeedbackRequestData)
+    suspend fun sendChatFeedback(body: ChatFeedbackRequestData)
+    suspend fun sendNewJourneyItemFeedback(body: NewJourneyItemFeedbackRequestData)
 }

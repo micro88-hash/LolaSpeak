@@ -24,7 +24,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
 
 class WatchRouter(
-    private val fragment: WeakReference<WatchFragment>,
+    private val fragment: WeakReference<WatchFragment>
 ) : WatchRouterInput {
 
     override fun openPaywall(source: Source) {
@@ -34,28 +34,25 @@ class WatchRouter(
 
     override fun openWatchVideo(tipId: Int) {
         val watchFragment = fragment.get() ?: return
-        val intent = Intent(watchFragment.activity, TipsActivity::class.java).apply {
-            putExtra("TIP_ID_EXTRA", tipId)
-            putExtra("ACTIVITY_SOURCE_EXTRA", Source.WATCH)
-            putExtra(TipsActivity.TIPS_SOURCE_EXTRA, TipsSource.WATCH_VIDEO)
-        }
+        val intent = Intent(watchFragment.activity, TipsActivity::class.java)
+        intent.putExtra(TipsActivity.TIP_ID_EXTRA, tipId)
+        intent.putExtra(TipsActivity.ACTIVITY_SOURCE_EXTRA, Source.WATCH)
+        intent.putExtra(TipsActivity.TIPS_SOURCE_EXTRA, TipsSource.WATCH_VIDEO)
         watchFragment.activity?.startActivity(intent)
     }
 
     override fun openWatchPack(watchPackId: Int) {
         val watchFragment = fragment.get() ?: return
-        val intent = Intent(watchFragment.activity, WatchListActivity::class.java).apply {
-            putExtra(WatchListActivity.WATCH_PACK_ID, watchPackId)
-        }
+        val intent = Intent(watchFragment.activity, WatchListActivity::class.java)
+        intent.putExtra(WatchListActivity.WATCH_PACK_ID, watchPackId)
         watchFragment.activity?.startActivity(intent)
     }
 
     override fun openYoutubeVideo(youtubeVideo: YoutubeVideo) {
         val watchFragment = fragment.get() ?: return
-        val intent = Intent(watchFragment.activity, YoutubeVideoActivity::class.java).apply {
-            putExtra(YoutubeVideoActivity.VIDEO_ID_EXTRA, youtubeVideo.videoId)
-            putExtra(YoutubeVideoActivity.VIDEO_COVER_EXTRA, youtubeVideo.image)
-        }
+        val intent = Intent(watchFragment.activity, YoutubeVideoActivity::class.java)
+        intent.putExtra(YoutubeVideoActivity.VIDEO_ID_EXTRA, youtubeVideo.videoId)
+        intent.putExtra(YoutubeVideoActivity.VIDEO_COVER_EXTRA, youtubeVideo.image)
         watchFragment.activity?.startActivity(intent)
     }
 
@@ -79,27 +76,24 @@ class WatchRouter(
 
     override fun openAchievement(achievement: AchievementItem) {
         val activity = fragment.get()?.activity ?: return
-        val intent = Intent(activity, AchievementActivity::class.java).apply {
-            putExtra(AchievementActivity.ACHIEVEMENT_ITEM_EXTRA, achievement)
-            putExtra(AchievementActivity.IS_NEW_ACHIEVEMENT_EXTRA, true)
-        }
+        val intent = Intent(activity, AchievementActivity::class.java)
+        intent.putExtra(AchievementActivity.ACHIEVEMENT_ITEM_EXTRA, achievement)
+        intent.putExtra(AchievementActivity.IS_NEW_ACHIEVEMENT_EXTRA, true)
         activity.startActivity(intent)
     }
 
     override fun openStreakDayCompleted(streakProgress: StreakProgress) {
         val activity = fragment.get()?.activity ?: return
-        val intent = Intent(activity, StreakDayCompletedActivity::class.java).apply {
-            putExtra(StreakDayCompletedActivity.STREAK_PROGRESS_EXTRA, streakProgress)
-        }
+        val intent = Intent(activity, StreakDayCompletedActivity::class.java)
+        intent.putExtra(StreakDayCompletedActivity.STREAK_PROGRESS_EXTRA, streakProgress)
         activity.startActivity(intent)
     }
 
     override fun openLockedGiftContentHint() {
         val watchFragment = fragment.get() ?: return
-        LockedContentHint.INSTANCE.newInstance(
+        LockedContentHint.newInstance(
             R.drawable.ic_gift_content_locked_glassy,
-            R.string.screen_watch_modal_grow_your_streak,
-            0,
+            R.string.screen_watch_modal_grow_your_streak
         ).show(watchFragment.parentFragmentManager, LockedContentHint.TAG)
     }
 
@@ -111,9 +105,8 @@ class WatchRouter(
 
     override fun openLeaderboardResult(data: LeaderboardResultData) {
         val activity = fragment.get()?.activity ?: return
-        val intent = Intent(activity, LeaderboardResultActivity::class.java).apply {
-            putExtra(LeaderboardResultActivity.LEADERBOARD_RESULT_DATA_EXTRA, data)
-        }
+        val intent = Intent(activity, LeaderboardResultActivity::class.java)
+        intent.putExtra(LeaderboardResultActivity.LEADERBOARD_RESULT_DATA_EXTRA, data)
         activity.startActivity(intent)
     }
 

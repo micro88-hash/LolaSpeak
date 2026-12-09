@@ -7,7 +7,7 @@ import com.lolaspeak.lolaspeak.modules.wordstolearn.activity.WordsToLearnActivit
 import java.lang.ref.WeakReference
 
 class WordsToLearnRouter(
-    private val activity: WeakReference<WordsToLearnActivity>,
+    private val activity: WeakReference<WordsToLearnActivity>
 ) : WordsToLearnRouterInput {
 
     override fun close() {
@@ -28,7 +28,7 @@ class WordsToLearnRouter(
             null,
             null,
             null,
-            null,
+            null
         ).show(wordsToLearnActivity.supportFragmentManager, FeedbackFragment.TAG)
     }
 }

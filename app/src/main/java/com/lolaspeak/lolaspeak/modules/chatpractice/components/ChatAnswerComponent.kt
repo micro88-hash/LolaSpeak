@@ -33,8 +33,8 @@ class ChatAnswerComponent @JvmOverloads constructor(
     private var onCancelListener: (() -> Unit)? = null
     private var scalingAmplitudeCirclesView: ScalingAmplitudeCirclesView? = null
     private var sendButtonRadiusDp = 24f
-    private val dp24ToPx = UIHelper.dip2px(context, 24f)
-    private val dp30ToPx = UIHelper.dip2px(context, 30f)
+    private val dp24ToPx = UIHelper.dip2px(context, 24f).toFloat()
+    private val dp30ToPx = UIHelper.dip2px(context, 30f).toFloat()
     private var actionAnimationActive = false
     private var actionAnimationAmplitude = false
 
@@ -48,15 +48,22 @@ class ChatAnswerComponent @JvmOverloads constructor(
         clipToPadding = false
         val defaultSize = UIHelper.dip2px(context, 48f)
         val styledAttrs = context.obtainStyledAttributes(attrs, R.styleable.ChatAnswerComponent, 0, 0)
-        val sendButtonSize = styledAttrs.getDimensionPixelSize(R.styleable.ChatAnswerComponent_sendButtonSize, defaultSize)
-        sendButtonRadiusDp = UIHelper.px2dip(context, sendButtonSize.toFloat()) / 2f
-        styledAttrs.recycle()
-
-        binding.sendButton.layoutParams = binding.sendButton.layoutParams.apply {
-            width = sendButtonSize
-            height = sendButtonSize
+        try {
+            val sendButtonSize = styledAttrs.getDimensionPixelSize(
+                R.styleable.ChatAnswerComponent_sendButtonSize,
+                defaultSize,
+            )
+            sendButtonRadiusDp = UIHelper.px2dip(context, sendButtonSize.toFloat()) / 2f
+            binding.sendButton.layoutParams = binding.sendButton.layoutParams.apply {
+                width = sendButtonSize
+                height = sendButtonSize
+            }
+            binding.sendButton.background =
+                BackgroundFactory.primaryButton(context, sendButtonRadiusDp, 2f)
+        } finally {
+            styledAttrs.recycle()
         }
-        binding.sendButton.background = BackgroundFactory.primaryButton(context, sendButtonRadiusDp, 2f)
+
         binding.sendButton.setOnClickListener { setSentState() }
         binding.actionButton.setOnClickListener { actionButtonClicked() }
         binding.actionButton.setOnTouchListener(object : LongTapAndReleaseListener() {
@@ -76,14 +83,18 @@ class ChatAnswerComponent @JvmOverloads constructor(
         binding.actionAnimation.repeatMode = LottieDrawable.RESTART
         binding.actionAnimation.repeatCount = LottieDrawable.INFINITE
         binding.actionAnimation.addAnimatorListener(object : Animator.AnimatorListener {
-            override fun onAnimationStart(animation: Animator) = Unit
-            override fun onAnimationEnd(animation: Animator) = Unit
-            override fun onAnimationCancel(animation: Animator) = Unit
+            override fun onAnimationStart(animator: Animator) = Unit
 
-            override fun onAnimationRepeat(animation: Animator) {
-                binding.actionAnimation.setAnimation(
-                    if (actionAnimationActive) "Amplitude_Black.json" else "DancingDots_Black.json",
-                )
+            override fun onAnimationEnd(animator: Animator) = Unit
+
+            override fun onAnimationCancel(animator: Animator) = Unit
+
+            override fun onAnimationRepeat(animator: Animator) {
+                if (actionAnimationActive) {
+                    binding.actionAnimation.setAnimation("Amplitude_Black.json")
+                } else {
+                    binding.actionAnimation.setAnimation("DancingDots_Black.json")
+                }
                 actionAnimationAmplitude = actionAnimationActive
                 binding.actionAnimation.playAnimation()
             }
@@ -251,6 +262,6 @@ class ChatAnswerComponent @JvmOverloads constructor(
         PREPARING_RESULTS,
         RECORDED,
         SENT,
-        WAITING,
+        WAITING
     }
 }

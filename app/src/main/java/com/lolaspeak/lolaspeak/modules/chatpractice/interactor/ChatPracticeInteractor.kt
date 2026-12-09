@@ -230,7 +230,7 @@ class ChatPracticeInteractor(
                 }
                 val startData = chatDataService.getFreeSpeakingChatStartData()
                 if (startData == null) {
-                    withContext(Dispatchers.Main) { close() }
+                    close()
                     return@launch
                 }
                 partnerName = startData.partnerName
@@ -280,7 +280,7 @@ class ChatPracticeInteractor(
             } else {
                 val startData = chatDataService.getRegularChatStartData()
                 if (startData == null) {
-                    withContext(Dispatchers.Main) { close() }
+                    close()
                     return@launch
                 }
                 totalPhrasesCount = startData.totalPhrasesCount
@@ -353,16 +353,16 @@ class ChatPracticeInteractor(
 
     private fun regularChatProgress(): Int {
         if (totalPhrasesCount <= 0) return 0
-        return ((chatMessages.size.toFloat() / totalPhrasesCount) * 100).roundToInt()
+        return ((chatMessages.size / totalPhrasesCount.toFloat()) * 100).roundToInt()
     }
 
     private fun freeSpeakingChatCompletionRate(): Float {
         if (maxUsersPhraseCount > 0) {
             val userPhraseCount = chatMessages.count { it.isUserPhrase }
-            return userPhraseCount.toFloat() / maxUsersPhraseCount
+            return userPhraseCount / maxUsersPhraseCount.toFloat()
         }
         if (freeSpeakingTotalTasks > 0) {
-            return freeSpeakingCompletedTasks.toFloat() / freeSpeakingTotalTasks
+            return freeSpeakingCompletedTasks / freeSpeakingTotalTasks.toFloat()
         }
         return 0f
     }
@@ -532,45 +532,57 @@ class ChatPracticeInteractor(
     private fun setGrammarListener() {
         grammarService.setListener(object : GrammarServiceType.GrammarListener {
             override fun onRecognized(
-                recognized: String,
+                textResult: String,
                 grammarResult: GrammarResult,
-                recognitionDurationSeconds: Float,
+                recognitionDurationSeconds: Float
             ) {
-                recognizedText = recognized
+                recognizedText = textResult
                 currentGrammarResult = grammarResult
                 if (isFreeSpeaking) {
-                    phraseAttemptsCount++
                     totalRecognitionDurationSeconds += recognitionDurationSeconds
                     if (recognitionDurationSeconds > maxRecognitionDurationSeconds) {
                         maxRecognitionDurationSeconds = recognitionDurationSeconds
                     }
+                    phraseAttemptsCount++
                 }
-                currentQualityFromService = grammarResult.similarity * 100f
-                val nativeness = grammarResult.nativeness
-                    ?: GrammarResult.Nativeness(null, false, null, null)
-                if (nextPhrase.isFreeSpeaking()) {
-                    presenter.presentFreeSpeakingResult(
-                        recognizedText,
-                        grammarResult.correctedSentence,
-                        grammarResult.getImprovedIndices(),
-                        grammarResult.getMistakeIndices(recognizedText),
-                        nativeness,
-                        grammarResult.goalCompleted ?: false,
-                    )
+                var isPerfect = false
+                if (isFreeSpeaking) {
+                    currentQualityFromService = if (grammarResult.isCorrectGrammar) 100f else 0f
+                    isPerfect = currentQualityFromService == 100f
+                    if (isPerfect) {
+                        presenter.presentFreeSpeakingResult(
+                            recognizedText,
+                            grammarResult.correctedSentence,
+                            grammarResult.getImprovedIndices(),
+                            grammarResult.getMistakeIndices(recognizedText),
+                            grammarResult.nativeness!!,
+                            grammarResult.goalCompleted == true,
+                        )
+                    }
                 } else if (nextPhrase.isGuidedSpeaking()) {
                     val correctMeaning =
                         grammarResult.similarity >= guidedSpeakingConfig.similaritySensitivity
-                    presenter.presentGuidedSpeakingResult(
-                        nextPhrase.text,
-                        correctMeaning,
-                        recognizedText,
-                        grammarResult.correctedSentence,
-                        grammarResult.getImprovedIndices(),
-                        grammarResult.getMistakeIndices(recognizedText),
-                    )
+                    var quality = if (correctMeaning) 50f else 0f
+                    if (grammarResult.isCorrectGrammar) {
+                        quality += 50f
+                    }
+                    currentQualityFromService = quality
+                    isPerfect = currentQualityFromService == 100f
+                    if (isPerfect) {
+                        presenter.presentGuidedSpeakingResult(
+                            nextPhrase.text,
+                            correctMeaning,
+                            recognizedText,
+                            grammarResult.correctedSentence,
+                            grammarResult.getImprovedIndices(),
+                            grammarResult.getMistakeIndices(recognizedText),
+                        )
+                    }
                 }
-                if (grammarResult.isCorrectGrammar) {
+                if (isPerfect) {
                     presenter.presentCongratulation()
+                    sendUserAnswer()
+                    return
                 }
                 presenter.presentUserAudioPreview(recordedAudioPath, showAudioButton = true)
             }
@@ -926,18 +938,7 @@ class ChatPracticeInteractor(
                 recognizedText,
                 recognizedIndices,
                 processed,
-                currentGrammarResult ?: GrammarResult(
-                    similarity = 0f,
-                    correctedSentence = recognizedText,
-                    inserts = emptyList(),
-                    deletions = emptyList(),
-                    replaces = emptyList(),
-                    equals = emptyList(),
-                    recognizedSentenceList = emptyList(),
-                    improvedSentenceList = emptyList(),
-                    nativeness = null,
-                    goalCompleted = null,
-                ),
+                currentGrammarResult,
                 quality,
             ),
         )
@@ -999,7 +1000,7 @@ class ChatPracticeInteractor(
                     presenter.presentTasksUpdate(
                         freeSpeakingTotalTasks,
                         freeSpeakingCompletedTasks,
-                        currentFreeSpeakingTask?.let { listOf(it) } ?: emptyList(),
+                        currentFreeSpeakingTask?.let { listOf(it) } ?: emptyList()
                     )
                 }
             }
@@ -1012,6 +1013,7 @@ class ChatPracticeInteractor(
                     presenter.presentFinishView()
                 }
                 trackChatFinishedEvents()
+                return@launch
             }
             if (hasNewPartnerPhrases) {
                 withContext(Dispatchers.Main) {

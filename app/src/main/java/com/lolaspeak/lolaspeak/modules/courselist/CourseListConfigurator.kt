@@ -20,9 +20,9 @@ object CourseListConfigurator {
                 courseListPresenter,
                 CourseListNetworking(NetworkApi.INSTANCE.service),
                 ProfileNetworking(NetworkApi.INSTANCE.service),
-                application.mixpanelAnalytics,
+                application.mixpanelAnalytics
             ),
-            courseListRouter,
+            courseListRouter
         )
     }
 }

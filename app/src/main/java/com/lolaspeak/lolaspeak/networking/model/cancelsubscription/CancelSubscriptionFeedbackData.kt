@@ -3,14 +3,14 @@ package com.lolaspeak.lolaspeak.networking.model.cancelsubscription
 import com.google.gson.annotations.SerializedName
 
 data class CancelSubscriptionFeedbackData(
+    val reasons: List<String>,
+    val text: String,
+    @SerializedName("os_version")
+    val osVersion: String,
     @SerializedName("app_version")
     val appVersion: String,
     @SerializedName("device_model")
     val deviceModel: String,
-    @SerializedName("os_version")
-    val osVersion: String,
-    val platform: String = "ANDROID",
-    val reasons: List<String>,
     val source: String,
-    val text: String
+    val platform: String = "ANDROID"
 )

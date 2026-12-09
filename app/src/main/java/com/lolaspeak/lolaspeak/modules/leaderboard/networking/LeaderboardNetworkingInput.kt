@@ -8,14 +8,13 @@ import com.lolaspeak.lolaspeak.networking.model.leaderboard.LeaderboardResultRes
 import com.lolaspeak.lolaspeak.networking.model.leaderboard.LeaderboardUsernameResponse
 
 interface LeaderboardNetworkingInput {
-
-    suspend fun checkLeaderboardResult(): LeaderboardResultResponse?
-    suspend fun generateLeaderboardAvatar(): LeaderboardAvatarResponse?
-    suspend fun generateLeaderboardUsername(): LeaderboardUsernameResponse?
     suspend fun getLeaderboard(): LeaderboardResponse?
     suspend fun getLeaderboardMyXp(): LeaderboardMyXpResponse?
-    suspend fun notifyLeaderboardResultSeen(): OkResponse?
+    suspend fun generateLeaderboardAvatar(): LeaderboardAvatarResponse?
+    suspend fun generateLeaderboardUsername(): LeaderboardUsernameResponse?
     suspend fun saveLeaderboardAvatar(avatarUrl: String): OkResponse?
-    suspend fun saveLeaderboardUsername(userName: String): OkResponse?
+    suspend fun saveLeaderboardUsername(username: String): OkResponse?
     suspend fun startLeaderboardCompetition(): OkResponse?
+    suspend fun checkLeaderboardResult(): LeaderboardResultResponse?
+    suspend fun notifyLeaderboardResultSeen(): OkResponse?
 }

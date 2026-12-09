@@ -4,20 +4,17 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.get
-import androidx.core.view.isVisible
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
-import com.lolaspeak.lolaspeak.BuildConfig
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
-import com.lolaspeak.lolaspeak.components.SegmentedProgressBar
 import com.lolaspeak.lolaspeak.databinding.ActivityFirstLaunchBinding
 import com.lolaspeak.lolaspeak.extensions.hideKeyboard
 import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
@@ -55,19 +52,22 @@ class FirstLaunchActivity : LocalizedActivity(), FirstLaunchActivityInput {
     private lateinit var binding: ActivityFirstLaunchBinding
 
     private val tipsResultLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val finishedTipsCount = if (result.resultCode == RESULT_OK && result.data != null) {
-            result.data!!.getIntExtra(TipsActivity.FINISHED_TIPS_COUNT_EXTRA, 0)
-        } else {
-            0
+        var finishedTipsCount = 0
+        if (result.resultCode == RESULT_OK && result.data != null) {
+            finishedTipsCount = result.data!!.getIntExtra(TipsActivity.FINISHED_TIPS_COUNT_EXTRA, 0)
         }
         interactor.struggleTipsCompleted(finishedTipsCount)
     }
 
     private val languageTestResultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val completed = result.resultCode == RESULT_OK &&
-                result.data?.getBooleanExtra(LanguageTestActivity.VOCABULARY_TEST_COMPLETED_EXTRA, false) == true
-            interactor.vocabularyTestCompleted(completed)
+            if (result.resultCode == RESULT_OK && result.data != null) {
+                interactor.vocabularyTestCompleted(
+                    result.data!!.getBooleanExtra(LanguageTestActivity.VOCABULARY_TEST_COMPLETED_EXTRA, false)
+                )
+            } else {
+                interactor.vocabularyTestCompleted(false)
+            }
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -93,7 +93,7 @@ class FirstLaunchActivity : LocalizedActivity(), FirstLaunchActivityInput {
                     super.onPageSelected(position)
                     interactor.onPageSelected(position)
                 }
-            },
+            }
         )
         binding.continueButton.background = BackgroundFactory.primaryButton(this)
         binding.continueButton.setOnClickListener {
@@ -110,14 +110,16 @@ class FirstLaunchActivity : LocalizedActivity(), FirstLaunchActivityInput {
             binding.prevButton.performHapticFeedback()
             interactor.prevStep()
         }
-        binding.progressBar.setNormalBackground(BackgroundFactory.segmentedProgressNormal(this))
-        binding.progressBar.setCurrentBackground(BackgroundFactory.segmentedProgressCurrent(this))
-        binding.progressBar.setPassedBackground(BackgroundFactory.segmentedProgressCurrent(this))
+        val normalBackground = BackgroundFactory.segmentedProgressNormal(this)
+        val currentBackground = BackgroundFactory.segmentedProgressCurrent(this)
+        binding.progressBar.setNormalBackground(normalBackground)
+        binding.progressBar.setCurrentBackground(currentBackground)
+        binding.progressBar.setPassedBackground(currentBackground)
         ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { _, insets ->
             val imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
             val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             val systemInsets = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             if (imeVisible) {
                 val extraPadding = UIHelper.dip2px(this, 10f)
@@ -125,14 +127,14 @@ class FirstLaunchActivity : LocalizedActivity(), FirstLaunchActivityInput {
                     binding.buttonsContainer.paddingLeft,
                     systemInsets.top,
                     binding.buttonsContainer.paddingRight,
-                    imeBottom + extraPadding,
+                    imeBottom + extraPadding
                 )
             } else {
                 binding.buttonsContainer.setPadding(
                     binding.buttonsContainer.paddingLeft,
                     systemInsets.top,
                     binding.buttonsContainer.paddingRight,
-                    systemInsets.bottom,
+                    systemInsets.bottom
                 )
             }
             interactor.onKeyboardStateChanged(imeVisible)
@@ -148,7 +150,7 @@ class FirstLaunchActivity : LocalizedActivity(), FirstLaunchActivityInput {
                 override fun handleOnBackPressed() {
                     interactor.prevStep()
                 }
-            },
+            }
         )
     }
 
@@ -159,12 +161,12 @@ class FirstLaunchActivity : LocalizedActivity(), FirstLaunchActivityInput {
             { hour, minute -> interactor.onChangeTime(hour, minute) },
             { name -> interactor.onNameChanged(name) },
             { interactor.requestNextStep() },
-            { binding.continueButton.visible(animate = false) },
+            { binding.continueButton.visible(animate = false) }
         )
         binding.framesContainer.adapter = adapter
         binding.progressBar.initialize(pages.size - 1, 0)
         updateTopProgress(0)
-        binding.loader.isVisible = false
+        binding.loader.visibility = View.GONE
     }
 
     override fun displayScreen(step: Int) {
@@ -181,8 +183,8 @@ class FirstLaunchActivity : LocalizedActivity(), FirstLaunchActivityInput {
             if (granted) {
                 NotificationHelper.INSTANCE.createNotificationChannel(
                     this,
-                    BuildConfig.NOTIFICATION_CHANNEL_ID,
-                    "Lola Speak",
+                    "lola.lola.local",
+                    "Lola Speak"
                 )
                 ScheduledNotificationHelper.INSTANCE.scheduleDailyNotifications(this)
                 ScheduledNotificationHelper.INSTANCE.enableBootReceiver(this)
@@ -196,15 +198,21 @@ class FirstLaunchActivity : LocalizedActivity(), FirstLaunchActivityInput {
     }
 
     override fun displayPersonalizingStep(position: Int, topics: List<Topic>) {
-        binding.continueButton.isVisible = false
-        binding.progressBar.isVisible = false
-        topics.forEach { topic ->
-            DownloadImageTask.preload(this, topic.coverImage)
+        binding.continueButton.visibility = View.GONE
+        binding.progressBar.visibility = View.GONE
+        for (topic in topics) {
+            DownloadImageTask.Companion.preload(this, topic.coverImage)
         }
-        (getViewHolder(position) as? FirstLaunchPersonalizationViewHolder)?.startPersonalizing(topics)
+        val viewHolder = getViewHolder(position)
+        val personalizationViewHolder = if (viewHolder is FirstLaunchPersonalizationViewHolder) {
+            viewHolder
+        } else {
+            null
+        }
+        personalizationViewHolder?.startPersonalizing(topics)
         Handler(Looper.getMainLooper()).postDelayed({
             try {
-                InAppReviewHelper.launchReviewFlow(this) {}
+                InAppReviewHelper.launchReviewFlow(this) { }
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -212,31 +220,73 @@ class FirstLaunchActivity : LocalizedActivity(), FirstLaunchActivityInput {
     }
 
     override fun displayNameStep(position: Int) {
-        (getViewHolder(position) as? FirstLaunchNameViewHolder)?.initialize()
+        val viewHolder = getViewHolder(position)
+        val nameViewHolder = if (viewHolder is FirstLaunchNameViewHolder) {
+            viewHolder
+        } else {
+            null
+        }
+        nameViewHolder?.initialize()
     }
 
     override fun displayWelcomeAboardHeader(position: Int, name: String) {
-        (getViewHolder(position) as? FirstLaunchWelcomeAboardViewHolder)?.updateWelcomeText(name)
+        val viewHolder = getViewHolder(position)
+        val welcomeAboardViewHolder = if (viewHolder is FirstLaunchWelcomeAboardViewHolder) {
+            viewHolder
+        } else {
+            null
+        }
+        welcomeAboardViewHolder?.updateWelcomeText(name)
     }
 
     override fun displayWelcomeVideoPlay(position: Int) {
-        (getViewHolder(position) as? FirstLaunchWelcomeAboardViewHolder)?.playVideo()
+        val viewHolder = getViewHolder(position)
+        val welcomeAboardViewHolder = if (viewHolder is FirstLaunchWelcomeAboardViewHolder) {
+            viewHolder
+        } else {
+            null
+        }
+        welcomeAboardViewHolder?.playVideo()
     }
 
     override fun displayWelcomeVideoPause(position: Int) {
-        (getViewHolder(position) as? FirstLaunchWelcomeAboardViewHolder)?.pauseVideo()
+        val viewHolder = getViewHolder(position)
+        val welcomeAboardViewHolder = if (viewHolder is FirstLaunchWelcomeAboardViewHolder) {
+            viewHolder
+        } else {
+            null
+        }
+        welcomeAboardViewHolder?.pauseVideo()
     }
 
     override fun displayGoodHandsStep(position: Int) {
-        (getViewHolder(position) as? FirstLaunchGoodHandsViewHolder)?.startPlayback()
+        val viewHolder = getViewHolder(position)
+        val goodHandsViewHolder = if (viewHolder is FirstLaunchGoodHandsViewHolder) {
+            viewHolder
+        } else {
+            null
+        }
+        goodHandsViewHolder?.startPlayback()
     }
 
     override fun displayGoodHandsVideoPause(position: Int) {
-        (getViewHolder(position) as? FirstLaunchGoodHandsViewHolder)?.pausePlayback()
+        val viewHolder = getViewHolder(position)
+        val goodHandsViewHolder = if (viewHolder is FirstLaunchGoodHandsViewHolder) {
+            viewHolder
+        } else {
+            null
+        }
+        goodHandsViewHolder?.pausePlayback()
     }
 
     override fun displayGoodCompanyStep(position: Int) {
-        (getViewHolder(position) as? FirstLaunchGoodCompanyViewHolder)?.playAnimation()
+        val viewHolder = getViewHolder(position)
+        val goodCompanyViewHolder = if (viewHolder is FirstLaunchGoodCompanyViewHolder) {
+            viewHolder
+        } else {
+            null
+        }
+        goodCompanyViewHolder?.playAnimation()
     }
 
     override fun displaySummaryStep(
@@ -249,9 +299,15 @@ class FirstLaunchActivity : LocalizedActivity(), FirstLaunchActivityInput {
         struggleItems: List<FirstLaunchSummaryListItem>,
         whysItems: List<FirstLaunchSummaryListItem>,
         topicItems: List<FirstLaunchSummaryListItem>,
-        howsItems: List<FirstLaunchSummaryListItem>,
+        howsItems: List<FirstLaunchSummaryListItem>
     ) {
-        (getViewHolder(position) as? FirstLaunchSummaryViewHolder)?.setSummaryData(
+        val viewHolder = getViewHolder(position)
+        val summaryViewHolder = if (viewHolder is FirstLaunchSummaryViewHolder) {
+            viewHolder
+        } else {
+            null
+        }
+        summaryViewHolder?.setSummaryData(
             username,
             englishLevel,
             practiceGoal,
@@ -260,19 +316,17 @@ class FirstLaunchActivity : LocalizedActivity(), FirstLaunchActivityInput {
             struggleItems,
             whysItems,
             topicItems,
-            howsItems,
+            howsItems
         )
-    }
-
-    private fun getViewHolder(position: Int): FirstLaunchPageAdapter.FirstLaunchPageViewHolder? {
-        val recyclerView = binding.framesContainer[0] as? RecyclerView ?: return null
-        val holder = recyclerView.findViewHolderForAdapterPosition(position)
-        return holder as? FirstLaunchPageAdapter.FirstLaunchPageViewHolder
     }
 
     override fun displayContinueButtonAsStart(showStartText: Boolean) {
         binding.continueButton.setText(
-            if (showStartText) R.string.personalizing_button_start else R.string.screen_practice_guide_control_next,
+            if (showStartText) {
+                R.string.personalizing_button_start
+            } else {
+                R.string.screen_practice_guide_control_next
+            }
         )
     }
 
@@ -281,11 +335,11 @@ class FirstLaunchActivity : LocalizedActivity(), FirstLaunchActivityInput {
     }
 
     override fun displaySkipButtonVisible(visible: Boolean) {
-        binding.skipTextView.isVisible = visible
+        binding.skipTextView.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
     override fun displayBackButtonVisible(visible: Boolean) {
-        binding.prevButton.isVisible = visible
+        binding.prevButton.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
     override fun displayTips(tips: List<TipData>) {
@@ -301,19 +355,34 @@ class FirstLaunchActivity : LocalizedActivity(), FirstLaunchActivityInput {
         engagementRate: Float,
         ageTitle: String?,
         howId: Int?,
-        userLevel: String,
+        userLevel: String
     ) {
         router.openEstimatedResults(practiceGoal, engagementRate, ageTitle, howId, userLevel)
     }
 
     override fun displayKeyboardStateChanged(position: Int, visible: Boolean) {
-        (getViewHolder(position) as? FirstLaunchNameViewHolder)?.onKeyboardStateChanged(visible)
+        val viewHolder = getViewHolder(position)
+        val nameViewHolder = if (viewHolder is FirstLaunchNameViewHolder) {
+            viewHolder
+        } else {
+            null
+        }
+        nameViewHolder?.onKeyboardStateChanged(visible)
     }
 
     override fun displayEnglishLevelChangedBroadcast(englishLevel: EnglishLevel) {
-        val intent = Intent(EnglishLevelActivity.ACTION_SELECTED_ENGLISH_LEVEL_CHANGED).apply {
-            putExtra(EnglishLevelActivity.SELECTED_ENGLISH_LEVEL_EXTRA, englishLevel)
-        }
+        val intent = Intent(EnglishLevelActivity.ACTION_SELECTED_ENGLISH_LEVEL_CHANGED)
+        intent.putExtra(EnglishLevelActivity.SELECTED_ENGLISH_LEVEL_EXTRA, englishLevel)
         LocalBroadcastManager.getInstance(this).sendBroadcast(intent)
+    }
+
+    private fun getViewHolder(position: Int): FirstLaunchPageAdapter.FirstLaunchPageViewHolder? {
+        val recyclerView = binding.framesContainer[0] as RecyclerView
+        val holder = recyclerView.findViewHolderForAdapterPosition(position)
+        return if (holder is FirstLaunchPageAdapter.FirstLaunchPageViewHolder) {
+            holder
+        } else {
+            null
+        }
     }
 }

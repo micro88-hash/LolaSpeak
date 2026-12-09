@@ -5,15 +5,15 @@ import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsProgressPackIte
 
 data class WordsPracticeStatisticsResponse(
     val completed: List<WordsProgressPackItem>,
+    @SerializedName("total_completed")
+    val totalCompleted: Int,
     @SerializedName("in_progress")
     val inProgress: List<WordsProgressPackItem>,
+    @SerializedName("total_in_progress")
+    val totalInProgress: Int,
     val percent: Int,
     @SerializedName("success_train_count")
     val successTrainCount: Int,
-    @SerializedName("total_completed")
-    val totalCompleted: Int,
-    @SerializedName("total_in_progress")
-    val totalInProgress: Int,
     @SerializedName("speakable_total_in_progress")
     val wordsInProgressTotal: Int,
     @SerializedName("speakable_total_completed")

@@ -49,7 +49,7 @@ class WatchListActivity : LocalizedActivity(), WatchListActivityInput {
     private fun configureView() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.videoRecyclerView) { v, insets ->
             val systemBars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             v.setPadding(v.paddingLeft, systemBars.top, v.paddingRight, systemBars.bottom)
             insets
@@ -90,20 +90,22 @@ class WatchListActivity : LocalizedActivity(), WatchListActivityInput {
 
     override fun displayVideoList(watchPackItem: WatchPackItem) {
         val title = if (watchPackItem.type == WatchPackItemType.GIFTS) {
-            getString(R.string.screen_watch_pack_prizes)
+            resources.getString(R.string.screen_watch_pack_prizes)
         } else {
             watchPackItem.name
         }
         watchListHeaderAdapter.setTitleText(title)
         if (binding.videoRecyclerView.layoutManager == null) {
-            binding.videoRecyclerView.layoutManager = if (watchPackItem.coverShape == WatchPackItemCoverShape.ROUND) {
-                LinearLayoutManager(this)
+            if (watchPackItem.coverShape == WatchPackItemCoverShape.ROUND) {
+                binding.videoRecyclerView.layoutManager = LinearLayoutManager(this)
             } else {
-                GridLayoutManager(this, 3, GridLayoutManager.VERTICAL, false).apply {
-                    spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                        override fun getSpanSize(position: Int): Int = if (position == 0) 3 else 1
+                val gridLayoutManager = GridLayoutManager(this, 3, GridLayoutManager.VERTICAL, false)
+                gridLayoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                    override fun getSpanSize(position: Int): Int {
+                        return if (position == 0) 3 else 1
                     }
                 }
+                binding.videoRecyclerView.layoutManager = gridLayoutManager
             }
         }
         watchListVideoAdapter.submitList(watchPackItem.videos)

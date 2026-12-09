@@ -25,18 +25,18 @@ object PronunciationDetailsConfigurator {
                 getPhraseTranscription(activity),
                 getPronunciationResults(activity),
                 getSensitivity(activity),
-                getTranscriptionElements(activity),
+                getTranscriptionElements(activity)
             ),
-            pronunciationDetailsRouter,
+            pronunciationDetailsRouter
         )
     }
 
     private fun getPhraseText(activity: PronunciationDetailsActivity): String {
-        return activity.intent.getStringExtra("PHRASE_TEXT_EXTRA") ?: ""
+        return activity.intent.getStringExtra(PronunciationDetailsActivity.PHRASE_TEXT_EXTRA) ?: ""
     }
 
     private fun getPhraseId(activity: PronunciationDetailsActivity): Int {
-        return activity.intent.getIntExtra("PHRASE_ID_EXTRA", -1)
+        return activity.intent.getIntExtra(PronunciationDetailsActivity.PHRASE_ID_EXTRA, -1)
     }
 
     private fun getPhraseTranscription(activity: PronunciationDetailsActivity): String {
@@ -55,7 +55,7 @@ object PronunciationDetailsConfigurator {
 
     private fun getTranscriptionElements(activity: PronunciationDetailsActivity): List<TranscriptionElement> {
         return activity.intent.getParcelableArrayListExtra(
-            PronunciationDetailsActivity.TRANSCRIPTION_ELEMENTS_EXTRA,
+            PronunciationDetailsActivity.TRANSCRIPTION_ELEMENTS_EXTRA
         ) ?: emptyList()
     }
 }

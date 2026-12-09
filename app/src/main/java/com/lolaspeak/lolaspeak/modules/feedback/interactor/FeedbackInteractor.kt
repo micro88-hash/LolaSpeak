@@ -42,7 +42,7 @@ class FeedbackInteractor(
     private val extendedContent: String?,
     private val newJourneyItemFeedback: NewJourneyItemFeedback?,
     private val wordId: Int?,
-    private val phraseId: Int?,
+    private val phraseId: Int?
 ) : FeedbackInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
@@ -71,92 +71,150 @@ class FeedbackInteractor(
     override fun sendFeedback(selectedReaction: FeedbackEmoji?, message: String, closeOnComplete: Boolean) {
         when (dialogKind) {
             FeedbackDialogKind.FEEDBACK_EPISODE -> {
-                val id = episodeId ?: return
+                if (episodeId == null) return
                 if (selectedReaction == null && message.isEmpty()) return
                 launch(Dispatchers.IO) {
                     feedbackNetworking.sendEpisodeFeedback(
                         EpisodeFeedbackRequestData(
-                            episodeId = id,
-                            rate = selectedReaction?.value,
-                            text = message,
-                        ),
+                            episodeId,
+                            message,
+                            selectedReaction?.value
+                        )
                     )
                 }
                 onFeedbackSent(selectedReaction, closeOnComplete)
             }
             FeedbackDialogKind.FEEDBACK_WORDS -> {
                 if (selectedReaction == null && message.isEmpty()) return
-                launch(Dispatchers.IO) { sendUniversalFeedback(selectedReaction, message, FeedbackKind.UNSPEAKABLE, contentId ?: 0) }
+                launch(Dispatchers.IO) {
+                    val rate = if (selectedReaction != null) (selectedReaction.value * 2) + 1 else 0
+                    val deviceModel = Build.MANUFACTURER + " " + Build.MODEL
+                    val feedbackData = UniversalFeedbackRequestData(
+                        emptyList(),
+                        message,
+                        rate,
+                        contentId ?: 0,
+                        null,
+                        Build.VERSION.RELEASE,
+                        BuildConfig.VERSION_NAME,
+                        deviceModel,
+                        FeedbackKind.UNSPEAKABLE.toString()
+                    )
+                    universalFeedbackNetworking.sendFeedback(feedbackData)
+                }
                 onFeedbackSent(selectedReaction, closeOnComplete)
             }
             FeedbackDialogKind.FEEDBACK_STUDY_BUDDY -> {
                 if (selectedReaction == null && message.isEmpty()) return
-                launch(Dispatchers.IO) { sendUniversalFeedback(selectedReaction, message, FeedbackKind.STUDY_BUDDY, 0) }
+                launch(Dispatchers.IO) {
+                    val rate = if (selectedReaction != null) (selectedReaction.value * 2) + 1 else 0
+                    val deviceModel = Build.MANUFACTURER + " " + Build.MODEL
+                    val feedbackData = UniversalFeedbackRequestData(
+                        emptyList(),
+                        message,
+                        rate,
+                        0,
+                        null,
+                        Build.VERSION.RELEASE,
+                        BuildConfig.VERSION_NAME,
+                        deviceModel,
+                        FeedbackKind.STUDY_BUDDY.toString()
+                    )
+                    universalFeedbackNetworking.sendFeedback(feedbackData)
+                }
                 onFeedbackSent(selectedReaction, closeOnComplete)
             }
             FeedbackDialogKind.FEEDBACK_GRAMMAR -> {
                 if (selectedReaction == null && message.isEmpty()) return
-                launch(Dispatchers.IO) { sendUniversalFeedback(selectedReaction, message, FeedbackKind.GRAMMAR, 0) }
+                launch(Dispatchers.IO) {
+                    val rate = if (selectedReaction != null) (selectedReaction.value * 2) + 1 else 0
+                    val deviceModel = Build.MANUFACTURER + " " + Build.MODEL
+                    val feedbackData = UniversalFeedbackRequestData(
+                        emptyList(),
+                        message,
+                        rate,
+                        0,
+                        null,
+                        Build.VERSION.RELEASE,
+                        BuildConfig.VERSION_NAME,
+                        deviceModel,
+                        FeedbackKind.GRAMMAR.toString()
+                    )
+                    universalFeedbackNetworking.sendFeedback(feedbackData)
+                }
                 onFeedbackSent(selectedReaction, closeOnComplete)
             }
             FeedbackDialogKind.FEEDBACK_COURSE -> {
-                val id = courseId ?: return
+                if (courseId == null) return
                 if (selectedReaction == null && message.isEmpty()) return
                 launch(Dispatchers.IO) {
                     feedbackNetworking.sendCourseFeedback(
                         CourseFeedbackRequestData(
-                            courseId = id,
-                            rate = selectedReaction?.value,
-                            text = message,
-                        ),
+                            courseId,
+                            message,
+                            selectedReaction?.value
+                        )
                     )
                 }
                 onFeedbackSent(selectedReaction, closeOnComplete)
             }
             FeedbackDialogKind.FEEDBACK_CHAT -> {
-                val id = chatId ?: return
-                val level = englishLevel ?: return
+                if (chatId == null || englishLevel == null) return
                 if (selectedReaction == null && message.isEmpty()) return
                 launch(Dispatchers.IO) {
                     feedbackNetworking.sendChatFeedback(
                         ChatFeedbackRequestData(
-                            appName = "Lola Speak",
-                            appVersion = BuildConfig.VERSION_NAME,
-                            chatId = id,
-                            englishLevel = level,
-                            platform = "ANDROID",
-                            rate = selectedReaction?.value,
-                            text = message,
-                        ),
+                            chatId,
+                            message,
+                            selectedReaction?.value,
+                            englishLevel,
+                            BuildConfig.VERSION_NAME,
+                            "Lola Speak"
+                        )
                     )
                 }
                 onFeedbackSent(selectedReaction, closeOnComplete)
             }
             FeedbackDialogKind.FEEDBACK_FREE_SPEAKING -> {
-                val id = chatId ?: return
+                if (chatId == null) return
                 if (selectedReaction == null && message.isEmpty()) return
-                launch(Dispatchers.IO) { sendUniversalFeedback(selectedReaction, message, FeedbackKind.FREE_SPEAKING, id) }
+                launch(Dispatchers.IO) {
+                    val rate = if (selectedReaction != null) (selectedReaction.value * 2) + 1 else 0
+                    val deviceModel = Build.MANUFACTURER + " " + Build.MODEL
+                    val feedbackData = UniversalFeedbackRequestData(
+                        emptyList(),
+                        message,
+                        rate,
+                        chatId,
+                        null,
+                        Build.VERSION.RELEASE,
+                        BuildConfig.VERSION_NAME,
+                        deviceModel,
+                        FeedbackKind.FREE_SPEAKING.toString()
+                    )
+                    universalFeedbackNetworking.sendFeedback(feedbackData)
+                }
                 onFeedbackSent(selectedReaction, closeOnComplete)
             }
             FeedbackDialogKind.FEEDBACK_NEW_JOURNEY -> {
-                val feedback = newJourneyItemFeedback ?: return
-                if (closeOnComplete && message.isEmpty()) return
-                launch(Dispatchers.IO) {
-                    feedbackNetworking.sendNewJourneyItemFeedback(
-                        NewJourneyItemFeedbackRequestData(
-                            unit = feedback.unitId,
-                            item = feedback.itemId,
-                            text = message.ifEmpty { null },
-                            rate = feedback.rate,
-                            currentGlobalPosition = feedback.currentGlobalPosition,
-                            episodeTips = feedback.episodeTips,
-                            skipped = false,
-                            appVersion = BuildConfig.VERSION_NAME,
-                            appName = "Lola Speak",
-                        ),
-                    )
+                if ((!closeOnComplete || message.isNotEmpty()) && newJourneyItemFeedback != null) {
+                    launch(Dispatchers.IO) {
+                        val text = if (message.isEmpty()) null else message
+                        val data = NewJourneyItemFeedbackRequestData(
+                            newJourneyItemFeedback.unitId,
+                            newJourneyItemFeedback.itemId,
+                            text,
+                            newJourneyItemFeedback.rate,
+                            newJourneyItemFeedback.currentGlobalPosition,
+                            newJourneyItemFeedback.episodeTips,
+                            false,
+                            BuildConfig.VERSION_NAME,
+                            "Lola Speak"
+                        )
+                        feedbackNetworking.sendNewJourneyItemFeedback(data)
+                    }
+                    onFeedbackSent(selectedReaction, closeOnComplete)
                 }
-                onFeedbackSent(selectedReaction, closeOnComplete)
             }
             FeedbackDialogKind.REPORT -> {
                 if (message.isNotEmpty()) {
@@ -165,30 +223,6 @@ class FeedbackInteractor(
             }
             FeedbackDialogKind.EMAIL -> updateUserEmail(message)
         }
-    }
-
-    private suspend fun sendUniversalFeedback(
-        selectedReaction: FeedbackEmoji?,
-        message: String,
-        kind: FeedbackKind,
-        itemId: Int,
-    ) {
-        val rate = if (selectedReaction != null) (selectedReaction.value * 2) + 1 else 0
-        val deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}"
-        universalFeedbackNetworking.sendFeedback(
-            UniversalFeedbackRequestData(
-                appVersion = BuildConfig.VERSION_NAME,
-                containerId = 0,
-                deviceModel = deviceModel,
-                itemId = itemId,
-                kind = kind.toString(),
-                osVersion = Build.VERSION.RELEASE,
-                platform = "android",
-                rate = rate,
-                reasons = emptyList(),
-                text = message,
-            ),
-        )
     }
 
     private fun sendIssueReportModel(issueRequestData: IssueRequestData) {
@@ -215,21 +249,21 @@ class FeedbackInteractor(
     }
 
     private fun getIssueRequestData(message: String): IssueRequestData {
-        val deviceModel = "${Build.MANUFACTURER} ${Build.MODEL}"
+        val deviceModel = Build.MANUFACTURER + " " + Build.MODEL
+        val kindOfIssue = contentType?.toString() ?: ""
         return IssueRequestData(
-            appName = "Lola Speak",
-            appVersion = BuildConfig.VERSION_NAME,
-            contentId = contentId,
-            deviceModel = deviceModel,
-            englishLevel = englishLevel,
-            extendedContent = extendedContent,
-            extendedType = extendedType,
-            kindOfIssue = contentType?.toString().orEmpty(),
-            message = message,
-            osVersion = Build.VERSION.RELEASE,
-            phraseId = phraseId,
-            platform = "ANDROID",
-            wordId = wordId,
+            kindOfIssue,
+            message,
+            Build.VERSION.RELEASE,
+            BuildConfig.VERSION_NAME,
+            "Lola Speak",
+            deviceModel,
+            contentId,
+            englishLevel,
+            extendedType,
+            extendedContent,
+            wordId,
+            phraseId
         )
     }
 

@@ -13,7 +13,7 @@ import kotlinx.coroutines.withContext
 class GiftPurchaseListInteractor(
     private val presenter: GiftPurchaseListPresenterInput,
     private val networking: GiftPurchaseListNetworkingInput,
-    private val mixpanelAnalytics: MixpanelAnalyticsInput,
+    private val mixpanelAnalytics: MixpanelAnalyticsInput
 ) : GiftPurchaseListInteractorInput, CoroutineScope by MainScope() {
 
     override fun initialize() {

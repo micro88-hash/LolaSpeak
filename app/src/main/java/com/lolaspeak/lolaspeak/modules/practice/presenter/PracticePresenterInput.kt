@@ -35,7 +35,7 @@ interface PracticePresenterInput {
         packId: Int,
         packTitle: String,
         wordsCollectionKind: WordsCollectionKind,
-        wordsUserPackId: Int,
+        wordsUserPackId: Int
     )
     fun presentFirstEpisodeLocalVideo()
     fun presentHiddenWords(indices: List<WordIndex>)
@@ -57,7 +57,7 @@ interface PracticePresenterInput {
         successVideoUrl: String,
         pronunciationScore: Int,
         smoothness: Int,
-        intonation: Int,
+        intonation: Int
     )
     fun presentSegmentProgress(percent: Float)
     fun presentSettingMenu(active: Boolean, translation: Boolean, parentPhrases: Boolean, translationIsNeeded: Boolean)

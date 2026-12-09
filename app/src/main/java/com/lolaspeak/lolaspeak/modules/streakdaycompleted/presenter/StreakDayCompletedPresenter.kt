@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.networking.model.streak.StreaksReachedGoal
 import java.lang.ref.WeakReference
 
 class StreakDayCompletedPresenter(
-    private val activity: WeakReference<StreakDayCompletedActivityInput>,
+    private val activity: WeakReference<StreakDayCompletedActivityInput>
 ) : StreakDayCompletedPresenterInput {
 
     override fun close() {
@@ -21,13 +21,13 @@ class StreakDayCompletedPresenter(
         currentStreaksCount: Int,
         lastWeek: List<StreakData>,
         challengeStreaksDays: List<Int>,
-        challengeStreaksProgress: Int,
+        challengeStreaksProgress: Int
     ) {
         activity.get()?.displayUserStreak(
             currentStreaksCount,
             lastWeek,
             challengeStreaksDays,
-            challengeStreaksProgress,
+            challengeStreaksProgress
         )
     }
 

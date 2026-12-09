@@ -21,16 +21,16 @@ data class SegmentData(
     @SerializedName("subtitles_source")
     val subtitlesSource: String,
     @SerializedName("subtitles_audio")
-    val subtitlesAudio: String?,
+    val subtitlesAudio: String? = "",
     @SerializedName("wizard_id")
-    val wizardID: String?,
+    val wizardID: String? = "",
     @SerializedName("hidden_words")
     val hiddenWords: List<String>?,
     @SerializedName("listen_and_speak")
     val listenAndSpeak: List<String>?,
     @SerializedName("subtitles_target")
     val subtitlesTarget: String,
-    val pronunciation: SegmentPronunciationData,
+    val pronunciation: SegmentPronunciationData?,
     @SerializedName("aligned_text")
     var alignedText: List<AlignedTextItem>? = emptyList()
 ) : Parcelable {

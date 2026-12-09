@@ -2,12 +2,12 @@ package com.lolaspeak.lolaspeak.modules.unitcompleted.activity
 
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.core.view.updatePadding
 import androidx.viewpager.widget.ViewPager
-import com.google.android.material.tabs.TabLayout
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
-import com.lolaspeak.lolaspeak.components.RtlViewPager
 import com.lolaspeak.lolaspeak.components.ViewPagerAdapter
 import com.lolaspeak.lolaspeak.databinding.ActivityUnitCompletedBinding
 import com.lolaspeak.lolaspeak.extensions.getSystemInsets
@@ -57,7 +57,7 @@ class UnitCompletedActivity : LocalizedActivity(), UnitCompletedActivityInput {
                         R.string.screen_practice_guide_control_next
                     } else {
                         R.string.screen_practice_modal_exit_button_close
-                    },
+                    }
                 )
                 interactor.onPageSelected(position)
             }
@@ -76,7 +76,9 @@ class UnitCompletedActivity : LocalizedActivity(), UnitCompletedActivityInput {
                 interactor.close()
             }
         }
-        binding.closeButton.setOnClickListener { interactor.close() }
+        binding.closeButton.setOnClickListener {
+            interactor.close()
+        }
     }
 
     override fun close() {
@@ -88,16 +90,80 @@ class UnitCompletedActivity : LocalizedActivity(), UnitCompletedActivityInput {
     }
 
     override fun displayViewPager(pages: List<UnitCompletedPage>) {
-        val views = pages.mapNotNull { page -> createPageView(page) }
-        repeat(views.size) {
-            val tabSize = UIHelper.dip2px(this, 8f)
-            val indicator = ImageView(this).apply {
-                layoutParams = android.view.ViewGroup.LayoutParams(tabSize, tabSize)
-                setImageResource(R.drawable.tab_selector)
+        val views = ArrayList<View>()
+        for (page in pages) {
+            when (page.type) {
+                UnitCompletedPageType.UNIT_COMPLETED -> {
+                    if (page.unitData != null) {
+                        val component = UnitCompletedComponent(this)
+                        component.updatePadding(top = getSystemInsets().top)
+                        component.setCountText(page.unitData.unitNumber)
+                        component.setOnShareClickListener {
+                            interactor.shareUnitCompleted(page.unitData!!.shareImageUrl)
+                        }
+                        views.add(component)
+                    }
+                }
+                UnitCompletedPageType.SECTION_COMPLETED -> {
+                    if (page.sectionData != null) {
+                        val component = SectionCompletedComponent(this)
+                        component.updatePadding(top = getSystemInsets().top)
+                        component.setData(page.sectionData)
+                        views.add(component)
+                    }
+                }
+                UnitCompletedPageType.EARNED_AWARD -> {
+                    if (page.earnedAward != null) {
+                        val component = AchievementComponent(this)
+                        component.updatePadding(top = getSystemInsets().top)
+                        component.showShareButton(true)
+                        component.setOnShareClickListener {
+                            interactor.shareAchievement(page.earnedAward!!)
+                        }
+                        component.showTitle(false)
+                        component.setLogo(page.earnedAward.bigImage)
+                        component.setKind(page.earnedAward.kind)
+                        component.setLevel(page.earnedAward.level)
+                        component.setResult(page.earnedAward.kind, page.earnedAward.totalAmount)
+                        views.add(component)
+                    }
+                }
+                UnitCompletedPageType.AWARDS_IN_PROGRESS -> {
+                    if (page.awardsInProgress.isNotEmpty()) {
+                        val component = AwardProgressComponent(this)
+                        component.updatePadding(top = getSystemInsets().top)
+                        component.setData(page.awardsInProgress)
+                        views.add(component)
+                    }
+                }
+                UnitCompletedPageType.LEADERBOARD -> {
+                    if (page.leaderboardData != null) {
+                        val component = LeaderboardComponent(this)
+                        component.setTopPadding(getSystemInsets().top)
+                        component.initCollapsableHeader()
+                        component.setData(
+                            page.leaderboardData.leaderboardEndTimestamp,
+                            page.leaderboardData.leaderboardLeagues,
+                            page.leaderboardData.leaderboardUsers
+                        )
+                        views.add(component)
+                    }
+                }
             }
-            binding.tabLayout.addTab(binding.tabLayout.newTab().setCustomView(indicator))
         }
-        binding.tabLayout.touchables.forEach { it.isClickable = false }
+
+        for (i in 0 until views.size) {
+            val tabSize = UIHelper.dip2px(this, 8f)
+            val indicator = ImageView(this)
+            indicator.layoutParams = ViewGroup.LayoutParams(tabSize, tabSize)
+            indicator.setImageResource(R.drawable.tab_selector)
+            val tab = binding.tabLayout.newTab()
+            tab.setCustomView(indicator)
+            binding.tabLayout.addTab(tab)
+        }
+        for (touchable in binding.tabLayout.touchables) {
+            touchable.isClickable = false
+        }
         binding.viewPager.offscreenPageLimit = views.size - 1
         binding.viewPager.adapter = ViewPagerAdapter(views, resources.isRtl)
         binding.viewPager.post {
@@ -106,64 +172,12 @@ class UnitCompletedActivity : LocalizedActivity(), UnitCompletedActivityInput {
         }
     }
 
-    private fun createPageView(page: UnitCompletedPage): View? {
-        val topInset = getSystemInsets().top
-        return when (page.type) {
-            UnitCompletedPageType.UNIT_COMPLETED -> page.unitData?.let { unitData ->
-                UnitCompletedComponent(this).apply {
-                    setPadding(paddingLeft, topInset, paddingRight, paddingBottom)
-                    setCountText(unitData.unitNumber)
-                    setOnShareClickListener {
-                        interactor.shareUnitCompleted(unitData.shareImageUrl)
-                    }
-                }
-            }
-            UnitCompletedPageType.SECTION_COMPLETED -> page.sectionData?.let { sectionData ->
-                SectionCompletedComponent(this).apply {
-                    setPadding(paddingLeft, topInset, paddingRight, paddingBottom)
-                    setData(sectionData)
-                }
-            }
-            UnitCompletedPageType.EARNED_AWARD -> page.earnedAward?.let { award ->
-                AchievementComponent(this).apply {
-                    setPadding(paddingLeft, topInset, paddingRight, paddingBottom)
-                    showShareButton(true)
-                    setOnShareClickListener { interactor.shareAchievement(award) }
-                    showTitle(false)
-                    setLogo(award.bigImage)
-                    setKind(award.kind)
-                    setLevel(award.level)
-                    setResult(award.kind, award.totalAmount)
-                }
-            }
-            UnitCompletedPageType.AWARDS_IN_PROGRESS -> {
-                if (page.awardsInProgress.isEmpty()) null else {
-                    AwardProgressComponent(this).apply {
-                        setPadding(paddingLeft, topInset, paddingRight, paddingBottom)
-                        setData(page.awardsInProgress)
-                    }
-                }
-            }
-            UnitCompletedPageType.LEADERBOARD -> page.leaderboardData?.let { data ->
-                LeaderboardComponent(this).apply {
-                    setTopPadding(topInset)
-                    initCollapsableHeader()
-                    setData(
-                        data.leaderboardEndTimestamp,
-                        data.leaderboardLeagues,
-                        data.leaderboardUsers,
-                    )
-                }
-            }
-        }
-    }
-
     companion object {
+        const val UNIT_NUMBER_EXTRA = "UNIT_NUMBER_EXTRA"
+        const val SHOW_SECTION_COMPLETED_EXTRA = "SHOW_SECTION_COMPLETED_EXTRA"
+        const val SECTION_NUMBER_EXTRA = "SECTION_NUMBER_EXTRA"
+        const val SECTION_NAME_EXTRA = "SECTION_NAME_EXTRA"
         const val SECTION_IMAGE_EXTRA = "SECTION_IMAGE_EXTRA"
         const val SECTION_LESSONS_EXTRA = "SECTION_LESSONS_EXTRA"
-        const val SECTION_NAME_EXTRA = "SECTION_NAME_EXTRA"
-        const val SECTION_NUMBER_EXTRA = "SECTION_NUMBER_EXTRA"
-        const val SHOW_SECTION_COMPLETED_EXTRA = "SHOW_SECTION_COMPLETED_EXTRA"
-        const val UNIT_NUMBER_EXTRA = "UNIT_NUMBER_EXTRA"
     }
 }

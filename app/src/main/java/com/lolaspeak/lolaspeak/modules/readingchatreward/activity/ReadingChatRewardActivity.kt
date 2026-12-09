@@ -1,7 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.readingchatreward.activity
 
 import android.animation.ObjectAnimator
-import android.content.Intent
 import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.Handler
@@ -10,7 +9,6 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.doOnLayout
 import androidx.core.view.isVisible
-import com.facebook.login.widget.ToolTipPopup
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.FiveStarRateModal
 import com.lolaspeak.lolaspeak.components.InnerNotificationBanner
@@ -40,7 +38,9 @@ class ReadingChatRewardActivity : LocalizedActivity(), ReadingChatRewardActivity
         GuidedSpeakingBalloon.create(this, this)
     }
 
-    private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
+    private val mainHandler by lazy {
+        Handler(Looper.getMainLooper())
+    }
 
     private val feedbackResultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -50,8 +50,10 @@ class ReadingChatRewardActivity : LocalizedActivity(), ReadingChatRewardActivity
             interactor.requestContinueButton()
         }
 
-    private val progressAnimationListener = RewardProgress.OnRewardProgressListener { x, y ->
-        interactor.notifyProgressAnimationEnd(x, y)
+    private val progressAnimationListener = object : RewardProgress.OnRewardProgressListener {
+        override fun onProgressAnimationEnd(x: Double, y: Double) {
+            interactor.notifyProgressAnimationEnd(x, y)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,24 +65,37 @@ class ReadingChatRewardActivity : LocalizedActivity(), ReadingChatRewardActivity
         interactor.requestInitialData()
     }
 
-    fun configure(interactor: ReadingChatRewardInteractorInput, router: ReadingChatRewardRouterInput) {
+    fun configure(
+        interactor: ReadingChatRewardInteractorInput,
+        router: ReadingChatRewardRouterInput
+    ) {
         this.interactor = interactor
         this.router = router
     }
 
     private fun configureView() {
-        binding.closeButton.setOnClickListener { interactor.requestToCloseActivity() }
-        binding.tryAgain.setOnClickListener { interactor.requestToRepeat() }
+        binding.closeButton.setOnClickListener {
+            interactor.requestToCloseActivity()
+        }
+        binding.tryAgain.setOnClickListener {
+            interactor.requestToRepeat()
+        }
         binding.continueButton.background = BackgroundFactory.primaryButton(this)
-        binding.continueButton.setOnClickListener { interactor.requestToCloseActivity() }
-        binding.skipTextView.setOnClickListener { interactor.requestToCloseActivity() }
+        binding.continueButton.setOnClickListener {
+            interactor.requestToCloseActivity()
+        }
+        binding.skipTextView.setOnClickListener {
+            interactor.requestToCloseActivity()
+        }
         binding.guidedChatButton.background = BackgroundFactory.primaryButton(this)
-        binding.guidedChatButton.setOnClickListener { interactor.requestToRepeatWithGuidedSpeaking() }
+        binding.guidedChatButton.setOnClickListener {
+            interactor.requestToRepeatWithGuidedSpeaking()
+        }
         fillingProgressAudioPlayer = MediaPlayer.create(this, R.raw.filling_progress)
         fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)
         supportFragmentManager.setFragmentResultListener(
             FiveStarRateModal.FIVE_STAR_RATE_MODAL_RESULT_KEY,
-            this,
+            this
         ) { _, bundle ->
             val rate = bundle.getInt(FiveStarRateModal.RATE_RESULT_PARAM, 1)
             interactor.processFiveStarRateResult(rate)
@@ -88,23 +103,27 @@ class ReadingChatRewardActivity : LocalizedActivity(), ReadingChatRewardActivity
     }
 
     override fun displayQuality(quality: Int) {
-        binding.progressBar.apply {
-            setListener(progressAnimationListener)
-            duration = 2100
-            setProgress(quality)
-        }
+        binding.progressBar.setListener(progressAnimationListener)
+        binding.progressBar.duration = 2100
+        binding.progressBar.setProgress(quality)
         fillingProgressAudioPlayer?.start()
     }
 
     override fun displayTitle(title: String) {
-        binding.titleLabel.apply {
-            text = title
-            isVisible = true
-            ObjectAnimator.ofFloat(this, View.SCALE_X, 0.5f, 1f).setDuration(1000L).start()
-            ObjectAnimator.ofFloat(this, View.SCALE_Y, 0.5f, 1f).setDuration(1000L).start()
-            ObjectAnimator.ofFloat(this, View.ALPHA, 0f, 1f).setDuration(1000L).start()
-            ObjectAnimator.ofFloat(this, View.TRANSLATION_Y, 100f, 0f).setDuration(1000L).start()
-        }
+        binding.titleLabel.text = title
+        binding.titleLabel.isVisible = true
+        ObjectAnimator.ofFloat(binding.titleLabel, View.SCALE_X, 0.5f, 1f)
+            .setDuration(1000L)
+            .start()
+        ObjectAnimator.ofFloat(binding.titleLabel, View.SCALE_Y, 0.5f, 1f)
+            .setDuration(1000L)
+            .start()
+        ObjectAnimator.ofFloat(binding.titleLabel, View.ALPHA, 0f, 1f)
+            .setDuration(1000L)
+            .start()
+        ObjectAnimator.ofFloat(binding.titleLabel, View.TRANSLATION_Y, 100f, 0f)
+            .setDuration(1000L)
+            .start()
     }
 
     override fun closeActivity() {
@@ -136,23 +155,24 @@ class ReadingChatRewardActivity : LocalizedActivity(), ReadingChatRewardActivity
     }
 
     override fun playProgressCompletedAudio() {
-        fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success).also { it.start() }
+        fillingProgressCompletedAudioPlayer = MediaPlayer.create(this, R.raw.success)
+        fillingProgressCompletedAudioPlayer!!.start()
     }
 
     override fun displayFiveStarRateModal() {
         FiveStarRateModal.newInstance(
             false,
             FiveStarRateModal.JourneyItemTypeSettingsMode.HIDDEN,
-            null,
+            null
         ).show(supportFragmentManager, FiveStarRateModal.TAG)
     }
 
     override fun displayFeedbackScreen(
         rate: Int,
         itemId: Int,
-        containerId: Integer,
+        containerId: Int?,
         feedbackKind: FeedbackKind,
-        reasons: Array<UserComplaintReason>,
+        reasons: Array<UserComplaintReason>
     ) {
         router.openFeedbackScreen(
             feedbackResultLauncher,
@@ -160,14 +180,14 @@ class ReadingChatRewardActivity : LocalizedActivity(), ReadingChatRewardActivity
             itemId,
             containerId,
             feedbackKind,
-            reasons,
+            reasons
         )
     }
 
     override fun displayGratitudeBanner() {
         InnerNotificationBanner.Builder(this)
             .type(InnerNotificationBanner.NotificationType.SUCCESS)
-            .duration(ToolTipPopup.DEFAULT_POPUP_DISPLAY_TIME)
+            .duration(6000L)
             .title(getString(R.string.screen_winback_gratitude_title))
             .message(getString(R.string.screen_winback_gratitude_subtitle))
             .show()
@@ -184,15 +204,17 @@ class ReadingChatRewardActivity : LocalizedActivity(), ReadingChatRewardActivity
     override fun displayGuidedSpeakingButtons() {
         binding.guidedChatButton.isVisible = true
         binding.skipTextView.isVisible = true
-        val showBalloon = {
+        val guidedChatButton = binding.guidedChatButton
+        if (guidedChatButton.isLaidOut && !guidedChatButton.isLayoutRequested) {
             mainHandler.postDelayed({
-                guidedSpeakingBalloon.showAlignTop(binding.guidedChatButton)
+                guidedSpeakingBalloon.showAlignTop(guidedChatButton)
             }, 750L)
-        }
-        if (binding.guidedChatButton.isLaidOut && !binding.guidedChatButton.isLayoutRequested) {
-            showBalloon()
         } else {
-            binding.guidedChatButton.doOnLayout { showBalloon() }
+            guidedChatButton.doOnLayout {
+                mainHandler.postDelayed({
+                    guidedSpeakingBalloon.showAlignTop(binding.guidedChatButton)
+                }, 750L)
+            }
         }
     }
 
@@ -206,12 +228,12 @@ class ReadingChatRewardActivity : LocalizedActivity(), ReadingChatRewardActivity
     }
 
     companion object {
-        const val CHALLENGE_ID_EXTRA = "CHALLENGE_ID_EXTRA"
-        const val CHAT_ID_EXTRA = "CHAT_ID_EXTRA"
-        const val QUALITY_EXTRA = "QUALITY_EXTRA"
-        const val SHOW_GUIDED_SPEAKING_BUTTONS_EXTRA = "CHALLENGE_ID_EXTRA"
         const val TAG = "RewardActivity"
         const val TRY_AGAIN_EXTRA = "TRY_AGAIN_EXTRA"
         const val TRY_GUIDED_EXTRA = "TRY_GUIDED_EXTRA"
+        const val QUALITY_EXTRA = "QUALITY_EXTRA"
+        const val CHAT_ID_EXTRA = "CHAT_ID_EXTRA"
+        const val CHALLENGE_ID_EXTRA = "CHALLENGE_ID_EXTRA"
+        const val SHOW_GUIDED_SPEAKING_BUTTONS_EXTRA = "CHALLENGE_ID_EXTRA"
     }
 }

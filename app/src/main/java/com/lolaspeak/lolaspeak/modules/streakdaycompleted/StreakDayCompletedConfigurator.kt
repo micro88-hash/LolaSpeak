@@ -9,17 +9,18 @@ import com.lolaspeak.lolaspeak.networking.model.streak.StreakProgress
 import java.lang.ref.WeakReference
 
 object StreakDayCompletedConfigurator {
+
     fun configure(activity: StreakDayCompletedActivity) {
-        val streakDayCompletedRouter = StreakDayCompletedRouter(WeakReference(activity))
-        val streakDayCompletedPresenter = StreakDayCompletedPresenter(WeakReference(activity))
+        val router = StreakDayCompletedRouter(WeakReference(activity))
+        val presenter = StreakDayCompletedPresenter(WeakReference(activity))
         val application = activity.application as Application
         activity.configure(
             StreakDayCompletedInteractor(
-                streakDayCompletedPresenter,
+                presenter,
                 application.mixpanelAnalytics,
-                getAchievementItem(activity),
+                getAchievementItem(activity)
             ),
-            streakDayCompletedRouter,
+            router
         )
     }
 

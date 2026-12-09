@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsProgressPackIte
 import java.lang.ref.WeakReference
 
 class WordsRewardPresenter(
-    private val activity: WeakReference<WordsRewardActivityInput>,
+    private val activity: WeakReference<WordsRewardActivityInput>
 ) : WordsRewardPresenterInput {
 
     override fun close() {

@@ -10,14 +10,13 @@ import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeRequ
 import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeResultRequest
 
 interface WordsPracticeNetworkingInput {
-
-    suspend fun generateAiGrammarSpeaking(id: Int): AiGenerateGrammarSpeakingResponse?
-    suspend fun getAiGrammarExercise(id: Int): WordsPracticeDataResponse?
-    suspend fun getGrammarTopicPracticeData(id: Int, programid: Int): WordsPracticeDataResponse?
-    suspend fun getJourneyWordsPracticeData(itemId: Int): WordsPracticeDataResponse?
     suspend fun getWordsPracticeData(request: WordsPracticeRequest): WordsPracticeDataResponse?
-    suspend fun postGrammarHistory(request: GrammarHistoryRequest): OkResponse?
+    suspend fun getJourneyWordsPracticeData(journeyItemId: Int): WordsPracticeDataResponse?
+    suspend fun getAiGrammarExercise(grammarTopicId: Int): WordsPracticeDataResponse?
+    suspend fun generateAiGrammarSpeaking(grammarTopicId: Int): AiGenerateGrammarSpeakingResponse?
+    suspend fun getGrammarTopicPracticeData(grammarTopicId: Int, programId: Int): WordsPracticeDataResponse?
+    suspend fun saveWordsPracticeResult(request: WordsPracticeResultRequest)
     suspend fun postGrammarTopicProgress(request: GrammarTopicResultRequest)
     suspend fun saveJourneyWordsState(itemId: Int, request: JourneyWordsProgressRequest): OkResponse?
-    suspend fun saveWordsPracticeResult(request: WordsPracticeResultRequest)
+    suspend fun postGrammarHistory(request: GrammarHistoryRequest): OkResponse?
 }

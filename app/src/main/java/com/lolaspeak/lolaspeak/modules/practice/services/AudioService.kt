@@ -9,60 +9,95 @@ import com.airbnb.lottie.LottieAnimationView
 import com.lolaspeak.lolaspeak.networking.SimpleFileDownloader
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import rm.com.audiowave.AudioWaveView
 
 class AudioService(
     tracksByIndex: Map<Int, String>,
     private val playInTitle: LottieAnimationView,
-    private val callback: AudioServiceInput.Callback,
+    private val callback: AudioServiceInput.Callback
 ) : AudioServiceInput {
 
-    private val tracks = mutableMapOf<Int, ByteArray>()
-    private var mediaPlayer: MediaPlayer? = null
+    private val tracks: MutableMap<Int, ByteArray> = HashMap()
+    private val TAG = "AudioService"
     private val audioProgressUpdateHandler = Handler(Looper.getMainLooper())
-    private lateinit var audioProgressUpdateRunnable: Runnable
+    private var mediaPlayer: MediaPlayer? = null
+    private var audioProgressUpdateRunnable: Runnable
 
     init {
-        audioProgressUpdateRunnable = Runnable {
-            mediaPlayer?.let { player ->
-                callback.onProgress(player.currentPosition, player.duration)
-            }
-            audioProgressUpdateHandler.postDelayed(audioProgressUpdateRunnable, PROGRESS_UPDATE_INTERVAL_MS)
-        }
         playInTitle.setAnimation("playback_static.json")
         playInTitle.repeatMode = 1
         playInTitle.repeatCount = -1
         playInTitle.playAnimation()
         playInTitle.addAnimatorListener(object : Animator.AnimatorListener {
-            override fun onAnimationStart(animation: Animator) = Unit
+            override fun onAnimationCancel(animation: Animator) {
+            }
 
-            override fun onAnimationEnd(animation: Animator) = Unit
+            override fun onAnimationEnd(animation: Animator) {
+            }
 
-            override fun onAnimationCancel(animation: Animator) = Unit
+            override fun onAnimationStart(animation: Animator) {
+            }
 
             override fun onAnimationRepeat(animation: Animator) {
-                if (mediaPlayer?.isPlaying != true) {
+                val player = mediaPlayer
+                if (player != null && !player.isPlaying) {
                     playInTitle.setAnimation("playback_static.json")
                     playInTitle.playAnimation()
                 }
             }
         })
-        tracksByIndex.forEach { (index, url) ->
+        audioProgressUpdateRunnable = Runnable {
+            val player = mediaPlayer
+            if (player != null) {
+                callback.onProgress(player.currentPosition, player.duration)
+            }
+            audioProgressUpdateHandler.postDelayed(audioProgressUpdateRunnable, 40L)
+        }
+        for (index in tracksByIndex.keys) {
             Thread {
                 try {
-                    tracks[index] = SimpleFileDownloader.getBytesFromUrl(url)
+                    val bytes = SimpleFileDownloader.getBytesFromUrl(tracksByIndex[index] as String)
+                    tracks[index] = bytes
                 } catch (_: Exception) {
                 }
             }.start()
         }
     }
 
+    private fun prepareAudio(trackData: ByteArray) {
+        try {
+            val tempFile = File.createTempFile("segment", "mp3")
+            tempFile.deleteOnExit()
+            val outputStream = FileOutputStream(tempFile)
+            outputStream.write(trackData)
+            outputStream.close()
+            mediaPlayer = MediaPlayer()
+            mediaPlayer!!.setOnCompletionListener { completedPlayer ->
+                completedPlayer.seekTo(0)
+                callback.onCompleted()
+            }
+            mediaPlayer!!.setDataSource(tempFile.absolutePath)
+            mediaPlayer!!.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .build()
+            )
+            mediaPlayer!!.prepare()
+        } catch (_: IOException) {
+        }
+    }
+
     override fun play(trackIndex: Int) {
-        val trackData = tracks[trackIndex] ?: return
+        val trackData = tracks[trackIndex]
+        if (trackData == null) {
+            return
+        }
         if (mediaPlayer == null) {
             prepareAudio(trackData)
         }
-        mediaPlayer?.start()
+        mediaPlayer!!.start()
         playInTitle.setAnimation("playback_dynamic.json")
         playInTitle.playAnimation()
         audioProgressUpdateHandler.post(audioProgressUpdateRunnable)
@@ -70,56 +105,44 @@ class AudioService(
 
     override fun pause() {
         audioProgressUpdateHandler.removeCallbacks(audioProgressUpdateRunnable)
+        if (mediaPlayer == null) {
+            return
+        }
         playInTitle.pauseAnimation()
-        mediaPlayer?.pause()
+        mediaPlayer!!.pause()
     }
 
     override fun stop() {
         audioProgressUpdateHandler.removeCallbacks(audioProgressUpdateRunnable)
-        mediaPlayer?.let { player ->
-            player.stop()
-            player.reset()
-            player.release()
+        if (mediaPlayer == null) {
+            return
         }
+        mediaPlayer!!.stop()
+        mediaPlayer!!.reset()
+        mediaPlayer!!.release()
         mediaPlayer = null
         playInTitle.pauseAnimation()
         playInTitle.setAnimation("playback_static.json")
     }
 
-    override fun isPlaying(): Boolean = mediaPlayer?.isPlaying == true
+    override fun isPlaying(): Boolean {
+        val player = mediaPlayer
+        return player != null && player.isPlaying
+    }
 
     override fun drawWave(audioWaveView: AudioWaveView, trackIndex: Int) {
-        tracks[trackIndex]?.let { audioWaveView.setRawData(it) }
+        val trackData = tracks[trackIndex]
+        if (trackData == null) {
+            return
+        }
+        audioWaveView.setRawData(trackData)
     }
 
     override fun seekToPercent(percent: Float) {
-        mediaPlayer?.seekTo((mediaPlayer!!.duration * percent).toInt() / 100)
-    }
-
-    private fun prepareAudio(trackData: ByteArray) {
-        try {
-            val tempFile = File.createTempFile("segment", "mp3")
-            tempFile.deleteOnExit()
-            FileOutputStream(tempFile).use { it.write(trackData) }
-            mediaPlayer = MediaPlayer().apply {
-                setOnCompletionListener { player ->
-                    player.seekTo(0)
-                    callback.onCompleted()
-                }
-                setDataSource(tempFile.absolutePath)
-                setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .build(),
-                )
-                prepare()
-            }
-        } catch (_: Exception) {
+        val player = mediaPlayer
+        if (player == null) {
+            return
         }
-    }
-
-    private companion object {
-        private const val PROGRESS_UPDATE_INTERVAL_MS = 40L
+        player.seekTo((player.duration.toFloat() * percent).toInt() / 100)
     }
 }

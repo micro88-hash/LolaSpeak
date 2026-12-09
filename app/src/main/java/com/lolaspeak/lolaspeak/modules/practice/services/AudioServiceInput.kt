@@ -6,6 +6,7 @@ interface AudioServiceInput {
 
     interface Callback {
         fun onCompleted()
+
         fun onProgress(currentPosition: Int, duration: Int)
     }
 

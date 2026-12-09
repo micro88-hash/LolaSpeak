@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<Button xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@id/messenger_send_button"
-    android:layout_width="58.0dp"
-    android:layout_height="59.0dp"
-    android:background="@drawable/messenger_button_white_bg_round" />

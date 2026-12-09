@@ -7,14 +7,13 @@ import com.lolaspeak.lolaspeak.modules.phrasepacklist.model.PhrasePackListItem
 import com.lolaspeak.lolaspeak.networking.model.streak.StreakProgress
 
 interface PhrasePackListPresenterInput {
-
-    fun close(): Unit
-    fun presentAchievement(achievement: AchievementItem): Unit
-    fun presentContentFilter(contentFilter: ContentFilter): Unit
-    fun presentContentFilterPicker(contentFilterRequest: ContentFilterRequest): Unit
-    fun presentPaywall(): Unit
-    fun presentPhrasePack(packId: Int): Unit
-    fun presentPhrasePacks(packs: List<PhrasePackListItem>): Unit
-    fun presentStreakDayCompleted(streakProgress: StreakProgress): Unit
-    fun presentWinbackOffer(): Unit
+    fun close()
+    fun presentPhrasePack(packId: Int)
+    fun presentPhrasePacks(packs: List<PhrasePackListItem>)
+    fun presentAchievement(achievement: AchievementItem)
+    fun presentStreakDayCompleted(streakProgress: StreakProgress)
+    fun presentPaywall()
+    fun presentWinbackOffer()
+    fun presentContentFilterPicker(contentFilterRequest: ContentFilterRequest)
+    fun presentContentFilter(contentFilter: ContentFilter)
 }

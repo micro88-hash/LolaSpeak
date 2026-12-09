@@ -9,7 +9,7 @@ import com.lolaspeak.lolaspeak.databinding.UnitCompletedComponentBinding
 class UnitCompletedComponent @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
+    defStyleAttr: Int = 0
 ) : ConstraintLayout(context, attrs, defStyleAttr) {
 
     private val binding: UnitCompletedComponentBinding =

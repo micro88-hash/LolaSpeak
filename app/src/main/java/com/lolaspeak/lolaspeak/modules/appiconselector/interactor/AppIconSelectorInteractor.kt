@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.appiconselector.interactor
 
-import com.lolaspeak.lolaspeak.modules.appiconselector.model.AppIcon
 import com.lolaspeak.lolaspeak.modules.appiconselector.model.AppIconItem
 import com.lolaspeak.lolaspeak.modules.appiconselector.model.AppIconSelectorHelper
 import com.lolaspeak.lolaspeak.modules.appiconselector.presenter.AppIconSelectorPresenterInput
@@ -11,7 +10,7 @@ class AppIconSelectorInteractor(
     private val presenter: AppIconSelectorPresenterInput,
     private val localStorage: LocalStorageInput,
     private val lastAvailableIconNumber: Int,
-    private val mixpanelAnalytics: MixpanelAnalyticsInput,
+    private val mixpanelAnalytics: MixpanelAnalyticsInput
 ) : AppIconSelectorInteractorInput {
 
     private var selectedIconId: Int = localStorage.currentIconId
@@ -19,13 +18,14 @@ class AppIconSelectorInteractor(
     override fun initialize() {
         if (lastAvailableIconNumber == -1) {
             close()
-        } else {
-            presenter.presentIcons(getAppIconItems())
+            return
         }
+        val models = getAppIconItems()
+        presenter.presentIcons(models)
     }
 
     private fun getAppIconItems(): List<AppIconItem> {
-        return AppIconSelectorHelper.INSTANCE.getAvailableIcons(lastAvailableIconNumber).map { appIcon ->
+        return AppIconSelectorHelper.getAvailableIcons(lastAvailableIconNumber).map { appIcon ->
             AppIconItem(appIcon, appIcon.id == selectedIconId)
         }
     }
@@ -42,7 +42,8 @@ class AppIconSelectorInteractor(
 
     override fun setSelectedIconId(iconId: Int) {
         selectedIconId = iconId
-        presenter.presentIcons(getAppIconItems())
+        val models = getAppIconItems()
+        presenter.presentIcons(models)
     }
 
     override fun close() {

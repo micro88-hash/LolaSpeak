@@ -1,20 +1,12 @@
 package com.lolaspeak.lolaspeak.modules.episodeinfo.networking
 
-import com.lolaspeak.lolaspeak.networking.NetworkApiService
+import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoData
 import com.lolaspeak.lolaspeak.networking.model.progress.CourseCompletedInfo
 
 class EpisodeInfoNetworking(
-    private val apiService: NetworkApiService,
+    private val apiService: BackendService,
 ) : EpisodeInfoNetworkingInput {
-
-    override suspend fun checkCourseIsCompleted(courseId: Int): CourseCompletedInfo? {
-        return try {
-            apiService.checkCourseIsCompleted(courseId)
-        } catch (e: Exception) {
-            null
-        }
-    }
 
     override suspend fun getEpisodeInfo(episodeId: Int): EpisodeInfoData? {
         return try {
@@ -24,4 +16,11 @@ class EpisodeInfoNetworking(
         }
     }
 
+    override suspend fun checkCourseIsCompleted(courseId: Int): CourseCompletedInfo? {
+        return try {
+            apiService.checkCourseIsCompleted(courseId)
+        } catch (e: Exception) {
+            null
+        }
+    }
 }

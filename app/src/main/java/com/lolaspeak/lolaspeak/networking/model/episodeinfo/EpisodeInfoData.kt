@@ -6,13 +6,13 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class EpisodeInfoData(
+    val id: Int,
+    val name: String,
     @SerializedName("course_id")
     val courseId: Int,
     @SerializedName("course_title")
     val courseTitle: String,
-    val id: Int,
-    val name: String,
-    val progress: EpisodeInfoProgress?,
     @SerializedName("tips_count")
-    val tipsCount: Int
+    val tipsCount: Int,
+    val progress: EpisodeInfoProgress?
 ) : Parcelable

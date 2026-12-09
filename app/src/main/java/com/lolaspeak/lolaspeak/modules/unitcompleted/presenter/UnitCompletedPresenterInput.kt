@@ -3,8 +3,7 @@ package com.lolaspeak.lolaspeak.modules.unitcompleted.presenter
 import com.lolaspeak.lolaspeak.modules.unitcompleted.model.UnitCompletedPage
 
 interface UnitCompletedPresenterInput {
-
-    fun close(): Unit
-    fun presentViewPager(pages: List<UnitCompletedPage>): Unit
-    fun shareAchievement(shareImageUrl: String): Unit
+    fun close()
+    fun shareAchievement(shareImageUrl: String)
+    fun presentViewPager(pages: List<UnitCompletedPage>)
 }

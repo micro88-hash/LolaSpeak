@@ -64,7 +64,7 @@ class PracticeInteractor(
     private val internalAnalyticsV2: InternalAnalyticsV2Input,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val localStorage: LocalStorageInput,
-    private val proxy: HttpProxyCacheServer,
+    private val proxy: HttpProxyCacheServer
 ) : PracticeInteractorInput, CoroutineScope by MainScope() {
 
     private val user: UserInput = User()
@@ -92,7 +92,7 @@ class PracticeInteractor(
     private var lastRecognitionSegmentIndex = -1
     private var lastWordWasNotRecognized = false
     private val pronunciationSettings = remoteConfigService.getPronunciationSettings()
-    private var videoPracticeWizardSpeedSettings: VideoPracticeWizardSpeedSettings? = null
+    private lateinit var videoPracticeWizardSpeedSettings: VideoPracticeWizardSpeedSettings
     private var episode: EpisodeData? = null
     private val segmentProgressList = ArrayList<SegmentProgress>()
     private var progress = 0
@@ -102,9 +102,13 @@ class PracticeInteractor(
 
     override fun initialize() {
         setRecognizerListener()
-        pronunciationService.setServerUrl(
-            remoteConfigService.getAndroidPronunciationServers().randomOrNull() ?: "",
-        )
+        val servers = remoteConfigService.getAndroidPronunciationServers()
+        val serverUrl = if (servers.isNotEmpty()) {
+            servers.random()
+        } else {
+            ""
+        }
+        pronunciationService.setServerUrl(serverUrl)
         if (nonePauseMode) {
             presenter.presentModesSetting(false)
         }
@@ -115,48 +119,48 @@ class PracticeInteractor(
                 networking.getData(episodeId)
             }
             if (episodeData == null) {
-                withContext(Dispatchers.Main) { presenter.leaveEpisode() }
+                presenter.leaveEpisode()
                 return@launch
             }
             episode = episodeData
             val video = episodeData.video
             if (video == null) {
-                withContext(Dispatchers.Main) { presenter.leaveEpisode() }
+                presenter.leaveEpisode()
                 return@launch
             }
-            episodeData.video = proxy.getProxyUrl(video)
+            val proxiedVideo = proxy.getProxyUrl(video)
+            episodeData.video = proxiedVideo
             internalAnalyticsV2.episodeStart(
                 episodeId,
                 nonePauseMode,
                 practiceSessionId,
-                activitySource == Source.JOURNEY,
+                activitySource == Source.JOURNEY
             )
             withContext(Dispatchers.Main) {
-                presentEpisodeLoaded(episodeData)
+                requestInitialPracticeMode()
+                presenter.presentCounter(episodeData.name, nonePauseMode)
+                presenter.prepareAudioTracks(episodeData.timeline)
+                if (episodeData.name == FIRST_EPISODE_NAME) {
+                    presenter.presentFirstEpisodeLocalVideo()
+                } else {
+                    presenter.presentVideo(proxiedVideo)
+                }
+                presenter.presentFavoritesButton(episodeData.name != FIRST_EPISODE_NAME)
+                subtitlesService.setTranslationSubtitlesEnabledSetting(localStorage.translationsEnabled())
+                subtitlesService.setActorSubtitlesEnabledSetting(localStorage.subtitlesEnabled())
+                var episodeMode = EpisodeMode.PRACTICE
+                if (nonePauseMode) {
+                    episodeMode = EpisodeMode.ACTION
+                }
+                mixpanelAnalytics.EPISODE_START(
+                    episodeData.name,
+                    episodeData.courseTitle ?: "",
+                    episodeMode,
+                    activitySource
+                )
             }
         }
         videoPracticeWizardSpeedSettings = remoteConfigService.getVideoPracticeWizardSpeedSettings()
-    }
-
-    private fun presentEpisodeLoaded(episodeData: EpisodeData) {
-        requestInitialPracticeMode()
-        presenter.presentCounter(episodeData.name, nonePauseMode)
-        presenter.prepareAudioTracks(episodeData.timeline)
-        if (episodeData.name == FIRST_EPISODE_NAME) {
-            presenter.presentFirstEpisodeLocalVideo()
-        } else {
-            presenter.presentVideo(episodeData.video.orEmpty())
-        }
-        presenter.presentFavoritesButton(episodeData.name != FIRST_EPISODE_NAME)
-        subtitlesService.setTranslationSubtitlesEnabledSetting(localStorage.translationsEnabled())
-        subtitlesService.setActorSubtitlesEnabledSetting(localStorage.subtitlesEnabled())
-        val episodeMode = if (nonePauseMode) EpisodeMode.ACTION else EpisodeMode.PRACTICE
-        mixpanelAnalytics.EPISODE_START(
-            episodeData.name,
-            episodeData.courseTitle.orEmpty(),
-            episodeMode,
-            activitySource,
-        )
     }
 
     override fun setVideoProgress(milliseconds: Int) {
@@ -166,7 +170,7 @@ class PracticeInteractor(
         }
         progress = milliseconds
         presenter.presentCurrentProgress(
-            ceil(milliseconds * 1000.0 / episodeData.duration).toInt(),
+            ceil(milliseconds * 1000.0 / episodeData.duration).toInt()
         )
         val segmentIndex = findSegmentIndex(milliseconds)
         currentSegmentTime = milliseconds - currentSegmentStartTime
@@ -200,9 +204,10 @@ class PracticeInteractor(
 
     private fun checkModeTooltipAndPlay() {
         if (nonePauseMode || useReadAndSpeakMode) return
-        val episodeData = episode ?: return
-        if (episodeData.readAndSpeakOnly) return
-        if (!localStorage.getPracticeModeTooltipShown(user.id)) {
+        val episodeData = episode
+        if ((episodeData == null || !episodeData.readAndSpeakOnly) &&
+            !localStorage.getPracticeModeTooltipShown(user.id)
+        ) {
             localStorage.setPracticeModeTooltipShown(user.id, true)
             requestPause()
             presenter.presentPracticeModeTooltip()
@@ -212,12 +217,12 @@ class PracticeInteractor(
     private fun checkTooFastWizard() {
         val unrecognizedPhrasesCount = localStorage.getUnrecognizedPhrasesCount(user.id) + 1
         localStorage.setUnrecognizedPhrasesCount(user.id, unrecognizedPhrasesCount)
-        val settings = videoPracticeWizardSpeedSettings ?: return
+        val settings = videoPracticeWizardSpeedSettings
         if (unrecognizedPhrasesCount == settings.phrasesCountToShowWizardAfter) {
             localStorage.setUnrecognizedPhrasesCount(user.id, 0)
             localStorage.setTooFastWizardShowsCount(
                 user.id,
-                localStorage.getTooFastWizardShowsCount(user.id) + 1,
+                localStorage.getTooFastWizardShowsCount(user.id) + 1
             )
             showTooFastWizard()
         }
@@ -256,7 +261,7 @@ class PracticeInteractor(
             episodeData?.name.orEmpty(),
             episodeData?.courseTitle.orEmpty(),
             currentIndex,
-            trainingSetting,
+            trainingSetting
         )
     }
 
@@ -300,8 +305,9 @@ class PracticeInteractor(
     override fun requestRecognition() {
         if (currentIndex < 0 || episode == null) return
         recognizedPhrases.remove(currentIndex)
-        presenter.presentRecognitionPhrase(emptyList(), emptyList())
-        val segment = episode!!.timeline[currentIndex]
+        presenter.presentRecognitionPhrase(ArrayList(), ArrayList())
+        val episodeData = episode ?: return
+        val segment = episodeData.timeline[currentIndex]
         currentPracticeState = PracticeState.RECOGNITION
         needToSeekTo?.let { seekTo ->
             presenter.seekVideoTo(seekTo)
@@ -315,7 +321,7 @@ class PracticeInteractor(
             "${segment.id}-$currentIndex",
             currentIndex,
             rateIsSlower,
-            segment.subtitlesSource,
+            segment.subtitlesSource
         )
         presenter.presentCurrentState(currentPracticeState, currentPracticeMode)
         presenter.presentPressToSpeakWizard(false)
@@ -329,7 +335,7 @@ class PracticeInteractor(
             return
         }
         val startTime = if (currentIndex >= episodeData.timeline.size - 1) {
-            (episodeData.duration * 1000).toInt()
+            episodeData.duration.toInt() * 1000
         } else {
             episodeData.timeline[currentIndex + 1].startTime
         }
@@ -371,7 +377,7 @@ class PracticeInteractor(
         seekVideoTo(startTime)
         presenter.presentCurrentState(currentPracticeState, currentPracticeMode)
         recognizedPhrases.remove(currentIndex)
-        presenter.presentRecognitionPhrase(emptyList(), emptyList())
+        presenter.presentRecognitionPhrase(ArrayList(), ArrayList())
     }
 
     override fun requestUpdateSpeed() {
@@ -381,13 +387,21 @@ class PracticeInteractor(
             requestPause()
         }
         val episodeData = episode
-        val speed = if (rateIsSlower) 0.75f else 1.0f
-        mixpanelAnalytics.EPISODE_VIDEO_SPEED_CHANGED(
-            episodeData?.courseTitle.orEmpty(),
-            episodeData?.name.orEmpty(),
-            currentIndex,
-            speed,
-        )
+        if (rateIsSlower) {
+            mixpanelAnalytics.EPISODE_VIDEO_SPEED_CHANGED(
+                episodeData?.courseTitle.orEmpty(),
+                episodeData?.name.orEmpty(),
+                currentIndex,
+                0.75f
+            )
+        } else {
+            mixpanelAnalytics.EPISODE_VIDEO_SPEED_CHANGED(
+                episodeData?.courseTitle.orEmpty(),
+                episodeData?.name.orEmpty(),
+                currentIndex,
+                1.0f
+            )
+        }
     }
 
     override fun requestPlayAudio() {
@@ -403,24 +417,27 @@ class PracticeInteractor(
     }
 
     override fun setProgressAudio(milliseconds: Int, duration: Int) {
-        presenter.presentAudioProgress(ceil(milliseconds * 100.0 / duration).toInt())
+        presenter.presentAudioProgress(
+            ceil((milliseconds * 100).toFloat() / duration).toInt()
+        )
     }
 
     override fun requestToggleSettingMenu() {
-        settingMenuOpened = !settingMenuOpened
-        if (settingMenuOpened) {
+        val wasOpened = settingMenuOpened
+        settingMenuOpened = !wasOpened
+        if (!wasOpened) {
             requestPause()
             val episodeData = episode
             mixpanelAnalytics.EPISODE_VIDEO_SETTING_OPENED(
                 episodeData?.courseTitle.orEmpty(),
-                episodeData?.name.orEmpty(),
+                episodeData?.name.orEmpty()
             )
         }
         presenter.presentSettingMenu(
             settingMenuOpened,
             subtitlesService.isTranslationSubtitlesEnabled(),
             subtitlesService.isSubtitlesEnabled(),
-            localStorage.currentLanguage != UserLanguageHelper.ENG_LANG_CODE,
+            localStorage.currentLanguage != UserLanguageHelper.ENG_LANG_CODE
         )
     }
 
@@ -429,8 +446,9 @@ class PracticeInteractor(
     }
 
     override fun requestToggleCloseMenu() {
-        closeMenuOpened = !closeMenuOpened
-        if (closeMenuOpened) {
+        val wasOpened = closeMenuOpened
+        closeMenuOpened = !wasOpened
+        if (!wasOpened) {
             requestPause()
         }
         presenter.presentCloseMenu(closeMenuOpened)
@@ -470,18 +488,18 @@ class PracticeInteractor(
             episodeData?.courseTitle.orEmpty(),
             nonePauseMode,
             quality.roundToInt(),
-            activitySource,
+            activitySource
         )
         launch(Dispatchers.IO) {
-            val episodeDataIo = episode ?: return@launch
+            val completedEpisode = episode ?: return@launch
             networking.saveEpisodesProgress(
                 EpisodeProgressRequest(
-                    episodeID = episodeDataIo.id,
+                    episodeID = completedEpisode.id,
                     trainingQuality = if (nonePauseMode) null else quality,
                     oscarQuality = if (nonePauseMode) quality else null,
                     segmentProgressList = if (nonePauseMode) null else segmentProgressList,
-                    journeyUnitId = unitId,
-                ),
+                    journeyUnitId = unitId
+                )
             )
             internalAnalytics.eventEpisodeFinished(quality)
             internalAnalyticsV2.episodeFinish(practiceSessionId, quality)
@@ -501,7 +519,7 @@ class PracticeInteractor(
         val episodeData = episode
         mixpanelAnalytics.EPISODE_TRAINING_SETTING_OPENED(
             episodeData?.courseTitle.orEmpty(),
-            episodeData?.name.orEmpty(),
+            episodeData?.name.orEmpty()
         )
     }
 
@@ -530,7 +548,7 @@ class PracticeInteractor(
 
     override fun requestAddToFavorites(
         wordsCollectionKind: WordsCollectionKind,
-        wordsUserPackId: Int,
+        wordsUserPackId: Int
     ) {
         val episodeData = episode ?: return
         val segmentData = episodeData.timeline[currentIndex]
@@ -547,9 +565,9 @@ class PracticeInteractor(
             segmentData.subtitlesTarget,
             source,
             episodeData.id,
-            episodeData.courseTitle.orEmpty(),
+            episodeData.courseTitle ?: "",
             wordsCollectionKind,
-            wordsUserPackId,
+            wordsUserPackId
         )
     }
 
@@ -558,17 +576,18 @@ class PracticeInteractor(
         val segmentIndex = findSegmentIndex(seekTo)
         presenter.seekVideoTo(seekTo)
         needToSeekTo = null
-        val episodeData = episode ?: return
-        if (!episodeData.timeline[segmentIndex].recognition) {
-            requestPlay()
+        val episodeData = episode
+        if (episodeData == null || episodeData.timeline[segmentIndex].recognition) {
+            return
         }
+        requestPlay()
     }
 
     override fun trackMicrophonePermissionsResult(permissionsResult: PermissionsResult) {
         mixpanelAnalytics.APPLICATION_PERMISSIONS(
             Source.EPISODE,
             PermissionsType.MICROPHONE,
-            permissionsResult,
+            permissionsResult
         )
     }
 
@@ -592,7 +611,7 @@ class PracticeInteractor(
                 episodeData?.name.orEmpty(),
                 episodeData?.courseTitle.orEmpty(),
                 currentIndex,
-                TrainingSetting.SHUFFLE_MODE,
+                TrainingSetting.SHUFFLE_MODE
             )
         }
     }
@@ -608,10 +627,9 @@ class PracticeInteractor(
             intonationQuality += phraseProgress.intonationQuality
         }
         if (phrasesResults.isNotEmpty()) {
-            val size = phrasesResults.size.toFloat()
-            pronunciationQuality /= size
-            fluencyQuality /= size
-            intonationQuality /= size
+            pronunciationQuality /= phrasesResults.size
+            fluencyQuality /= phrasesResults.size
+            intonationQuality /= phrasesResults.size
         }
         val finishedOscarCount = if (
             nonePauseMode &&
@@ -633,7 +651,7 @@ class PracticeInteractor(
             episodeData.courseTitle.orEmpty(),
             if (pronunciationQuality.isNaN()) 0 else pronunciationQuality.roundToInt(),
             if (fluencyQuality.isNaN()) 0 else fluencyQuality.roundToInt(),
-            if (intonationQuality.isNaN()) 0 else intonationQuality.roundToInt(),
+            if (intonationQuality.isNaN()) 0 else intonationQuality.roundToInt()
         )
     }
 
@@ -641,8 +659,8 @@ class PracticeInteractor(
         seeking = true
         presenter.seekVideoTo(milliseconds)
         presenter.presentRecognitionPhrase(
-            emptyList(),
-            subtitlesService.getVisibleSubtitles().hiddenIndexes,
+            ArrayList(),
+            subtitlesService.getVisibleSubtitles().hiddenIndexes
         )
     }
 
@@ -657,45 +675,57 @@ class PracticeInteractor(
             override fun onRecognized(index: Int, hypothesis: String) {
                 Log.d(
                     "onRecognized",
-                    "$hypothesis - $index - $currentIndex - $seeking",
+                    "$hypothesis - $index - $currentIndex - $seeking"
                 )
-                if (index < 0) return
-                val episodeData = episode ?: return
-                val segmentData = episodeData.timeline[index]
-                val segmentProgress = segmentProgressList.firstOrNull { it.segmentId == segmentData.id }
-                if (segmentProgress == null) {
-                    segmentProgressList.add(
-                        SegmentProgress(
-                            segmentId = segmentData.id,
-                            recognizedText = hypothesis,
-                            quality = 0f,
-                        ),
-                    )
-                } else {
-                    segmentProgress.recognizedText = hypothesis
-                }
-                recognizedPhrases[index] = hypothesis
-                if (currentIndex == index && !seeking) {
-                    val recognizedWords = segmentData.subtitlesSource.getRecognizedWordsIndices(hypothesis)
-                    presenter.presentRecognitionPhrase(
-                        recognizedWords,
-                        subtitlesService.getVisibleSubtitles().hiddenIndexes,
-                    )
-                    val words = segmentData.subtitlesSource
-                        .split(Regex(" "))
-                        .dropLastWhile { it.isEmpty() }
-                        .toTypedArray()
-                    if (recognizedWords.size == words.size) {
-                        congratulate()
-                        lastWordWasNotRecognized = false
-                    } else if (!nonePauseMode && !rateIsSlower && hypothesis.isNotEmpty() && words.isNotEmpty()) {
-                        val settings = videoPracticeWizardSpeedSettings
-                        if (settings != null &&
-                            words.size >= settings.wordsCountInPhraseToCountIt &&
-                            settings.countOfPossibleShows >
-                            localStorage.getTooFastWizardShowsCount(user.id)
-                        ) {
-                            lastWordWasNotRecognized = !hypothesis.contains(words.last())
+                if (index >= 0) {
+                    val episodeData = episode
+                    if (episodeData != null) {
+                        val segmentData = episodeData.timeline[index]
+                        val segmentProgress = segmentProgressList.firstOrNull {
+                            it.segmentId == segmentData.id
+                        }
+                        if (segmentProgress == null) {
+                            segmentProgressList.add(
+                                SegmentProgress(
+                                    segmentId = segmentData.id,
+                                    file = null,
+                                    recognizedText = hypothesis,
+                                    quality = 0f
+                                )
+                            )
+                        } else {
+                            segmentProgress.recognizedText = hypothesis
+                        }
+                        recognizedPhrases[index] = hypothesis
+                        if (currentIndex == index && !seeking) {
+                            val recognizedWords =
+                                segmentData.subtitlesSource.getRecognizedWordsIndices(hypothesis)
+                            presenter.presentRecognitionPhrase(
+                                recognizedWords,
+                                subtitlesService.getVisibleSubtitles().hiddenIndexes
+                            )
+                            val words = segmentData.subtitlesSource
+                                .split(Regex(" "))
+                                .dropLastWhile { it.isEmpty() }
+                                .toTypedArray()
+                            if (recognizedWords.size == words.size) {
+                                congratulate()
+                                lastWordWasNotRecognized = false
+                            } else if (
+                                !nonePauseMode &&
+                                !rateIsSlower &&
+                                hypothesis.isNotEmpty() &&
+                                words.isNotEmpty()
+                            ) {
+                                val settings = videoPracticeWizardSpeedSettings
+                                if (words.size >= settings.wordsCountInPhraseToCountIt &&
+                                    settings.countOfPossibleShows >
+                                    localStorage.getTooFastWizardShowsCount(user.id)
+                                ) {
+                                    lastWordWasNotRecognized =
+                                        !hypothesis.contains(words.last())
+                                }
+                            }
                         }
                     }
                 }
@@ -728,45 +758,47 @@ class PracticeInteractor(
 
     private fun startPronunciationService(segmentIndex: Int, filepath: String) {
         val episodeData = episode ?: return
-        val segmentData = episodeData.timeline.getOrNull(segmentIndex) ?: return
-        val pronunciation = segmentData.pronunciation ?: return
+        val segmentData = episodeData.timeline[segmentIndex]
+        val phrase = segmentData.pronunciation ?: return
         pronunciationService.setListener(object : PronunciationServiceType.PronunciationListener {
             override fun pronunciationOnRecognized(response: PronunciationResponse, filePath: String) {
-                if (phrasesResults[pronunciation.id] == null) {
-                    phrasesResults[pronunciation.id] = PronunciationProgressRequestData(
-                        journeyUnitId = unitId,
-                        phraseID = pronunciation.id,
-                        englishLevel = EnglishLevel.INTERMEDIATE.toString(),
+                if (phrasesResults[phrase.id] == null) {
+                    phrasesResults[phrase.id] = PronunciationProgressRequestData(
+                        phraseID = phrase.id,
+                        englishLevel = EnglishLevel.INTERMEDIATE.toString()
                     )
                 }
-                val phraseProgress = phrasesResults[pronunciation.id] ?: return
-                phraseProgress.results = response.result
-                phraseProgress.phonemesProbabilities = response.charLevelsProbs
-                phraseProgress.fluencyQuality = response.fluency
-                phraseProgress.intonationQuality = response.intonation
-                phraseProgress.charsPerSecond = response.charsPerSecond
-                val score = PronunciationServiceType.processRecognitionResult(
-                    pronunciation.transcription.cleaned,
-                    pronunciationSettings.beginnerSensitivity,
-                    response.charLevelsProbs,
-                ).score
-                phraseProgress.quality = score
-                saveRecognitionResult(phraseProgress, filePath, segmentData.id)
+                val phraseProgress = phrasesResults[phrase.id]
+                if (phraseProgress != null) {
+                    phraseProgress.results = response.result
+                    phraseProgress.phonemesProbabilities = response.charLevelsProbs
+                    phraseProgress.fluencyQuality = response.fluency
+                    phraseProgress.intonationQuality = response.intonation
+                    phraseProgress.charsPerSecond = response.charsPerSecond
+                    val score = PronunciationServiceType.processRecognitionResult(
+                        phrase.transcription.cleaned,
+                        pronunciationSettings.beginnerSensitivity,
+                        response.charLevelsProbs
+                    ).score
+                    phraseProgress.quality = score
+                    saveRecognitionResult(phraseProgress, filePath, segmentData.id)
+                }
             }
         })
-        pronunciationService.recognize(filepath, pronunciation.transcription.cleaned)
+        pronunciationService.recognize(filepath, phrase.transcription.cleaned)
     }
 
     private fun saveRecognitionResult(
         phraseProgress: PronunciationProgressRequestData,
         filePath: String,
-        segmentId: Int,
+        segmentId: Int
     ) {
         launch(Dispatchers.IO) {
-            val uid = FirebaseAuth.getInstance().uid ?: return@launch
-            val destinationPath =
-                "audio-files/$uid/pronunciation/${phraseProgress.phraseID}.wav"
-            val audioUrl = UploadService.uploadFile(filePath, destinationPath) ?: return@launch
+            val uid = FirebaseAuth.getInstance().uid
+            val destPath = "audio-files/$uid/pronunciation/${phraseProgress.phraseID}.wav"
+
+            val audioUrl = UploadService.uploadFile(filePath, destPath) ?: return@launch
+
             segmentProgressList
                 .firstOrNull { it.segmentId == segmentId }
                 ?.file = audioUrl
@@ -787,13 +819,14 @@ class PracticeInteractor(
     private fun getCurrentSegmentStartTime(): Int {
         if (currentIndex < 0) return 0
         val episodeData = episode ?: return 0
-        return try {
-            episodeData.timeline[currentIndex].startTime
+
+        try {
+            return episodeData.timeline[currentIndex].startTime
         } catch (e: IllegalArgumentException) {
             //Sentry.captureMessage("Illegal argument on episode: ${episodeData.name}. ${e.message}")
             requestLeavingEpisode()
-            0
         }
+        return 0
     }
 
     private fun findSegmentIndex(milliseconds: Int): Int {
@@ -822,103 +855,99 @@ class PracticeInteractor(
             return
         }
         val startTimeSeconds = (milliseconds - segmentData.startTime) / 1000.0f
-        val alignedText = segmentData.alignedText.orEmpty()
-        if (alignedText.isNotEmpty()) {
+        val alignedText = segmentData.alignedText
+        if (alignedText != null) {
             val alignedItem = alignedText.firstOrNull { item ->
                 item.start <= startTimeSeconds && item.end >= startTimeSeconds
             }
             if (alignedItem != null && alignedItem != currentAlignedTextItem) {
                 currentAlignedTextItem = alignedItem
-                val visibleItems = alignedText.takeWhile { it.start <= startTimeSeconds }
-                val visibleText = segmentData.subtitlesSource
-                    .split(Regex(" "))
-                    .take(visibleItems.size)
-                    .joinToString(" ")
-                presenter.presentAlignedText(visibleText.length)
+                val visibleItems = ArrayList<AlignedTextItem>()
+                for (item in alignedText) {
+                    if (item.start > startTimeSeconds) break
+                    visibleItems.add(item)
+                }
+                presenter.presentAlignedText(
+                    segmentData.subtitlesSource
+                        .split(" ")
+                        .take(visibleItems.size)
+                        .joinToString(" ")
+                        .length
+                )
             }
         }
     }
 
     private fun applySegmentModifiers() {
         val episodeData = episode ?: return
-        if (currentIndex < 0 || currentIndex >= episodeData.timeline.size) return
-
         val segment = episodeData.timeline[currentIndex]
         currentSegmentStartTime = segment.startTime
-
-        if (shuffleMode && segment.recognition && !useReadAndSpeakMode && !episodeData.readAndSpeakOnly) {
-            currentPracticeMode = randomizer.next()
-            subtitlesService.setMode(currentPracticeMode)
-            presenter.presentCurrentMode(currentPracticeMode)
-            presenter.presentCurrentModeLabel(currentPracticeMode)
-            recognizedSegments++
-        }
-
-        val hiddenIndexes = segment.getHiddenWordsIndexes(currentPracticeMode).orEmpty()
-        presenter.presentHiddenWords(hiddenIndexes)
         subtitlesService.setSubtitles(
             SubtitlesService.Subtitles(
                 segment.subtitlesSource,
                 segment.subtitlesTarget,
                 segment.recognition,
-                segment.subtitlesAudio.orEmpty(),
-                hiddenIndexes,
-            ),
+                segment.subtitlesAudio ?: "",
+                segment.getHiddenWordsIndexes(currentPracticeMode).orEmpty()
+            )
         )
-        presenter.presentTextToSpeechEnabled(!segment.recognition && segment.pronunciation != null)
-
         if (segment.recognition) {
-            val hypothesis = recognizedPhrases[currentIndex]
-            if (hypothesis != null) {
-                presenter.presentRecognitionPhrase(
-                    segment.subtitlesSource.getRecognizedWordsIndices(hypothesis),
-                    subtitlesService.getVisibleSubtitles().hiddenIndexes,
-                )
+            if (!nonePauseMode) {
+                if (shuffleMode && currentIndex > 0 && recognizedSegments > 0) {
+                    currentPracticeMode = randomizer.next()
+                    subtitlesService.setMode(currentPracticeMode)
+                    presenter.presentCurrentModeLabel(currentPracticeMode)
+                }
+                currentPracticeState = PracticeState.WAITING_FOR_RECOGNITION
+                presenter.presentAudioWave(currentIndex)
             } else {
-                presenter.presentRecognitionPhrase(emptyList(), hiddenIndexes)
+                currentPracticeState = PracticeState.RECOGNITION
             }
-            currentPracticeState = if (nonePauseMode) {
-                PracticeState.RECOGNITION
-            } else {
-                PracticeState.WAITING_FOR_RECOGNITION
-            }
+            recognizedSegments++
         } else {
             currentPracticeState = PracticeState.PLAYING
         }
-
+        presenter.presentTextToSpeechEnabled(false)
         when (currentPracticeState) {
             PracticeState.PLAYING -> recognizer.stop()
             PracticeState.RECOGNITION -> {
-                presenter.presentSpeakAnimation(false)
-                if (!seeking) {
-                    recognizer.start(
-                        "${segment.id}-$currentIndex",
-                        currentIndex,
-                        rateIsSlower,
-                        segment.subtitlesSource,
+                if (currentPracticeMode == PracticeMode.HIDDEN_WORDS) {
+                    presenter.presentHiddenWords(
+                        segment.getHiddenWordsIndexes(currentPracticeMode) ?: ArrayList()
                     )
                 }
+                presenter.presentSpeakAnimation(false)
+                if (lastRecognitionSegmentIndex != currentIndex) {
+                    lastRecognitionSegmentIndex = currentIndex
+                    numberOfAttempts = 0
+                }
+                recognizer.start(
+                    "${segment.id}-$currentIndex",
+                    currentIndex,
+                    rateIsSlower,
+                    segment.subtitlesSource
+                )
             }
-            PracticeState.WAITING_FOR_RECOGNITION, PracticeState.PAUSED -> recognizer.stop()
+            PracticeState.WAITING_FOR_RECOGNITION -> {
+                presenter.presentTextToSpeechEnabled(true)
+                if (currentPracticeMode == PracticeMode.HIDDEN_WORDS) {
+                    presenter.presentHiddenWords(
+                        segment.getHiddenWordsIndexes(currentPracticeMode) ?: ArrayList()
+                    )
+                }
+                recognizer.stop()
+                needToSeekTo = progress
+            }
+            PracticeState.PAUSED -> recognizer.stop()
         }
         presenter.presentCurrentState(currentPracticeState, currentPracticeMode)
-
-        when (segment.wizardID) {
-            WIZARD_ID_PRESS_TO_SPEAK -> showPressToSpeakWizardIfNeeded()
-            WIZARD_ID_SUBTITLES_SETTINGS_HOLLYWOOD -> {
-                presenter.presentSubtitlesSettingsWizard()
-                requestPause()
-            }
+        if (nonePauseMode) return
+        val wizardID = segment.wizardID
+        if (wizardID == WIZARD_ID_PRESS_TO_SPEAK) {
+            presenter.presentPressToSpeakWizard(true)
+        } else if (wizardID == WIZARD_ID_SUBTITLES_SETTINGS_HOLLYWOOD) {
+            presenter.presentSubtitlesSettingsWizard()
         }
-        if (currentPracticeState == PracticeState.WAITING_FOR_RECOGNITION) {
-            showPressToSpeakWizardIfNeeded()
-        }
-    }
-
-    private fun showPressToSpeakWizardIfNeeded() {
-        if (localStorage.getPhrasesTapAndSpeakTooltipShown(user.id)) return
-        localStorage.setPhrasesTapAndSpeakTooltipShown(user.id, true)
-        presenter.presentPressToSpeakWizard(true)
     }
 
     private fun currentSegmentIsInteractive(): Boolean {
@@ -928,45 +957,51 @@ class PracticeInteractor(
     }
 
     private fun setEmptySegment() {
-        subtitlesService.setSubtitles(
-            SubtitlesService.Subtitles("", "", false, "", emptyList()),
-        )
+        subtitlesService.setSubtitles(SubtitlesService.Subtitles.empty())
         currentPracticeState = PracticeState.PLAYING
         presenter.presentCurrentState(currentPracticeState, currentPracticeMode)
         recognizer.stop()
     }
 
     private val trainingSetting: TrainingSetting
-        get() = when {
-            shuffleMode -> TrainingSetting.SHUFFLE_MODE
-            currentPracticeMode == PracticeMode.READ_SPEAK -> TrainingSetting.READ_SPEAK
-            currentPracticeMode == PracticeMode.HIDDEN_WORDS -> TrainingSetting.HIDDEN_WORDS
-            currentPracticeMode == PracticeMode.LISTEN_SPEAK -> TrainingSetting.LISTEN_SPEAK
-            else -> TrainingSetting.READ_SPEAK
+        get() {
+            if (shuffleMode) return TrainingSetting.SHUFFLE_MODE
+            return when (currentPracticeMode) {
+                PracticeMode.READ_SPEAK -> TrainingSetting.READ_SPEAK
+                PracticeMode.HIDDEN_WORDS -> TrainingSetting.HIDDEN_WORDS
+                PracticeMode.LISTEN_SPEAK -> TrainingSetting.LISTEN_SPEAK
+            }
         }
 
     private fun getQuality(): Float {
-        val episodeData = episode ?: return 0f
         val scores = ArrayList<Int>()
-        episodeData.timeline.forEachIndexed { index, segment ->
-            if (!segment.recognition) return@forEachIndexed
+        val episodeData = episode ?: return 0f
+        val timeline = episodeData.timeline
+        for (index in timeline.indices) {
+            val segment = timeline[index]
+            if (!segment.recognition) continue
             val words = segment.subtitlesSource
                 .split(Regex(" "))
                 .dropLastWhile { it.isEmpty() }
+                .toTypedArray()
             val wordCount = words.size
-            if (wordCount == 0) return@forEachIndexed
-            val hypothesis = recognizedPhrases[index] ?: return@forEachIndexed
-            val recognizedCount = segment.subtitlesSource.getRecognizedWordsIndices(hypothesis).size
+            val hypothesis = recognizedPhrases[index] ?: continue
+            val recognizedCount =
+                segment.subtitlesSource.getRecognizedWordsIndices(hypothesis).size
             scores.add(
                 if (recognizedCount >= wordCount) {
                     100
                 } else {
                     recognizedCount * 100 / wordCount
-                },
+                }
             )
         }
         if (scores.isEmpty()) return 0f
-        return scores.sum().toFloat() / scores.size
+        var sum = 0f
+        for (score in scores) {
+            sum += score.toFloat()
+        }
+        return sum / scores.size
     }
 
     companion object {

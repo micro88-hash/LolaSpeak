@@ -6,9 +6,9 @@ interface CancelSubscriptionPresenterInput {
 
     fun close(): Unit
     fun presentCancellationReasons(reasons: List<UserComplaintReasonItem>): Unit
-    fun presentConfirmationAlert(): Unit
     fun presentContinueButtonState(enabled: Boolean): Unit
-    fun presentGooglePlayStartScreen(): Unit
+    fun presentConfirmationAlert(): Unit
     fun presentStoreInstructions(): Unit
     fun presentWebInstructions(): Unit
+    fun presentGooglePlayStartScreen(): Unit
 }

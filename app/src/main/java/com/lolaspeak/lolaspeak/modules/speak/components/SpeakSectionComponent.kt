@@ -18,7 +18,7 @@ import com.lolaspeak.lolaspeak.modules.speak.model.SpeakPracticeType
 class SpeakSectionComponent @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
+    defStyleAttr: Int = 0
 ) : FrameLayout(context, attrs, defStyleAttr) {
 
     private val binding: SpeakSectionComponentBinding =
@@ -31,15 +31,14 @@ class SpeakSectionComponent @JvmOverloads constructor(
     private var speakListItems: List<SpeakListItem> = emptyList()
 
     init {
-        context.obtainStyledAttributes(attrs, R.styleable.SpeakSectionComponent, defStyleAttr, 0).apply {
-            val typeIndex = getInt(R.styleable.SpeakSectionComponent_speakPracticeType, -1)
-            speakPracticeType = if (typeIndex >= 0) {
-                SpeakPracticeType.entries[typeIndex]
-            } else {
-                SpeakPracticeType.FREE_SPEAKING
-            }
-            recycle()
+        val typedArray = context.obtainStyledAttributes(attrs, R.styleable.SpeakSectionComponent, defStyleAttr, 0)
+        val typeIndex = typedArray.getInt(R.styleable.SpeakSectionComponent_speakPracticeType, -1)
+        speakPracticeType = if (typeIndex >= 0) {
+            SpeakPracticeType.values()[typeIndex]
+        } else {
+            SpeakPracticeType.FREE_SPEAKING
         }
+        typedArray.recycle()
         binding.iconImage.setImageResource(speakPracticeType.iconRes)
         binding.titleLabel.setText(speakPracticeType.titleRes)
         binding.allButton.background = BackgroundFactory.secondaryButton(context, 16f, 1f)
@@ -50,7 +49,7 @@ class SpeakSectionComponent @JvmOverloads constructor(
         binding.itemsRecyclerView.itemAnimator = null
         binding.itemsRecyclerView.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
         binding.itemsRecyclerView.addItemDecoration(
-            RecyclerViewSpacerItemDecoration(0, UIHelper.dip2px(context, 16f), false),
+            RecyclerViewSpacerItemDecoration(0, UIHelper.dip2px(context, 16f), false)
         )
         speakListItemAdapter = SpeakListItemAdapter { item ->
             binding.itemsRecyclerView.performHapticFeedback()

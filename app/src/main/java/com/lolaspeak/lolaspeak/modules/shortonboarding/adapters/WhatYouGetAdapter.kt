@@ -8,7 +8,7 @@ import com.lolaspeak.lolaspeak.databinding.ShortOnboardingWhatYouGetPageOneBindi
 import com.lolaspeak.lolaspeak.databinding.ShortOnboardingWhatYouGetPageTwoBinding
 
 class WhatYouGetAdapter(
-    itemList: List<Int>,
+    itemList: List<Int>
 ) : LoopingPagerAdapter<Int>(itemList, true) {
 
     override fun inflateView(viewType: Int, container: ViewGroup, listPosition: Int): View {
@@ -16,16 +16,17 @@ class WhatYouGetAdapter(
             ShortOnboardingWhatYouGetPageOneBinding.inflate(
                 LayoutInflater.from(container.context),
                 container,
-                false,
+                false
             ).root
         } else {
             ShortOnboardingWhatYouGetPageTwoBinding.inflate(
                 LayoutInflater.from(container.context),
                 container,
-                false,
+                false
             ).root
         }
     }
 
-    override fun bindView(convertView: View, listPosition: Int, viewType: Int) = Unit
+    override fun bindView(convertView: View, listPosition: Int, viewType: Int) {
+    }
 }

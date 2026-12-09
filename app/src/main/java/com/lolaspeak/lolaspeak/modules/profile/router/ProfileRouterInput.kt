@@ -4,23 +4,22 @@ import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementItem
 import com.lolaspeak.lolaspeak.networking.model.streak.StreakProgress
 
 interface ProfileRouterInput {
-
-    fun close(): Unit
-    fun openAchievement(item: AchievementItem, isNew: Boolean): Unit
-    fun openCompetitionStart(): Unit
-    fun openCourse(id: Int): Unit
-    fun openFacebook(): Unit
-    fun openHallOfFame(): Unit
-    fun openIconChangeModal(lastAvailableIconNumber: Int): Unit
-    fun openInstagram(): Unit
-    fun openLeaderboard(): Unit
-    fun openLeaderboardUserEdit(avatar: String, username: String): Unit
-    fun openMainActivity(fromLogout: Boolean): Unit
-    fun openPaywall(): Unit
-    fun openSettings(): Unit
-    fun openShareStreak(streakCount: Int): Unit
-    fun openStreakDayCompleted(streakProgress: StreakProgress): Unit
-    fun openTiktok(): Unit
-    fun openWinbackOffer(): Unit
-    fun openYoutube(): Unit
+    fun close()
+    fun openSettings()
+    fun openCourse(id: Int)
+    fun openAchievement(item: AchievementItem, isNew: Boolean)
+    fun openStreakDayCompleted(streakProgress: StreakProgress)
+    fun openShareStreak(streakCount: Int)
+    fun openIconChangeModal(lastAvailableIconNumber: Int)
+    fun openLeaderboard()
+    fun openCompetitionStart()
+    fun openLeaderboardUserEdit(avatar: String, username: String)
+    fun openMainActivity(fromLogout: Boolean)
+    fun openHallOfFame()
+    fun openYoutube()
+    fun openTiktok()
+    fun openFacebook()
+    fun openInstagram()
+    fun openPaywall()
+    fun openWinbackOffer()
 }

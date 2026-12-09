@@ -78,10 +78,10 @@ object WordsPracticeConfigurator {
     }
 
     private fun getGrammarProgramId(activity: WordsPracticeActivity): Int {
-        return activity.intent.getIntExtra("GRAMMAR_PROGRAM_ID_EXTRA", 0)
+        return activity.intent.getIntExtra(WordsPracticeActivity.GRAMMAR_PROGRAM_ID_EXTRA, 0)
     }
 
     private fun getSource(activity: WordsPracticeActivity): Source {
-        return activity.intent.getSerializableExtra("ACTIVITY_SOURCE_EXTRA") as Source
+        return activity.intent.getSerializableExtra(WordsPracticeActivity.ACTIVITY_SOURCE_EXTRA) as Source
     }
 }

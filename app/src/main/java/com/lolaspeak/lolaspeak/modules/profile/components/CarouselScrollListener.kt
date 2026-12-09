@@ -13,22 +13,29 @@ class CarouselScrollListener : RecyclerView.OnScrollListener() {
     }
 
     private fun updateItemTransformations(recyclerView: RecyclerView) {
-        val layoutManager = recyclerView.layoutManager as? LinearLayoutManager ?: return
+        if (recyclerView.layoutManager as? LinearLayoutManager == null) {
+            return
+        }
         val centerX = recyclerView.width / 2f
-        for (i in 0 until recyclerView.childCount) {
+        val childCount = recyclerView.childCount
+        for (i in 0 until childCount) {
             val child = recyclerView.getChildAt(i)
-            val childCenter = (child.left + child.right) / 2f
-            val distanceRatio = min(abs(childCenter - centerX) / (recyclerView.width / 2f), 1f)
-            val scale = 1f - 0.4f * distanceRatio
+            val distanceRatio = min(
+                abs(((child.left + child.right) / 2f) - centerX) / (recyclerView.width / 2f),
+                1f
+            )
+            val scale = SCALE_CENTER - (SCALE_CENTER - SCALE_SIDE) * distanceRatio
             child.scaleX = scale
             child.scaleY = scale
-            child.alpha = 1f - 0.7f * distanceRatio
+            child.alpha = ALPHA_CENTER - (ALPHA_CENTER - ALPHA_SIDE) * distanceRatio
             child.translationZ = (1f - distanceRatio) * 10f
         }
     }
 
     fun applyInitialTransformations(recyclerView: RecyclerView) {
-        recyclerView.post { updateItemTransformations(recyclerView) }
+        recyclerView.post {
+            updateItemTransformations(recyclerView)
+        }
     }
 
     companion object {

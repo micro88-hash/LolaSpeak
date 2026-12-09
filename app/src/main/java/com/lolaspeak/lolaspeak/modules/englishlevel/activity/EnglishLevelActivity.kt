@@ -47,12 +47,12 @@ class EnglishLevelActivity : LocalizedActivity(), EnglishLevelActivityInput {
         binding.closeButton.setOnClickListener {
             interactor.requestToClose()
         }
-        binding.nextButton.background = BackgroundFactory.primaryButton(this, 24f, 1f)
+        binding.nextButton.background = BackgroundFactory.primaryButton(this)
         binding.nextButton.setOnClickListener {
             binding.nextButton.performHapticFeedback()
             interactor.applySelectedEnglishLevel()
         }
-        binding.finishButton.background = BackgroundFactory.primaryButton(this, 24f, 1f)
+        binding.finishButton.background = BackgroundFactory.primaryButton(this)
         binding.finishButton.setOnClickListener {
             binding.finishButton.performHapticFeedback()
             interactor.requestToClose()
@@ -62,7 +62,7 @@ class EnglishLevelActivity : LocalizedActivity(), EnglishLevelActivityInput {
         }
         binding.englishLevelRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.englishLevelRecyclerView.addItemDecoration(
-            RecyclerViewSpacerItemDecoration(UIHelper.dip2px(this, 16f), 0, false),
+            RecyclerViewSpacerItemDecoration(UIHelper.dip2px(this, 16f))
         )
         binding.englishLevelRecyclerView.adapter = englishLevelItemAdapter
         englishLevelDetailsItemAdapter = EnglishLevelDetailsItemAdapter()
@@ -92,7 +92,7 @@ class EnglishLevelActivity : LocalizedActivity(), EnglishLevelActivityInput {
     override fun displayActivityResult(selectedEnglishLevel: EnglishLevel) {
         setResult(
             Activity.RESULT_OK,
-            Intent().putExtra(SELECTED_ENGLISH_LEVEL_EXTRA, selectedEnglishLevel),
+            Intent().putExtra(SELECTED_ENGLISH_LEVEL_EXTRA, selectedEnglishLevel)
         )
     }
 
@@ -100,14 +100,14 @@ class EnglishLevelActivity : LocalizedActivity(), EnglishLevelActivityInput {
         LocalBroadcastManager.getInstance(this).sendBroadcast(
             Intent(ACTION_SELECTED_ENGLISH_LEVEL_CHANGED).putExtra(
                 SELECTED_ENGLISH_LEVEL_EXTRA,
-                selectedEnglishLevel,
-            ),
+                selectedEnglishLevel
+            )
         )
     }
 
     companion object {
-        const val ACTION_SELECTED_ENGLISH_LEVEL_CHANGED = "ACTION_SELECTED_ENGLISH_LEVEL_CHANGED"
         const val CURRENT_ENGLISH_LEVEL_EXTRA = "CURRENT_ENGLISH_LEVEL_EXTRA"
         const val SELECTED_ENGLISH_LEVEL_EXTRA = "SELECTED_ENGLISH_LEVEL_EXTRA"
+        const val ACTION_SELECTED_ENGLISH_LEVEL_CHANGED = "ACTION_SELECTED_ENGLISH_LEVEL_CHANGED"
     }
 }

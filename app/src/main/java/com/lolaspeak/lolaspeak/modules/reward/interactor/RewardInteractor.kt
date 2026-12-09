@@ -24,7 +24,7 @@ class RewardInteractor(
     private val episodeId: Int,
     private val episodeName: String,
     private val courseTitle: String,
-    private val proxy: HttpProxyCacheServer,
+    private val proxy: HttpProxyCacheServer
 ) : RewardInteractorInput, CoroutineScope by MainScope() {
 
     private var rewardScreenType: RewardScreenType = RewardScreenType.CORRECT_WORDS_SCORE
@@ -123,7 +123,12 @@ class RewardInteractor(
             return
         }
         rewardScreenType = RewardScreenType.FLUENCY_INTONATION_SCORE
-        mixpanelAnalytics.PRONUNCIATION_SCORE_VIEW_ADVANCED_METRICS(courseTitle, episodeName, intonation, smoothness)
+        mixpanelAnalytics.PRONUNCIATION_SCORE_VIEW_ADVANCED_METRICS(
+            courseTitle,
+            episodeName,
+            intonation,
+            smoothness
+        )
         presenter.presentSmoothnessIntonationScreen(smoothness, intonation)
     }
 }

@@ -6,40 +6,40 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.PermissionsResu
 
 interface PracticeInteractorInput {
 
-    fun backToEpisodeInfo(): Unit
-    fun destroyServices(): Unit
-    fun favoritesClosed(): Unit
     fun initialize(): Unit
-    fun notifyModeSettingOpened(): Unit
-    fun notifySeekingCompleted(): Unit
-    fun notifySettingMenuDismissed(): Unit
-    fun onWordClicked(word: String): Unit
-    fun reportIssue(): Unit
-    fun requestAddToFavorites(wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int): Unit
-    fun requestLeavingEpisode(): Unit
+    fun setVideoProgress(milliseconds: Int): Unit
+    fun setPracticeMode(mode: PracticeMode): Unit
     fun requestPause(): Unit
-    fun requestPauseAudio(): Unit
     fun requestPlay(): Unit
-    fun requestPlayAudio(): Unit
-    fun requestRecognition(): Unit
-    fun requestRepeat(): Unit
-    fun requestRewindBackward(): Unit
-    fun requestRewindForward(): Unit
-    fun requestToggleCloseMenu(): Unit
-    fun requestToggleSettingMenu(): Unit
-    fun requestUpdateSpeed(): Unit
-    fun requestWizardClose(): Unit
-    fun requestWizardSlowSpeed(): Unit
-    fun requestWordsCollectionSelector(): Unit
+    fun destroyServices(): Unit
     fun setActivityPaused(): Unit
     fun setActivityResume(): Unit
     fun setActivityStop(): Unit
-    fun setPracticeMode(mode: PracticeMode): Unit
+    fun requestRecognition(): Unit
+    fun requestRewindBackward(): Unit
+    fun requestUpdateSpeed(): Unit
+    fun requestPlayAudio(): Unit
+    fun requestPauseAudio(): Unit
     fun setProgressAudio(milliseconds: Int, duration: Int): Unit
-    fun setVideoCompleted(): Unit
-    fun setVideoProgress(milliseconds: Int): Unit
-    fun switchPhrases(active: Boolean): Unit
+    fun requestToggleSettingMenu(): Unit
+    fun notifySettingMenuDismissed(): Unit
+    fun requestToggleCloseMenu(): Unit
+    fun requestLeavingEpisode(): Unit
     fun switchTranslations(active: Boolean): Unit
+    fun switchPhrases(active: Boolean): Unit
+    fun setVideoCompleted(): Unit
+    fun backToEpisodeInfo(): Unit
+    fun notifySeekingCompleted(): Unit
     fun toggleShuffleMode(): Unit
+    fun requestRewindForward(): Unit
+    fun notifyModeSettingOpened(): Unit
+    fun requestRepeat(): Unit
+    fun onWordClicked(word: String): Unit
+    fun requestWizardClose(): Unit
+    fun requestWizardSlowSpeed(): Unit
+    fun reportIssue(): Unit
+    fun requestAddToFavorites(wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int): Unit
+    fun favoritesClosed(): Unit
     fun trackMicrophonePermissionsResult(permissionsResult: PermissionsResult): Unit
+    fun requestWordsCollectionSelector(): Unit
 }

@@ -4,7 +4,7 @@ import com.lolaspeak.lolaspeak.modules.getstarted.activity.GetStartedActivityInp
 import java.lang.ref.WeakReference
 
 class GetStartedPresenter(
-    private val activity: WeakReference<GetStartedActivityInput>,
+    private val activity: WeakReference<GetStartedActivityInput>
 ) : GetStartedPresenterInput {
 
     override fun presentLoaderState(visible: Boolean) {
@@ -22,7 +22,7 @@ class GetStartedPresenter(
     override fun presentShortOnboardingActivity(
         isSubscribed: Boolean,
         freeTrialAvailable: Boolean,
-        freeTrialDays: Int,
+        freeTrialDays: Int
     ) {
         activity.get()?.displayShortOnboardingActivity(isSubscribed, freeTrialAvailable, freeTrialDays)
     }

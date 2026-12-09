@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.shortonboarding.model.ShortOnboardingPage
 import java.lang.ref.WeakReference
 
 class ShortOnboardingPresenter(
-    private val activity: WeakReference<ShortOnboardingActivityInput>,
+    private val activity: WeakReference<ShortOnboardingActivityInput>
 ) : ShortOnboardingPresenterInput {
 
     override fun displayPages(pages: List<ShortOnboardingPageItem>) {
@@ -31,5 +31,4 @@ class ShortOnboardingPresenter(
     override fun presentLanguagesActivity() {
         activity.get()?.displayLanguagesActivity()
     }
-
 }

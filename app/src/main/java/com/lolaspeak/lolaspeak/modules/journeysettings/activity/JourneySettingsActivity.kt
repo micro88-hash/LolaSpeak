@@ -1,6 +1,5 @@
 package com.lolaspeak.lolaspeak.modules.journeysettings.activity
 
-import android.app.Activity
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AlertDialog
@@ -39,16 +38,16 @@ class JourneySettingsActivity : LocalizedActivity(), JourneySettingsActivityInpu
 
     private fun configureView() {
         binding.closeButton.setOnClickListener {
-            interactor.close(withAnalyticsEvent = true)
+            interactor.close(true)
         }
         binding.saveButton.background = BackgroundFactory.primaryButton(this)
         binding.saveButton.setOnClickListener { view ->
             view.performHapticFeedback()
             interactor.saveJourneyItemTypes()
         }
-        journeySettingsItemAdapter = JourneySettingsItemAdapter { item, isEnabled ->
+        journeySettingsItemAdapter = JourneySettingsItemAdapter { item, disabled ->
             binding.journeySettingsRecyclerView.performHapticFeedback()
-            interactor.onItemChanged(item, isEnabled)
+            interactor.onItemChanged(item, disabled)
         }
         binding.journeySettingsRecyclerView.layoutManager = LinearLayoutManager(this)
         binding.journeySettingsRecyclerView.itemAnimator = null
@@ -73,8 +72,9 @@ class JourneySettingsActivity : LocalizedActivity(), JourneySettingsActivityInpu
     }
 
     override fun displayMinAvailableItemTypesAlert(minAvailableItemTypes: Int) {
+        val message = getString(R.string.screen_journey_settings_alert_text, minAvailableItemTypes)
         AlertDialog.Builder(this, R.style.Dialog)
-            .setMessage(getString(R.string.screen_journey_settings_alert_text, minAvailableItemTypes))
+            .setMessage(message)
             .setCancelable(false)
             .setPositiveButton(R.string.common_ok) { _, _ ->
                 interactor.onMinAvailableItemTypesAlertClosed()
@@ -84,7 +84,7 @@ class JourneySettingsActivity : LocalizedActivity(), JourneySettingsActivityInpu
     }
 
     override fun displayActivityResult() {
-        setResult(Activity.RESULT_OK)
+        setResult(RESULT_OK)
     }
 
     companion object {

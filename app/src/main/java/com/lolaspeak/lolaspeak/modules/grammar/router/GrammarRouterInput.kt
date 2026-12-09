@@ -10,14 +10,19 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 
 interface GrammarRouterInput {
 
-    fun openAchievement(achievementItem: AchievementItem): Unit
-    fun openFeedbackModal(): Unit
-    fun openGiftPurchaseScreen(): Unit
-    fun openGrammarSpeaking(launcher: ActivityResultLauncher<Intent>, id: Int, programId: Int): Unit
-    fun openGrammarTheory(launcher: ActivityResultLauncher<Intent>, id: Int, programId: Int, exerciseSource: GrammarExerciseSource): Unit
-    fun openGrammarTopic(launcher: ActivityResultLauncher<Intent>, id: Int, programId: Int): Unit
-    fun openLeaderboardResult(leaderboardResult: LeaderboardResultData): Unit
-    fun openPaywall(source: Source): Unit
-    fun openProfile(): Unit
-    fun openStreakDayCompleted(streakProgress: StreakProgress): Unit
+    fun openStreakDayCompleted(streakProgress: StreakProgress)
+    fun openAchievement(achievementItem: AchievementItem)
+    fun openLeaderboardResult(leaderboardResult: LeaderboardResultData)
+    fun openProfile()
+    fun openPaywall(source: Source)
+    fun openGrammarTheory(
+        launcher: ActivityResultLauncher<Intent>,
+        id: Int,
+        programId: Int,
+        exerciseSource: GrammarExerciseSource
+    )
+    fun openGrammarTopic(launcher: ActivityResultLauncher<Intent>, id: Int, programId: Int)
+    fun openGrammarSpeaking(launcher: ActivityResultLauncher<Intent>, id: Int, programId: Int)
+    fun openFeedbackModal()
+    fun openGiftPurchaseScreen()
 }

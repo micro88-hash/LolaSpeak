@@ -15,64 +15,69 @@ import com.lolaspeak.lolaspeak.modules.journeysectionslist.model.JourneySections
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 
 class JourneySectionsListItemAdapter(
-    private val onItemClicked: (JourneySectionsListItem) -> Unit,
-) : ListAdapter<JourneySectionsListItem, RecyclerView.ViewHolder>(ItemDiffCallBack()) {
+    private val onItemClicked: (item: JourneySectionsListItem) -> Unit
+) : ListAdapter<JourneySectionsListItem, RecyclerView.ViewHolder>(WordsItemDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = JourneySectionsListItemBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return JourneySectionsListItemViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        (holder as JourneySectionsListItemViewHolder).bind(getItem(position))
+        val item = getItem(position)
+        (holder as JourneySectionsListItemViewHolder).bind(item)
     }
 
     private inner class JourneySectionsListItemViewHolder(
-        private val binding: JourneySectionsListItemBinding,
+        private val binding: JourneySectionsListItemBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: JourneySectionsListItem) {
-            binding.sectionDataContainer.setOnClickListener { onItemClicked(item) }
+            binding.sectionDataContainer.setOnClickListener {
+                onItemClicked(item)
+            }
 
             val context = itemView.context ?: return
-            DownloadImageTask(binding.sectionImageView).execute(item.image, null)
+
+            DownloadImageTask(binding.sectionImageView).execute(item.image)
+
             binding.sectionListLineView.visibility =
                 if (bindingAdapterPosition == 0) View.GONE else View.VISIBLE
+
             binding.sectionNameView.text = item.name
+
             binding.lessonsCountView.text = itemView.resources.getQuantityString(
                 R.plurals.common_plural_lessons,
                 item.totalLessons,
-                item.totalLessons,
+                item.totalLessons
             )
+
             binding.sectionDescriptionView.text = item.description
 
-            when (item.state) {
-                JourneySectionsListItem.State.LOCKED -> {
-                    binding.sectionListLineView.setImageResource(R.drawable.journey_unit_line_locked)
-                    binding.sectionDataContainer.setBackgroundResource(R.drawable.bg_section_background_locked)
-                    binding.sectionGlowView.setImageResource(R.color.transparent)
-                    binding.sectionImageView.grayScale(true)
-                    binding.sectionNameView.setTextColor(context.getColor(R.color.text_label03))
-                    binding.lessonsCountView.setTextColor(context.getColor(R.color.text_label03))
-                }
-                else -> {
-                    binding.sectionListLineView.setImageResource(
-                        JourneySectionResourcesHelper.INSTANCE.getTopLineResource(item.position),
-                    )
-                    binding.sectionDataContainer.setBackgroundResource(
-                        JourneySectionResourcesHelper.INSTANCE.getSectionBackgroundResource(item.position),
-                    )
-                    binding.sectionGlowView.setImageResource(
-                        JourneySectionResourcesHelper.INSTANCE.getSectionGlowResource(item.position),
-                    )
-                    binding.sectionImageView.grayScale(false)
-                    binding.sectionNameView.setTextColor(context.getColor(R.color.text_label01))
-                    binding.lessonsCountView.setTextColor(context.getColor(R.color.text_label01))
-                }
+            if (item.state == JourneySectionsListItem.State.LOCKED) {
+                binding.sectionListLineView.setImageResource(R.drawable.journey_unit_line_locked)
+                binding.sectionDataContainer.setBackgroundResource(R.drawable.bg_section_background_locked)
+                binding.sectionGlowView.setImageResource(R.color.transparent)
+                binding.sectionImageView.grayScale(true)
+                binding.sectionNameView.setTextColor(context.getColor(R.color.text_label03))
+                binding.lessonsCountView.setTextColor(context.getColor(R.color.text_label03))
+            } else {
+                binding.sectionListLineView.setImageResource(
+                    JourneySectionResourcesHelper.getTopLineResource(item.position)
+                )
+                binding.sectionDataContainer.setBackgroundResource(
+                    JourneySectionResourcesHelper.getSectionBackgroundResource(item.position)
+                )
+                binding.sectionGlowView.setImageResource(
+                    JourneySectionResourcesHelper.getSectionGlowResource(item.position)
+                )
+                binding.sectionImageView.grayScale(false)
+                binding.sectionNameView.setTextColor(context.getColor(R.color.text_label01))
+                binding.lessonsCountView.setTextColor(context.getColor(R.color.text_label01))
             }
 
             if (item.state == JourneySectionsListItem.State.COMPLETED) {
@@ -80,7 +85,7 @@ class JourneySectionsListItemAdapter(
                 binding.sectionCompletedView.backgroundTintList =
                     ContextCompat.getColorStateList(
                         context,
-                        JourneySectionResourcesHelper.INSTANCE.getColorResource(item.position),
+                        JourneySectionResourcesHelper.getColorResource(item.position)
                     )
             } else {
                 binding.sectionCompletedView.visibility = View.GONE
@@ -88,24 +93,31 @@ class JourneySectionsListItemAdapter(
 
             if (item.state == JourneySectionsListItem.State.CURRENT) {
                 binding.sectionProgressView.visibility = View.VISIBLE
-                var progress = (item.completedLessons.toFloat() / item.totalLessons) * 100f
-                if (progress.isNaN()) progress = 0f
-                binding.sectionProgressView.setProgress(progress, 0L, null)
+                var progress =
+                    (item.completedLessons.toFloat() / item.totalLessons.toFloat()) * 100f
+                if (progress.isNaN()) {
+                    progress = 0f
+                }
+                binding.sectionProgressView.setProgress(progress)
             } else {
                 binding.sectionProgressView.visibility = View.GONE
             }
         }
     }
 
-    private class ItemDiffCallBack : DiffUtil.ItemCallback<JourneySectionsListItem>() {
+    private class WordsItemDiffCallBack : DiffUtil.ItemCallback<JourneySectionsListItem>() {
         override fun areItemsTheSame(
             oldItem: JourneySectionsListItem,
-            newItem: JourneySectionsListItem,
-        ): Boolean = oldItem.id == newItem.id
+            newItem: JourneySectionsListItem
+        ): Boolean {
+            return oldItem.id == newItem.id
+        }
 
         override fun areContentsTheSame(
             oldItem: JourneySectionsListItem,
-            newItem: JourneySectionsListItem,
-        ): Boolean = oldItem == newItem
+            newItem: JourneySectionsListItem
+        ): Boolean {
+            return oldItem == newItem
+        }
     }
 }

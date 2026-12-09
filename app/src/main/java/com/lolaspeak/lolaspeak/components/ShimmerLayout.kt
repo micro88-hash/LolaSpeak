@@ -2,16 +2,17 @@ package com.lolaspeak.lolaspeak.components
 
 import android.animation.ValueAnimator
 import android.content.Context
-import android.content.res.TypedArray
-import android.graphics.BlendMode
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Shader
+import android.os.Build
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
@@ -43,12 +44,15 @@ class ShimmerLayout @JvmOverloads constructor(
 
     init {
         setWillNotDraw(false)
-        context.obtainStyledAttributes(attrs, R.styleable.ShimmerLayout).use { typedArray ->
+        val typedArray = context.obtainStyledAttributes(attrs, R.styleable.ShimmerLayout)
+        try {
             baseColor = typedArray.getColor(R.styleable.ShimmerLayout_shimmer_baseColor, baseColor)
             highlightAlpha = typedArray.getFloat(R.styleable.ShimmerLayout_shimmer_highlightAlpha, highlightAlpha)
             speed = typedArray.getFloat(R.styleable.ShimmerLayout_shimmer_speed, speed)
             tiltDeg = typedArray.getFloat(R.styleable.ShimmerLayout_shimmer_tiltDegrees, tiltDeg)
             autoStart = typedArray.getBoolean(R.styleable.ShimmerLayout_shimmer_autoStart, autoStart)
+        } finally {
+            typedArray.recycle()
         }
         basePaint.color = baseColor
         if (autoStart) {
@@ -103,12 +107,15 @@ class ShimmerLayout @JvmOverloads constructor(
         var cornerRadiusPx: Float = 16f
 
         constructor(c: Context, attrs: AttributeSet?) : super(c, attrs) {
-            c.obtainStyledAttributes(attrs, R.styleable.ShimmerLayout_Layout).use { typedArray ->
+            val typedArray = c.obtainStyledAttributes(attrs, R.styleable.ShimmerLayout_Layout)
+            try {
                 isPlaceholder = typedArray.getBoolean(R.styleable.ShimmerLayout_Layout_shimmer_placeholder, false)
                 cornerRadiusPx = typedArray.getDimension(
                     R.styleable.ShimmerLayout_Layout_shimmer_cornerRadius,
                     c.resources.displayMetrics.density * 16f,
                 )
+            } finally {
+                typedArray.recycle()
             }
         }
 
@@ -233,9 +240,17 @@ class ShimmerLayout @JvmOverloads constructor(
         matrix.setRotate(tiltDeg, widthF / 2f, heightF / 2f)
         matrix.postTranslate(offset, 0f)
         gradient?.setLocalMatrix(matrix)
-        shimmerPaint.blendMode = BlendMode.SRC_IN
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            shimmerPaint.blendMode = android.graphics.BlendMode.SRC_IN
+        } else {
+            shimmerPaint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+        }
         canvas.drawRect(0f, 0f, widthF, heightF, shimmerPaint)
-        shimmerPaint.blendMode = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            shimmerPaint.blendMode = null
+        } else {
+            shimmerPaint.xfermode = null
+        }
         canvas.restoreToCount(saveLayer)
     }
 

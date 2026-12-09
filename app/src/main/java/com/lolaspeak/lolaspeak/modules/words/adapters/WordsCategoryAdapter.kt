@@ -13,7 +13,7 @@ import com.lolaspeak.lolaspeak.modules.words.model.WordsCategory
 import com.lolaspeak.lolaspeak.modules.words.model.WordsPack
 
 class WordsCategoryAdapter(
-    private val onPackClicked: (WordsPack) -> Unit,
+    private val onPackClicked: (WordsPack) -> Unit
 ) : ListAdapter<WordsCategory, RecyclerView.ViewHolder>(WordsCategoryDiffCallBack()) {
 
     private val viewPool = RecyclerView.RecycledViewPool()
@@ -22,7 +22,7 @@ class WordsCategoryAdapter(
         val binding = WordsCategoryViewBinding.inflate(
             LayoutInflater.from(parent.context),
             parent,
-            false,
+            false
         )
         return WordsCategoryViewHolder(binding)
     }
@@ -32,7 +32,7 @@ class WordsCategoryAdapter(
     }
 
     private inner class WordsCategoryViewHolder(
-        private val binding: WordsCategoryViewBinding,
+        private val binding: WordsCategoryViewBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
         private val wordsPackAdapter = WordsPackAdapter { pack -> onPackClicked(pack) }
@@ -44,7 +44,7 @@ class WordsCategoryAdapter(
                 LinearLayoutManager(itemView.context, RecyclerView.HORIZONTAL, false)
             val context = itemView.context
             binding.packsRecyclerView.addItemDecoration(
-                RecyclerViewSpacerItemDecoration(0, UIHelper.dip2px(context, 12f), false),
+                RecyclerViewSpacerItemDecoration(0, UIHelper.dip2px(context, 12f), false)
             )
             binding.packsRecyclerView.adapter = wordsPackAdapter
         }

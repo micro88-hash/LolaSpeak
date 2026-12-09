@@ -14,24 +14,23 @@ import com.lolaspeak.lolaspeak.services.leaderboard.LeaderboardMyXpService
 import java.lang.ref.WeakReference
 
 object WatchConfigurator {
+
     fun configure(fragment: WatchFragment) {
         val localizedActivity = fragment.activity as? LocalizedActivity ?: return
-        val watchRouter = WatchRouter(WeakReference(fragment))
-        val watchPresenter = WatchPresenter(WeakReference(fragment))
+        val router = WatchRouter(WeakReference(fragment))
+        val presenter = WatchPresenter(WeakReference(fragment))
         val application = localizedActivity.application as Application
         val leaderboardNetworking = LeaderboardNetworking(NetworkApi.INSTANCE.service)
-        fragment.configure(
-            WatchInteractor(
-                watchPresenter,
-                application.localStorage,
-                application.proxy,
-                WatchNetworking(NetworkApi.INSTANCE.service),
-                ProfileNetworking(NetworkApi.INSTANCE.service),
-                leaderboardNetworking,
-                LeaderboardMyXpService(WeakReference(localizedActivity), leaderboardNetworking),
-                application.mixpanelAnalytics,
-            ),
-            watchRouter,
+        val interactor = WatchInteractor(
+            presenter,
+            application.localStorage,
+            application.proxy,
+            WatchNetworking(NetworkApi.INSTANCE.service),
+            ProfileNetworking(NetworkApi.INSTANCE.service),
+            leaderboardNetworking,
+            LeaderboardMyXpService(WeakReference(localizedActivity), leaderboardNetworking),
+            application.mixpanelAnalytics
         )
+        fragment.configure(interactor, router)
     }
 }

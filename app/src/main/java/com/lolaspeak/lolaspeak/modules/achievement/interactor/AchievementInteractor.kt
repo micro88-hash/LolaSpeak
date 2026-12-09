@@ -10,32 +10,36 @@ class AchievementInteractor(
     private val presenter: AchievementPresenterInput,
     private val mixpanelAnalytics: MixpanelAnalyticsInput,
     private val achievementItem: AchievementItem?,
-    private val isNewAchievement: Boolean,
+    private val isNewAchievement: Boolean
 ) : AchievementInteractorInput {
 
     override fun initialize() {
-        val item = achievementItem ?: return
-        presenter.presentTitle(isNewAchievement)
-        if (item.kind == AchievementKind.LOSCAR_AWARDS) {
-            presenter.presentLogo(R.drawable.loscar_gold)
-            presenter.presentCourseLogo(item.image)
-            presenter.presentResult(R.string.screen_episodes_modal_episode_oscar_progress_description_completed)
-        } else {
-            presenter.presentLogo(item.bigImage)
-            presenter.presentKind(item.kind)
-            presenter.presentLevel(item.level)
-            presenter.presentResult(item.kind, item.totalAmount)
+        if (achievementItem == null) {
+            return
         }
+        presenter.presentTitle(isNewAchievement)
+        if (achievementItem.kind == AchievementKind.LOSCAR_AWARDS) {
+            presenter.presentLogo(R.drawable.loscar_gold)
+            presenter.presentCourseLogo(achievementItem.image)
+            presenter.presentResult(R.string.screen_episodes_modal_episode_oscar_progress_description_completed)
+            return
+        }
+        presenter.presentLogo(achievementItem.bigImage)
+        presenter.presentKind(achievementItem.kind)
+        presenter.presentLevel(achievementItem.level)
+        presenter.presentResult(achievementItem.kind, achievementItem.totalAmount)
     }
 
     override fun share() {
-        val item = achievementItem ?: return
-        presenter.shareAchievement(item.shareImage)
-        if (item.kind == AchievementKind.LOSCAR_AWARDS) {
-            mixpanelAnalytics.ACHIEVEMENTS_SHARE_LOSCAR(item.courseId.toString())
-        } else {
-            mixpanelAnalytics.ACHIEVEMENTS_SHARE_ACHIEVEMENT(item.kind)
+        if (achievementItem == null) {
+            return
         }
+        presenter.shareAchievement(achievementItem.shareImage)
+        if (achievementItem.kind == AchievementKind.LOSCAR_AWARDS) {
+            mixpanelAnalytics.ACHIEVEMENTS_SHARE_LOSCAR(achievementItem.courseId.toString())
+            return
+        }
+        mixpanelAnalytics.ACHIEVEMENTS_SHARE_ACHIEVEMENT(achievementItem.kind)
     }
 
     override fun close() {

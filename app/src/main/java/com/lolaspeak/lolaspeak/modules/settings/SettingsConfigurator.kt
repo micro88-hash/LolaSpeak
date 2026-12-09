@@ -19,6 +19,7 @@ import com.lolaspeak.lolaspeak.services.remoteconfig.RemoteConfigService
 import java.lang.ref.WeakReference
 
 object SettingsConfigurator {
+
     fun configure(activity: SettingsActivity) {
         val settingsPresenter = SettingsPresenter(WeakReference(activity))
         val settingsRouter = SettingsRouter(WeakReference(activity))
@@ -37,9 +38,9 @@ object SettingsConfigurator {
                 PaywallService(NetworkApi.INSTANCE.service),
                 application.localStorage,
                 RemoteConfigService(),
-                getMenuType(activity),
+                getMenuType(activity)
             ),
-            settingsRouter,
+            settingsRouter
         )
     }
 
