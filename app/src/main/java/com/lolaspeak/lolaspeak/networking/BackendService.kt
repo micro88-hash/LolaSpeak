@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.networking
 
+import com.lolaspeak.lolaspeak.utils.DbLog
 import android.util.Log
 import com.google.gson.GsonBuilder
 import com.lolaspeak.lolaspeak.database.BackendDatabase
@@ -79,6 +80,8 @@ import com.lolaspeak.lolaspeak.modules.sortkindselector.model.SortKind
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordsPracticeItemKind
 import com.lolaspeak.lolaspeak.networking.model.achievements.AchievementsProgressData
+import com.lolaspeak.lolaspeak.database.entity.achievements.AchievementsRepository
+import com.lolaspeak.lolaspeak.database.entity.appstate.AppStateRepository
 import com.lolaspeak.lolaspeak.networking.model.activitytime.ActivityTimeResponseData
 import com.lolaspeak.lolaspeak.networking.model.cancelsubscription.CancelSubscriptionFeedbackData
 import com.lolaspeak.lolaspeak.networking.model.cancelsubscription.SubscriptionCancellationState
@@ -248,7 +251,7 @@ class BackendService(
 ) {
     private val USE_DB = true
     private val USE_GRAMMAR_DB get() = USE_DB
-    private val USE_COURSES_DB get() = USE_DB
+    private val USE_COURSES_DB get() = USE_DB  // Episodes / courses / tips / pronunciation from the local DB
     private val USE_SPEAK_DB get() = USE_DB
     private val USE_WORDS_DB get() = USE_DB
     private val USE_OWN_ENGINE get() = false
@@ -257,11 +260,17 @@ class BackendService(
 
     private val repoWords by lazy { WordsRepository(db) }
 
+    private val repoAchievements by lazy { AchievementsRepository(db) }
+
+    private val USE_APP_STATE_DB get() = USE_DB  // health check / onboarding / languages / promo / offers
+    private val repoAppState by lazy { AppStateRepository(db) }
+
     /*****
      * Health & Main Module
      *****/
 
     suspend fun healthCheck(secsFromGmt: Int): HealthCheckResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "healthCheck", "secsFromGmt" to secsFromGmt) { repoAppState.healthCheck() }
         return api.healthCheck(secsFromGmt)
     }
 
@@ -270,6 +279,7 @@ class BackendService(
      *****/
 
     suspend fun getAchievementsProgress(): AchievementsProgressData {
+        if (USE_DB) return repoAchievements.getAchievementsProgress()
         return api.getAchievementsProgress()
     }
 
@@ -278,6 +288,10 @@ class BackendService(
      *****/
 
     suspend fun increaseActivityTime(data: ActivityTimeResponseData) {
+        // Activity time is stored locally (feeds the LORD_OF_TIME achievement); no server call in DB mode.
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "increaseActivityTime", "seconds" to data.timeInSeconds) {
+            repoAchievements.addActivityTime(data.timeInSeconds)
+        }
         return api.increaseActivityTime(data)
     }
 
@@ -306,7 +320,7 @@ class BackendService(
      *****/
 
     suspend fun getHowDidYouFindAndAge(): HowDidYouFindAndAgeResponse {
-        return getHowDidYouFindAndAge()
+        return api.getHowDidYouFindAndAge()
     }
 
     suspend fun getFirstLaunchHows(): HowsResponse {
@@ -314,7 +328,7 @@ class BackendService(
     }
 
     suspend fun getLexicalTestData(): LexicalTestDataResponse {
-        return getLexicalTestData()
+        return api.getLexicalTestData()
     }
 
     suspend fun getFirstLaunchData(): FirstLaunchResponse {
@@ -334,10 +348,14 @@ class BackendService(
     }
 
     suspend fun getUsersLevel(): UsersLevelResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getUsersLevel") { repoAppState.getUsersLevel() }
         return api.getUsersLevel()
     }
 
     suspend fun saveUsersLevel(request: UsersLevelRequest) {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveUsersLevel", "level" to request.level) {
+            repoAppState.saveUsersLevel(request.level)
+        }
         return api.saveUsersLevel(request)
     }
 
@@ -346,6 +364,7 @@ class BackendService(
     }
 
     suspend fun saveOnboardingFinished(): OkResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveOnboardingFinished") { repoAppState.saveOnboardingFinished() }
         return api.saveOnboardingFinished()
     }
 
@@ -390,22 +409,40 @@ class BackendService(
      *****/
 
     suspend fun getSupportedLanguages(): SupportedLanguagesResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getSupportedLanguages") {
+            // The language list is reference data from the server: refresh the local copy when online,
+            // fall back to the copy in the DB when offline.
+            try {
+                api.getSupportedLanguages().also { repoAppState.cacheSupportedLanguages(it) }
+            } catch (e: Exception) {
+                DbLog.d(DbLog.TAG_APP_STATE, "  · server unreachable (${e.message}), using DB copy")
+                repoAppState.getSupportedLanguages()
+            }
+        }
         return api.getSupportedLanguages()
     }
 
     suspend fun getSelectedLanguages(): SelectedLanguagesResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getSelectedLanguages") { repoAppState.getSelectedLanguages() }
         return api.getSelectedLanguages()
     }
 
     suspend fun saveLanguage(request: LanguageRequest) {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveLanguage", "request" to request) {
+            repoAppState.saveLanguage(request.language, request.setOnboardingFinished)
+        }
         return api.saveLanguage(request)
     }
 
     suspend fun deleteSecondLanguage(): OkResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "deleteSecondLanguage") { repoAppState.deleteSecondLanguage() }
         return api.deleteSecondLanguage()
     }
 
     suspend fun saveSecondLanguage(request: SecondLanguageRequest) {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveSecondLanguage", "request" to request) {
+            repoAppState.saveSecondLanguage(request.secondLanguage)
+        }
         return api.saveSecondLanguage(request)
     }
 
@@ -414,6 +451,7 @@ class BackendService(
      *****/
 
     suspend fun isSubscribed(): SubscriptionInfoData {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "isSubscribed") { repoAppState.getSubscriptionInfo() }
         return api.isSubscribed()
     }
 
@@ -422,6 +460,7 @@ class BackendService(
     }
 
     suspend fun getPersonalOffers(): PersonalOffersData {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getPersonalOffers") { repoAppState.getPersonalOffers() }
         return api.getPersonalOffers()
     }
 
@@ -434,6 +473,8 @@ class BackendService(
     }
 
     suspend fun getSubscriptionCancellationState(): SubscriptionCancellationState {
+        // DB mode: no server-side subscriptions, so never a winback offer.
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getSubscriptionCancellationState") { SubscriptionCancellationState(false) }
         return api.getSubscriptionCancellationState()
     }
 
@@ -457,6 +498,7 @@ class BackendService(
     }
 
     suspend fun getGiftPromoList(): GiftPromoListResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getGiftPromoList") { repoAppState.getGiftPromoList() }
         return api.getGiftPromoList()
     }
 
@@ -493,6 +535,8 @@ class BackendService(
     }
 
     suspend fun startStreakChallenge(): OkResponse {
+        // DB mode: streak challenges are not tracked locally yet (STREAKS_POWER stays 0).
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "startStreakChallenge") { OkResponse(true) }
         return api.startStreakChallenge()
     }
 
@@ -513,6 +557,7 @@ class BackendService(
     }
 
     suspend fun getLeaderboardMyXp(): LeaderboardMyXpResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getLeaderboardMyXp") { repoAppState.getLeaderboardMyXp() }
         return api.getLeaderboardMyXp()
     }
 
@@ -537,27 +582,27 @@ class BackendService(
      *****/
 
     suspend fun getCourse(id: Int): CourseData {
-        if (USE_COURSES_DB) return repoSpeak.getCourse(id)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "getCourse", "id" to id) { repoSpeak.getCourse(id) }
         return api.getCourse(id)
     }
 
     suspend fun getEpisode(id: Int): EpisodeData {
-        if (USE_COURSES_DB) return repoSpeak.getEpisode(id)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "getEpisode", "id" to id) { repoSpeak.getEpisode(id) }
         return api.getEpisode(id)
     }
 
     suspend fun getEpisodeFromJourney(id: Int, unitId: Int): EpisodeData {
-        if (USE_COURSES_DB) return repoSpeak.getEpisode(id)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "getEpisodeFromJourney", "id" to id) { repoSpeak.getEpisode(id) }
         return api.getEpisodeFromJourney(id, unitId)
     }
 
     suspend fun getEpisodeInfo(episodeId: Int): EpisodeInfoData {
-        if (USE_COURSES_DB) return repoSpeak.getEpisodeInfoData(episodeId)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "getEpisodeInfo", "episodeId" to episodeId) { repoSpeak.getEpisodeInfoData(episodeId) }
         return api.getEpisodeInfo(episodeId)
     }
 
     suspend fun getPhrasesByEpisode(episodeId: Int): PronunciationPhrasesData {
-        if (USE_COURSES_DB) return repoSpeak.getPhrasesByEpisode(episodeId)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_PRONUNCIATION, "getPhrasesByEpisode", "episodeId" to episodeId) { repoSpeak.getPhrasesByEpisode(episodeId) }
         return api.getPhrasesByEpisode(episodeId)
     }
 
@@ -566,12 +611,12 @@ class BackendService(
     }
 
     suspend fun getEpisodeTips(episodeId: Int): TipsData {
-        if (USE_COURSES_DB) return repoSpeak.getEpisodeTips(episodeId)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "getEpisodeTips", "episodeId" to episodeId) { repoSpeak.getEpisodeTips(episodeId) }
         return api.getEpisodeTips(episodeId)
     }
 
     suspend fun getEpisodeTipsFromJourney(episodeId: Int, unitId: Int): TipsData {
-        if (USE_COURSES_DB) return repoSpeak.getEpisodeTips(episodeId)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "getEpisodeTipsFromJourney", "episodeId" to episodeId) { repoSpeak.getEpisodeTips(episodeId) }
         return api.getEpisodeTipsFromJourney(episodeId, unitId)
     }
 
@@ -580,7 +625,7 @@ class BackendService(
     }
 
     suspend fun saveTipProgress(data: TipsProgressRequestData) {
-        if (USE_COURSES_DB) return repoSpeak.saveTipProgress(data)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "saveTipProgress", "data" to data) { repoSpeak.saveTipProgress(data) }
         return api.saveTipProgress(data)
     }
 
@@ -589,11 +634,12 @@ class BackendService(
      *****/
 
     suspend fun checkCourseIsCompleted(courseId: Int): CourseCompletedInfo {
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "checkCourseIsCompleted", "courseId" to courseId) { repoSpeak.checkCourseIsCompleted(courseId) }
         return api.checkCourseIsCompleted(courseId)
     }
 
     suspend fun saveEpisodesProgress(request: EpisodeProgressRequest) {
-        if (USE_COURSES_DB) return repoSpeak.saveEpisodeInfoProgress(request)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "saveEpisodesProgress", "request" to request) { repoSpeak.saveEpisodeInfoProgress(request) }
         return api.saveEpisodesProgress(request)
     }
 
@@ -602,6 +648,9 @@ class BackendService(
     }
 
     suspend fun getProgressData(): ProgressData {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getProgressData") {
+            repoAchievements.getProgressData(repoSpeak.getCourses().courses)
+        }
         return api.getProgressData()
     }
 
@@ -610,8 +659,7 @@ class BackendService(
      *****/
 
     suspend fun savePhraseProgress(data: PronunciationProgressRequestData) {
-        if (USE_COURSES_DB)
-            return repoSpeak.savePhraseProgress(data.toPronunciationProgressEntity())
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_PRONUNCIATION, "savePhraseProgress", "data" to data) { repoSpeak.savePhraseProgress(data.toPronunciationProgressEntity()) }
         return api.savePhraseProgress(data)
     }
 
@@ -619,12 +667,12 @@ class BackendService(
         packId: Int,
         source: PhrasesPackSource?
     ): PronunciationPhrasesData {
-        if (USE_COURSES_DB) return repoSpeak.getPhrasesByPack(packId, source)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_PRONUNCIATION, "getPhrasesByPack", "packId" to packId, "source" to source) { repoSpeak.getPhrasesByPack(packId, source) }
         return api.getPhrasesByPack(packId, source)
     }
 
     suspend fun getPhrasePacks(): PhrasePacksResponse {
-        if (USE_COURSES_DB) return repoSpeak.getPhrasePacks()
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_PRONUNCIATION, "getPhrasePacks") { repoSpeak.getPhrasePacks() }
         return api.getPhrasePacks()
     }
 
@@ -775,7 +823,7 @@ class BackendService(
      *****/
 
     suspend fun getCourses(): CoursesResponse {
-        if (USE_COURSES_DB) return repoSpeak.getCourses()
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "getCourses") { repoSpeak.getCourses() }
         return api.getCourses()
     }
 
@@ -926,6 +974,10 @@ class BackendService(
     }
 
     suspend fun getAiContentSearchPrompts(): AiContentSearchPromptsResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getAiContentSearchPrompts") {
+            repoAppState.cacheThrough("ai_search_prompts", AiContentSearchPromptsResponse::class.java,
+                { AiContentSearchPromptsResponse(emptyList()) }) { api.getAiContentSearchPrompts() }
+        }
         return api.getAiContentSearchPrompts()
     }
 
@@ -966,6 +1018,10 @@ class BackendService(
     }
 
     suspend fun getLastGeneratedAiContent(): GeneratedAiContentResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getLastGeneratedAiContent") {
+            repoAppState.cacheThrough("ai_content_last", GeneratedAiContentResponse::class.java,
+                { GeneratedAiContentResponse(null, null, false, false, 0) }) { api.getLastGeneratedAiContent() }
+        }
         return api.getLastGeneratedAiContent()
     }
 
@@ -1130,47 +1186,47 @@ class BackendService(
      *****/
 
     suspend fun prepareUnspeakable(): OkResponse {
-        if (USE_WORDS_DB) return repoWords.prepareUnspeakable()
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "prepareUnspeakable") { repoWords.prepareUnspeakable() }
         return api.prepareUnspeakable()
     }
 
     suspend fun createWordsUserPack(request: WordsUserPackDataRequest): WordsUserPackDataResponse {
-        if (USE_WORDS_DB) return repoWords.createWordsUserPack(request)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "createWordsUserPack", "request" to request) { repoWords.createWordsUserPack(request) }
         return api.createWordsUserPack(request)
     }
 
     suspend fun deleteCollection(packId: Int): OkResponse {
-        if (USE_WORDS_DB) return repoWords.deleteCollection(packId)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "deleteCollection", "packId" to packId) { repoWords.deleteCollection(packId) }
         return api.deleteCollection(packId)
     }
 
     suspend fun getWordsUpdateData(): WordsUpdateDataResponse {
-        if (USE_WORDS_DB) return repoWords.getWordsUpdateData()
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getWordsUpdateData") { repoWords.getWordsUpdateData() }
         return api.getWordsUpdateData()
     }
 
     suspend fun getBuiltInWordsPack(packId: Int, sortBy: String?): WordsBuiltInPackResponse {
-        if (USE_WORDS_DB) return repoWords.getBuiltInWordsPack(packId, sortBy)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getBuiltInWordsPack", "packId" to packId, "sortBy" to sortBy) { repoWords.getBuiltInWordsPack(packId, sortBy) }
         return api.getBuiltInWordsPack(packId, sortBy)
     }
 
     suspend fun getCompletedWords(sortBy: String?): WordsCompletedPackResponse {
-        if (USE_WORDS_DB) return repoWords.getCompletedWords(sortBy)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getCompletedWords", "sortBy" to sortBy) { repoWords.getCompletedWords(sortBy) }
         return api.getCompletedWords(sortBy)
     }
 
     suspend fun getInProgressWords(sortBy: String?): WordsInProgressPackResponse {
-        if (USE_WORDS_DB) return repoWords.getInProgressWords(sortBy)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getInProgressWords", "sortBy" to sortBy) { repoWords.getInProgressWords(sortBy) }
         return api.getInProgressWords(sortBy)
     }
 
     suspend fun saveWordsPracticeResult(request: WordsPracticeResultRequest) {
-        if (USE_WORDS_DB) return repoWords.saveWordsPracticeResult(request)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "saveWordsPracticeResult", "request" to request) { repoWords.saveWordsPracticeResult(request) }
         return api.saveWordsPracticeResult(request)
     }
 
     suspend fun retrieveWordsPracticeStatistics(request: WordsPracticeStatisticsRequest): WordsPracticeStatisticsResponse {
-        if (USE_WORDS_DB) return repoWords.retrieveWordsPracticeStatistics(request)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "retrieveWordsPracticeStatistics", "request" to request) { repoWords.retrieveWordsPracticeStatistics(request) }
         return api.retrieveWordsPracticeStatistics(request)
     }
 
@@ -1178,42 +1234,42 @@ class BackendService(
         packId: Int,
         request: WordsUserPackDataRequest?
     ): WordsUserPackDataResponse {
-        if (USE_WORDS_DB) return repoWords.updateWordsUserPack(packId, request)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "updateWordsUserPack", "packId" to packId, "request" to request) { repoWords.updateWordsUserPack(packId, request) }
         return api.updateWordsUserPack(packId, request)
     }
 
     suspend fun saveDailyWordsCount(request: DailyWordsCountRequest) {
-        if (USE_WORDS_DB) return repoWords.saveDailyWordsCount(request.unspeakableWordsCount)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "saveDailyWordsCount", "request.unspeakableWordsCount" to request.unspeakableWordsCount) { repoWords.saveDailyWordsCount(request.unspeakableWordsCount) }
         return api.saveDailyWordsCount(request)
     }
 
     suspend fun addWordToCollection(packId: Int, request: AddWordToCollectionRequest): OkResponse {
-        if (USE_WORDS_DB) return repoWords.addWordToCollection(packId, request.wordId)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "addWordToCollection", "packId" to packId, "request.wordId" to request.wordId) { repoWords.addWordToCollection(packId, request.wordId) }
         return api.addWordToCollection(packId, request)
     }
 
     suspend fun deleteWordFromCollection(packId: Int, wordId: Int): OkResponse {
-        if (USE_WORDS_DB) return repoWords.deleteWordFromCollection(packId, wordId)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "deleteWordFromCollection", "packId" to packId, "wordId" to wordId) { repoWords.deleteWordFromCollection(packId, wordId) }
         return api.deleteWordFromCollection(packId, wordId)
     }
 
     suspend fun deleteWordFromFavorites(wordId: Int): OkResponse {
-        if (USE_WORDS_DB) return repoWords.deleteWordFromFavorites(wordId)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "deleteWordFromFavorites", "wordId" to wordId) { repoWords.deleteWordFromFavorites(wordId) }
         return api.deleteWordFromFavorites(wordId)
     }
 
     suspend fun getWordsCollectionsData(): WordsCollectionsDataResponse {
-        if (USE_WORDS_DB) return repoWords.getWordsCollectionsData()
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getWordsCollectionsData") { repoWords.getWordsCollectionsData() }
         return api.getWordsCollectionsData()
     }
 
     suspend fun getUserWordsPack(packId: Int, sortBy: String?): WordsUserPackResponse {
-        if (USE_WORDS_DB) return repoWords.getUserWordsPack(packId, sortBy)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getUserWordsPack", "packId" to packId, "sortBy" to sortBy) { repoWords.getUserWordsPack(packId, sortBy) }
         return api.getUserWordsPack(packId, sortBy)
     }
 
     suspend fun getFavoriteWordsPack(sortBy: String?): WordsUserPackResponse {
-        if (USE_WORDS_DB) return repoWords.getFavoriteWordsPack(sortBy)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getFavoriteWordsPack", "sortBy" to sortBy) { repoWords.getFavoriteWordsPack(sortBy) }
         return api.getFavoriteWordsPack(sortBy)
     }
 
@@ -1221,22 +1277,22 @@ class BackendService(
         userWordFromWidget: Int,
         abTestState: String?
     ): WordsToLearnDataResponse {
-        if (USE_WORDS_DB) return repoWords.getWordsToLearn(userWordFromWidget, abTestState)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getWordsToLearn", "userWordFromWidget" to userWordFromWidget, "abTestState" to abTestState) { repoWords.getWordsToLearn(userWordFromWidget, abTestState) }
         return api.getWordsToLearn(userWordFromWidget, abTestState)
     }
 
     suspend fun saveSelectedWords(request: SelectWordsRequest) {
-        if (USE_WORDS_DB) return repoWords.saveSelectedWords(request)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "saveSelectedWords", "request" to request) { repoWords.saveSelectedWords(request) }
         return api.saveSelectedWords(request)
     }
 
     suspend fun getWordsData(): WordsDataResponse {
-        if (USE_WORDS_DB) return repoWords.getWordsData()
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getWordsData") { repoWords.getWordsData() }
         return api.getWordsData()
     }
 
     suspend fun startWordsPractice(request: WordsPracticeRequest?): WordsPracticeDataResponse {
-        if (USE_WORDS_DB) return repoWords.startWordsPractice(request)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "startWordsPractice", "request" to request) { repoWords.startWordsPractice(request) }
         return api.startWordsPractice(request)
     }
 
@@ -1245,7 +1301,7 @@ class BackendService(
      *****/
 
     suspend fun addWordToFavorites(id: Int): OkResponse {
-        if (USE_WORDS_DB) return repoWords.addWordToFavorites(id)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "addWordToFavorites", "id" to id) { repoWords.addWordToFavorites(id) }
         return api.addWordToFavorites(id)
     }
 
@@ -1258,6 +1314,10 @@ class BackendService(
      *****/
 
     suspend fun getStudyBuddyLanguages(): SupportedLanguagesResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getStudyBuddyLanguages") {
+            repoAppState.cacheThrough("study_buddy_languages", SupportedLanguagesResponse::class.java,
+                { SupportedLanguagesResponse(emptyList()) }) { api.getStudyBuddyLanguages() }
+        }
         return api.getStudyBuddyLanguages()
     }
 
@@ -1270,6 +1330,10 @@ class BackendService(
     }
 
     suspend fun getStudyBuddyIsAvailable(): StudyBuddyIsAvailableResponse {
+        // Study buddy = live matching with other users: needs the server, unavailable when it can't be reached.
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getStudyBuddyIsAvailable") {
+            try { api.getStudyBuddyIsAvailable() } catch (e: Exception) { StudyBuddyIsAvailableResponse(false) }
+        }
         return api.getStudyBuddyIsAvailable()
     }
 
@@ -1300,6 +1364,10 @@ class BackendService(
     }
 
     suspend fun getWatchPacks(): WatchPacksData {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getWatchPacks") {
+            repoAppState.cacheThrough("watch_packs", WatchPacksData::class.java,
+                { WatchPacksData("", false, emptyList(), emptyList(), emptyList(), 0) }) { api.getWatchPacks() }
+        }
         return api.getWatchPacks()
     }
 
@@ -1316,7 +1384,7 @@ class BackendService(
      *****/
 
     suspend fun getDailyWordsWidgetData(): DailyWordsWidgetDataResponse {
-        // TODO: repoWords.getDailyWordsWidgetData() is not implemented yet; fall back to API
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getDailyWordsWidgetData") { repoWords.getDailyWordsWidgetData() }
         return api.getDailyWordsWidgetData()
     }
 

@@ -27,6 +27,7 @@ class NetworkApi private constructor() {
             .connectTimeout(2L, TimeUnit.MINUTES)
             .readTimeout(2L, TimeUnit.MINUTES)
             .writeTimeout(2L, TimeUnit.MINUTES)
+            .addInterceptor(ApiTraceInterceptor())
             .addInterceptor(TokenInterceptor())
             .authenticator(TokenAuthenticator())
             .build()

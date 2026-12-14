@@ -8,7 +8,12 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.lolaspeak.lolaspeak.database.dao.AchievementDataDao
+import com.lolaspeak.lolaspeak.database.dao.AppStateDao
+import com.lolaspeak.lolaspeak.database.entity.appstate.AppStateInfo
 import com.lolaspeak.lolaspeak.database.dao.GrammarDataDao
+import com.lolaspeak.lolaspeak.database.entity.achievements.AchievementLevelInfo
+import com.lolaspeak.lolaspeak.database.entity.achievements.AchievementProgressInfo
 import com.lolaspeak.lolaspeak.database.dao.SpeakDataDao
 import com.lolaspeak.lolaspeak.database.dao.WordsDataDao
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseContent
@@ -128,8 +133,10 @@ import java.io.File
         SentenceItemData::class, WordItemData::class, WordsPracticeDataResponseInfoInfo::class, WordsCompletedPackResponseInfoInfo::class,
         WordsPackItemMap::class, WordsBuiltInPackResponseInfo::class, WordsBuiltInPackItemInfo::class,
         WordProgressInfo::class, WordsFavoriteInfo::class,
+        AchievementLevelInfo::class, AchievementProgressInfo::class,
+        AppStateInfo::class,
     ],
-    version = 6,
+    version = 9,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
@@ -138,6 +145,8 @@ abstract class BackendDatabase : RoomDatabase() {
     abstract fun grammarDataDao(): GrammarDataDao
     abstract fun speakDataDao(): SpeakDataDao
     abstract fun wordsDataDao(): WordsDataDao
+    abstract fun achievementDataDao(): AchievementDataDao
+    abstract fun appStateDao(): AppStateDao
 
     companion object {
         private const val DATABASE_NAME = "backend.db"
@@ -170,7 +179,10 @@ abstract class BackendDatabase : RoomDatabase() {
                 MIGRATION_2_3,
                 MIGRATION_3_4,
                 MIGRATION_4_5,
-                MIGRATION_5_6
+                MIGRATION_5_6,
+                MIGRATION_6_7,
+                MIGRATION_7_8,
+                MIGRATION_8_9
             ).build()
         }
 
@@ -397,6 +409,111 @@ abstract class BackendDatabase : RoomDatabase() {
                 db.execSQL("DROP TABLE `journey_unit_item_info_legacy`")
                 db.execSQL("CREATE INDEX IF NOT EXISTS `index_journey_unit_item_info_unitId` ON `journey_unit_item_info` (`unitId`)")
             }
+        }
+
+        /**
+         * v7: local achievements (replaces GET /api/v2/achievements).
+         */
+        val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                ACHIEVEMENTS_SCHEMA_SQL.forEach(db::execSQL)
+                ACHIEVEMENT_LEVELS_SEED_SQL.forEach(db::execSQL)
+            }
+        }
+
+        val ACHIEVEMENTS_SCHEMA_SQL = listOf(
+            """
+            CREATE TABLE IF NOT EXISTS `achievement_level_info` (
+                `type` TEXT NOT NULL,
+                `level` INTEGER NOT NULL,
+                `amount` INTEGER NOT NULL,
+                `image` TEXT,
+                `shareImage` TEXT,
+                PRIMARY KEY(`type`, `level`)
+            )
+            """.trimIndent(),
+            """
+            CREATE TABLE IF NOT EXISTS `achievement_progress_info` (
+                `type` TEXT NOT NULL,
+                `progress` INTEGER NOT NULL,
+                `notifiedLevel` INTEGER NOT NULL,
+                PRIMARY KEY(`type`)
+            )
+            """.trimIndent(),
+        )
+
+        /**
+         * v8: achievement images are bundled in assets/achievements/ instead of Firebase / CDN URLs.
+         * Data-only migration: re-seeds achievement_level_info with the asset paths.
+         */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                ACHIEVEMENT_LEVELS_SEED_SQL.forEach(db::execSQL)
+            }
+        }
+
+        /**
+         * v9: local user / app state (replaces health_check, onboarding, languages, ... endpoints).
+         */
+        val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(APP_STATE_SCHEMA_SQL)
+                APP_STATE_SEED_SQL.forEach(db::execSQL)
+            }
+        }
+
+        val APP_STATE_SCHEMA_SQL = """
+            CREATE TABLE IF NOT EXISTS `app_state_info` (
+                `key` TEXT NOT NULL,
+                `value` TEXT NOT NULL,
+                PRIMARY KEY(`key`)
+            )
+            """.trimIndent()
+
+        /** Same state the server returned for the test account: onboarding finished. */
+        val APP_STATE_SEED_SQL = listOf(
+            "INSERT OR IGNORE INTO `app_state_info` (`key`, `value`) VALUES ('onboarding_finished', 'true')",
+        )
+
+        private class AchievementLevelSeed(val type: String, val level: Int, val amount: Int, val image: String)
+
+        /**
+         * Achievement levels (type, level, amount, image). `image` is a path inside app assets
+         * (app/src/main/assets/achievements/...); AchievementsRepository turns it into a
+         * file:///android_asset/ URI that Glide can load. The share image uses the same file
+         * because the separate "sharing" artworks are not bundled.
+         *
+         * Only UNSPEAKABLE is complete; add the missing levels of the other types here
+         * (their images for levels 1-10 are already in assets) when their amounts are known.
+         */
+        private val ACHIEVEMENT_LEVELS = listOf(
+            AchievementLevelSeed("PRONUNCIATION_GURU", 1, 15, "achievements/pronunciation_guru/1_lvl_P_Guru_Big.webp"),
+            AchievementLevelSeed("LORD_OF_TIME", 2, 60, "achievements/lord_of_time/2_lvl_Lord_Of_Time_Big.webp"),
+            AchievementLevelSeed("LORD_OF_TIME", 8, 5000, "achievements/lord_of_time/8_lvl_Lord_Of_Time_Big.webp"),
+            AchievementLevelSeed("SPEAKING_MASTER", 1, 50, "achievements/speaking_master/1_lvl_SpeakM_Big.webp"),
+            AchievementLevelSeed("STREAKS_POWER", 1, 3, "achievements/streak_power/1_lvl_StreakP_Big.webp"),
+            AchievementLevelSeed("STREAKS_POWER", 2, 5, "achievements/streak_power/2_lvl_StreakP_Big.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 1, 10, "achievements/unspeakable/10_copy.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 2, 25, "achievements/unspeakable/25_copy.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 3, 100, "achievements/unspeakable/100_copy.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 4, 250, "achievements/unspeakable/250_copy.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 5, 500, "achievements/unspeakable/500_copy.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 6, 1000, "achievements/unspeakable/1000_copy.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 7, 1500, "achievements/unspeakable/1500_copy.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 8, 2000, "achievements/unspeakable/2000_copy.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 9, 2500, "achievements/unspeakable/2500_copy.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 10, 3000, "achievements/unspeakable/3000_copy.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 11, 3500, "achievements/unspeakable/3500_copy.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 12, 4000, "achievements/unspeakable/4000_copy.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 13, 4500, "achievements/unspeakable/4500_copy.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 14, 5000, "achievements/unspeakable/5000_copy.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 15, 5500, "achievements/unspeakable/5500_copy.webp"),
+            AchievementLevelSeed("UNSPEAKABLE", 16, 6000, "achievements/unspeakable/6000_copy.webp"),
+        )
+
+        val ACHIEVEMENT_LEVELS_SEED_SQL: List<String> = ACHIEVEMENT_LEVELS.map {
+            "INSERT OR REPLACE INTO `achievement_level_info` (`type`, `level`, `amount`, `image`, `shareImage`) " +
+                "VALUES ('${it.type}', ${it.level}, ${it.amount}, '${it.image}', '${it.image}')"
         }
 
         /** Seeds local word progress from the progress captured in the built-in packs. */
