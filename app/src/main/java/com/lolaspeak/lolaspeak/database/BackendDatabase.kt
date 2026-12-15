@@ -10,6 +10,14 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.lolaspeak.lolaspeak.database.dao.AchievementDataDao
 import com.lolaspeak.lolaspeak.database.dao.AppStateDao
+import com.lolaspeak.lolaspeak.database.dao.WatchDataDao
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchPackInfo
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchPackVideoMap
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchRecommendedVideoInfo
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchSegmentInfo
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchTipInfo
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchVideoInfo
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchYoutubeVideoInfo
 import com.lolaspeak.lolaspeak.database.entity.appstate.AppStateInfo
 import com.lolaspeak.lolaspeak.database.dao.GrammarDataDao
 import com.lolaspeak.lolaspeak.database.entity.achievements.AchievementLevelInfo
@@ -135,8 +143,10 @@ import java.io.File
         WordProgressInfo::class, WordsFavoriteInfo::class,
         AchievementLevelInfo::class, AchievementProgressInfo::class,
         AppStateInfo::class,
+        WatchPackInfo::class, WatchPackVideoMap::class, WatchVideoInfo::class, WatchRecommendedVideoInfo::class,
+        WatchTipInfo::class, WatchSegmentInfo::class, WatchYoutubeVideoInfo::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
@@ -147,6 +157,7 @@ abstract class BackendDatabase : RoomDatabase() {
     abstract fun wordsDataDao(): WordsDataDao
     abstract fun achievementDataDao(): AchievementDataDao
     abstract fun appStateDao(): AppStateDao
+    abstract fun watchDataDao(): WatchDataDao
 
     companion object {
         private const val DATABASE_NAME = "backend.db"
@@ -183,7 +194,8 @@ abstract class BackendDatabase : RoomDatabase() {
                 MIGRATION_5_6,
                 MIGRATION_6_7,
                 MIGRATION_7_8,
-                MIGRATION_8_9
+                MIGRATION_8_9,
+                MIGRATION_9_10
             ).build()
         }
 
@@ -496,6 +508,26 @@ abstract class BackendDatabase : RoomDatabase() {
         /** Same state the server returned for the test account: onboarding finished. */
         val APP_STATE_SEED_SQL = listOf(
             "INSERT OR IGNORE INTO `app_state_info` (`key`, `value`) VALUES ('onboarding_finished', 'true')",
+        )
+
+        /**
+         * v10: Watch tab content (packs, videos, clips, subtitle segments, YouTube list).
+         * Filled by BackendService.saveWatchVideo(); media stays as server URLs.
+         */
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                WATCH_SCHEMA_SQL.forEach(db::execSQL)
+            }
+        }
+
+        val WATCH_SCHEMA_SQL = listOf(
+            "CREATE TABLE IF NOT EXISTS `watch_pack_info` (`id` INTEGER NOT NULL, `title` TEXT NOT NULL, `coverShape` TEXT NOT NULL, `isWholeCollection` INTEGER NOT NULL, `totalCount` INTEGER NOT NULL, `meta` TEXT, `position` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+            "CREATE TABLE IF NOT EXISTS `watch_pack_video_map` (`packId` INTEGER NOT NULL, `videoId` INTEGER NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`packId`, `videoId`))",
+            "CREATE TABLE IF NOT EXISTS `watch_video_info` (`id` INTEGER NOT NULL, `name` TEXT NOT NULL, `coverImage` TEXT, `duration` REAL NOT NULL, `available` INTEGER NOT NULL, `episodeName` TEXT, `nextVideoId` INTEGER, `nextVideoName` TEXT, `nextVideoPackTitle` TEXT, `nextVideoCoverImage` TEXT, PRIMARY KEY(`id`))",
+            "CREATE TABLE IF NOT EXISTS `watch_recommended_video_info` (`videoId` INTEGER NOT NULL, `position` INTEGER NOT NULL, `name` TEXT NOT NULL, `coverVideo` TEXT, `coverImage` TEXT, `packId` INTEGER, `packTitle` TEXT, `available` INTEGER NOT NULL, PRIMARY KEY(`videoId`))",
+            "CREATE TABLE IF NOT EXISTS `watch_tip_info` (`id` INTEGER NOT NULL, `videoId` INTEGER NOT NULL, `position` INTEGER NOT NULL, `name` TEXT NOT NULL, `duration` REAL NOT NULL, `video` TEXT, PRIMARY KEY(`id`))",
+            "CREATE TABLE IF NOT EXISTS `watch_segment_info` (`id` INTEGER NOT NULL, `tipId` INTEGER NOT NULL, `startTime` INTEGER NOT NULL, `endTime` INTEGER NOT NULL, `recognition` INTEGER NOT NULL, `position` INTEGER NOT NULL, `subtitlesSource` TEXT NOT NULL, `subtitlesAudio` TEXT, `wizardId` TEXT, `subtitlesTarget` TEXT NOT NULL, `hiddenWords` TEXT, `listenAndSpeak` TEXT, `pronunciationId` INTEGER, `pronunciationText` TEXT, `pronunciationTranscription` TEXT, `alignedText` TEXT, PRIMARY KEY(`id`))",
+            "CREATE TABLE IF NOT EXISTS `watch_youtube_video_info` (`videoId` TEXT NOT NULL, `position` INTEGER NOT NULL, `image` TEXT, PRIMARY KEY(`videoId`))",
         )
 
         private class AchievementLevelSeed(val type: String, val level: Int, val amount: Int, val image: String)

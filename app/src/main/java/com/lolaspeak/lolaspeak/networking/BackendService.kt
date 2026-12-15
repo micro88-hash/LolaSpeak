@@ -82,6 +82,15 @@ import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordsPracticeItemKind
 import com.lolaspeak.lolaspeak.networking.model.achievements.AchievementsProgressData
 import com.lolaspeak.lolaspeak.database.entity.achievements.AchievementsRepository
 import com.lolaspeak.lolaspeak.database.entity.appstate.AppStateRepository
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchPackInfo
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchPackVideoMap
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchRecommendedVideoInfo
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchSegmentInfo
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchTipInfo
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchVideoInfo
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchYoutubeVideoInfo
+import com.lolaspeak.lolaspeak.networking.model.watchpacks.WatchVideoPreview
+import com.google.gson.Gson
 import com.lolaspeak.lolaspeak.networking.model.activitytime.ActivityTimeResponseData
 import com.lolaspeak.lolaspeak.networking.model.cancelsubscription.CancelSubscriptionFeedbackData
 import com.lolaspeak.lolaspeak.networking.model.cancelsubscription.SubscriptionCancellationState
@@ -1473,7 +1482,7 @@ class BackendService(
 //            savePronunciation()
 //            saveAllPhrasePacks()
 //            saveEpisodes()
-            saveJourneys()
+//            saveJourneys()
 //            saveWords()
 //            saveWordsAndSentenceByPackId()
 
@@ -1493,9 +1502,149 @@ class BackendService(
 //            saveInProgressWordsPack()
 //            saveCompletedWordsPack()
 //            createCategory()
+            saveWatchVideo()
 
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
         }
+    }
+
+    /**
+     * Saves the Watch tab content from the API into the DB (watch_* tables).
+     * Only information is saved: video / image fields keep the server URLs, nothing is downloaded.
+     *
+     *  GET /api/v2/watch_packs            -> watch_pack_info, watch_recommended_video_info
+     *  GET /api/v1/watch_packs/{packId}   -> watch_pack_video_map, watch_video_info (all videos of the pack)
+     *  GET /api/v1/watch_videos/{videoId} -> watch_video_info (header), watch_tip_info, watch_segment_info
+     *  GET /api/v1/youtube_videos         -> watch_youtube_video_info
+     *
+     * Existing watch rows are replaced, so it can be run again to refresh the content.
+     */
+    suspend fun saveWatchVideo() {
+        val dao = db.watchDataDao()
+        val gson = Gson()
+        Log.e(TAG, "saveWatchVideo: started")
+
+        dao.clearPacks(); dao.clearPackVideoMaps(); dao.clearVideos(); dao.clearRecommendedVideos()
+        dao.clearTips(); dao.clearSegments(); dao.clearYoutubeVideos()
+
+        val watchPacks = api.getWatchPacks()
+
+        // 1. packs
+        dao.savePacks(watchPacks.watchPacks.mapIndexed { index, pack ->
+            WatchPackInfo(
+                id = pack.id,
+                title = pack.title,
+                coverShape = pack.coverShape,
+                isWholeCollection = pack.isWholeCollection,
+                totalCount = pack.totalCount,
+                meta = pack.meta,
+                position = index,
+            )
+        })
+
+        // 2. recommended videos (top carousel)
+        dao.saveRecommendedVideos(watchPacks.recommendedVideos.mapIndexed { index, video ->
+            WatchRecommendedVideoInfo(
+                videoId = video.id,
+                position = index,
+                name = video.name,
+                coverVideo = video.coverVideo,
+                coverImage = video.coverImage,
+                packId = video.pack?.id,
+                packTitle = video.pack?.title,
+                available = video.available,
+            )
+        })
+
+        // 3. all videos of every pack (the v2 list can be shortened, the pack endpoint has all items)
+        val previews = LinkedHashMap<Int, WatchVideoPreview>()
+        watchPacks.watchPacks.forEach { pack ->
+            val items = try {
+                api.getWatchPackById(pack.id).items
+            } catch (e: Exception) {
+                Log.e(TAG, "saveWatchVideo: pack ${pack.id} failed (${e.message}), using the short list")
+                pack.items
+            }
+            dao.savePackVideoMaps(items.mapIndexed { index, item -> WatchPackVideoMap(pack.id, item.id, index) })
+            items.forEach { previews.putIfAbsent(it.id, it) }
+            Log.e(TAG, "saveWatchVideo: pack ${pack.id} '${pack.title}' -> ${items.size} videos")
+        }
+        // recommended videos that are not in any pack
+        watchPacks.recommendedVideos.filter { it.id !in previews }.forEach { video ->
+            previews[video.id] = WatchVideoPreview(video.id, video.name, video.coverImage, 0f, "", video.available)
+        }
+
+        // 4. video details: clips + subtitle segments
+        var failed = 0
+        previews.values.forEachIndexed { index, preview ->
+            val details = try {
+                api.getWatchVideo(preview.id)
+            } catch (e: Exception) {
+                failed++
+                Log.e(TAG, "saveWatchVideo: video ${preview.id} details failed (${e.message})")
+                null
+            }
+            dao.saveVideo(
+                WatchVideoInfo(
+                    id = preview.id,
+                    name = preview.name,
+                    coverImage = preview.coverImage,
+                    duration = preview.duration,
+                    available = preview.available,
+                    episodeName = details?.episodeName,
+                    nextVideoId = details?.nextVideo?.id,
+                    nextVideoName = details?.nextVideo?.name,
+                    nextVideoPackTitle = details?.nextVideo?.packTitle,
+                    nextVideoCoverImage = details?.nextVideo?.coverImage,
+                )
+            )
+            details?.tips?.let { tips ->
+                dao.saveTips(tips.mapIndexed { tipIndex, tip ->
+                    WatchTipInfo(
+                        id = tip.id,
+                        videoId = preview.id,
+                        position = tipIndex,
+                        name = tip.name,
+                        duration = tip.duration,
+                        video = tip.video,
+                    )
+                })
+                dao.saveSegments(tips.flatMap { tip ->
+                    tip.timeline.map { segment ->
+                        WatchSegmentInfo(
+                            id = segment.id,
+                            tipId = tip.id,
+                            startTime = segment.startTime,
+                            endTime = segment.endTime,
+                            recognition = segment.recognition,
+                            position = segment.position,
+                            subtitlesSource = segment.subtitlesSource,
+                            subtitlesAudio = segment.subtitlesAudio,
+                            wizardId = segment.wizardID,
+                            subtitlesTarget = segment.subtitlesTarget,
+                            hiddenWords = segment.hiddenWords?.let(gson::toJson),
+                            listenAndSpeak = segment.listenAndSpeak?.let(gson::toJson),
+                            pronunciationId = segment.pronunciation?.id,
+                            pronunciationText = segment.pronunciation?.text,
+                            pronunciationTranscription = segment.pronunciation?.transcription,
+                            alignedText = segment.alignedText?.let(gson::toJson),
+                        )
+                    }
+                })
+            }
+            Log.e(TAG, "saveWatchVideo: video ${index + 1}/${previews.size} id=${preview.id} '${preview.name}' clips=${details?.tips?.size ?: 0}")
+        }
+
+        // 5. YouTube list
+        val youtube = try {
+            api.getYoutubeVideos().data
+        } catch (e: Exception) {
+            Log.e(TAG, "saveWatchVideo: youtube_videos failed (${e.message}), using the watch_packs list")
+            watchPacks.youtubeVideos
+        }
+        dao.saveYoutubeVideos(youtube.map { WatchYoutubeVideoInfo(it.videoId, it.position, it.image) })
+
+        Log.e(TAG, "saveWatchVideo: finished - ${dao.summary()}, $failed video details failed")
     }
 
 //    suspend fun createCategory() {
