@@ -170,11 +170,12 @@ abstract class BackendDatabase : RoomDatabase() {
         private fun buildDatabase(context: Context): BackendDatabase {
             val databaseFile = getDatabaseFile(context.applicationContext)
             Log.d("BackendDatabase", "db path: ${databaseFile.absolutePath}")
+            copyAssetDatabaseIfMissing(context.applicationContext, databaseFile)
             return Room.databaseBuilder(
                 context.applicationContext,
                 BackendDatabase::class.java,
                 databaseFile.absolutePath,
-            ).createFromAsset("database/backend_new_created.db").addMigrations(
+            ).addMigrations(
                 MIGRATION_1_2,
                 MIGRATION_2_3,
                 MIGRATION_3_4,
@@ -184,6 +185,28 @@ abstract class BackendDatabase : RoomDatabase() {
                 MIGRATION_7_8,
                 MIGRATION_8_9
             ).build()
+        }
+
+        private const val ASSET_DATABASE = "database/backend_new_created.db"
+
+        /**
+         * First start: copy the bundled DB to [databaseFile]; Room then runs the migrations up to the
+         * current version. Room's createFromAsset() can't be used because it copies into the internal
+         * cache dir and renames the file, and a rename can't cross into external storage
+         * ("Failed to move intermediate file").
+         */
+        private fun copyAssetDatabaseIfMissing(context: Context, databaseFile: File) {
+            if (databaseFile.exists()) return
+            databaseFile.parentFile?.mkdirs()
+            val tmp = File(databaseFile.parentFile, databaseFile.name + ".tmp")
+            context.assets.open(ASSET_DATABASE).use { input ->
+                tmp.outputStream().use { output -> input.copyTo(output) }
+            }
+            if (!tmp.renameTo(databaseFile)) {
+                tmp.delete()
+                throw IllegalStateException("Unable to create database file ${databaseFile.absolutePath}")
+            }
+            Log.d("BackendDatabase", "copied $ASSET_DATABASE -> ${databaseFile.absolutePath}")
         }
 
         private val MIGRATION_1_2 = object : Migration(1, 2) {

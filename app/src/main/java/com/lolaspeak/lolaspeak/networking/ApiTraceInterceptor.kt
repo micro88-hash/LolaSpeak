@@ -41,8 +41,8 @@ class ApiTraceInterceptor : Interceptor {
     companion object {
         const val TAG = "LolaApi"
 
-        /** Offline test switch (debug builds only). */
+        /** Offline test switch (debug builds only). Keep false for normal (online) use. */
         @JvmField
-        var SIMULATE_OFFLINE = true
+        var SIMULATE_OFFLINE = false
     }
 }

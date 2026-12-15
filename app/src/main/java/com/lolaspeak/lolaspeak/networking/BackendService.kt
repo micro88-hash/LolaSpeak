@@ -249,7 +249,7 @@ class BackendService(
     val db: BackendDatabase,
     val api: NetworkApiService,
 ) {
-    private val USE_DB = true
+    private val USE_DB = false
     private val USE_GRAMMAR_DB get() = USE_DB
     private val USE_COURSES_DB get() = USE_DB  // Episodes / courses / tips / pronunciation from the local DB
     private val USE_SPEAK_DB get() = USE_DB

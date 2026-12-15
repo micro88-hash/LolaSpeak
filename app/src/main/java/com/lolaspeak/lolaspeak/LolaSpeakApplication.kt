@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak
 
+import android.util.Log
 import android.app.Activity
 import android.os.Bundle
 import com.appsflyer.AppsFlyerLib
@@ -86,7 +87,13 @@ class LolaSpeakApplication : Application() {
             val timeToAdd = localStorage.userSessionDuration
             if (timeToAdd == 0) return@launch
             localStorage.userSessionDuration = 0
-            NetworkApi.INSTANCE.service.increaseActivityTime(ActivityTimeResponseData(timeToAdd))
+            try {
+                NetworkApi.INSTANCE.service.increaseActivityTime(ActivityTimeResponseData(timeToAdd))
+            } catch (e: Exception) {
+                // No network / server error: keep the time so it is sent next time instead of crashing.
+                localStorage.userSessionDuration += timeToAdd
+                Log.w("LolaSpeakApplication", "activity_time not sent: ${e.message}")
+            }
         }
     }
 
