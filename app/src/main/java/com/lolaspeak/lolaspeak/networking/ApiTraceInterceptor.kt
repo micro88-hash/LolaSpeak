@@ -43,6 +43,6 @@ class ApiTraceInterceptor : Interceptor {
 
         /** Offline test switch (debug builds only). Keep false for normal (online) use. */
         @JvmField
-        var SIMULATE_OFFLINE = false
+        var SIMULATE_OFFLINE = true
     }
 }
