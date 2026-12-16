@@ -21,7 +21,7 @@ import kotlinx.coroutines.sync.withLock
  *  - UNSPEAKABLE        learned words (word_progress_info.completed)
  *  - PRONUNCIATION_GURU distinct phrases practiced in pronunciation_progress
  *  - SPEAKING_MASTER    completed free speaking items + reading chats
- *  - LORD_OF_TIME       minutes of activity recorded by [addActivityTime]
+ *  - LORD_OF_TIME       minutes of activity (activity_time_info, recorded by [addActivityTime])
  *  - STREAKS_POWER      no local streak source yet -> 0
  *
  * Like the API, `completed` only contains levels reached since the previous call,
@@ -30,6 +30,7 @@ import kotlinx.coroutines.sync.withLock
 class AchievementsRepository(private val db: BackendDatabase) {
 
     private val dao: AchievementDataDao by lazy { db.achievementDataDao() }
+    private val activityDao by lazy { db.activityTimeDao() }
 
     suspend fun getAchievementsProgress(): AchievementsProgressData = mutex.withLock {
         val levelsByType = dao.getLevels().groupBy { it.type }
@@ -56,12 +57,19 @@ class AchievementsRepository(private val db: BackendDatabase) {
         AchievementsProgressData(inProgress = inProgress, completed = completed, currentStreak = null)
     }
 
-    /** Accumulates app activity time locally (feeds LORD_OF_TIME). */
-    suspend fun addActivityTime(seconds: Int) = mutex.withLock {
-        if (seconds <= 0) return@withLock
-        val state = dao.getProgress(LORD_OF_TIME) ?: AchievementProgressInfo(LORD_OF_TIME, 0, 0)
-        dao.saveProgress(state.copy(progress = state.progress + seconds))
+    /**
+     * POST /api/v1/activity_time: adds the reported session seconds to today's row of
+     * activity_time_info (local day). Feeds LORD_OF_TIME and the Profile minutes.
+     */
+    suspend fun addActivityTime(seconds: Int) {
+        if (seconds <= 0) return
+        val now = System.currentTimeMillis()
+        val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date(now))
+        activityDao.add(today, seconds, now)
     }
+
+    /** Total recorded activity in minutes. */
+    suspend fun activityMinutes(): Int = activityDao.totalSeconds() / SECONDS_IN_MINUTE
 
     /**
      * Local replacement for GET /api/v1/shared_progresses (Profile + Hall of Fame).
@@ -123,7 +131,7 @@ class AchievementsRepository(private val db: BackendDatabase) {
         UNSPEAKABLE -> dao.countLearnedWords()
         PRONUNCIATION_GURU -> dao.countPronouncedPhrases()
         SPEAKING_MASTER -> dao.countCompletedSpeakings()
-        LORD_OF_TIME -> state.progress / SECONDS_IN_MINUTE
+        LORD_OF_TIME -> activityMinutes()
         else -> 0
     }
 

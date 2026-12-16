@@ -374,12 +374,41 @@ class WordsRepository(private val db: BackendDatabase) {
      * is used up, it falls back to a word that is still in progress.
      * There is no local streak data yet, so the streak fields are 0 / false.
      */
+    /**
+     * GET /api/v1/widgets/words: one word of the user's current vocabulary level.
+     *
+     * The current level is the words_offset_info range that contains the number of learned words
+     * (Beginner 0-100, Elementary 100-500, ...). The word is picked from that level's words the
+     * user has not learned yet; it is fixed for the day (changes at local midnight).
+     * If the level has no word left, the next levels are tried, then the general "words to learn" order.
+     */
     suspend fun getDailyWordsWidgetData(): DailyWordsWidgetDataResponse {
-        val newWord = dao.getWordsToLearnCandidates(emptyList(), 1).firstOrNull()
-        val word = newWord
-            ?: dao.getInProgressWordIdsForPractice(1).firstOrNull()?.let { dao.getWord(it) }
-            ?: throw IllegalStateException("No word available for the daily words widget")
-        log("widget word: id=${word.id} '${word.word}' source=${if (newWord != null) "new word" else "in-progress fallback"}")
+        val learned = dao.countCompletedWords()
+        val offsets = dao.getOffsets()
+        val currentIndex = offsets.indexOfFirst { learned < (it.upperOffset ?: Int.MAX_VALUE) }
+            .takeIf { it >= 0 } ?: offsets.lastIndex
+        val dayNumber = java.util.concurrent.TimeUnit.MILLISECONDS.toDays(
+            System.currentTimeMillis() + java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis())
+        ).toInt()
+
+        var source = ""
+        var word: WordItemData? = null
+        for (index in currentIndex.coerceAtLeast(0) until offsets.size) {
+            val levelWords = dao.getUnlearnedWordsByText(offsets[index].words.filter { it.isNotBlank() })
+            if (levelWords.isNotEmpty()) {
+                word = levelWords[dayNumber % levelWords.size]
+                source = "level '${offsets[index].title}'" + if (index != currentIndex) " (next level)" else ""
+                break
+            }
+        }
+        if (word == null) {
+            word = dao.getWordsToLearnCandidates(emptyList(), 1).firstOrNull()
+                ?: dao.getInProgressWordIdsForPractice(1).firstOrNull()?.let { dao.getWord(it) }
+                ?: throw IllegalStateException("No word available for the daily words widget")
+            source = "words-to-learn fallback"
+        }
+        log("widget word: id=${word.id} '${word.word}' learned=$learned " +
+            "currentLevel='${offsets.getOrNull(currentIndex)?.title}' source=$source")
         return DailyWordsWidgetDataResponse(
             word = word.toLearnItem(),
             streaksCount = 0,

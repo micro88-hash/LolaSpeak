@@ -557,7 +557,11 @@ interface SpeakDataDao {
     @Query("SELECT * FROM journey_section_info_info ORDER BY position, id")
     suspend fun getJourneySectionInfos(): List<JourneySectionInfoInfo>
 
-    @Query("SELECT * FROM journey_unit_info_info WHERE sectionId = :sectionId ORDER BY id")
+    /** The journey of one English level (v12). */
+    @Query("SELECT * FROM journey_section_info_info WHERE englishLevel = :level ORDER BY position, id")
+    suspend fun getJourneySectionInfos(level: String): List<JourneySectionInfoInfo>
+
+    @Query("SELECT * FROM journey_unit_info_info WHERE sectionId = :sectionId ORDER BY position, id")
     suspend fun getJourneyUnits(sectionId: Int): List<JourneyUnitInfoInfo>
 
     @Query("SELECT * FROM journey_unit_info_info WHERE id = :unitId")
@@ -587,7 +591,7 @@ interface SpeakDataDao {
     @Query("SELECT COUNT(*) FROM journey_unit_info_info WHERE completed = 1")
     suspend fun countCompletedJourneyUnits(): Int
 
-    @Query("SELECT * FROM journey_unit_info_info ORDER BY sectionId, id")
+    @Query("SELECT * FROM journey_unit_info_info ORDER BY sectionId, position, id")
     suspend fun getAllJourneyUnits(): List<JourneyUnitInfoInfo>
 
     @Query("SELECT * FROM journey_unit_item_info")

@@ -844,6 +844,10 @@ interface NetworkApiService {
     @POST("/api/v1/watch_videos_progresses")
     suspend fun saveWatchVideoProgress(@Body data: WatchVideoProgressRequestData)
 
+    /** Raw GET (dev data capture): returns the server JSON unchanged. */
+    @GET
+    suspend fun rawGet(@retrofit2.http.Url url: String): okhttp3.ResponseBody
+
     @GET("/api/v2/watch_packs")
     suspend fun getWatchPacks(): WatchPacksData
 

@@ -2,18 +2,19 @@ package com.lolaspeak.lolaspeak.database.entity.journey
 
 import androidx.room.Entity
 import androidx.room.Index
-import androidx.room.PrimaryKey
 import com.lolaspeak.lolaspeak.networking.model.journey.JourneyUnitItem
 
 @Entity(
     tableName = "journey_unit_item_info",
-    indices = [Index("unitId")]
+    indices = [Index("unitId")],
+    primaryKeys = ["itemId", "type"],
 )
 data class JourneyUnitItemInfo(
     // NOTE: `id` is the content id (episode / phrase pack / ...) and repeats across sections,
     // so the journey item id is the primary key. Using `id` as PK silently dropped items (schema v5).
+    // The API returns an EPISODES and a TIPS item with the same item_id (opening the tips saves the
+    // item with include_tips), so since v12 the key is (itemId, type).
     val id: Int,
-    @PrimaryKey
     val itemId: Int,
     val unitId: Int,
     /** Order of the item inside its unit, as returned by the API (0 for data seeded before v6). */

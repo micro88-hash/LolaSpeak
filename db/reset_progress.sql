@@ -60,6 +60,19 @@ UPDATE courses SET lastActivityDate = '';
 DROP TABLE IF EXISTS achievement_progress_info;
 CREATE TABLE IF NOT EXISTS `achievement_progress_info` (`type` TEXT NOT NULL, `progress` INTEGER NOT NULL, `notifiedLevel` INTEGER NOT NULL, PRIMARY KEY(`type`));
 
+-- activity time per day (DB version 11; same SQL as BackendDatabase.ACTIVITY_TIME_SCHEMA_SQL)
+CREATE TABLE IF NOT EXISTS `activity_time_info` (`date` TEXT NOT NULL, `seconds` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`date`));
+DELETE FROM activity_time_info;
+
+-- user / app state (DB version 9; same SQL as BackendDatabase.APP_STATE_SCHEMA_SQL):
+-- back to the captured server answers (AppStateRepository.DEFAULT_*), no languages / caches
+CREATE TABLE IF NOT EXISTS `app_state_info` (`key` TEXT NOT NULL, `value` TEXT NOT NULL, PRIMARY KEY(`key`));
+DELETE FROM app_state_info;
+INSERT INTO app_state_info (`key`, `value`) VALUES
+    ('health_check', '{"ok":true,"is_language_set":true,"languages":[],"onboarding_finished":true,"promo":[],"subscription_is_active":true,"subscription_source":null}'),
+    ('personal_offers', '{"expiration_at":null,"is_subscribed":true,"state":null,"subscription_source":"STRIPE"}'),
+    ('promo_list', '{"promo":[]}');
+
 -- restart AUTOINCREMENT counters of the emptied tables
 DELETE FROM sqlite_sequence WHERE name IN (
     'chat_phrase_progress', 'episode_progress', 'episode_info_progress_info', 'segment_progress_info',

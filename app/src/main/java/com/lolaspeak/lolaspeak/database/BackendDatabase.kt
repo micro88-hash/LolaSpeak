@@ -11,6 +11,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.lolaspeak.lolaspeak.database.dao.AchievementDataDao
 import com.lolaspeak.lolaspeak.database.dao.AppStateDao
 import com.lolaspeak.lolaspeak.database.dao.WatchDataDao
+import com.lolaspeak.lolaspeak.database.dao.ActivityTimeDao
+import com.lolaspeak.lolaspeak.database.entity.activity.ActivityTimeInfo
+import com.lolaspeak.lolaspeak.database.entity.appstate.AppStateRepository
 import com.lolaspeak.lolaspeak.database.entity.watch.WatchPackInfo
 import com.lolaspeak.lolaspeak.database.entity.watch.WatchPackVideoMap
 import com.lolaspeak.lolaspeak.database.entity.watch.WatchRecommendedVideoInfo
@@ -145,8 +148,9 @@ import java.io.File
         AppStateInfo::class,
         WatchPackInfo::class, WatchPackVideoMap::class, WatchVideoInfo::class, WatchRecommendedVideoInfo::class,
         WatchTipInfo::class, WatchSegmentInfo::class, WatchYoutubeVideoInfo::class,
+        ActivityTimeInfo::class,
     ],
-    version = 10,
+    version = 12,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
@@ -158,6 +162,7 @@ abstract class BackendDatabase : RoomDatabase() {
     abstract fun achievementDataDao(): AchievementDataDao
     abstract fun appStateDao(): AppStateDao
     abstract fun watchDataDao(): WatchDataDao
+    abstract fun activityTimeDao(): ActivityTimeDao
 
     companion object {
         private const val DATABASE_NAME = "backend.db"
@@ -195,7 +200,9 @@ abstract class BackendDatabase : RoomDatabase() {
                 MIGRATION_6_7,
                 MIGRATION_7_8,
                 MIGRATION_8_9,
-                MIGRATION_9_10
+                MIGRATION_9_10,
+                MIGRATION_10_11,
+                migration11To12(context.applicationContext)
             ).build()
         }
 
@@ -505,9 +512,14 @@ abstract class BackendDatabase : RoomDatabase() {
             )
             """.trimIndent()
 
-        /** Same state the server returned for the test account: onboarding finished. */
+        /**
+         * Server answers stored as JSON (health_check, personal_offers, promo/list), captured from
+         * lolametaverse.com; the app's actions update them (see AppStateRepository).
+         */
         val APP_STATE_SEED_SQL = listOf(
-            "INSERT OR IGNORE INTO `app_state_info` (`key`, `value`) VALUES ('onboarding_finished', 'true')",
+            "INSERT OR IGNORE INTO `app_state_info` (`key`, `value`) VALUES ('${AppStateRepository.KEY_HEALTH_CHECK}', '${AppStateRepository.DEFAULT_HEALTH_CHECK}')",
+            "INSERT OR IGNORE INTO `app_state_info` (`key`, `value`) VALUES ('${AppStateRepository.KEY_PERSONAL_OFFERS}', '${AppStateRepository.DEFAULT_PERSONAL_OFFERS}')",
+            "INSERT OR IGNORE INTO `app_state_info` (`key`, `value`) VALUES ('${AppStateRepository.KEY_PROMO_LIST}', '${AppStateRepository.DEFAULT_PROMO_LIST}')",
         )
 
         /**
@@ -529,6 +541,78 @@ abstract class BackendDatabase : RoomDatabase() {
             "CREATE TABLE IF NOT EXISTS `watch_segment_info` (`id` INTEGER NOT NULL, `tipId` INTEGER NOT NULL, `startTime` INTEGER NOT NULL, `endTime` INTEGER NOT NULL, `recognition` INTEGER NOT NULL, `position` INTEGER NOT NULL, `subtitlesSource` TEXT NOT NULL, `subtitlesAudio` TEXT, `wizardId` TEXT, `subtitlesTarget` TEXT NOT NULL, `hiddenWords` TEXT, `listenAndSpeak` TEXT, `pronunciationId` INTEGER, `pronunciationText` TEXT, `pronunciationTranscription` TEXT, `alignedText` TEXT, PRIMARY KEY(`id`))",
             "CREATE TABLE IF NOT EXISTS `watch_youtube_video_info` (`videoId` TEXT NOT NULL, `position` INTEGER NOT NULL, `image` TEXT, PRIMARY KEY(`videoId`))",
         )
+
+        /**
+         * v11:
+         *  - activity_time_info: seconds of app use per local day (replaces POST /api/v1/activity_time).
+         *    The seconds counted so far for LORD_OF_TIME move into today's row.
+         *  - app_state_info: health_check / personal_offers / promo/list server answers.
+         */
+        val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(ACTIVITY_TIME_SCHEMA_SQL)
+                db.execSQL(
+                    """
+                    INSERT OR IGNORE INTO `activity_time_info` (`date`, `seconds`, `updatedAt`)
+                    SELECT date('now', 'localtime'), `progress`, CAST(strftime('%s', 'now') AS INTEGER) * 1000
+                    FROM `achievement_progress_info` WHERE `type` = 'LORD_OF_TIME' AND `progress` > 0
+                    """.trimIndent()
+                )
+                db.execSQL("UPDATE `achievement_progress_info` SET `progress` = 0 WHERE `type` = 'LORD_OF_TIME'")
+                // the old single flag is now part of the stored health_check answer
+                db.execSQL("DELETE FROM `app_state_info` WHERE `key` = 'onboarding_finished'")
+                APP_STATE_SEED_SQL.forEach(db::execSQL)
+            }
+        }
+
+        /**
+         * v12: English levels (BEGINNER / INTERMEDIATE / ADVANCED).
+         *  - journey_section_info_info.englishLevel: every level has its own journey; the DB had only
+         *    the ADVANCED one, so the existing sections become ADVANCED.
+         *  - journey_unit_info_info.position: unit order of the API (it is not always the id order).
+         *  - journey_unit_item_info key (itemId, type): the API returns an EPISODES and a TIPS item
+         *    with the same item_id, the old itemId key kept only one of them.
+         *  - assets/database/levels_v12.sql (captured from the API for the three levels):
+         *    the three journeys, the Speak > Pronunciation packs of every level (pack level + phrases),
+         *    the journey phrase packs and free speaking topics they use. Progress is kept.
+         */
+        private fun migration11To12(context: Context) = object : Migration(11, 12) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `journey_section_info_info` ADD COLUMN `englishLevel` TEXT NOT NULL DEFAULT 'ADVANCED'")
+                db.execSQL("ALTER TABLE `journey_unit_info_info` ADD COLUMN `position` INTEGER NOT NULL DEFAULT 0")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `journey_unit_item_info_new` (`id` INTEGER NOT NULL, `itemId` INTEGER NOT NULL, " +
+                        "`unitId` INTEGER NOT NULL, `position` INTEGER NOT NULL, `type` TEXT NOT NULL, `state` TEXT NOT NULL, " +
+                        "`coverImage` TEXT, `coverVideo` TEXT, `largePreviewImage` TEXT, `largePreviewVideo` TEXT, " +
+                        "`isLoscarMode` INTEGER, `courseId` INTEGER, `englishLevel` TEXT, `isGuidedSpeaking` INTEGER, " +
+                        "`started` INTEGER, `useReadAndSpeakMode` INTEGER, `improveEpisodesPronunciation` INTEGER, " +
+                        "PRIMARY KEY(`itemId`, `type`))"
+                )
+                db.execSQL("INSERT OR IGNORE INTO `journey_unit_item_info_new` SELECT `id`, `itemId`, `unitId`, `position`, `type`, `state`, `coverImage`, `coverVideo`, `largePreviewImage`, `largePreviewVideo`, `isLoscarMode`, `courseId`, `englishLevel`, `isGuidedSpeaking`, `started`, `useReadAndSpeakMode`, `improveEpisodesPronunciation` FROM `journey_unit_item_info`")
+                db.execSQL("DROP TABLE `journey_unit_item_info`")
+                db.execSQL("ALTER TABLE `journey_unit_item_info_new` RENAME TO `journey_unit_item_info`")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_journey_unit_item_info_unitId` ON `journey_unit_item_info` (`unitId`)")
+                val count = execSqlAsset(context, db, LEVELS_SQL_ASSET)
+                Log.d("BackendDatabase", "migration 11->12: $count statements from $LEVELS_SQL_ASSET")
+            }
+        }
+
+        private const val LEVELS_SQL_ASSET = "database/levels_v12.sql"
+
+        /** Runs an asset SQL file that has one statement per line. */
+        private fun execSqlAsset(context: Context, db: SupportSQLiteDatabase, asset: String): Int {
+            var count = 0
+            context.assets.open(asset).bufferedReader(Charsets.UTF_8).useLines { lines ->
+                lines.filter { it.isNotBlank() && !it.startsWith("--") }.forEach {
+                    db.execSQL(it)
+                    count++
+                }
+            }
+            return count
+        }
+
+        val ACTIVITY_TIME_SCHEMA_SQL =
+            "CREATE TABLE IF NOT EXISTS `activity_time_info` (`date` TEXT NOT NULL, `seconds` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`date`))"
 
         private class AchievementLevelSeed(val type: String, val level: Int, val amount: Int, val image: String)
 

@@ -271,7 +271,14 @@ class BackendService(
 
     private val repoAchievements by lazy { AchievementsRepository(db) }
 
-    private val USE_APP_STATE_DB get() = USE_DB  // health check / onboarding / languages / promo / offers
+    private val USE_APP_STATE_DB get() = USE_DB  // languages / level / leaderboard / server-content caches
+
+    /**
+     * Step-by-step DB switch (independent of USE_DB): main APIs answered from the local DB.
+     *  health_check, promo/list, personal_offers (+ DELETE), activity_time, widgets/words,
+     *  and the actions that change them (onboarding finished, language saved).
+     */
+    private val USE_MAIN_DB = true
     private val repoAppState by lazy { AppStateRepository(db) }
 
     /*****
@@ -279,7 +286,13 @@ class BackendService(
      *****/
 
     suspend fun healthCheck(secsFromGmt: Int): HealthCheckResponse {
-        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "healthCheck", "secsFromGmt" to secsFromGmt) { repoAppState.healthCheck() }
+        if (USE_MAIN_DB) {
+            // Online: the server sets up a new (anonymous) user on health_check, without this call every
+            // other API answers 403. The answer the app uses still comes from the DB.
+            if (!USE_APP_STATE_DB) runCatching { api.healthCheck(secsFromGmt) }
+                .onFailure { Log.w(TAG, "healthCheck: server call failed (${it.message})") }
+            return DbLog.call(DbLog.TAG_APP_STATE, "healthCheck", "secsFromGmt" to secsFromGmt) { repoAppState.healthCheck() }
+        }
         return api.healthCheck(secsFromGmt)
     }
 
@@ -297,8 +310,8 @@ class BackendService(
      *****/
 
     suspend fun increaseActivityTime(data: ActivityTimeResponseData) {
-        // Activity time is stored locally (feeds the LORD_OF_TIME achievement); no server call in DB mode.
-        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "increaseActivityTime", "seconds" to data.timeInSeconds) {
+        // Activity time is stored per day in activity_time_info (Profile minutes, LORD_OF_TIME); no server call.
+        if (USE_MAIN_DB) return DbLog.call(DbLog.TAG_APP_STATE, "increaseActivityTime", "seconds" to data.timeInSeconds) {
             repoAchievements.addActivityTime(data.timeInSeconds)
         }
         return api.increaseActivityTime(data)
@@ -373,7 +386,12 @@ class BackendService(
     }
 
     suspend fun saveOnboardingFinished(): OkResponse {
-        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveOnboardingFinished") { repoAppState.saveOnboardingFinished() }
+        if (USE_MAIN_DB) {
+            // updates onboarding_finished of the stored health_check answer
+            val result = DbLog.call(DbLog.TAG_APP_STATE, "saveOnboardingFinished") { repoAppState.saveOnboardingFinished() }
+            if (!USE_APP_STATE_DB) runCatching { api.saveOnboardingFinished() }  // keep the server in step
+            return result
+        }
         return api.saveOnboardingFinished()
     }
 
@@ -440,6 +458,14 @@ class BackendService(
         if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveLanguage", "request" to request) {
             repoAppState.saveLanguage(request.language, request.setOnboardingFinished)
         }
+        if (USE_MAIN_DB) {
+            // languages still live on the server: save there, then update the stored health_check flags
+            api.saveLanguage(request)
+            DbLog.call(DbLog.TAG_APP_STATE, "saveLanguage(health_check)", "request" to request) {
+                repoAppState.saveLanguage(request.language, request.setOnboardingFinished)
+            }
+            return
+        }
         return api.saveLanguage(request)
     }
 
@@ -465,11 +491,12 @@ class BackendService(
     }
 
     suspend fun cancelPersonalOffer(): PersonalOffersData {
+        if (USE_MAIN_DB) return DbLog.call(DbLog.TAG_APP_STATE, "cancelPersonalOffer") { repoAppState.cancelPersonalOffer() }
         return api.cancelPersonalOffer()
     }
 
     suspend fun getPersonalOffers(): PersonalOffersData {
-        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getPersonalOffers") { repoAppState.getPersonalOffers() }
+        if (USE_MAIN_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getPersonalOffers") { repoAppState.getPersonalOffers() }
         return api.getPersonalOffers()
     }
 
@@ -507,7 +534,7 @@ class BackendService(
     }
 
     suspend fun getGiftPromoList(): GiftPromoListResponse {
-        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getGiftPromoList") { repoAppState.getGiftPromoList() }
+        if (USE_MAIN_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getGiftPromoList") { repoAppState.getGiftPromoList() }
         return api.getGiftPromoList()
     }
 
@@ -1393,7 +1420,7 @@ class BackendService(
      *****/
 
     suspend fun getDailyWordsWidgetData(): DailyWordsWidgetDataResponse {
-        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getDailyWordsWidgetData") { repoWords.getDailyWordsWidgetData() }
+        if (USE_MAIN_DB) return DbLog.call(DbLog.TAG_WORDS, "getDailyWordsWidgetData") { repoWords.getDailyWordsWidgetData() }
         return api.getDailyWordsWidgetData()
     }
 
@@ -1502,10 +1529,157 @@ class BackendService(
 //            saveInProgressWordsPack()
 //            saveCompletedWordsPack()
 //            createCategory()
-            saveWatchVideo()
+////            saveWatchVideo()
+//            checkEnglishLevelApis()      // switches the server account level while it runs
+//            checkLevelMissingContent()
 
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
         }
+    }
+
+    /**
+     * Dev capture: what the server returns for each English level (BEGINNER / INTERMEDIATE / ADVANCED).
+     * For every level: POST users_preferences/levels, then the raw JSON of the level dependent APIs
+     * is written to <db dir>/level_check/<LEVEL>/<name>.json. The original level is restored at the end.
+     *
+     * Level specs (modules/englishlevel/model/EnglishLevelDetails.kt):
+     *  AI chats, Pronunciation phrases, Words exercises, Pronunciation after Episodes, Guided Speaking.
+     */
+    suspend fun checkEnglishLevelApis() {
+        val root = File(File(db.openHelper.writableDatabase.path!!).parentFile, "level_check")
+        // Resumable: already saved <name>.json files are reused, only missing / failed ones are fetched again.
+        root.mkdirs()
+        val originalFile = File(root, "original_level.txt")
+        val original = originalFile.takeIf { it.exists() }?.readText()?.trim()
+            ?: runCatching { api.getUsersLevel().level }.getOrNull()?.also { originalFile.writeText(it) }
+        Log.e(TAG, "checkEnglishLevelApis: original level = $original, output = ${root.absolutePath}")
+
+        suspend fun <T> retry(block: suspend () -> T): T {
+            var last: Exception? = null
+            repeat(3) { attempt ->
+                try { return block() } catch (e: Exception) { last = e; kotlinx.coroutines.delay(3000L * (attempt + 1)) }
+            }
+            throw last!!
+        }
+
+        suspend fun save(dir: File, name: String, url: String): com.google.gson.JsonElement? {
+            val file = File(dir, "$name.json")
+            val errorFile = File(dir, "$name.error.txt")
+            if (file.exists()) return runCatching { com.google.gson.JsonParser.parseString(file.readText()) }.getOrNull()
+            return try {
+                val text = retry { api.rawGet(url).string() }
+                file.writeText(text)
+                errorFile.delete()
+                com.google.gson.JsonParser.parseString(text)
+            } catch (e: Exception) {
+                errorFile.writeText("$url\n${e.javaClass.simpleName}: ${e.message}")
+                Log.e(TAG, "checkEnglishLevelApis: $url failed (${e.message})")
+                null
+            }
+        }
+
+        /** every journey item object: {"id", "item_id", "type", ...} */
+        fun journeyItems(json: com.google.gson.JsonElement?, out: MutableList<com.google.gson.JsonObject>) {
+            when {
+                json == null || json.isJsonNull -> Unit
+                json.isJsonArray -> json.asJsonArray.forEach { journeyItems(it, out) }
+                json.isJsonObject -> {
+                    val obj = json.asJsonObject
+                    if (obj.has("item_id") && obj.has("type") && obj.has("id")) out += obj
+                    obj.entrySet().forEach { journeyItems(it.value, out) }
+                }
+            }
+        }
+
+        try {
+            for (level in listOf("BEGINNER", "INTERMEDIATE", "ADVANCED")) {
+                val dir = File(root, level).apply { mkdirs() }
+                val complete = File(dir, "complete.txt")
+                if (complete.exists() && dir.listFiles { f -> f.name.endsWith(".error.txt") }.isNullOrEmpty()) {
+                    Log.e(TAG, "checkEnglishLevelApis: $level already captured, skipped")
+                    continue
+                }
+                // The server answers by the user's level, so a level is captured only when switching succeeded.
+                if (runCatching { retry { api.saveUsersLevel(UsersLevelRequest(level)) } }.isFailure) {
+                    Log.e(TAG, "checkEnglishLevelApis: $level - could not switch level, skipped")
+                    continue
+                }
+                save(dir, "users_level", "/api/v1/users_preferences/levels")
+
+                // Journey (AI chats / guided speaking / episodes with pronunciation in the journey items)
+                save(dir, "journey_flow_version", "/api/v3/journeys/flow_version")
+                save(dir, "journey_item_types", "/api/v4/journeys/disabled")
+                val sections = save(dir, "journey_sections", "/api/v4/journeys/sections")
+                save(dir, "journey_current", "/api/v4/journeys")
+                val items = mutableListOf<com.google.gson.JsonObject>()
+                sections?.asJsonObject?.getAsJsonArray("journey_sections")?.forEach { section ->
+                    val id = section.asJsonObject.get("id").asInt
+                    journeyItems(save(dir, "journey_section_$id", "/api/v4/journeys/$id"), items)
+                }
+
+                // Speak tab
+                save(dir, "speaks", "/api/v3/speaks")
+                save(dir, "speaks_ai_chats", "/api/v2/speaks/ai_chats")
+                save(dir, "free_speaking_program", "/api/v1/free_speaking/program")
+                save(dir, "speaks_experiences", "/api/v1/speaks/experiences")
+                save(dir, "chats", "/api/v1/chats")
+
+                // Pronunciation phrases of every pack
+                val packs = save(dir, "speaks_pronunciation", "/api/v1/speaks/pronunciation")
+                packs?.asJsonObject?.getAsJsonArray("pronunciation")?.forEach { pack ->
+                    val id = pack.asJsonObject.get("id").asInt
+                    save(dir, "phrases_pack_$id", "/api/v1/phrases_packs/$id/SPEAK")
+                }
+
+                // Episodes: pronunciation phrases after the episode (first 5 journey episodes)
+                items.filter { it.get("type").asString == "EPISODE" }.distinctBy { it.get("item_id").asInt }.take(5)
+                    .forEach { save(dir, "episode_phrases_${it.get("item_id").asInt}", "/api/v1/episodes_phrases/${it.get("item_id").asInt}") }
+
+                // Words: main data + the exercises of the first 3 journey words items (GET, no progress saved)
+                save(dir, "unspeakable_data", "/api/v3/get_unspeakable_data")
+                items.filter { it.get("type").asString.contains("WORD") }.take(3)
+                    .forEach { save(dir, "journey_words_${it.get("id").asInt}", "/api/v3/journeys/words/${it.get("id").asInt}") }
+
+                complete.writeText(level)
+                val errors = dir.listFiles { f -> f.name.endsWith(".error.txt") }?.size ?: 0
+                Log.e(TAG, "checkEnglishLevelApis: $level done - ${dir.listFiles()?.size} files, ${items.size} journey items, $errors errors")
+            }
+        } finally {
+            val restored = original != null &&
+                runCatching { retry { api.saveUsersLevel(UsersLevelRequest(original)) } }.isSuccess
+            Log.e(TAG, "checkEnglishLevelApis: level restored to $original = $restored")
+        }
+    }
+
+    /**
+     * Dev capture: content referenced by the level journeys that the local DB does not have yet
+     * (journey phrase packs and free speaking topics). Written to <db dir>/level_check/MISSING/.
+     */
+    suspend fun checkLevelMissingContent() {
+        val dir = File(File(File(db.openHelper.writableDatabase.path!!).parentFile, "level_check"), "MISSING")
+            .apply { mkdirs() }
+        suspend fun save(name: String, url: String) {
+            val file = File(dir, "$name.json")
+            if (file.exists()) return
+            for (attempt in 1..3) {
+                try {
+                    file.writeText(api.rawGet(url).string())
+                    File(dir, "$name.error.txt").delete()
+                    return
+                } catch (e: Exception) {
+                    if (attempt == 3) {
+                        File(dir, "$name.error.txt").writeText("$url\n${e.javaClass.simpleName}: ${e.message}")
+                        Log.e(TAG, "checkLevelMissingContent: $url failed (${e.message})")
+                    } else kotlinx.coroutines.delay(3000L * attempt)
+                }
+            }
+        }
+        // journey phrase packs of INTERMEDIATE (452..491) and ADVANCED (427..451)
+        (427..491).forEach { save("journey_phrases_pack_$it", "/api/v1/phrases_packs/$it/JOURNEY") }
+        // journey free speaking topics
+        listOf(261, 262, 263, 264, 301, 321).forEach { save("free_speaking_$it", "/api/v6/free_speaking/$it?is_user=0") }
+        val errors = dir.listFiles { f -> f.name.endsWith(".error.txt") }?.size ?: 0
+        Log.e(TAG, "checkLevelMissingContent: done - ${dir.listFiles()?.size} files, $errors errors")
     }
 
     /**

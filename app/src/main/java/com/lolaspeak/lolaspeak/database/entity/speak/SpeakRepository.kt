@@ -4,6 +4,7 @@ import com.lolaspeak.lolaspeak.utils.DbLog
 import com.google.gson.Gson
 import com.lolaspeak.lolaspeak.database.BackendDatabase
 import com.lolaspeak.lolaspeak.database.dao.SpeakDataDao
+import com.lolaspeak.lolaspeak.database.entity.appstate.AppStateRepository
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseContent
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseProgress
@@ -130,9 +131,14 @@ class SpeakRepository(private val db: BackendDatabase) {
         )
     }
 
-    /** Reading Chats row on the Speak tab: per partner, the next chat that is not completed yet. */
-    private suspend fun getSpeakReadingChats(): List<SpeakReadingChat> =
-        getReadingChats().data.mapNotNull { partner ->
+    /**
+     * Reading Chats row on the Speak tab: per partner, the next chat that is not completed yet.
+     * A chat not started yet gets the mode of the user's level, like the API:
+     * BEGINNER -> "BEGINNER", INTERMEDIATE / ADVANCED -> "GUIDED_SPEAKING".
+     */
+    private suspend fun getSpeakReadingChats(): List<SpeakReadingChat> {
+        val newChatLevel = if (userEnglishLevel() == LEVEL_BEGINNER) LEVEL_BEGINNER else "GUIDED_SPEAKING"
+        return getReadingChats().data.mapNotNull { partner ->
             val chat = partner.chats.firstOrNull { preview -> preview.progress.none { it.completed } }
                 ?: partner.chats.firstOrNull()
                 ?: return@mapNotNull null
@@ -145,12 +151,13 @@ class SpeakRepository(private val db: BackendDatabase) {
                 partner = SpeakReadingChatPartner(partner.id, partner.name, partner.cover),
                 completed = chat.progress.any { it.completed },
                 level = when {
-                    lastProgress == null -> "BEGINNER"
+                    lastProgress == null -> newChatLevel
                     lastProgress.isGuidedSpeaking -> "GUIDED_SPEAKING"
                     else -> lastProgress.englishLevel
                 },
             )
         }
+    }
 
     suspend fun getFreeSpeakingByTopics(): FreeSpeakingByTopicsResponse {
         val categories = dao.getAllCategories()
@@ -1051,6 +1058,12 @@ class SpeakRepository(private val db: BackendDatabase) {
     }
 
     // --- snapshot / builders
+    /** User's English level from app_state (POST users_preferences/levels); the app's default is INTERMEDIATE. */
+    private suspend fun userEnglishLevel(): String =
+        db.appStateDao().get(AppStateRepository.KEY_ENGLISH_LEVEL)?.trim()?.uppercase()
+            ?.takeIf { it in ENGLISH_LEVELS }
+            ?: DEFAULT_ENGLISH_LEVEL
+
     private class JourneySnapshot(
         val sections: List<JourneySectionInfoInfo>,
         val unitsBySection: Map<Int, List<JourneyUnitInfoInfo>>,
@@ -1078,12 +1091,18 @@ class SpeakRepository(private val db: BackendDatabase) {
             }
     }
 
+    /**
+     * Every English level has its own journey (v12). Only the sections of the user's level are shown;
+     * a DB without level sections falls back to all sections.
+     */
     private suspend fun loadJourneySnapshot(): JourneySnapshot {
-        val sections = dao.getJourneySectionInfos()
-        val itemOrder = compareBy<JourneyUnitItemInfo>({ it.position }, { it.itemId })
+        val level = userEnglishLevel()
+        val sections = dao.getJourneySectionInfos(level).ifEmpty { dao.getJourneySectionInfos() }
+        val sectionIds = sections.map { it.id }.toSet()
+        val itemOrder = compareBy<JourneyUnitItemInfo>({ it.position }, { it.itemId }, { it.type })
         return JourneySnapshot(
             sections = sections,
-            unitsBySection = dao.getAllJourneyUnits().groupBy { it.sectionId },
+            unitsBySection = dao.getAllJourneyUnits().filter { it.sectionId in sectionIds }.groupBy { it.sectionId },
             itemsByUnit = dao.getAllJourneyItems().sortedWith(itemOrder).groupBy { it.unitId },
             descriptions = dao.getJourneySectionDescriptions().associate { it.sectionId to it.description },
             disabledTypes = getDisabledJourneyItemTypes(),
@@ -1168,6 +1187,9 @@ class SpeakRepository(private val db: BackendDatabase) {
         const val JOURNEY_FLOW_V3 = "v3"
         const val DEFAULT_INBOX_STATUS = "EMPTY"
         const val MIN_AVAILABLE_ITEM_TYPES = 3
+        const val DEFAULT_ENGLISH_LEVEL = "INTERMEDIATE"
+        const val LEVEL_BEGINNER = "BEGINNER"
+        val ENGLISH_LEVELS = setOf("BEGINNER", "INTERMEDIATE", "ADVANCED")
 
         const val STATE_COMPLETED = "COMPLETED"
         const val STATE_COMPLETED_LOCKED = "COMPLETED_LOCKED"
