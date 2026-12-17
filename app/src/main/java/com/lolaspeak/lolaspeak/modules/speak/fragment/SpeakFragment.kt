@@ -176,6 +176,11 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
             it.performHapticFeedback()
             interactor.requestStudyBuddy()
         }
+        if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) {
+            // offline mode: AI search ("I want to work on...") and Study Buddy need the server
+            b.headerSearchContainer.root.visibility = View.GONE
+            b.studyBuddyButton.root.visibility = View.GONE
+        }
     }
 
     override fun preloadPreviewImages(urls: List<String>) {
@@ -440,6 +445,7 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
 
     override fun displayGenerateCustomPracticeTooltip() {
         if (context == null) return
+        if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) return  // the search field is hidden offline
         val header = binding?.headerSearchContainer ?: return
         ModalTextTooltip(
             requireContext(),

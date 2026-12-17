@@ -33,6 +33,8 @@ class PaywallService(
         Purchases.sharedInstance.storefrontCountryCode ?: ""
 
     override suspend fun fetchCurrentPaywallInfo() {
+        // offline mode: no paywall (subscription is active) and no Google Play / RevenueCat product query
+        if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) return
         coroutineScope {
             try {
                 val currentOfferDeferred = async { getPersonalOffers() }

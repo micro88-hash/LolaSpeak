@@ -175,6 +175,8 @@ class AppStateRepository(db: BackendDatabase) {
     suspend fun <T> cacheThrough(name: String, type: Class<T>, fallback: () -> T, call: suspend () -> T): T {
         val key = "cache:$name"
         return try {
+            // offline mode: no server call at all, the DB copy (or the empty fallback) is used
+            if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) throw java.io.IOException("offline mode")
             call().also { dao.put(AppStateInfo(key, gson.toJson(it))) }
         } catch (e: Exception) {
             val cached = dao.get(key)?.let { runCatching { gson.fromJson(it, type) }.getOrNull() }

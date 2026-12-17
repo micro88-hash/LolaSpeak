@@ -11,6 +11,7 @@ import com.lolaspeak.lolaspeak.networking.model.progress.ProgressData
 import com.lolaspeak.lolaspeak.networking.model.progress.LoscarAwardItem
 import com.lolaspeak.lolaspeak.networking.model.progress.AchievementsData
 import com.lolaspeak.lolaspeak.networking.model.progress.Achievement
+import com.lolaspeak.lolaspeak.database.entity.streak.StreakRepository
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -22,7 +23,7 @@ import kotlinx.coroutines.sync.withLock
  *  - PRONUNCIATION_GURU distinct phrases practiced in pronunciation_progress
  *  - SPEAKING_MASTER    completed free speaking items + reading chats
  *  - LORD_OF_TIME       minutes of activity (activity_time_info, recorded by [addActivityTime])
- *  - STREAKS_POWER      no local streak source yet -> 0
+ *  - STREAKS_POWER      current streak (StreakRepository)
  *
  * Like the API, `completed` only contains levels reached since the previous call,
  * so every level is announced once (tracked in achievement_progress_info.notifiedLevel).
@@ -31,6 +32,7 @@ class AchievementsRepository(private val db: BackendDatabase) {
 
     private val dao: AchievementDataDao by lazy { db.achievementDataDao() }
     private val activityDao by lazy { db.activityTimeDao() }
+    private val streaks by lazy { StreakRepository(db) }
 
     suspend fun getAchievementsProgress(): AchievementsProgressData = mutex.withLock {
         val levelsByType = dao.getLevels().groupBy { it.type }
@@ -73,7 +75,7 @@ class AchievementsRepository(private val db: BackendDatabase) {
 
     /**
      * Local replacement for GET /api/v1/shared_progresses (Profile + Hall of Fame).
-     * Streaks are not tracked locally yet, so they are empty / 0.
+     * Streak values come from StreakRepository (days with saved learning progress).
      */
     suspend fun getProgressData(courses: List<Course>): ProgressData {
         val levelsByType = dao.getLevels().groupBy { it.type }
@@ -103,9 +105,9 @@ class AchievementsRepository(private val db: BackendDatabase) {
         }
         val noWords = WordsStatisticItem(0, 0)
         return ProgressData(
-            streaks = emptyList(),
-            maxStreaksCount = 0,
-            currentStreaksCount = 0,
+            streaks = streaks.lastWeek(),
+            maxStreaksCount = streaks.maxStreak(),
+            currentStreaksCount = streaks.currentStreak(),
             activityTime = progressByType[LORD_OF_TIME] ?: 0,   // minutes
             totalWords = progressByType[UNSPEAKABLE] ?: 0,
             achievements = AchievementsData(
@@ -119,10 +121,10 @@ class AchievementsRepository(private val db: BackendDatabase) {
                 },
             ),
             uniqueWordsStatistics = WordStatisticData(noWords, noWords, noWords, noWords),
-            numberOfFreezes = 0,
+            numberOfFreezes = streaks.freezes(),
             lastAvailableIconNumber = null,
-            challengeStreaksProgress = 0,
-            challengeStreaksDays = emptyList(),
+            challengeStreaksProgress = streaks.challengeProgress(),
+            challengeStreaksDays = StreakRepository.CHALLENGE_DAYS,
             wordFavCount = dao.countFavoriteWords(),
         )
     }
@@ -132,6 +134,7 @@ class AchievementsRepository(private val db: BackendDatabase) {
         PRONUNCIATION_GURU -> dao.countPronouncedPhrases()
         SPEAKING_MASTER -> dao.countCompletedSpeakings()
         LORD_OF_TIME -> activityMinutes()
+        STREAKS_POWER -> streaks.currentStreak()
         else -> 0
     }
 

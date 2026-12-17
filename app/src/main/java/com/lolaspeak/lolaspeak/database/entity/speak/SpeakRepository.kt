@@ -908,6 +908,7 @@ class SpeakRepository(private val db: BackendDatabase) {
     // (visible) item of a section is CURRENT and the rest are FUTURE.
 
     private val wordsRepository by lazy { WordsRepository(db) }
+    private val streaks by lazy { com.lolaspeak.lolaspeak.database.entity.streak.StreakRepository(db) }
 
     // --- kept for the API -> DB seeding code in BackendService (not used for reads any more)
     suspend fun saveJourneyV2Cache(response: JourneyResponse) =
@@ -949,8 +950,8 @@ class SpeakRepository(private val db: BackendDatabase) {
             journeySections = snapshot.sections.mapNotNull { buildSection(snapshot, it.id) },
             inboxStatus = info?.inboxStatus ?: DEFAULT_INBOX_STATUS,
             hasRecentActivity = info?.hasRecentActivity ?: false,
-            streaksCount = info?.streaksCount ?: 0,
-            streakActivated = info?.streakActivated ?: false,
+            streaksCount = streaks.currentStreak(),
+            streakActivated = streaks.isTodayActivated(),
             congratulationNeeded = false,
             unitsPassedCount = snapshot.unitsPassedCount(),
         )
@@ -1166,8 +1167,8 @@ class SpeakRepository(private val db: BackendDatabase) {
             ),
             inboxStatus = info?.inboxStatus ?: DEFAULT_INBOX_STATUS,
             hasRecentActivity = info?.hasRecentActivity ?: false,
-            streaksCount = info?.streaksCount ?: 0,
-            streakActivated = info?.streakActivated ?: false,
+            streaksCount = streaks.currentStreak(),
+            streakActivated = streaks.isTodayActivated(),
             congratulationNeeded = false,
             unitsPassedCount = snapshot.unitsPassedCount(),
         )

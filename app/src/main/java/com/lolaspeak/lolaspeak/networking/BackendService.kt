@@ -322,10 +322,12 @@ class BackendService(
      *****/
 
     suspend fun sendEmail(data: UsersEmailRequestData) {
+        offlineGuard("sendEmail")
         return api.sendEmail(data)
     }
 
     suspend fun deleteAccount() {
+        offlineGuard("deleteAccount")
         return api.deleteAccount()
     }
 
@@ -334,6 +336,7 @@ class BackendService(
      *****/
 
     suspend fun saveLeaderboardAvatar(request: LeaderboardAvatarRequest?): OkResponse {
+        offlineGuard("saveLeaderboardAvatar")
         return api.saveLeaderboardAvatar(request)
     }
 
@@ -342,30 +345,37 @@ class BackendService(
      *****/
 
     suspend fun getHowDidYouFindAndAge(): HowDidYouFindAndAgeResponse {
+        offlineGuard("getHowDidYouFindAndAge")
         return api.getHowDidYouFindAndAge()
     }
 
     suspend fun getFirstLaunchHows(): HowsResponse {
+        offlineGuard("getFirstLaunchHows")
         return api.getFirstLaunchHows()
     }
 
     suspend fun getLexicalTestData(): LexicalTestDataResponse {
+        offlineGuard("getLexicalTestData")
         return api.getLexicalTestData()
     }
 
     suspend fun getFirstLaunchData(): FirstLaunchResponse {
+        offlineGuard("getFirstLaunchData")
         return api.getFirstLaunchData()
     }
 
     suspend fun saveHowDidYouFind(request: HowDidYouFindRequest) {
+        offlineGuard("saveHowDidYouFind")
         return api.saveHowDidYouFind(request)
     }
 
     suspend fun saveAge(ageRequest: AgeRequest) {
+        offlineGuard("saveAge")
         return api.saveAge(ageRequest)
     }
 
     suspend fun saveFirstLaunchHows(request: HowsRequest) {
+        offlineGuard("saveFirstLaunchHows")
         return api.saveFirstLaunchHows(request)
     }
 
@@ -382,6 +392,7 @@ class BackendService(
     }
 
     suspend fun saveNotifications(request: NotificationRequest) {
+        offlineGuard("saveNotifications")
         return api.saveNotifications(request)
     }
 
@@ -396,38 +407,47 @@ class BackendService(
     }
 
     suspend fun savePracticeGoal(request: PracticeGoalRequest) {
+        offlineGuard("savePracticeGoal")
         return api.savePracticeGoal(request)
     }
 
     suspend fun saveUserStruggles(request: StrugglesRequest) {
+        offlineGuard("saveUserStruggles")
         return api.saveUserStruggles(request)
     }
 
     suspend fun saveFavoriteTopics(request: TopicsRequest) {
+        offlineGuard("saveFavoriteTopics")
         return api.saveFavoriteTopics(request)
     }
 
     suspend fun saveUsername(request: UsernameRequest) {
+        offlineGuard("saveUsername")
         return api.saveUsername(request)
     }
 
     suspend fun saveFirstLaunchWhys(request: WhysRequest) {
+        offlineGuard("saveFirstLaunchWhys")
         return api.saveFirstLaunchWhys(request)
     }
 
     suspend fun getVocabularyTestData(): VocabularyTestDataResponse {
+        offlineGuard("getVocabularyTestData")
         return api.getVocabularyTestData()
     }
 
     suspend fun saveVocabularyTestResult(result: VocabularyTestResult) {
+        offlineGuard("saveVocabularyTestResult")
         return api.saveVocabularyTestResult(result)
     }
 
     suspend fun getFirstLaunchWhys(): WhysResponse {
+        offlineGuard("getFirstLaunchWhys")
         return api.getFirstLaunchWhys()
     }
 
     suspend fun getStruggles(): StruggleResponse {
+        offlineGuard("getStruggles")
         return api.getStruggles()
     }
 
@@ -501,10 +521,12 @@ class BackendService(
     }
 
     suspend fun notifyWasSubscribed(): SubscriptionInfoData {
+        offlineGuard("notifyWasSubscribed")
         return api.notifyWasSubscribed()
     }
 
     suspend fun sendSubscriptionCancellationFeedback(data: CancelSubscriptionFeedbackData) {
+        offlineGuard("sendSubscriptionCancellationFeedback")
         return api.sendSubscriptionCancellationFeedback(data)
     }
 
@@ -515,6 +537,7 @@ class BackendService(
     }
 
     suspend fun startWinbackTimer(): OkResponse {
+        offlineGuard("startWinbackTimer")
         return api.startWinbackTimer()
     }
 
@@ -523,6 +546,7 @@ class BackendService(
      *****/
 
     suspend fun activateGiftCode(code: String): GiftCodeActivationResponse {
+        offlineGuard("activateGiftCode")
         return api.activateGiftCode(code)
     }
 
@@ -530,6 +554,7 @@ class BackendService(
         purchaseId: String?,
         params: GiftCodeGenerationParams?
     ): GiftCodeGenerationResponse {
+        offlineGuard("generateGiftCode")
         return api.generateGiftCode(purchaseId, params)
     }
 
@@ -539,6 +564,7 @@ class BackendService(
     }
 
     suspend fun getGiftPurchaseList(): GiftPurchaseListResponse {
+        offlineGuard("getGiftPurchaseList")
         return api.getGiftPurchaseList()
     }
 
@@ -547,14 +573,17 @@ class BackendService(
      *****/
 
     suspend fun addFamilyPlanAccount(request: FamilyPlanAccountRequest): OkResponse {
+        offlineGuard("addFamilyPlanAccount")
         return api.addFamilyPlanAccount(request)
     }
 
     suspend fun getFamilyplanData(): FamilyPlanDataResponse {
+        offlineGuard("getFamilyplanData")
         return api.getFamilyplanData()
     }
 
     suspend fun deleteFamilyPlanAccount(id: Int): OkResponse {
+        offlineGuard("deleteFamilyPlanAccount")
         return api.deleteFamilyPlanAccount(id)
     }
 
@@ -563,10 +592,12 @@ class BackendService(
      *****/
 
     suspend fun getChallenges(): ChallengeListResponse {
+        offlineGuard("getChallenges")
         return api.getChallenges()
     }
 
     suspend fun getChallenge(challengeId: Int): ChallengeDetailsResponse {
+        offlineGuard("getChallenge")
         return api.getChallenge(challengeId)
     }
 
@@ -581,14 +612,17 @@ class BackendService(
      *****/
 
     suspend fun getLeaderboard(): LeaderboardResponse {
+        offlineGuard("getLeaderboard")
         return api.getLeaderboard()
     }
 
     suspend fun startLeaderboardCompetition(): OkResponse {
+        offlineGuard("startLeaderboardCompetition")
         return api.startLeaderboardCompetition()
     }
 
     suspend fun generateLeaderboardAvatar(): LeaderboardAvatarResponse {
+        offlineGuard("generateLeaderboardAvatar")
         return api.generateLeaderboardAvatar()
     }
 
@@ -598,18 +632,22 @@ class BackendService(
     }
 
     suspend fun checkLeaderboardResult(): LeaderboardResultResponse {
+        offlineGuard("checkLeaderboardResult")
         return api.checkLeaderboardResult()
     }
 
     suspend fun notifyLeaderboardResultSeen(): OkResponse {
+        offlineGuard("notifyLeaderboardResultSeen")
         return api.notifyLeaderboardResultSeen()
     }
 
     suspend fun generateLeaderboardUsername(): LeaderboardUsernameResponse {
+        offlineGuard("generateLeaderboardUsername")
         return api.generateLeaderboardUsername()
     }
 
     suspend fun saveLeaderboardUsername(request: LeaderboardUsernameRequest?): OkResponse {
+        offlineGuard("saveLeaderboardUsername")
         return api.saveLeaderboardUsername(request)
     }
 
@@ -643,6 +681,7 @@ class BackendService(
     }
 
     suspend fun getFullEpisodeInfo(episodeId: Int): FullEpisodeInfoData {
+        offlineGuard("getFullEpisodeInfo")
         return api.getFullEpisodeInfo(episodeId)
     }
 
@@ -657,11 +696,27 @@ class BackendService(
     }
 
     suspend fun getTip(tipId: Int): TipsData {
+        offlineGuard("getTip")
         return api.getTip(tipId)
     }
 
+    /**
+     * Offline mode: APIs without a local DB version fail here, before any request is made
+     * (no network call, so no "Connection Lost" banner). Callers already handle the failure.
+     */
+    private fun offlineGuard(api: String) {
+        if (OfflineMode.enabled) throw java.io.IOException("Offline mode: $api is not available")
+    }
+
+    /** Local streak: a day with saved learning progress is a streak day. */
+    private val repoStreak by lazy { com.lolaspeak.lolaspeak.database.entity.streak.StreakRepository(db) }
+
+    private suspend fun markStreakDay() {
+        runCatching { repoStreak.markToday() }.onFailure { Log.w(TAG, "markStreakDay failed (${it.message})") }
+    }
+
     suspend fun saveTipProgress(data: TipsProgressRequestData) {
-        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "saveTipProgress", "data" to data) { repoSpeak.saveTipProgress(data) }
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "saveTipProgress", "data" to data) { repoSpeak.saveTipProgress(data) }.also { markStreakDay() }
         return api.saveTipProgress(data)
     }
 
@@ -675,11 +730,12 @@ class BackendService(
     }
 
     suspend fun saveEpisodesProgress(request: EpisodeProgressRequest) {
-        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "saveEpisodesProgress", "request" to request) { repoSpeak.saveEpisodeInfoProgress(request) }
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "saveEpisodesProgress", "request" to request) { repoSpeak.saveEpisodeInfoProgress(request) }.also { markStreakDay() }
         return api.saveEpisodesProgress(request)
     }
 
     suspend fun getEpisodesCompletedCount(): EpisodesCompletedCountData {
+        offlineGuard("getEpisodesCompletedCount")
         return api.getEpisodesCompletedCount()
     }
 
@@ -695,7 +751,7 @@ class BackendService(
      *****/
 
     suspend fun savePhraseProgress(data: PronunciationProgressRequestData) {
-        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_PRONUNCIATION, "savePhraseProgress", "data" to data) { repoSpeak.savePhraseProgress(data.toPronunciationProgressEntity()) }
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_PRONUNCIATION, "savePhraseProgress", "data" to data) { repoSpeak.savePhraseProgress(data.toPronunciationProgressEntity()) }.also { markStreakDay() }
         return api.savePhraseProgress(data)
     }
 
@@ -732,7 +788,7 @@ class BackendService(
     }
 
     suspend fun saveChatPhraseProgress(params: RegularChatProgressRequestParams): ChatPhraseProgressResponse {
-        if (USE_SPEAK_DB) return repoSpeak.saveChatPhraseProgress(params)
+        if (USE_SPEAK_DB) return repoSpeak.saveChatPhraseProgress(params).also { markStreakDay() }
 
         val audioPart = if (params.audioPath.isNotEmpty()) {
             val file = File(params.audioPath)
@@ -901,7 +957,7 @@ class BackendService(
     }
 
     suspend fun saveFreeSpeakingProgress(params: FreeSpeakingChatProgressRequestParams): FreeSpeakingProgressResponse {
-        if (USE_SPEAK_DB) return repoSpeak.saveFreeSpeakingProgress(params)
+        if (USE_SPEAK_DB) return repoSpeak.saveFreeSpeakingProgress(params).also { markStreakDay() }
 
         val audioPart = if (params.audioPath.isNotEmpty()) {
             val file = File(params.audioPath)
@@ -1006,6 +1062,7 @@ class BackendService(
      *****/
 
     suspend fun getGeneratedAiChatList(): GeneratedAiChatListResponse {
+        offlineGuard("getGeneratedAiChatList")
         return api.getGeneratedAiChatList()
     }
 
@@ -1018,38 +1075,47 @@ class BackendService(
     }
 
     suspend fun generateAiGrammarExercise(request: AiContentGenerateRequest?): AiContentGenerateResponse {
+        offlineGuard("generateAiGrammarExercise")
         return api.generateAiGrammarExercise(request)
     }
 
     suspend fun getAiGrammarExercise(id: Int): WordsPracticeDataResponse {
+        offlineGuard("getAiGrammarExercise")
         return api.getAiGrammarExercise(id)
     }
 
     suspend fun generateAiGrammarSpeaking(id: Int): AiGenerateGrammarSpeakingResponse {
+        offlineGuard("generateAiGrammarSpeaking")
         return api.generateAiGrammarSpeaking(id)
     }
 
     suspend fun getAiSearchHistory(p: Int): AiSearchHistoryResponse {
+        offlineGuard("getAiSearchHistory")
         return api.getAiSearchHistory(p)
     }
 
     suspend fun generateAiPronunciation(request: AiContentGenerateRequest?): AiContentGenerateResponse {
+        offlineGuard("generateAiPronunciation")
         return api.generateAiPronunciation(request)
     }
 
     suspend fun getAiPronunciationList(packId: Int): PronunciationPhrasesData {
+        offlineGuard("getAiPronunciationList")
         return api.getAiPronunciationList(packId)
     }
 
     suspend fun generateAiWords(request: AiContentGenerateRequest?): AiContentGenerateResponse {
+        offlineGuard("generateAiWords")
         return api.generateAiWords(request)
     }
 
     suspend fun getAiWordsList(packId: Int): WordsToLearnDataResponse {
+        offlineGuard("getAiWordsList")
         return api.getAiWordsList(packId)
     }
 
     suspend fun generateAiChat(request: AiContentGenerateRequest?): AiContentGenerateResponse {
+        offlineGuard("generateAiChat")
         return api.generateAiChat(request)
     }
 
@@ -1066,6 +1132,7 @@ class BackendService(
      *****/
 
     suspend fun getGrammarTestData(): GrammarTestDataResponse {
+        offlineGuard("getGrammarTestData")
         return api.getGrammarTestData()
     }
 
@@ -1106,6 +1173,7 @@ class BackendService(
     }
 
     suspend fun deleteGrammarSpeaking(id: Int): OkResponse {
+        offlineGuard("deleteGrammarSpeaking")
         return api.deleteGrammarSpeaking(id)
     }
 
@@ -1135,6 +1203,7 @@ class BackendService(
     }
 
     suspend fun getGrammarTheoryByAiContentId(id: Int): GrammarTheoryResponse {
+        offlineGuard("getGrammarTheoryByAiContentId")
         return api.getGrammarTheoryByAiContentId(id)
     }
 
@@ -1143,14 +1212,17 @@ class BackendService(
      *****/
 
     suspend fun sendJourneyItemFeedback(data: JourneyItemFeedbackRequestData) {
+        offlineGuard("sendJourneyItemFeedback")
         return api.sendJourneyItemFeedback(data)
     }
 
     suspend fun checkJourneyUpdates(unitId: Int, type: String, state: String): JourneyUpdates {
+        offlineGuard("checkJourneyUpdates")
         return api.checkJourneyUpdates(unitId, type, state)
     }
 
     suspend fun sendNewJourneyItemFeedback(data: NewJourneyItemFeedbackRequestData) {
+        offlineGuard("sendNewJourneyItemFeedback")
         return api.sendNewJourneyItemFeedback(data)
     }
 
@@ -1160,7 +1232,7 @@ class BackendService(
     }
 
     suspend fun saveJourneyV3ItemProgress(request: JourneyItemProgressRequest?): OkResponse {
-        if (USE_SPEAK_DB) return repoSpeak.saveJourneyV3ItemProgress(request)
+        if (USE_SPEAK_DB) return repoSpeak.saveJourneyV3ItemProgress(request).also { markStreakDay() }
         return api.saveJourneyV3ItemProgress(request)
     }
 
@@ -1183,7 +1255,7 @@ class BackendService(
         itemId: Int,
         request: JourneyWordsProgressRequest?
     ): OkResponse {
-        if (USE_SPEAK_DB) return repoSpeak.saveJourneyWordsState(itemId, request)
+        if (USE_SPEAK_DB) return repoSpeak.saveJourneyWordsState(itemId, request).also { markStreakDay() }
         return api.saveJourneyWordsState(itemId, request)
     }
 
@@ -1257,7 +1329,7 @@ class BackendService(
     }
 
     suspend fun saveWordsPracticeResult(request: WordsPracticeResultRequest) {
-        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "saveWordsPracticeResult", "request" to request) { repoWords.saveWordsPracticeResult(request) }
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "saveWordsPracticeResult", "request" to request) { repoWords.saveWordsPracticeResult(request) }.also { markStreakDay() }
         return api.saveWordsPracticeResult(request)
     }
 
@@ -1342,6 +1414,7 @@ class BackendService(
     }
 
     suspend fun sentenceToWords(request: SentenceToWordsRequest?): SentenceToWordsResponse {
+        offlineGuard("sentenceToWords")
         return api.sentenceToWords(request)
     }
 
@@ -1358,26 +1431,30 @@ class BackendService(
     }
 
     suspend fun getStudyBuddyData(collaborative: Int): StudyBuddyDataResponse {
+        offlineGuard("getStudyBuddyData")
         return api.getStudyBuddyData(collaborative)
     }
 
     suspend fun notifyStudyBuddyFinished() {
+        offlineGuard("notifyStudyBuddyFinished")
         return api.notifyStudyBuddyFinished()
     }
 
     suspend fun getStudyBuddyIsAvailable(): StudyBuddyIsAvailableResponse {
         // Study buddy = live matching with other users: needs the server, unavailable when it can't be reached.
         if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getStudyBuddyIsAvailable") {
-            try { api.getStudyBuddyIsAvailable() } catch (e: Exception) { StudyBuddyIsAvailableResponse(false) }
+            try { offlineGuard("getStudyBuddyIsAvailable"); api.getStudyBuddyIsAvailable() } catch (e: Exception) { StudyBuddyIsAvailableResponse(false) }
         }
         return api.getStudyBuddyIsAvailable()
     }
 
     suspend fun saveStudyBuddyPhraseStatistics(request: StudyBuddyPhraseStatisticsRequest) {
+        offlineGuard("saveStudyBuddyPhraseStatistics")
         return api.saveStudyBuddyPhraseStatistics(request)
     }
 
     suspend fun getStudyBuddyVoiceOvers(): StudyBuddyVoiceOversResponse {
+        offlineGuard("getStudyBuddyVoiceOvers")
         return api.getStudyBuddyVoiceOvers()
     }
 
@@ -1386,16 +1463,19 @@ class BackendService(
      *****/
 
     suspend fun getWatchPackById(packId: Int): WatchPackData {
+        offlineGuard("getWatchPackById")
         return api.getWatchPackById(packId)
     }
 
     suspend fun getWatchVideo(videoId: Int): TipsData {
+        offlineGuard("getWatchVideo")
         // TODO: watch videos come from the API's watch packs; their ids are not episode ids,
         //  so repoSpeak.getEpisodeTips(videoId) would return the wrong tips. Keep the API until a watch table exists.
         return api.getWatchVideo(videoId)
     }
 
     suspend fun saveWatchVideoProgress(data: WatchVideoProgressRequestData) {
+        offlineGuard("saveWatchVideoProgress")
         return api.saveWatchVideoProgress(data)
     }
 
@@ -1412,6 +1492,7 @@ class BackendService(
      *****/
 
     suspend fun getYoutubeVideos(): YoutubeVideoData {
+        offlineGuard("getYoutubeVideos")
         return api.getYoutubeVideos()
     }
 
@@ -1429,10 +1510,12 @@ class BackendService(
      *****/
 
     suspend fun getNotificationInfo(): NotificationInfo {
+        offlineGuard("getNotificationInfo")
         return api.getNotificationInfo()
     }
 
     suspend fun registerFcmToken(data: FcmTokenData?): OkResponse {
+        offlineGuard("registerFcmToken")
         return api.registerFcmToken(data)
     }
 
@@ -1441,22 +1524,27 @@ class BackendService(
      *****/
 
     suspend fun sendChatFeedback(data: ChatFeedbackRequestData) {
+        offlineGuard("sendChatFeedback")
         return api.sendChatFeedback(data)
     }
 
     suspend fun sendCourseFeedback(data: CourseFeedbackRequestData) {
+        offlineGuard("sendCourseFeedback")
         return api.sendCourseFeedback(data)
     }
 
     suspend fun sendEpisodeFeedback(data: EpisodeFeedbackRequestData) {
+        offlineGuard("sendEpisodeFeedback")
         return api.sendEpisodeFeedback(data)
     }
 
     suspend fun sendUniversalFeedback(data: UniversalFeedbackRequestData) {
+        offlineGuard("sendUniversalFeedback")
         return api.sendUniversalFeedback(data)
     }
 
     suspend fun sendUnspeakableItemFeedback(data: UnspeakableItemFeedbackRequestData) {
+        offlineGuard("sendUnspeakableItemFeedback")
         return api.sendUnspeakableItemFeedback(data)
     }
 
@@ -1465,6 +1553,7 @@ class BackendService(
      *****/
 
     suspend fun sendIssue(data: IssueRequestData) {
+        offlineGuard("sendIssue")
         return api.sendIssue(data)
     }
 
@@ -1473,6 +1562,7 @@ class BackendService(
      *****/
 
     suspend fun getFaq(): FaqResponse {
+        offlineGuard("getFaq")
         return api.getFaq()
     }
 
@@ -1481,6 +1571,7 @@ class BackendService(
      *****/
 
     suspend fun getInbox(): InboxResponseData {
+        offlineGuard("getInbox")
         return api.getInbox()
     }
 
@@ -1489,6 +1580,7 @@ class BackendService(
      *****/
 
     suspend fun getRecent(): RecentData {
+        offlineGuard("getRecent")
         return api.getRecent()
     }
 

@@ -73,6 +73,7 @@ import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsBuiltInPackResp
 class WordsRepository(private val db: BackendDatabase) {
 
     private val dao: WordsDataDao by lazy { db.wordsDataDao() }
+    private val streaks by lazy { com.lolaspeak.lolaspeak.database.entity.streak.StreakRepository(db) }
     private val gson = Gson()
 
     private fun log(message: String) = DbLog.d(DbLog.TAG_WORDS, "  · $message")
@@ -372,7 +373,7 @@ class WordsRepository(private val db: BackendDatabase) {
      * (same order as the words-to-learn list). Skipping in the widget stores the word in
      * words_selected_word_info, so the next call returns the following word. When every word
      * is used up, it falls back to a word that is still in progress.
-     * There is no local streak data yet, so the streak fields are 0 / false.
+     * Streak fields come from StreakRepository.
      */
     /**
      * GET /api/v1/widgets/words: one word of the user's current vocabulary level.
@@ -411,8 +412,8 @@ class WordsRepository(private val db: BackendDatabase) {
             "currentLevel='${offsets.getOrNull(currentIndex)?.title}' source=$source")
         return DailyWordsWidgetDataResponse(
             word = word.toLearnItem(),
-            streaksCount = 0,
-            todayStreakActivated = false,
+            streaksCount = streaks.currentStreak(),
+            todayStreakActivated = streaks.isTodayActivated(),
         )
     }
 

@@ -82,6 +82,16 @@
                         android:layout_height="wrap_content"
                         android:layout_marginVertical="12.0dp" />
 
+                    <!-- offline mode: replaces the email login (writes all progress into the local DB) -->
+                    <Button
+                        android:id="@+id/saveProgressButton"
+                        style="@style/PrimaryButtonStyle"
+                        android:layout_width="match_parent"
+                        android:layout_height="56.0dp"
+                        android:layout_marginVertical="12.0dp"
+                        android:text="@string/screen.profile.auth.header"
+                        android:visibility="gone" />
+
                     <include
                         android:id="@id/leaderboardButtonContainer"
                         layout="@layout/profile_leaderboard_button_container"
