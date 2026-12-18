@@ -1,6 +1,8 @@
 package com.lolaspeak.lolaspeak.services.texttospeech
 
 import android.content.Context
+import com.lolaspeak.lolaspeak.networking.OfflineMode
+import com.lolaspeak.lolaspeak.services.offlinespeech.SherpaOnnxSpeech
 import java.io.File
 import java.io.FileOutputStream
 import java.lang.ref.WeakReference
@@ -51,6 +53,7 @@ class TextToSpeechService(
         }
 
         private suspend fun getAudioFile(context: Context, voice: String, text: String): File? {
+            if (OfflineMode.enabled) return getOfflineAudioFile(context, voice, text)
             return try {
                 val fileName = generateFileName(voice, text)
                 val file = getTtsFile(context, fileName)
@@ -65,6 +68,18 @@ class TextToSpeechService(
                 val body = response.body() ?: return null
                 saveAudioFile(body, file)
             } catch (_: Exception) {
+                null
+            }
+        }
+
+        /** Offline mode: on-device synthesis (sherpa-onnx, Piper VITS), cached like the server files. */
+        private suspend fun getOfflineAudioFile(context: Context, voice: String, text: String): File? {
+            return try {
+                val file = getTtsFile(context, "offline-" + generateFileName(voice, text))
+                if (file.exists() && file.length() > 0) return file
+                if (SherpaOnnxSpeech.synthesizeToWav(context, text, voice, file)) file else null
+            } catch (e: Throwable) {
+                android.util.Log.e("LolaSherpa", "offline TTS failed", e)
                 null
             }
         }

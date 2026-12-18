@@ -5,6 +5,9 @@ import com.google.gson.Gson
 import com.lolaspeak.lolaspeak.database.BackendDatabase
 import com.lolaspeak.lolaspeak.database.dao.SpeakDataDao
 import com.lolaspeak.lolaspeak.database.entity.appstate.AppStateRepository
+import com.lolaspeak.lolaspeak.networking.OfflineMode
+import com.lolaspeak.lolaspeak.services.offlinespeech.SherpaOnnxSpeech
+import com.lolaspeak.lolaspeak.services.tutor.OfflineTutor
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseContent
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseProgress
@@ -116,6 +119,16 @@ import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordsToLearnD
 import kotlin.collections.orEmpty
 
 
+/** Tasks for the learner after the role play's opening (one per AI message, in turn). */
+private val TUTOR_TASKS = listOf(
+    "Answer the question in a full sentence.",
+    "Add one more detail to your answer.",
+    "Give a reason in your answer.",
+    "Answer with two sentences.",
+    "Use a describing word (adjective) in your answer.",
+    "Say how you feel about it.",
+)
+
 class SpeakRepository(private val db: BackendDatabase) {
     private val dao: SpeakDataDao by lazy { db.speakDataDao() }
     private val gson = Gson()
@@ -184,6 +197,8 @@ class SpeakRepository(private val db: BackendDatabase) {
     }
 
     suspend fun deleteFreeSpeakingChat(topicId: Int, isUser: Int): OkResponse {
+        // the offline tutor's conversation state of this chat goes with it
+        dao.getFreeSpeakingItemChatMap(topicId)?.let { db.appStateDao().delete(tutorStateKey(it.chatId)) }
         // NOTE: this query will delete all related messages also from free_speaking_chat_message table
         val chatRoomCount = dao.deleteFreeSpeakingChatItem(topicId)
         return OkResponse(true)
@@ -396,6 +411,11 @@ class SpeakRepository(private val db: BackendDatabase) {
         // TODO: generate a new ai message from ai task and make a response
         val chat = dao.getFreeSpeakingChatDetails(chatId)
             ?: throw IllegalArgumentException("chat room id is invalid: $chatId")
+        if (!chat.completed && OfflineMode.enabled) {
+            val userTurns = chat.messages.orEmpty().count { it.isUserPhrase }
+            val lastUserText = chat.messages.orEmpty().lastOrNull { it.isUserPhrase }?.message
+            tutorMessage(chatId, chat.room.id, userTurns, lastUserText)?.let { return it }
+        }
         return if (chat.completed) {
             val task =
                 if ((chat.messages?.count { it.isUserPhrase } ?: 0) < (chat.maxUsersPhraseCount
@@ -455,6 +475,39 @@ class SpeakRepository(private val db: BackendDatabase) {
             )
         }
     }
+
+    private fun tutorStateKey(chatId: Int) = "tutor_chat:$chatId"
+
+    /**
+     * Offline mode: the AI Speaking partner is the offline tutor engine (OfflineTutor). The first message is the
+     * item's role-play opening, every next one is the tutor's reply to the learner (reaction, follow-up question).
+     * The tutor's conversation state is kept in app_state_info ("tutor_chat:<chatId>").
+     * Null when the tutor fails, then the old local messages are used.
+     */
+    private suspend fun tutorMessage(chatId: Int, itemId: Int, userTurns: Int, lastUserText: String?): FreeSpeakingChatMessage? =
+        runCatching {
+            val context = SherpaOnnxSpeech.context()
+            val level = OfflineTutor.userLevel(context)
+            val key = tutorStateKey(chatId)
+            val stateJson = db.appStateDao().get(key)
+            val first = stateJson == null || lastUserText.isNullOrBlank()
+            val turn = if (first) {
+                OfflineTutor.start(context, itemId, level)
+            } else {
+                OfflineTutor.reply(context, stateJson!!, lastUserText!!, level)
+            }
+            db.appStateDao().put(com.lolaspeak.lolaspeak.database.entity.appstate.AppStateInfo(key, turn.stateJson))
+            val task = if (first) dao.getFreeSpeakingOpeningTask(itemId) ?: TUTOR_TASKS.first()
+            else TUTOR_TASKS[userTurns % TUTOR_TASKS.size]
+            DbLog.d(DbLog.TAG_APP_STATE, "tutor chat $chatId item $itemId turn $userTurns -> '${turn.text}' (task: $task)")
+            FreeSpeakingChatMessage(
+                isUserPhrase = false,
+                chatId = chatId,
+                message = turn.text,
+                aiTask = task,
+                isAiTaskCompleted = false,
+            )
+        }.onFailure { android.util.Log.e("LolaTutor", "offline tutor failed for chat $chatId", it) }.getOrNull()
 
     /***
      * TEMP public methods for save database

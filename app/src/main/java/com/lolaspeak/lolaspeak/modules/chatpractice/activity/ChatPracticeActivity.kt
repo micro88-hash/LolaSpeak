@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.chatpractice.activity
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.Manifest
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
@@ -293,7 +294,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         }
 
         binding.partnerIsMessagingView.setBackground(BackgroundFactory.chatInfoItem(this))
-        binding.partnerIsMessagingAnimation.setAnimation("Messaging.json")
+        binding.partnerIsMessagingAnimation.setDbAnimation("Messaging.json")
         binding.partnerIsMessagingAnimation.repeatMode = LottieDrawable.RESTART
         binding.partnerIsMessagingAnimation.repeatCount = -1
         binding.partnerIsMessagingAnimation.playAnimation()
@@ -1168,7 +1169,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         hintsTextToSpeech?.stop()
         playButton.cancelAnimation()
         if (playButtonVisible) {
-            playButton.setAnimation("playback_static.json")
+            playButton.setDbAnimation("playback_static.json")
             playButton.repeatMode = LottieDrawable.RESTART
             playButton.repeatCount = -1
             playButton.visibility = View.VISIBLE
@@ -1180,12 +1181,12 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
             val resetPlayAnimation = {
                 playButton.post {
                     playButton.cancelAnimation()
-                    playButton.setAnimation("playback_static.json")
+                    playButton.setDbAnimation("playback_static.json")
                 }
             }
             val startPlayAnimation = {
                 playButton.post {
-                    playButton.setAnimation("playback_dynamic.json")
+                    playButton.setDbAnimation("playback_dynamic.json")
                     playButton.playAnimation()
                 }
             }

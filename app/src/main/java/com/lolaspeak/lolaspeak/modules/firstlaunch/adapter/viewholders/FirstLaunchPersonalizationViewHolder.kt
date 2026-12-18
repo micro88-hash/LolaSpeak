@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.viewholders
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.content.Context
 import android.net.Uri
 import android.view.View
@@ -59,7 +60,7 @@ class FirstLaunchPersonalizationViewHolder(
         callback86Percent = {
             animateTopic(topics?.getOrNull(2))
         }
-        binding.progressAnimation.setAnimation("progressbar_slow.json")
+        binding.progressAnimation.setDbAnimation("progressbar_slow.json")
         binding.reviewsPager.pageMargin = UIHelper.dip2px(context, 34f)
         player = ExoPlayer.Builder(context).build().apply {
             setVideoSurfaceView(binding.videoSurfaceView)

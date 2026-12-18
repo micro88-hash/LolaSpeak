@@ -940,6 +940,7 @@ class BackendService(
             // It will generate an user answer for the question via ai task
             return StringResponse(request?.message ?: "")
         }
+        offlineGuard("freeSpeakingHint")  // AI hint needs the server
         return api.freeSpeakingHint(request, isUser)
     }
 

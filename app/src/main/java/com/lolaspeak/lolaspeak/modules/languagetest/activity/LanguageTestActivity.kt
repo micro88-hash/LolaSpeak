@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.languagetest.activity
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.animation.ValueAnimator
 import android.content.Intent
 import android.media.MediaPlayer
@@ -166,9 +167,9 @@ class LanguageTestActivity : LocalizedActivity(), LanguageTestActivityInput {
         }
         binding.lexicalPager.adapter = lexicalTestPageAdapter
 
-        binding.vocabularyTestResults.resultsAnimation.setAnimation("vocabulary_test_results.json")
-        binding.grammarTestResults.resultsAnimation.setAnimation("vocabulary_test_results.json")
-        binding.prepareAnimation.setAnimation("vocabulary_test_prepare.json")
+        binding.vocabularyTestResults.resultsAnimation.setDbAnimation("vocabulary_test_results.json")
+        binding.grammarTestResults.resultsAnimation.setDbAnimation("vocabulary_test_results.json")
+        binding.prepareAnimation.setDbAnimation("vocabulary_test_prepare.json")
         binding.prepareAnimation.repeatMode = LottieDrawable.RESTART
         binding.prepareAnimation.repeatCount = LottieDrawable.INFINITE
 

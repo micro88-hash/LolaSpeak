@@ -86,6 +86,17 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
             defaultHandler?.uncaughtException(thread, throwable)
         }
         NetworkApi.INSTANCE.init(this)
+        com.lolaspeak.lolaspeak.services.offlinespeech.SherpaOnnxSpeech.install(this)
+        // JSON documents (Lottie animations, onboarding data) live in the DB (asset_json): load them early
+        launch(Dispatchers.IO) { com.lolaspeak.lolaspeak.services.jsonassets.JsonAssets.preload(this@Application) }
+        if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) {
+            // load the offline ASR / TTS models in the background, so the first use is not delayed
+            launch(Dispatchers.IO) {
+                kotlinx.coroutines.delay(5_000)
+                com.lolaspeak.lolaspeak.services.offlinespeech.SherpaOnnxSpeech.warmUp(this@Application)
+                com.lolaspeak.lolaspeak.services.tutor.OfflineTutor.warmUp(this@Application)
+            }
+        }
         NetworkApi.INSTANCE.onConnectionError = ::onConnectionError
         //initializeFCM()
     }
@@ -96,6 +107,20 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
                 val token = FirebaseMessaging.getInstance().token.await()
                 NetworkApi.INSTANCE.service.registerFcmToken(FcmTokenData(token))
             } catch (_: Exception) {
+            }
+        }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        // free the offline speech + tutor models (a few hundred MB native memory) when the system needs memory
+        // not on TRIM_MEMORY_UI_HIDDEN: going to the background briefly must not drop the models
+        if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+            level >= android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
+        ) {
+            launch(Dispatchers.IO) {
+                com.lolaspeak.lolaspeak.services.offlinespeech.SherpaOnnxSpeech.release()
+                com.lolaspeak.lolaspeak.services.tutor.OfflineTutor.release()
             }
         }
     }

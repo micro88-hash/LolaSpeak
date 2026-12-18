@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.onboarding.activity
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.Manifest
 import android.animation.Animator
 import android.content.pm.PackageManager
@@ -130,7 +131,7 @@ class OnboardingActivity :
             closeButton.setOnClickListener {
                 interactor.requestClose()
             }
-            micAnimation.setAnimation("DancingDots.json")
+            micAnimation.setDbAnimation("DancingDots.json")
             micAnimation.repeatMode = 1
             micAnimation.repeatCount = -1
             micAnimation.addAnimatorListener(object : Animator.AnimatorListener {
@@ -145,9 +146,9 @@ class OnboardingActivity :
 
                 override fun onAnimationRepeat(animator: Animator) {
                     if (speakAnimate) {
-                        micAnimation.setAnimation("Amplitude.json")
+                        micAnimation.setDbAnimation("Amplitude.json")
                     } else {
-                        micAnimation.setAnimation("DancingDots.json")
+                        micAnimation.setDbAnimation("DancingDots.json")
                     }
                     micAnimation.playAnimation()
                 }
@@ -269,7 +270,7 @@ class OnboardingActivity :
     override fun displayPressToSpeakTooltip(visible: Boolean) {
         if (visible) {
             binding.pressToSpeakWizard.visible(animate = false)
-            binding.pressToSpeakWizardAnimation.setAnimation("PressButtonArrow.json")
+            binding.pressToSpeakWizardAnimation.setDbAnimation("PressButtonArrow.json")
             binding.recognitionProgressContainer.elevation = 10f
             binding.subtitle.elevation = 10f
             binding.pressToSpeakWizard.postDelayed({

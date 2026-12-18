@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.practice.services
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.animation.Animator
 import android.media.AudioAttributes
 import android.media.MediaPlayer
@@ -25,7 +26,7 @@ class AudioService(
     private var audioProgressUpdateRunnable: Runnable
 
     init {
-        playInTitle.setAnimation("playback_static.json")
+        playInTitle.setDbAnimation("playback_static.json")
         playInTitle.repeatMode = 1
         playInTitle.repeatCount = -1
         playInTitle.playAnimation()
@@ -42,7 +43,7 @@ class AudioService(
             override fun onAnimationRepeat(animation: Animator) {
                 val player = mediaPlayer
                 if (player != null && !player.isPlaying) {
-                    playInTitle.setAnimation("playback_static.json")
+                    playInTitle.setDbAnimation("playback_static.json")
                     playInTitle.playAnimation()
                 }
             }
@@ -98,7 +99,7 @@ class AudioService(
             prepareAudio(trackData)
         }
         mediaPlayer!!.start()
-        playInTitle.setAnimation("playback_dynamic.json")
+        playInTitle.setDbAnimation("playback_dynamic.json")
         playInTitle.playAnimation()
         audioProgressUpdateHandler.post(audioProgressUpdateRunnable)
     }
@@ -122,7 +123,7 @@ class AudioService(
         mediaPlayer!!.release()
         mediaPlayer = null
         playInTitle.pauseAnimation()
-        playInTitle.setAnimation("playback_static.json")
+        playInTitle.setDbAnimation("playback_static.json")
     }
 
     override fun isPlaying(): Boolean {

@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.englishlevel.adapters
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -30,7 +31,7 @@ class EnglishLevelDetailsItemAdapter :
 
         fun bind(item: EnglishLevelDetailsItem) {
             binding.itemTextView.setText(item.textResId)
-            binding.itemAnimation.setAnimation(item.animation.source)
+            binding.itemAnimation.setDbAnimation(item.animation.source)
             val delay = (bindingAdapterPosition * 1500L) + 200L
             binding.root.postDelayed({
                 binding.root.animate().alpha(1f).setDuration(500).withLayer().start()

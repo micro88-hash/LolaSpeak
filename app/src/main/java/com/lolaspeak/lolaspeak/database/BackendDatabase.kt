@@ -1,5 +1,21 @@
 package com.lolaspeak.lolaspeak.database
 
+import com.lolaspeak.lolaspeak.database.dao.AssetJsonDao
+import com.lolaspeak.lolaspeak.database.entity.assetjson.AssetJsonRow
+import com.lolaspeak.lolaspeak.database.dao.TutorContentDao
+import com.lolaspeak.lolaspeak.database.entity.tutor.TutorTopicRow
+import com.lolaspeak.lolaspeak.database.entity.tutor.TutorScenarioRow
+import com.lolaspeak.lolaspeak.database.entity.tutor.TutorQuestionRow
+import com.lolaspeak.lolaspeak.database.entity.tutor.TutorTemplateRow
+import com.lolaspeak.lolaspeak.database.entity.tutor.TutorIntentRow
+import com.lolaspeak.lolaspeak.database.entity.tutor.TutorEntityCategoryRow
+import com.lolaspeak.lolaspeak.database.entity.tutor.TutorEntityRow
+import com.lolaspeak.lolaspeak.database.entity.tutor.TutorVocabularyRow
+import com.lolaspeak.lolaspeak.database.entity.tutor.TutorGrammarRuleRow
+import com.lolaspeak.lolaspeak.database.entity.tutor.TutorGrammarPatternRow
+import com.lolaspeak.lolaspeak.database.entity.tutor.TutorLexiconRow
+import com.lolaspeak.lolaspeak.database.entity.tutor.TutorInfoRow
+import com.lolaspeak.lolaspeak.database.entity.tutor.TutorVectorCacheRow
 import android.content.Context
 import android.util.Log
 import androidx.room.Database
@@ -149,8 +165,13 @@ import java.io.File
         WatchPackInfo::class, WatchPackVideoMap::class, WatchVideoInfo::class, WatchRecommendedVideoInfo::class,
         WatchTipInfo::class, WatchSegmentInfo::class, WatchYoutubeVideoInfo::class,
         ActivityTimeInfo::class,
+        TutorTopicRow::class, TutorScenarioRow::class, TutorQuestionRow::class, TutorTemplateRow::class,
+        TutorIntentRow::class, TutorEntityCategoryRow::class, TutorEntityRow::class, TutorVocabularyRow::class,
+        TutorGrammarRuleRow::class, TutorGrammarPatternRow::class, TutorLexiconRow::class, TutorInfoRow::class,
+        TutorVectorCacheRow::class,
+        AssetJsonRow::class,
     ],
-    version = 12,
+    version = 14,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
@@ -163,6 +184,8 @@ abstract class BackendDatabase : RoomDatabase() {
     abstract fun appStateDao(): AppStateDao
     abstract fun watchDataDao(): WatchDataDao
     abstract fun activityTimeDao(): ActivityTimeDao
+    abstract fun tutorContentDao(): TutorContentDao
+    abstract fun assetJsonDao(): AssetJsonDao
 
     companion object {
         private const val DATABASE_NAME = "backend.db"
@@ -202,7 +225,9 @@ abstract class BackendDatabase : RoomDatabase() {
                 MIGRATION_8_9,
                 MIGRATION_9_10,
                 MIGRATION_10_11,
-                migration11To12(context.applicationContext)
+                migration11To12(context.applicationContext),
+                migration12To13(context.applicationContext),
+                migration13To14(context.applicationContext),
             ).build()
         }
 
@@ -598,6 +623,61 @@ abstract class BackendDatabase : RoomDatabase() {
         }
 
         private const val LEVELS_SQL_ASSET = "database/levels_v12.sql"
+
+        /**
+         * v13: the offline tutor's (AI Speaking partner) content moves from JSON asset files into the DB:
+         * tutor_topic / scenario / question / template / intent / entity_category / entity / vocabulary /
+         * grammar_rule / grammar_pattern / lexicon / info (one row per item, definition as JSON), plus
+         * tutor_vector_cache for the sentence vectors the engine computes. Rows: assets/database/tutor_content_v13.sql
+         * (tools/tutor/build_tutor_content.py).
+         */
+        private fun migration12To13(context: Context) = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                TUTOR_SCHEMA_SQL.forEach(db::execSQL)
+                val count = execSqlAsset(context, db, TUTOR_CONTENT_SQL_ASSET)
+                Log.d("BackendDatabase", "migration 12->13: $count statements from $TUTOR_CONTENT_SQL_ASSET")
+            }
+        }
+
+        const val TUTOR_CONTENT_SQL_ASSET = "database/tutor_content_v13.sql"
+
+        /**
+         * v14: the app's JSON files (40 Lottie animations, onboarding course data) move from asset files into the
+         * table asset_json (name, data); rows from assets/database/asset_json_v14.sql (tools/build_asset_json_sql.py).
+         * Read through JsonAssets / LottieAnimationView.setDbAnimation.
+         */
+        private fun migration13To14(context: Context) = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(ASSET_JSON_SCHEMA_SQL)
+                val count = execSqlAsset(context, db, ASSET_JSON_SQL_ASSET)
+                Log.d("BackendDatabase", "migration 13->14: $count statements from $ASSET_JSON_SQL_ASSET")
+            }
+        }
+
+        const val ASSET_JSON_SQL_ASSET = "database/asset_json_v14.sql"
+        const val ASSET_JSON_SCHEMA_SQL =
+            "CREATE TABLE IF NOT EXISTS `asset_json` (`name` TEXT NOT NULL, `data` TEXT NOT NULL, PRIMARY KEY(`name`))"
+
+        val TUTOR_SCHEMA_SQL = listOf(
+            "CREATE TABLE IF NOT EXISTS `tutor_topic` (`id` TEXT NOT NULL, `position` INTEGER NOT NULL, `data` TEXT NOT NULL, PRIMARY KEY(`id`))",
+            "CREATE TABLE IF NOT EXISTS `tutor_scenario` (`id` TEXT NOT NULL, `topic` TEXT NOT NULL, `position` INTEGER NOT NULL, `data` TEXT NOT NULL, PRIMARY KEY(`id`))",
+            "CREATE INDEX IF NOT EXISTS `index_tutor_scenario_topic` ON `tutor_scenario` (`topic`)",
+            "CREATE TABLE IF NOT EXISTS `tutor_question` (`id` TEXT NOT NULL, `topic` TEXT NOT NULL, `position` INTEGER NOT NULL, `data` TEXT NOT NULL, PRIMARY KEY(`id`))",
+            "CREATE INDEX IF NOT EXISTS `index_tutor_question_topic` ON `tutor_question` (`topic`)",
+            "CREATE TABLE IF NOT EXISTS `tutor_template` (`id` TEXT NOT NULL, `category` TEXT NOT NULL, `position` INTEGER NOT NULL, `data` TEXT NOT NULL, PRIMARY KEY(`id`))",
+            "CREATE INDEX IF NOT EXISTS `index_tutor_template_category` ON `tutor_template` (`category`)",
+            "CREATE TABLE IF NOT EXISTS `tutor_intent` (`id` TEXT NOT NULL, `kind` TEXT NOT NULL, `position` INTEGER NOT NULL, `data` TEXT NOT NULL, PRIMARY KEY(`id`))",
+            "CREATE TABLE IF NOT EXISTS `tutor_entity_category` (`id` TEXT NOT NULL, `position` INTEGER NOT NULL, `data` TEXT NOT NULL, PRIMARY KEY(`id`))",
+            "CREATE TABLE IF NOT EXISTS `tutor_entity` (`id` TEXT NOT NULL, `category` TEXT NOT NULL, `position` INTEGER NOT NULL, `data` TEXT NOT NULL, PRIMARY KEY(`id`))",
+            "CREATE INDEX IF NOT EXISTS `index_tutor_entity_category` ON `tutor_entity` (`category`)",
+            "CREATE TABLE IF NOT EXISTS `tutor_vocabulary` (`position` INTEGER NOT NULL, `word` TEXT NOT NULL, `topic` TEXT NOT NULL, `level` TEXT NOT NULL, `data` TEXT NOT NULL, PRIMARY KEY(`position`))",
+            "CREATE INDEX IF NOT EXISTS `index_tutor_vocabulary_topic` ON `tutor_vocabulary` (`topic`)",
+            "CREATE TABLE IF NOT EXISTS `tutor_grammar_rule` (`id` TEXT NOT NULL, `position` INTEGER NOT NULL, `data` TEXT NOT NULL, PRIMARY KEY(`id`))",
+            "CREATE TABLE IF NOT EXISTS `tutor_grammar_pattern` (`id` TEXT NOT NULL, `rule` TEXT NOT NULL, `position` INTEGER NOT NULL, `data` TEXT NOT NULL, PRIMARY KEY(`id`))",
+            "CREATE TABLE IF NOT EXISTS `tutor_lexicon` (`name` TEXT NOT NULL, `data` TEXT NOT NULL, PRIMARY KEY(`name`))",
+            "CREATE TABLE IF NOT EXISTS `tutor_info` (`key` TEXT NOT NULL, `value` TEXT NOT NULL, PRIMARY KEY(`key`))",
+            "CREATE TABLE IF NOT EXISTS `tutor_vector_cache` (`modelId` TEXT NOT NULL, `data` BLOB NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`modelId`))",
+        )
 
         /** Runs an asset SQL file that has one statement per line. */
         private fun execSqlAsset(context: Context, db: SupportSQLiteDatabase, asset: String): Int {

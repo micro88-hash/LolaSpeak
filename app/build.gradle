@@ -76,7 +76,14 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
+            // x86 is not shipped (abiFilters); sherpa-onnx and onnxruntime-android both carry an x86 libonnxruntime.so
+            excludes += ['lib/x86/**']
         }
+    }
+
+    androidResources {
+        // sherpa-onnx models are read straight from the APK assets; already compact, keep them uncompressed
+        noCompress += ['onnx', 'ort']
     }
 }
 
@@ -146,6 +153,11 @@ dependencies {
     implementation libs.billing
     //implementation libs.jna
     implementation libs.vosk
+    // sherpa-onnx (k2-fsa/sherpa-onnx v2.0.4, official Android AAR, ONNX Runtime linked statically into
+    // libsherpa-onnx-jni.so): offline ASR + TTS for offline mode
+    implementation files('libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar')
+    // ONNX Runtime Java API (official): the offline tutor engine's MiniLM + T5 grammar models
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.29.0'
     implementation libs.flexbox
     implementation libs.play.review
     implementation libs.audiowave

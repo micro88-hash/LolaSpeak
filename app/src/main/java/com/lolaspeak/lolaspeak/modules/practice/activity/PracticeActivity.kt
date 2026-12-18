@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.practice.activity
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.animation.Animator
 import android.animation.ValueAnimator
 import android.content.Intent
@@ -195,7 +196,7 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
             interactor!!.notifyModeSettingOpened()
         }
 
-        binding.audioWavePlayAnimation.setAnimation("playbutton.json")
+        binding.audioWavePlayAnimation.setDbAnimation("playbutton.json")
         binding.audioWavePlayAnimation.repeatMode = LottieDrawable.RESTART
         binding.audioWavePlayAnimation.repeatCount = LottieDrawable.INFINITE
         binding.audioWavePlayAnimation.playAnimation()
@@ -206,7 +207,7 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
         setModeButtonsListeners()
         animationScaleUp()
 
-        binding.micAnimation.setAnimation("DancingDots.json")
+        binding.micAnimation.setDbAnimation("DancingDots.json")
         binding.micAnimation.repeatMode = LottieDrawable.RESTART
         binding.micAnimation.repeatCount = LottieDrawable.INFINITE
         binding.micAnimation.addAnimatorListener(object : Animator.AnimatorListener {
@@ -215,9 +216,9 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
             override fun onAnimationCancel(animation: Animator) {}
             override fun onAnimationRepeat(animation: Animator) {
                 if (speakAnimate) {
-                    binding.micAnimation.setAnimation("Amplitude.json")
+                    binding.micAnimation.setDbAnimation("Amplitude.json")
                 } else {
-                    binding.micAnimation.setAnimation("DancingDots.json")
+                    binding.micAnimation.setDbAnimation("DancingDots.json")
                 }
                 binding.micAnimation.playAnimation()
             }
@@ -780,7 +781,7 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
             binding.pressToSpeakWizardText.x = x
             binding.pressToSpeakWizardAnimation.x = x
             binding.pressToSpeakWizard.visible()
-            binding.pressToSpeakWizardAnimation.setAnimation("PressButtonArrow.json")
+            binding.pressToSpeakWizardAnimation.setDbAnimation("PressButtonArrow.json")
             binding.micButton.elevation = 10f
             binding.subtitleTranslation.elevation = 10f
             binding.subtitleContainer.elevation = 10f
@@ -802,7 +803,7 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
     }
 
     override fun displaySubtitlesSettingsWizard() {
-        binding.subtitlesSettingsWizardAnimation.setAnimation("SettingsArrow.json")
+        binding.subtitlesSettingsWizardAnimation.setDbAnimation("SettingsArrow.json")
         binding.subtitlesSettingsWizardAnimation.playAnimation()
     }
 

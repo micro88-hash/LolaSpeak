@@ -139,6 +139,10 @@ interface SpeakDataDao {
     @Query("DELETE FROM free_speaking_item_chat_map WHERE itemId=:itemId")
     suspend fun deleteFreeSpeakingChatItem(itemId: Int): Int
 
+    /** The task of an AI Speaking item's opening message (shown with the first AI message). */
+    @Query("SELECT aiTask FROM private_free_speaking_item_ai_content WHERE itemId = :itemId ORDER BY msgPos LIMIT 1")
+    suspend fun getFreeSpeakingOpeningTask(itemId: Int): String?
+
     @Query("SELECT * FROM free_speaking_item_chat_map WHERE itemId=:itemId")
     suspend fun getFreeSpeakingItemChatMap(itemId: Int): FreeSpeakingItemChatMap?
 

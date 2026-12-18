@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.chatpractice.adapters.viewholders
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.animation.Animator
 import android.animation.ValueAnimator
 import android.content.Context
@@ -83,7 +84,7 @@ class ChatMessageGenericViewHolder(
             }
         }
         binding.playMediaAnimation.apply {
-            setAnimation("PlayBack_wave.json")
+            setDbAnimation("PlayBack_wave.json")
             repeatMode = LottieDrawable.RESTART
             repeatCount = LottieDrawable.INFINITE
         }
@@ -109,7 +110,7 @@ class ChatMessageGenericViewHolder(
                         if (translation.isNullOrEmpty()) {
                             adapter.onTranslationRequested(bindingAdapterPosition)
                             binding.translateAnimation.apply {
-                                setAnimation("translation_downloading.json")
+                                setDbAnimation("translation_downloading.json")
                                 repeatMode = LottieDrawable.RESTART
                                 repeatCount = LottieDrawable.INFINITE
                                 playAnimation()
@@ -148,7 +149,7 @@ class ChatMessageGenericViewHolder(
             ).random(),
         )
         binding.messageWaveAnimation.apply {
-            setAnimation("audio_wave_long.json")
+            setDbAnimation("audio_wave_long.json")
             repeatMode = LottieDrawable.RESTART
             repeatCount = LottieDrawable.INFINITE
             clipToCompositionBounds = false
@@ -165,7 +166,7 @@ class ChatMessageGenericViewHolder(
 
     override fun onTranslationReady() {
         binding.translateAnimation.cancelAnimation()
-        binding.translateAnimation.setAnimation("translation_downloaded_animation.json")
+        binding.translateAnimation.setDbAnimation("translation_downloaded_animation.json")
         binding.translateAnimation.repeatCount = 0
         binding.translateAnimation.playAnimation()
         val translation = item?.translation
@@ -225,7 +226,7 @@ class ChatMessageGenericViewHolder(
             binding.translateImage.visibility = View.GONE
             binding.translateAnimation.visibility = View.VISIBLE
             binding.translateAnimation.repeatCount = 0
-            binding.translateAnimation.setAnimation(
+            binding.translateAnimation.setDbAnimation(
                 if (item.translation.isNotEmpty()) {
                     "translation_downloaded_static.json"
                 } else {
