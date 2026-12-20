@@ -35,6 +35,8 @@ interface LocalStorageInput {
     var userSessionDuration: Int
     var userSessionStartTime: Long
     var reviewAccountEmail: String
+    /** The user went through all intro screens (7 pages + "Test Your English (Quiz)"); until then they show at launch. */
+    var introCompleted: Boolean
 
     fun getSecondLanguageWordsShown(str: String): Boolean
     fun setSecondLanguageWordsShown(str: String, z: Boolean)

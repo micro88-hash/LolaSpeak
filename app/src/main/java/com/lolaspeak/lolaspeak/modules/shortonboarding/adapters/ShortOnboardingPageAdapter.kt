@@ -85,7 +85,53 @@ class ShortOnboardingPageAdapter :
         super.onViewRecycled(holder)
         if (holder is VideoItemViewHolder) {
             holder.release()
+            videoHolders.remove(holder)
         }
+    }
+
+    /*
+     * Video playback: only the page on screen plays. ViewPager2 keeps the neighbour pages attached
+     * (offscreenPageLimit), and their players stay paused - otherwise several videos decode at the same time,
+     * which makes playback stutter or stall (software decoders, e.g. on emulators).
+     */
+
+    /** Page that is on screen; its video plays. */
+    private var currentPosition = 0
+
+    /** Video pages that exist (attached or kept by the pager). */
+    private val videoHolders = LinkedHashSet<VideoItemViewHolder>()
+
+    override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
+        super.onViewAttachedToWindow(holder)
+        if (holder !is VideoItemViewHolder) return
+        videoHolders.add(holder)
+        // the first page is attached after it was selected: start it now
+        if (holder.bindingAdapterPosition == currentPosition) holder.playFromStart() else holder.pause()
+    }
+
+    override fun onViewDetachedFromWindow(holder: RecyclerView.ViewHolder) {
+        super.onViewDetachedFromWindow(holder)
+        if (holder is VideoItemViewHolder) holder.pause()
+    }
+
+    /** [position] is now on screen: its video starts from the beginning, all others pause. */
+    fun showPage(position: Int) {
+        currentPosition = position
+        videoHolders.forEach { holder ->
+            if (holder.bindingAdapterPosition == position) holder.playFromStart() else holder.pause()
+        }
+    }
+
+    /** Screen hidden (activity paused). */
+    fun pausePlayback() = videoHolders.forEach { it.pause() }
+
+    /** Screen visible again: the current page continues where it stopped. */
+    fun resumePlayback() = videoHolders.firstOrNull { it.bindingAdapterPosition == currentPosition }?.resume()
+
+    /** Screen closed: frees the players and their decoders. */
+    fun releasePlayback() {
+        videoHolders.forEach { it.release() }
+        videoHolders.clear()
     }
 
     class VideoItemViewHolder(
@@ -148,6 +194,7 @@ class ShortOnboardingPageAdapter :
                     volume = 0f
                     playWhenReady = false
                     setVideoTextureView(textureView)
+                    addListener(loopListener)
                 }
             }
             if (currentVideoResId != bgVideoResId) {
@@ -159,7 +206,6 @@ class ShortOnboardingPageAdapter :
                                 MediaItem.fromUri(resIdToUri(loopVideoResId))
                             )
                         )
-                        exoPlayer.addListener(loopListener)
                     } else {
                         exoPlayer.setMediaItem(MediaItem.fromUri(resIdToUri(bgVideoResId)))
                     }
@@ -180,11 +226,27 @@ class ShortOnboardingPageAdapter :
             }
         }
 
-        fun startPlayback() {
+        private val startRunnable = Runnable { player?.play() }
+
+        /** Starts the page video from its beginning, shortly after the page change (300 ms, as before). */
+        fun playFromStart() {
+            itemView.removeCallbacks(startRunnable)
+            seekToStart()
+            itemView.postDelayed(startRunnable, 300L)
+        }
+
+        fun resume() {
+            itemView.removeCallbacks(startRunnable)
             player?.play()
         }
 
+        fun pause() {
+            itemView.removeCallbacks(startRunnable)
+            player?.pause()
+        }
+
         fun release() {
+            itemView.removeCallbacks(startRunnable)
             player?.release()
             player = null
             currentVideoResId = -1

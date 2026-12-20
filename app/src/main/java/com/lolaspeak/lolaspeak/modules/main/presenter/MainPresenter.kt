@@ -22,6 +22,10 @@ class MainPresenter(
         activity.get()?.displayLanguageActivity()
     }
 
+    override fun presentIntroScreens() {
+        activity.get()?.displayIntroScreens()
+    }
+
     override fun presentGetStartedActivity() {
         activity.get()?.displayGetStartedActivity()
     }

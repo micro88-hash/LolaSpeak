@@ -82,6 +82,9 @@ class LocalStorage private constructor(context: Context) : LocalStorageInput {
     override var dailyWordsWidgetTodayStreakActivated: Boolean
         get() = sharedPref.getBoolean("com.lolaspeak.lolaspeak.DAILY_WORDS_WIDGET_TODAY_STREAK_ACTIVATED", false)
         set(value) { sharedPref.edit().putBoolean("com.lolaspeak.lolaspeak.DAILY_WORDS_WIDGET_TODAY_STREAK_ACTIVATED", value).apply() }
+    override var introCompleted: Boolean
+        get() = sharedPref.getBoolean("com.lolaspeak.lolaspeak.INTRO_COMPLETED", false)
+        set(value) { sharedPref.edit().putBoolean("com.lolaspeak.lolaspeak.INTRO_COMPLETED", value).apply() }
     override var reviewAccountEmail: String
         get() = sharedPref.getString("com.lolaspeak.lolaspeak.REVIEW_ACCOUNT_EMAIL", "").orEmpty()
         set(value) { sharedPref.edit().putString("com.lolaspeak.lolaspeak.REVIEW_ACCOUNT_EMAIL", value).apply() }

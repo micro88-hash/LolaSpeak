@@ -33,6 +33,7 @@ class LanguagesActivity : LocalizedActivity(), LanguagesActivityInput {
     private lateinit var router: LanguagesRouterInput
     private lateinit var binding: ActivityLanguagesBinding
     private lateinit var viewAdapter: FirstLaunchListItemAdapter
+    private var autoSelect = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -95,6 +96,10 @@ class LanguagesActivity : LocalizedActivity(), LanguagesActivityInput {
 
     override fun displayHeadersAndList(screenType: LanguagesScreenType) {
         val scalingHeaderAdapter = if (screenType == LanguagesScreenType.FIRST_LAUNCH) {
+            // the language is chosen automatically (see LanguagesInteractor): only the loader is shown
+            autoSelect = true
+            binding.languagesAlphaGradientContainer.visibility = View.INVISIBLE
+            binding.bottomButtonsContainer.visibility = View.GONE
             binding.closeButton.visibility = View.GONE
             val layoutParams = binding.languagesAlphaGradientContainer.layoutParams as ViewGroup.MarginLayoutParams
             layoutParams.topMargin = 0
@@ -146,6 +151,7 @@ class LanguagesActivity : LocalizedActivity(), LanguagesActivityInput {
     }
 
     override fun displayLanguages(languageList: List<FirstLaunchListItem>) {
+        if (autoSelect) return
         binding.loader.visibility = View.GONE
         viewAdapter.submitList(languageList)
     }

@@ -11,6 +11,7 @@ import com.lolaspeak.lolaspeak.modules.main.components.GiftForYouModal
 import com.lolaspeak.lolaspeak.modules.onboarding.activity.OnboardingActivity
 import com.lolaspeak.lolaspeak.modules.paywall.activity.PaywallActivity
 import com.lolaspeak.lolaspeak.modules.profile.activity.ProfileActivity
+import com.lolaspeak.lolaspeak.modules.shortonboarding.activity.ShortOnboardingActivity
 import com.lolaspeak.lolaspeak.modules.winbackoffer.activity.WinbackOfferActivity
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import java.lang.ref.WeakReference
@@ -32,6 +33,16 @@ class MainRouter(
         val mainActivity = activity.get() ?: return
         mainActivity.finishAffinity()
         mainActivity.startActivity(Intent(mainActivity, GetStartedActivity::class.java))
+        mainActivity.overridePendingTransition(0, 0)
+    }
+
+    /** The intro screens (then "Test Your English (Quiz)", then the main screen; no paywall offline). */
+    override fun openIntroScreens() {
+        val mainActivity = activity.get() ?: return
+        mainActivity.finishAffinity()
+        val intent = Intent(mainActivity, ShortOnboardingActivity::class.java)
+        intent.putExtra(ShortOnboardingActivity.IS_SUBSCRIBED_EXTRA, true)
+        mainActivity.startActivity(intent)
         mainActivity.overridePendingTransition(0, 0)
     }
 

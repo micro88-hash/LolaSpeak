@@ -7,8 +7,8 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.flexbox.FlexDirection
 import com.google.android.flexbox.FlexboxLayoutManager
+import com.google.android.flexbox.JustifyContent
 import com.lolaspeak.lolaspeak.databinding.VocabularyTestPageBinding
-import com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.FirstLaunchListItemAdapter
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.FirstLaunchListItem
 import com.lolaspeak.lolaspeak.modules.languagetest.model.VocabularyTestPage
 import com.lolaspeak.lolaspeak.modules.languagetest.model.VocabularyTestWordsLevel
@@ -34,19 +34,19 @@ class VocabularyTestPageAdapter(
         private val binding: VocabularyTestPageBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        private var viewAdapter: FirstLaunchListItemAdapter? = null
+        private var viewAdapter: VocabularyWordChipAdapter? = null
 
         init {
             val flexboxLayoutManager = FlexboxLayoutManager(itemView.context)
             flexboxLayoutManager.flexDirection = FlexDirection.ROW
+            // rows are centred, like the website
+            flexboxLayoutManager.justifyContent = JustifyContent.CENTER
             binding.wordsPageRecycler.layoutManager = flexboxLayoutManager
         }
 
         fun bind(item: VocabularyTestPage) {
             binding.wordsPageTitle.setText(item.level.titleRes)
-            viewAdapter = FirstLaunchListItemAdapter(
-                itemsMatchParentWidth = false,
-                multiselect = true,
+            viewAdapter = VocabularyWordChipAdapter(
                 onItemSelected = { listItem ->
                     val updatedItems = item.items.map { current ->
                         if (current == listItem) {

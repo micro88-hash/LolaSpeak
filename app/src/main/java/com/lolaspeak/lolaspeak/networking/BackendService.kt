@@ -271,6 +271,9 @@ class BackendService(
 
     private val repoAchievements by lazy { AchievementsRepository(db) }
 
+    /** English test (vocabulary / grammar / lexical) content and result, see LanguageTestRepository. */
+    private val repoLanguageTest by lazy { com.lolaspeak.lolaspeak.database.entity.languagetest.LanguageTestRepository(db) }
+
     private val USE_APP_STATE_DB get() = USE_DB  // languages / level / leaderboard / server-content caches
 
     /**
@@ -355,6 +358,7 @@ class BackendService(
     }
 
     suspend fun getLexicalTestData(): LexicalTestDataResponse {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getLexicalTestData") { repoLanguageTest.getLexicalTestData() }
         offlineGuard("getLexicalTestData")
         return api.getLexicalTestData()
     }
@@ -432,11 +436,13 @@ class BackendService(
     }
 
     suspend fun getVocabularyTestData(): VocabularyTestDataResponse {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getVocabularyTestData") { repoLanguageTest.getVocabularyTestData() }
         offlineGuard("getVocabularyTestData")
         return api.getVocabularyTestData()
     }
 
     suspend fun saveVocabularyTestResult(result: VocabularyTestResult) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveVocabularyTestResult", "result" to result) { repoLanguageTest.saveVocabularyTestResult(result) }
         offlineGuard("saveVocabularyTestResult")
         return api.saveVocabularyTestResult(result)
     }
@@ -458,7 +464,8 @@ class BackendService(
     suspend fun getSupportedLanguages(): SupportedLanguagesResponse {
         if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getSupportedLanguages") {
             // The language list is reference data from the server: refresh the local copy when online,
-            // fall back to the copy in the DB when offline.
+            // fall back to the copy in the DB when offline (seeded by asset_json_v15.sql).
+            if (OfflineMode.enabled) return@call repoAppState.getSupportedLanguages()
             try {
                 api.getSupportedLanguages().also { repoAppState.cacheSupportedLanguages(it) }
             } catch (e: Exception) {
@@ -1133,6 +1140,7 @@ class BackendService(
      *****/
 
     suspend fun getGrammarTestData(): GrammarTestDataResponse {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getGrammarTestData") { repoLanguageTest.getGrammarTestData() }
         offlineGuard("getGrammarTestData")
         return api.getGrammarTestData()
     }

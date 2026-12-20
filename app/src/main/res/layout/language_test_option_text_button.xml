@@ -16,7 +16,7 @@
             style="@style/heading01"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_marginHorizontal="16.0dp"
+            android:layout_marginHorizontal="56.0dp"
             android:gravity="center"
             android:lineHeight="28.0dp"
             android:maxLines="1"
@@ -25,5 +25,16 @@
             app:autoSizeMaxTextSize="24.0dp"
             app:autoSizeMinTextSize="8.0dp"
             app:autoSizeTextType="uniform" />
+
+        <!-- lime check of the selected answer (ai.lolaspeak.com) -->
+        <ImageView
+            android:id="@id/itemStateIcon"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="center_vertical|end"
+            android:layout_marginEnd="22dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/test_check_lime"
+            android:visibility="gone" />
     </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

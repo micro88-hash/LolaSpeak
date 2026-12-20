@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.shortonboarding.router
 
+import com.lolaspeak.lolaspeak.modules.quizintro.QuizIntroActivity
 import android.content.Intent
 import com.lolaspeak.lolaspeak.modules.languages.activity.LanguagesActivity
 import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
@@ -12,19 +13,18 @@ class ShortOnboardingRouter(
     private val activity: WeakReference<ShortOnboardingActivity>
 ) : ShortOnboardingRouterInput {
 
+    // After the intro screens comes the "Test Your English (Quiz)" screen; it continues to the paywall /
+    // language selection itself (QuizIntroActivity.continueFlow).
     override fun openPaywall() {
-        val intent = Intent(activity.get(), PaywallActivity::class.java)
-        intent.putExtra(PaywallActivity.ACTIVITY_SOURCE_EXTRA, Source.SHORT_ONBOARDING)
-        activity.get()?.startActivity(intent)
-        activity.get()?.finish()
+        val shortOnboardingActivity = activity.get() ?: return
+        shortOnboardingActivity.startActivity(QuizIntroActivity.intent(shortOnboardingActivity, QuizIntroActivity.NEXT_PAYWALL))
+        shortOnboardingActivity.finish()
     }
 
     override fun openLanguagesActivity() {
         val shortOnboardingActivity = activity.get()
         if (shortOnboardingActivity != null) {
-            val intent = Intent(shortOnboardingActivity, LanguagesActivity::class.java)
-            intent.putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, LanguagesScreenType.FIRST_LAUNCH)
-            shortOnboardingActivity.startActivity(intent)
+            shortOnboardingActivity.startActivity(QuizIntroActivity.intent(shortOnboardingActivity, QuizIntroActivity.NEXT_LANGUAGES))
             shortOnboardingActivity.finish()
         }
     }

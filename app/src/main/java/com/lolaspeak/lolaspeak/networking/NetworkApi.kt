@@ -19,7 +19,9 @@ class NetworkApi private constructor() {
             object : EventListener() {
                 override fun callFailed(call: Call, ioe: IOException) {
                     super.callFailed(call, ioe)
-                    if (!call.isCanceled()) {
+                    // Offline mode blocks every request on purpose (ApiTraceInterceptor, logged as
+                    // "BLOCKED (offline)" under LolaApi): that is not a lost connection, so no banner.
+                    if (!call.isCanceled() && !OfflineMode.enabled) {
                         INSTANCE.onConnectionError.invoke()
                     }
                 }

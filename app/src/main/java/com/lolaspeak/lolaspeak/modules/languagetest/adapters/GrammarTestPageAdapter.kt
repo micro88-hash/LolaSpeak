@@ -47,18 +47,23 @@ class GrammarTestPageAdapter(
                     binding.taskText.text = item.question
                     binding.sentenceRecycler.visibility = View.GONE
                     binding.optionsRecycler.layoutManager = GridLayoutManager(context, 2)
+                    // picture tiles: a centred 2 x 2 grid of about 130 dp, like the website
+                    setOptionsMargin(52f)
                 }
                 GrammarTestItemType.FILL_IN_BLANK -> {
                     binding.taskText.visibility = View.GONE
                     binding.sentenceRecycler.visibility = View.VISIBLE
                     binding.sentenceRecycler.layoutManager = FlexboxLayoutManager(context).apply {
                         flexDirection = FlexDirection.ROW
+                        // centred lines, like the website
+                        justifyContent = com.google.android.flexbox.JustifyContent.CENTER
                     }
                     sentenceAdapter = GrammarTestFillInBlanksItemAdapter().also { adapter ->
                         binding.sentenceRecycler.adapter = adapter
                         adapter.submitList(getFillInBlankItems(item, null))
                     }
                     binding.optionsRecycler.layoutManager = LinearLayoutManager(context)
+                    setOptionsMargin(16f)
                 }
             }
             optionAdapter = LanguageTestOptionAdapter { option ->
@@ -67,6 +72,15 @@ class GrammarTestPageAdapter(
                 binding.optionsRecycler.adapter = adapter
                 adapter.submitList(getOptions(item, null))
             }
+        }
+
+        private fun setOptionsMargin(dp: Float) {
+            val px = (dp * binding.root.resources.displayMetrics.density).toInt()
+            (binding.optionsRecycler.layoutParams as ViewGroup.MarginLayoutParams).apply {
+                marginStart = px
+                marginEnd = px
+            }
+            binding.optionsRecycler.requestLayout()
         }
 
         private fun onOptionSelected(item: GrammarTestItem, option: LanguageTestOption) {

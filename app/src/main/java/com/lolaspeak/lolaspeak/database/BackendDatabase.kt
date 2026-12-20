@@ -171,7 +171,7 @@ import java.io.File
         TutorVectorCacheRow::class,
         AssetJsonRow::class,
     ],
-    version = 14,
+    version = 15,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
@@ -228,6 +228,7 @@ abstract class BackendDatabase : RoomDatabase() {
                 migration11To12(context.applicationContext),
                 migration12To13(context.applicationContext),
                 migration13To14(context.applicationContext),
+                migration14To15(context.applicationContext),
             ).build()
         }
 
@@ -655,6 +656,20 @@ abstract class BackendDatabase : RoomDatabase() {
         }
 
         const val ASSET_JSON_SQL_ASSET = "database/asset_json_v14.sql"
+
+        /**
+         * v15: the English test ("Test Your English") works offline - the vocabulary / grammar / lexical test
+         * content (server answers of vocab_test, grammar-test, lex-test) as asset_json rows language_test/...,
+         * from assets/database/asset_json_v15.sql (tools/language_test/build_language_test.py). No schema change.
+         */
+        private fun migration14To15(context: Context) = object : Migration(14, 15) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                val count = execSqlAsset(context, db, LANGUAGE_TEST_SQL_ASSET)
+                Log.d("BackendDatabase", "migration 14->15: $count statements from $LANGUAGE_TEST_SQL_ASSET")
+            }
+        }
+
+        const val LANGUAGE_TEST_SQL_ASSET = "database/asset_json_v15.sql"
         const val ASSET_JSON_SCHEMA_SQL =
             "CREATE TABLE IF NOT EXISTS `asset_json` (`name` TEXT NOT NULL, `data` TEXT NOT NULL, PRIMARY KEY(`name`))"
 

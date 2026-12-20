@@ -2,6 +2,7 @@ package com.lolaspeak.lolaspeak.modules.languages.interactor
 
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.FirstLaunchListItem
 import com.lolaspeak.lolaspeak.modules.languages.helpers.UserLanguageHelper
+import com.lolaspeak.lolaspeak.networking.model.languages.UsersLanguage
 import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import com.lolaspeak.lolaspeak.modules.languages.networking.LanguagesNetworkingInput
 import com.lolaspeak.lolaspeak.modules.languages.presenter.LanguagesPresenterInput
@@ -88,6 +89,15 @@ class LanguagesInteractor(
                 }
             }
             withContext(Dispatchers.Main) {
+                if (screenType == LanguagesScreenType.FIRST_LAUNCH) {
+                    // First launch: the "What's your native language?" screen is not shown. The device
+                    // language is used when the app supports it, otherwise English.
+                    currentLanguageItem = currentLanguageItem
+                        ?: languageList.firstOrNull { it.value == "en" }
+                        ?: UserLanguageHelper.createListItem(UsersLanguage(ENGLISH_ID, "en", "English", null), "en")
+                    requestApply()
+                    return@withContext
+                }
                 presenter.presentContinueButtonEnabledState(currentLanguageItem != null)
                 presenter.presentLanguages(languageList)
             }
@@ -144,5 +154,10 @@ class LanguagesInteractor(
 
     override fun requestClose() {
         presenter.close()
+    }
+
+    private companion object {
+        /** English in the server's language list (GET /api/v1/languages). */
+        const val ENGLISH_ID = 97
     }
 }

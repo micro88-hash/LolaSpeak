@@ -1,6 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.shortonboarding.activity
 
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.viewpager2.widget.ViewPager2
@@ -21,6 +22,7 @@ class ShortOnboardingActivity : LocalizedActivity(), ShortOnboardingActivityInpu
     private lateinit var router: ShortOnboardingRouterInput
     private lateinit var binding: ActivityShortOnboardingBinding
     private val shortOnboardingPageAdapter = ShortOnboardingPageAdapter()
+    private var lastNextClickTime = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +46,11 @@ class ShortOnboardingActivity : LocalizedActivity(), ShortOnboardingActivityInpu
         binding.progressBar.setPassedBackground(currentBackground)
         binding.nextButton.background = BackgroundFactory.primaryButton(this)
         binding.nextButton.setOnClickListener { view ->
+            // one page per tap: repeated taps (fast double taps, or one emulator click delivered several times)
+            // arriving while the page is still changing would otherwise skip pages
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastNextClickTime < NEXT_CLICK_INTERVAL_MS) return@setOnClickListener
+            lastNextClickTime = now
             view.performHapticFeedback()
             interactor.requestNextPage()
         }
@@ -53,17 +60,26 @@ class ShortOnboardingActivity : LocalizedActivity(), ShortOnboardingActivityInpu
         binding.contentPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
-                val viewHolder = binding.contentPager.getViewHolderAt(position)
-                val videoItemViewHolder = viewHolder as? ShortOnboardingPageAdapter.VideoItemViewHolder
-                binding.contentPager.post {
-                    videoItemViewHolder?.seekToStart()
-                    binding.contentPager.postDelayed({
-                        videoItemViewHolder?.startPlayback()
-                    }, 300L)
-                }
+                // only the selected page plays (see ShortOnboardingPageAdapter.showPage)
+                shortOnboardingPageAdapter.showPage(position)
             }
         })
         setupBackPressedHandler()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        shortOnboardingPageAdapter.resumePlayback()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        shortOnboardingPageAdapter.pausePlayback()
+    }
+
+    override fun onDestroy() {
+        shortOnboardingPageAdapter.releasePlayback()
+        super.onDestroy()
     }
 
     private fun setupBackPressedHandler() {
@@ -110,5 +126,7 @@ class ShortOnboardingActivity : LocalizedActivity(), ShortOnboardingActivityInpu
         const val FREE_TRIAL_AVAILABLE_EXTRA = "FREE_TRIAL_AVAILABLE_EXTRA"
         const val FREE_TRIAL_DAYS_EXTRA = "FREE_TRIAL_DAYS_EXTRA"
         const val IS_SUBSCRIBED_EXTRA = "IS_SUBSCRIBED_EXTRA"
+        /** Minimum time between two accepted Next taps (the page change takes ~300 ms). */
+        private const val NEXT_CLICK_INTERVAL_MS = 700L
     }
 }

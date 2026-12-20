@@ -5,6 +5,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 interface MainRouterInput {
     fun openLanguageActivity()
     fun openGetStartedActivity()
+    fun openIntroScreens()
     fun openOnboardingActivity()
     fun openFirstLaunchActivity()
     fun openPaywall(source: Source)

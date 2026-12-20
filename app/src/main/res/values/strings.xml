@@ -806,4 +806,12 @@ milestone"</string>
     <string name="words.tooltip.words.selector.meaning">Press to see meaning</string>
     <string name="words.tooltip.words.selector.skip.or.learn">Choose to learn or skip this word</string>
     <string name="words.tooltip.words.selector.translation">Press to see translation</string>
+    <string name="quiz.intro.title">Learn to speak English</string>
+    <string name="quiz.intro.title.with">with</string>
+    <string name="quiz.intro.title.highlight">confidence</string>
+    <string name="quiz.intro.subtitle">Improve faster with personalized learning</string>
+    <string name="quiz.intro.button">Test Your English (Quiz)</string>
+    <string name="quiz.intro.speaking">Speaking</string>
+    <string name="quiz.intro.words">Words</string>
+    <string name="quiz.intro.grammar">Grammar</string>
 </resources>

@@ -157,11 +157,22 @@ class MainInteractor(
                 paywallInfo.subscriptionSource == SubscriptionSource.FAMILY_ATTACHMENT
             withContext(Dispatchers.Main) {
                 initializeTabsUI()
+                // The first-launch questionnaire comes from the server: offline, go straight to the app.
+                if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) return@withContext
                 if (isFamilyMember) {
                     presenter.presentOnboardingActivity()
                 } else {
                     presenter.presentFirstLaunchActivity()
                 }
+            }
+            return
+        }
+        // Offline the stored health check always says "onboarding finished", so the intro is tracked on the
+        // device: it shows at every launch until the user has gone through all its screens.
+        if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled && !localStorage.introCompleted) {
+            withContext(Dispatchers.Main) {
+                stopLoaderAnimation()
+                presenter.presentIntroScreens()
             }
             return
         }

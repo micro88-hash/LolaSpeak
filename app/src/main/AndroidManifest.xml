@@ -463,6 +463,10 @@
             android:windowSoftInputMode="adjustResize"
             tools:replace="android:configChanges" />
         <activity
+            android:name="com.lolaspeak.lolaspeak.modules.quizintro.QuizIntroActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+        <activity
             android:name="com.lolaspeak.lolaspeak.modules.shortonboarding.activity.ShortOnboardingActivity"
             android:configChanges="locale|orientation"
             android:exported="false"

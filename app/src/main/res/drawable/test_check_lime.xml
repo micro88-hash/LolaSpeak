@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- lime check mark of a selected answer (ai.lolaspeak.com English test) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M4,13.2 L9.2,18 L20.5,5.5"
+        android:strokeWidth="3.4"
+        android:strokeColor="#FF6E8A00"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:translateY="0.8" />
+    <path
+        android:pathData="M4,13.2 L9.2,18 L20.5,5.5"
+        android:strokeWidth="3.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="20"
+                android:endY="18"
+                android:startX="4"
+                android:startY="5"
+                android:type="linear">
+                <item android:color="#FFE8FF4A" android:offset="0" />
+                <item android:color="#FFB6E61A" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

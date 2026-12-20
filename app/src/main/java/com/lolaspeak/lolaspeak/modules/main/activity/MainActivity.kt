@@ -239,6 +239,10 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         router.openLanguageActivity()
     }
 
+    override fun displayIntroScreens() {
+        router.openIntroScreens()
+    }
+
     override fun displayGetStartedActivity() {
         router.openGetStartedActivity()
     }

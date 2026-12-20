@@ -9,6 +9,7 @@ interface MainPresenterInput {
     fun presentAuthorizedWithLink(email: String)
     fun presentLanguageActivity()
     fun presentGetStartedActivity()
+    fun presentIntroScreens()
     fun presentOnboardingActivity()
     fun presentFirstLaunchActivity()
     fun showLoader()
