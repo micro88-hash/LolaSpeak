@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RadialGradient
@@ -11,12 +12,21 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 
 /**
- * The glass "pill" of the English test answers on ai.lolaspeak.com (word chips, grammar and lexical options):
- *  - normal: black glass, lighter at the top and bottom edges, thin grey border
- *  - selected: green glass (light green top-left fading to dark teal), light-green border
- * The ends are fully rounded (radius = half the height) unless [cornerRadiusDp] is given (picture tiles).
+ * The answer "checkbox" of the English test on ai.lolaspeak.com (word chips, grammar and lexical options),
+ * drawn from the website CSS (.checkbox-border / .checkbox-box / .checkbox):
+ *
+ *  - border, 1 px: linear-gradient(135deg, #6e7982, #2d3f4c 25%, #2d3f4c 75%, #6e7982)
+ *  - fill: #000 under linear-gradient(180deg, #293f50 -7.14%, transparent 38.14%, transparent 82.83%, #293f50 112.05%)
+ *  - selected (.active) border: linear-gradient(135deg, #6a9f91, #37484d 50%, #99ffb6)
+ *  - selected fill: radial-gradient(128.42% 128.42% at 5.08% 7.41%, #6dad8c 0, #507a6c 23.41%, #334a4a 45.79%,
+ *    #2c3e41 54.23%, #29393e 62.3%, #344a4f 100%)
+ *
+ * Corners: [cornerRadiusDp] (the website uses 24 px), or fully rounded when null.
  */
 class TestPillDrawable(
     context: Context,
@@ -25,70 +35,90 @@ class TestPillDrawable(
 ) : Drawable() {
 
     private val density = context.resources.displayMetrics.density
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val highlight = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val border = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = (if (selected) 1.5f else 1.2f) * density
-    }
-    private val rect = RectF()
+    private val borderWidth = 1f * density
+    private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val basePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF000000.toInt() }
+    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val outer = RectF()
+    private val inner = RectF()
 
     override fun onBoundsChange(bounds: Rect) {
         super.onBoundsChange(bounds)
-        val w = bounds.width().toFloat()
-        val h = bounds.height().toFloat()
-        val l = bounds.left.toFloat()
-        val t = bounds.top.toFloat()
-        if (selected) {
-            fill.shader = LinearGradient(
-                l, t, l + w, t + h,
-                intArrayOf(0xFF4F7D69.toInt(), 0xFF35504B.toInt(), 0xFF2C3E40.toInt(), 0xFF344A4A.toInt()),
-                floatArrayOf(0f, 0.35f, 0.7f, 1f), Shader.TileMode.CLAMP,
-            )
-            // soft light spot in the top-left corner
-            highlight.shader = RadialGradient(
-                l + h * 0.6f, t, maxOf(h * 1.6f, 1f),
-                intArrayOf(0x996FB08E.toInt(), 0x00000000), null, Shader.TileMode.CLAMP,
-            )
-            border.shader = LinearGradient(
-                l, t, l + w, t + h,
-                intArrayOf(0xFF5E8F7A.toInt(), 0xFF6FA88E.toInt(), 0xFF9BEBB3.toInt()),
-                floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP,
-            )
+        outer.set(bounds)
+        inner.set(outer.left + borderWidth, outer.top + borderWidth, outer.right - borderWidth, outer.bottom - borderWidth)
+        borderPaint.shader = if (selected) {
+            cssLinear(outer, 135f, intArrayOf(0xFF6A9F91.toInt(), 0xFF37484D.toInt(), 0xFF99FFB6.toInt()), floatArrayOf(0f, 0.5f, 1f))
         } else {
-            fill.shader = LinearGradient(
-                l, t, l, t + h,
-                intArrayOf(0xFF26313D.toInt(), 0xFF000000.toInt(), 0xFF000000.toInt(), 0xFF1A2430.toInt()),
-                floatArrayOf(0f, 0.32f, 0.72f, 1f), Shader.TileMode.CLAMP,
-            )
-            highlight.shader = null
-            border.shader = LinearGradient(
-                l, t, l, t + h,
-                intArrayOf(0xFF4A5663.toInt(), 0xFF333D48.toInt(), 0xFF4A5663.toInt()),
-                null, Shader.TileMode.CLAMP,
+            cssLinear(
+                outer, 135f,
+                intArrayOf(0xFF6E7982.toInt(), 0xFF2D3F4C.toInt(), 0xFF2D3F4C.toInt(), 0xFF6E7982.toInt()),
+                floatArrayOf(0f, 0.25f, 0.75f, 1f),
             )
         }
+        fillPaint.shader = if (selected) selectedFill(inner) else normalFill(inner)
+    }
+
+    /** linear-gradient(180deg, #293f50 -7.14%, #101d2800 38.14%, #101d2800 82.83%, #293f50 112.05%) */
+    private fun normalFill(r: RectF): Shader {
+        val h = r.height()
+        val y0 = r.top - 0.0714f * h
+        val y1 = r.top + 1.1205f * h
+        val span = 1.1919f
+        return LinearGradient(
+            0f, y0, 0f, y1,
+            intArrayOf(0xFF293F50.toInt(), 0x00101D28, 0x00101D28, 0xFF293F50.toInt()),
+            floatArrayOf(0f, (0.3814f + 0.0714f) / span, (0.8283f + 0.0714f) / span, 1f),
+            Shader.TileMode.CLAMP,
+        )
+    }
+
+    /** radial-gradient(128.42% 128.42% at 5.08% 7.41%, ...): an ellipse scaled to the box. */
+    private fun selectedFill(r: RectF): Shader {
+        val shader = RadialGradient(
+            0f, 0f, 1f,
+            intArrayOf(
+                0xFF6DAD8C.toInt(), 0xFF507A6C.toInt(), 0xFF334A4A.toInt(),
+                0xFF2C3E41.toInt(), 0xFF29393E.toInt(), 0xFF344A4F.toInt(),
+            ),
+            floatArrayOf(0f, 0.2341f, 0.4579f, 0.5423f, 0.623f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        val matrix = Matrix()
+        matrix.setScale(maxOf(1.2842f * r.width(), 1f), maxOf(1.2842f * r.height(), 1f))
+        matrix.postTranslate(r.left + 0.0508f * r.width(), r.top + 0.0741f * r.height())
+        shader.setLocalMatrix(matrix)
+        return shader
+    }
+
+    /** CSS linear-gradient with an angle (0deg = to top, 90deg = to right) over box [r]. */
+    private fun cssLinear(r: RectF, angleDeg: Float, colors: IntArray, positions: FloatArray): Shader {
+        val a = Math.toRadians(angleDeg.toDouble())
+        val dx = sin(a).toFloat()
+        val dy = -cos(a).toFloat()
+        val half = (abs(r.width() * dx) + abs(r.height() * dy)) / 2f
+        val cx = r.centerX()
+        val cy = r.centerY()
+        return LinearGradient(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half, colors, positions, Shader.TileMode.CLAMP)
     }
 
     override fun draw(canvas: Canvas) {
-        val b = bounds
-        val inset = border.strokeWidth / 2f
-        rect.set(b.left + inset, b.top + inset, b.right - inset, b.bottom - inset)
-        val radius = cornerRadiusDp?.let { it * density } ?: (rect.height() / 2f)
-        canvas.drawRoundRect(rect, radius, radius, fill)
-        if (highlight.shader != null) canvas.drawRoundRect(rect, radius, radius, highlight)
-        canvas.drawRoundRect(rect, radius, radius, border)
+        val outerRadius = cornerRadiusDp?.let { minOf(it * density, outer.height() / 2f) } ?: (outer.height() / 2f)
+        val innerRadius = maxOf(outerRadius - borderWidth, 0f)
+        canvas.drawRoundRect(outer, outerRadius, outerRadius, borderPaint)
+        canvas.drawRoundRect(inner, innerRadius, innerRadius, basePaint)
+        canvas.drawRoundRect(inner, innerRadius, innerRadius, fillPaint)
     }
 
     override fun setAlpha(alpha: Int) {
-        fill.alpha = alpha
-        highlight.alpha = alpha
-        border.alpha = alpha
+        borderPaint.alpha = alpha
+        basePaint.alpha = alpha
+        fillPaint.alpha = alpha
     }
 
     override fun setColorFilter(colorFilter: ColorFilter?) {
-        fill.colorFilter = colorFilter
-        border.colorFilter = colorFilter
+        borderPaint.colorFilter = colorFilter
+        basePaint.colorFilter = colorFilter
+        fillPaint.colorFilter = colorFilter
     }
 
     @Deprecated("Deprecated in Java")

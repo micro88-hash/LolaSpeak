@@ -16,8 +16,9 @@ import java.util.Locale
  *
  * The three server answers (GET /api/v1/vocab_test, /api/v1/grammar-test, /api/v1/lex-test) are stored in the
  * table asset_json (rows language_test/..., migration 14 -> 15, tools/language_test/build_language_test.py),
- * their images are bundled app assets. The vocabulary test result (POST /api/v1/vocab_test) is kept in
- * app_state_info.
+ * their images are bundled app assets. The vocabulary test answers (POST /api/v1/vocab_test) are kept in
+ * app_state_info; the full result of every run (vocabulary estimate, grammar level, lexical score) in the
+ * table language_test_result.
  */
 class LanguageTestRepository(private val db: BackendDatabase) {
 
@@ -49,6 +50,12 @@ class LanguageTestRepository(private val db: BackendDatabase) {
     suspend fun saveVocabularyTestResult(result: VocabularyTestResult) {
         db.appStateDao().put(AppStateInfo(KEY_VOCAB_TEST_RESULT, gson.toJson(result)))
     }
+
+    /** Saves a test run (new when [LanguageTestResultRow.id] is 0); returns its id. */
+    suspend fun saveTestResult(row: LanguageTestResultRow): Long = db.languageTestResultDao().save(row)
+
+    /** The most recent test run, or null when the test was never taken. */
+    suspend fun getLatestTestResult(): LanguageTestResultRow? = db.languageTestResultDao().latest()
 
     private suspend fun document(name: String): String =
         db.assetJsonDao().get(name) ?: throw IllegalStateException("$name is not in asset_json")

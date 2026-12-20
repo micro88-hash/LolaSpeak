@@ -447,6 +447,16 @@ class BackendService(
         return api.saveVocabularyTestResult(result)
     }
 
+    /**
+     * Full English test result (vocabulary estimate, grammar level, lexical score). The server has no API for
+     * it, so it is always kept in the local DB (table language_test_result). Returns the run id.
+     */
+    suspend fun saveLanguageTestResult(row: com.lolaspeak.lolaspeak.database.entity.languagetest.LanguageTestResultRow): Long =
+        DbLog.call(DbLog.TAG_APP_STATE, "saveLanguageTestResult", "row" to row) { repoLanguageTest.saveTestResult(row) }
+
+    suspend fun getLatestLanguageTestResult(): com.lolaspeak.lolaspeak.database.entity.languagetest.LanguageTestResultRow? =
+        DbLog.call(DbLog.TAG_APP_STATE, "getLatestLanguageTestResult") { repoLanguageTest.getLatestTestResult() }
+
     suspend fun getFirstLaunchWhys(): WhysResponse {
         offlineGuard("getFirstLaunchWhys")
         return api.getFirstLaunchWhys()

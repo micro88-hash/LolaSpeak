@@ -33,6 +33,14 @@ class LanguageTestNetworking(
         })
     }
 
+    override suspend fun saveTestResult(row: com.lolaspeak.lolaspeak.database.entity.languagetest.LanguageTestResultRow): Long? =
+        try {
+            apiService.saveLanguageTestResult(row)
+        } catch (e: Exception) {
+            android.util.Log.w("LanguageTest", "saving the test result failed", e)
+            null
+        }
+
     override suspend fun getLexicalTestData(): LexicalTestDataResponse? {
         return (try {
             apiService.getLexicalTestData()

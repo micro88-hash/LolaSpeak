@@ -28,8 +28,8 @@ class VocabularyWordChipAdapter(
         private val binding: VocabularyTestWordChipBinding,
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        private val normalBackground = TestPillDrawable(itemView.context, selected = false)
-        private val selectedBackground = TestPillDrawable(itemView.context, selected = true)
+        private val normalBackground = TestPillDrawable(itemView.context, selected = false, cornerRadiusDp = 24f)
+        private val selectedBackground = TestPillDrawable(itemView.context, selected = true, cornerRadiusDp = 24f)
 
         fun bind(item: FirstLaunchListItem) {
             binding.contentText.text = if (item.labelResource != 0) itemView.context.getString(item.labelResource) else item.label

@@ -127,6 +127,8 @@ import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsPackItemMap
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsProgressPackItemInfo
 import com.lolaspeak.lolaspeak.database.entity.words.practice.WordsPracticeDataResponseInfoInfo
 import com.lolaspeak.lolaspeak.networking.model.words.main.WordsAchievement
+import com.lolaspeak.lolaspeak.database.dao.LanguageTestResultDao
+import com.lolaspeak.lolaspeak.database.entity.languagetest.LanguageTestResultRow
 import java.io.File
 
 @Database(
@@ -170,8 +172,9 @@ import java.io.File
         TutorGrammarRuleRow::class, TutorGrammarPatternRow::class, TutorLexiconRow::class, TutorInfoRow::class,
         TutorVectorCacheRow::class,
         AssetJsonRow::class,
+        LanguageTestResultRow::class,
     ],
-    version = 15,
+    version = 16,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
@@ -186,6 +189,7 @@ abstract class BackendDatabase : RoomDatabase() {
     abstract fun activityTimeDao(): ActivityTimeDao
     abstract fun tutorContentDao(): TutorContentDao
     abstract fun assetJsonDao(): AssetJsonDao
+    abstract fun languageTestResultDao(): LanguageTestResultDao
 
     companion object {
         private const val DATABASE_NAME = "backend.db"
@@ -229,6 +233,7 @@ abstract class BackendDatabase : RoomDatabase() {
                 migration12To13(context.applicationContext),
                 migration13To14(context.applicationContext),
                 migration14To15(context.applicationContext),
+                MIGRATION_15_16,
             ).build()
         }
 
@@ -670,6 +675,23 @@ abstract class BackendDatabase : RoomDatabase() {
         }
 
         const val LANGUAGE_TEST_SQL_ASSET = "database/asset_json_v15.sql"
+
+        /** v16: results of the English test, one row per run (LanguageTestResultRow). */
+        val MIGRATION_15_16 = object : Migration(15, 16) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(LANGUAGE_TEST_RESULT_SCHEMA_SQL)
+            }
+        }
+
+        const val LANGUAGE_TEST_RESULT_SCHEMA_SQL =
+            "CREATE TABLE IF NOT EXISTS `language_test_result` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `started_at` INTEGER NOT NULL, `updated_at` INTEGER NOT NULL, " +
+                "`vocab_known_words` INTEGER NOT NULL, `vocab_total_words` INTEGER NOT NULL, `vocab_estimate` INTEGER, " +
+                "`vocab_next_milestone` INTEGER, `vocab_answers` TEXT, " +
+                "`grammar_status` TEXT NOT NULL, `grammar_correct` INTEGER, `grammar_total` INTEGER, `grammar_level` TEXT, " +
+                "`grammar_next_level` TEXT, `grammar_answers` TEXT, " +
+                "`lex_status` TEXT NOT NULL, `lex_correct` INTEGER, `lex_total` INTEGER, `lex_quality` INTEGER, " +
+                "`lex_seconds` INTEGER, `lex_better_than` INTEGER, `lex_answers` TEXT)"
         const val ASSET_JSON_SCHEMA_SQL =
             "CREATE TABLE IF NOT EXISTS `asset_json` (`name` TEXT NOT NULL, `data` TEXT NOT NULL, PRIMARY KEY(`name`))"
 

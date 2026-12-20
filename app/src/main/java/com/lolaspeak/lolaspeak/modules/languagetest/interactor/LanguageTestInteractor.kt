@@ -1,5 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.languagetest.interactor
 
+import com.google.gson.Gson
+import com.lolaspeak.lolaspeak.database.entity.languagetest.LanguageTestResultRow
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.FirstLaunchListItem
 import com.lolaspeak.lolaspeak.modules.languagetest.model.LanguageTestState
 import com.lolaspeak.lolaspeak.modules.languagetest.model.VocabularyTestPage
@@ -17,6 +19,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 class LanguageTestInteractor(
@@ -42,6 +46,13 @@ class LanguageTestInteractor(
     private var advancedVocabularyAnswers: List<VocabularyTestAnswer> = emptyList()
     private var grammarAnswers: MutableMap<Int, Boolean> = linkedMapOf()
     private var lexicalAnswers: MutableMap<Int, Boolean> = linkedMapOf()
+
+    // Result of this run, kept in the local DB (table language_test_result) and updated part by part.
+    private val testStartedAt = System.currentTimeMillis()
+    private val gson = Gson()
+    private var resultRow: LanguageTestResultRow? = null
+    private var savedResultId = 0L
+    private val saveMutex = Mutex()
 
     override fun initialize() {
         launch(Dispatchers.IO) {
@@ -240,6 +251,17 @@ class LanguageTestInteractor(
 
     private fun showVocabularyTestResult() {
         currentTestState = LanguageTestState.VOCABULARY_RESULT
+        val allAnswers = beginnerVocabularyAnswers + intermediateVocabularyAnswers + advancedVocabularyAnswers
+        val estimate = calculateVocabSize()
+        saveResult { row ->
+            row.copy(
+                vocabKnownWords = allAnswers.count { it.know },
+                vocabTotalWords = allAnswers.size,
+                vocabEstimate = estimate?.first,
+                vocabNextMilestone = estimate?.second,
+                vocabAnswers = gson.toJson(allAnswers),
+            )
+        }
         presenter.presentTestCompletedActivityResult()
         launch(Dispatchers.IO) {
             vocabularyTestNetworking.saveVocabularyTestResult(
@@ -324,6 +346,9 @@ class LanguageTestInteractor(
     }
 
     private fun skipGrammarTest() {
+        saveResult { row ->
+            row.copy(grammarStatus = LanguageTestResultRow.STATUS_SKIPPED, grammarAnswers = gson.toJson(grammarAnswers))
+        }
         if (currentTestState == LanguageTestState.GRAMMAR_INVITATION) {
             presenter.presentGrammarTestHidden()
         }
@@ -334,6 +359,16 @@ class LanguageTestInteractor(
     private fun showGrammarTestResult() {
         currentTestState = LanguageTestState.GRAMMAR_RESULT
         val level = calculateGrammarLevel()
+        saveResult { row ->
+            row.copy(
+                grammarStatus = LanguageTestResultRow.STATUS_COMPLETED,
+                grammarCorrect = grammarAnswers.values.count { it },
+                grammarTotal = totalGrammarPageCount,
+                grammarLevel = level.first,
+                grammarNextLevel = level.second,
+                grammarAnswers = gson.toJson(grammarAnswers),
+            )
+        }
         mixpanelAnalytics.GRAMMAR_TEST_VIEW_RESULT(level.first)
         presenter.presentGrammarTestResult(level.first, level.second)
     }
@@ -377,6 +412,9 @@ class LanguageTestInteractor(
     }
 
     private fun skipLexicalTest() {
+        saveResult { row ->
+            row.copy(lexStatus = LanguageTestResultRow.STATUS_SKIPPED, lexAnswers = gson.toJson(lexicalAnswers))
+        }
         close(false)
     }
 
@@ -393,8 +431,36 @@ class LanguageTestInteractor(
             else -> ""
         }
         val quality = (accuracy * 100).toInt()
+        saveResult { row ->
+            row.copy(
+                lexStatus = LanguageTestResultRow.STATUS_COMPLETED,
+                lexCorrect = correctCount,
+                lexTotal = totalLexicalPageCount,
+                lexQuality = quality,
+                lexSeconds = seconds,
+                lexBetterThan = percentage.toIntOrNull(),
+                lexAnswers = gson.toJson(lexicalAnswers),
+            )
+        }
         mixpanelAnalytics.LEXICAL_TEST_VIEW_RESULT(seconds, quality)
         presenter.presentLexicalTestResult(quality, percentage, seconds)
+    }
+
+    /**
+     * Applies [update] to this run's result and writes it to the DB: the first save creates the row, later
+     * ones replace it. Saves run one after another, so the newest state is the one kept.
+     */
+    private fun saveResult(update: (LanguageTestResultRow) -> LanguageTestResultRow) {
+        val now = System.currentTimeMillis()
+        val base = resultRow ?: LanguageTestResultRow(startedAt = testStartedAt, updatedAt = now)
+        val row = update(base).copy(updatedAt = now)
+        resultRow = row
+        launch(Dispatchers.IO) {
+            saveMutex.withLock {
+                val id = vocabularyTestNetworking.saveTestResult(row.copy(id = savedResultId))
+                if (id != null && savedResultId == 0L) savedResultId = id
+            }
+        }
     }
 
     override fun onGrammarResultReceived(itemId: Int, result: Boolean) {
