@@ -1,7 +1,7 @@
 """
 Builds a fresh, fully migrated copy of the app database (no user progress) for new installs.
 
-    python tools/database/build_backend_db.py backend_12_21
+    python tools/database/build_backend_db.py backend_2026_12_23
 
 Steps:
   1. copy db/backend.db (the content DB, version 14)
@@ -15,9 +15,11 @@ Steps:
                  app/src/main/assets/database/first_launch_v18.sql (questionnaire content, tools/first_launch/build_first_launch.py)
        18 -> 19  table level_check_result (BackendDatabase.LEVEL_CHECK_RESULT_SCHEMA_SQL) and
                  app/src/main/assets/database/level_check_v19.sql (level check questions, tools/level_check/build_level_check.py)
-  4. stamp it as the current Room version: PRAGMA user_version and room_master_table identity hash
+  4. content patch (not a Room migration): tools/words/word_descriptions.sql, the short first-meaning description of
+     every word that had none or a wrong one (tools/words/build_word_descriptions.py)
+  5. stamp it as the current Room version: PRAGMA user_version and room_master_table identity hash
      (read from the generated BackendDatabase_Impl.kt, so build the app once first)
-  5. VACUUM, then write db/<name>.db and app/src/main/assets/database/<name>.db
+  6. VACUUM, then write db/<name>.db and app/src/main/assets/database/<name>.db
 
 Afterwards point BackendDatabase.ASSET_DATABASE to "database/<name>.db".
 When a new migration is added, add its step to MIGRATIONS below.
@@ -35,6 +37,8 @@ ASSETS = os.path.join(ROOT, "app", "src", "main", "assets", "database")
 DATABASE_KT = os.path.join(ROOT, "app", "src", "main", "java", "com", "lolaspeak", "lolaspeak", "database", "BackendDatabase.kt")
 ROOM_IMPL = os.path.join(ROOT, "app", "build", "generated", "ksp", "debug", "kotlin", "com", "lolaspeak", "lolaspeak",
                          "database", "BackendDatabase_Impl.kt")
+
+WORD_DESCRIPTIONS_SQL = os.path.join(ROOT, "tools", "words", "word_descriptions.sql")
 
 SOURCE_VERSION = 14
 
@@ -99,6 +103,13 @@ def main():
             for statement in lines:
                 con.execute(statement)
         print(f"migration -> {to_version}: {len(lines)} statements")
+
+    with con:
+        descriptions = [line.rstrip("\r\n") for line in open(WORD_DESCRIPTIONS_SQL, encoding="utf-8")
+                        if line.strip() and not line.startswith("--")]
+        for statement in descriptions:
+            con.execute(statement)
+    print(f"word descriptions: {len(descriptions)} statements")
 
     with con:
         con.execute(f"PRAGMA user_version = {version}")

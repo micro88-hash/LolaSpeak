@@ -2,8 +2,8 @@
 -- Content tables (episodes, grammar, words, journey structure, ...) are kept.
 --
 -- Usage:  sqlite3 db/backend.db < db/reset_progress.sql
--- Then copy db/backend.db to app/src/main/assets/database/backend_new_created.db
--- (fresh installs) and/or push it to the device (see db/README.txt).
+-- For the app asset use tools/database/build_backend_db.py <name> (runs this script and the later migrations)
+-- or push db/backend.db to the device (see db/README.txt).
 
 PRAGMA foreign_keys = OFF;
 BEGIN;
