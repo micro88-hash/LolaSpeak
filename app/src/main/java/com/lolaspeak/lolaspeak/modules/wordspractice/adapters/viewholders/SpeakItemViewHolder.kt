@@ -162,7 +162,7 @@ class SpeakItemViewHolder(
             binding.taskDescriptionTextView.text = task
         }
 
-        item.data.audio?.let { binding.nativeSpeakerPlayer.setAudioUrl(it) }
+        item.data.audio?.let { binding.nativeSpeakerPlayer.setAudioUrl(it, item.data.sentence ?: item.data.word) }
         binding.nativeSpeakerPlayer.setOnPlayerStateChanged { state ->
             if (state == NativeSpeakerPlayer.PlayerState.PLAYING_NORMALLY ||
                 state == NativeSpeakerPlayer.PlayerState.PLAYING_SLOWLY

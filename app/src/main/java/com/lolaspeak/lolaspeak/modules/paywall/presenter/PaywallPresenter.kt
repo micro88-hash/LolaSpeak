@@ -134,7 +134,7 @@ class PaywallPresenter(
         activity.get()?.displayFirstPaywallClosedBroadcast()
     }
 
-    override fun presentLanguagesActivity() {
-        activity.get()?.displayLanguagesActivity()
+    override fun presentFirstLaunchLanguage() {
+        activity.get()?.displayFirstLaunchLanguage()
     }
 }

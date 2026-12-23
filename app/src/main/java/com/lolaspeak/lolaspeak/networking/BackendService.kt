@@ -73,6 +73,7 @@ import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsInProgressPackRe
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsPackItemMap
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsProgressPackItemInfo
 import com.lolaspeak.lolaspeak.database.entity.words.practice.WordsPracticeDataResponseInfoInfo
+import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.FreeSpeakingChatProgressRequestParams
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.RegularChatProgressRequestParams
 import com.lolaspeak.lolaspeak.modules.readingchats.model.ChatDifficulty
@@ -283,6 +284,9 @@ class BackendService(
      */
     private val USE_MAIN_DB = true
     private val repoAppState by lazy { AppStateRepository(db) }
+    private val repoLevelCheck by lazy { com.lolaspeak.lolaspeak.database.entity.levelcheck.LevelCheckRepository(db) }
+    /** First-launch questionnaire: content from asset_json, the user's answers in user_preferences. */
+    private val repoFirstLaunch by lazy { com.lolaspeak.lolaspeak.database.entity.firstlaunch.FirstLaunchRepository(db) }
 
     /*****
      * Health & Main Module
@@ -348,11 +352,13 @@ class BackendService(
      *****/
 
     suspend fun getHowDidYouFindAndAge(): HowDidYouFindAndAgeResponse {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getHowDidYouFindAndAge") { repoFirstLaunch.getHowDidYouFindAndAge() }
         offlineGuard("getHowDidYouFindAndAge")
         return api.getHowDidYouFindAndAge()
     }
 
     suspend fun getFirstLaunchHows(): HowsResponse {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getFirstLaunchHows") { repoFirstLaunch.getHows() }
         offlineGuard("getFirstLaunchHows")
         return api.getFirstLaunchHows()
     }
@@ -364,21 +370,25 @@ class BackendService(
     }
 
     suspend fun getFirstLaunchData(): FirstLaunchResponse {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getFirstLaunchData") { repoFirstLaunch.getFirstLaunchData() }
         offlineGuard("getFirstLaunchData")
         return api.getFirstLaunchData()
     }
 
     suspend fun saveHowDidYouFind(request: HowDidYouFindRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveHowDidYouFind", "request" to request) { repoFirstLaunch.saveHowYouFind(request.howYouFind) }
         offlineGuard("saveHowDidYouFind")
         return api.saveHowDidYouFind(request)
     }
 
     suspend fun saveAge(ageRequest: AgeRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveAge", "request" to ageRequest) { repoFirstLaunch.saveAge(ageRequest.age) }
         offlineGuard("saveAge")
         return api.saveAge(ageRequest)
     }
 
     suspend fun saveFirstLaunchHows(request: HowsRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveFirstLaunchHows", "request" to request) { repoFirstLaunch.saveHows(request.hows) }
         offlineGuard("saveFirstLaunchHows")
         return api.saveFirstLaunchHows(request)
     }
@@ -389,13 +399,17 @@ class BackendService(
     }
 
     suspend fun saveUsersLevel(request: UsersLevelRequest) {
+        // "ZERO" (Starting from Zero) exists only in the questionnaire: the app and the server know the 3 levels
+        val appRequest = request.copy(level = EnglishLevel.appLevelName(request.level))
         if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveUsersLevel", "level" to request.level) {
-            repoAppState.saveUsersLevel(request.level)
+            repoAppState.saveUsersLevel(appRequest.level)
+            repoFirstLaunch.saveEnglishLevel(request.level)  // the questionnaire's answer as given (user_preferences)
         }
-        return api.saveUsersLevel(request)
+        return api.saveUsersLevel(appRequest)
     }
 
     suspend fun saveNotifications(request: NotificationRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveNotifications", "request" to request) { repoFirstLaunch.saveNotifications(request.notificationEnabled, request.notificationTime) }
         offlineGuard("saveNotifications")
         return api.saveNotifications(request)
     }
@@ -403,7 +417,10 @@ class BackendService(
     suspend fun saveOnboardingFinished(): OkResponse {
         if (USE_MAIN_DB) {
             // updates onboarding_finished of the stored health_check answer
-            val result = DbLog.call(DbLog.TAG_APP_STATE, "saveOnboardingFinished") { repoAppState.saveOnboardingFinished() }
+            val result = DbLog.call(DbLog.TAG_APP_STATE, "saveOnboardingFinished") {
+                repoFirstLaunch.saveOnboardingFinished()  // user_preferences.onboarding_finished_at
+                repoAppState.saveOnboardingFinished()
+            }
             if (!USE_APP_STATE_DB) runCatching { api.saveOnboardingFinished() }  // keep the server in step
             return result
         }
@@ -411,26 +428,31 @@ class BackendService(
     }
 
     suspend fun savePracticeGoal(request: PracticeGoalRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "savePracticeGoal", "request" to request) { repoFirstLaunch.savePracticeGoal(request.practiceGoal) }
         offlineGuard("savePracticeGoal")
         return api.savePracticeGoal(request)
     }
 
     suspend fun saveUserStruggles(request: StrugglesRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveUserStruggles", "request" to request) { repoFirstLaunch.saveStruggles(request.struggles) }
         offlineGuard("saveUserStruggles")
         return api.saveUserStruggles(request)
     }
 
     suspend fun saveFavoriteTopics(request: TopicsRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveFavoriteTopics", "request" to request) { repoFirstLaunch.saveTopics(request.favoriteTopics) }
         offlineGuard("saveFavoriteTopics")
         return api.saveFavoriteTopics(request)
     }
 
     suspend fun saveUsername(request: UsernameRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveUsername", "request" to request) { repoFirstLaunch.saveUsername(request.username) }
         offlineGuard("saveUsername")
         return api.saveUsername(request)
     }
 
     suspend fun saveFirstLaunchWhys(request: WhysRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveFirstLaunchWhys", "request" to request) { repoFirstLaunch.saveWhys(request.whys) }
         offlineGuard("saveFirstLaunchWhys")
         return api.saveFirstLaunchWhys(request)
     }
@@ -454,15 +476,42 @@ class BackendService(
     suspend fun saveLanguageTestResult(row: com.lolaspeak.lolaspeak.database.entity.languagetest.LanguageTestResultRow): Long =
         DbLog.call(DbLog.TAG_APP_STATE, "saveLanguageTestResult", "row" to row) { repoLanguageTest.saveTestResult(row) }
 
+    /** Level check ("Welcome! Let's confirm your level"): questions from asset_json, every run in level_check_result. */
+    suspend fun getLevelCheckContent(): com.lolaspeak.lolaspeak.database.entity.levelcheck.LevelCheckContent =
+        DbLog.call(DbLog.TAG_APP_STATE, "getLevelCheckContent") { repoLevelCheck.getContent() }
+
+    suspend fun saveLevelCheckResult(row: com.lolaspeak.lolaspeak.database.entity.levelcheck.LevelCheckResultRow): Long =
+        DbLog.call(DbLog.TAG_APP_STATE, "saveLevelCheckResult", "row" to row) { repoLevelCheck.saveResult(row) }
+
+    /**
+     * The level check sets the app's English level (BEGINNER / INTERMEDIATE / ADVANCED). The questionnaire's own
+     * answer in user_preferences stays as the user gave it, so this does not go through [saveUsersLevel].
+     */
+    suspend fun applyLevelCheckLevel(appLevel: String) {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "applyLevelCheckLevel", "level" to appLevel) {
+            repoAppState.saveUsersLevel(appLevel)
+        }
+        return api.saveUsersLevel(UsersLevelRequest(appLevel))
+    }
+
+    suspend fun getLatestLevelCheckResult():com.lolaspeak.lolaspeak.database.entity.levelcheck.LevelCheckResultRow? =
+        DbLog.call(DbLog.TAG_APP_STATE, "getLatestLevelCheckResult") { repoLevelCheck.getLatestResult() }
+
+    /** The questionnaire's answers so far (table user_preferences; the server has no API returning them all). */
+    suspend fun getUserPreferences(): com.lolaspeak.lolaspeak.database.entity.firstlaunch.UserPreferencesRow =
+        DbLog.call(DbLog.TAG_APP_STATE, "getUserPreferences") { repoFirstLaunch.preferences() }
+
     suspend fun getLatestLanguageTestResult(): com.lolaspeak.lolaspeak.database.entity.languagetest.LanguageTestResultRow? =
         DbLog.call(DbLog.TAG_APP_STATE, "getLatestLanguageTestResult") { repoLanguageTest.getLatestTestResult() }
 
     suspend fun getFirstLaunchWhys(): WhysResponse {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getFirstLaunchWhys") { repoFirstLaunch.getWhys() }
         offlineGuard("getFirstLaunchWhys")
         return api.getFirstLaunchWhys()
     }
 
     suspend fun getStruggles(): StruggleResponse {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getStruggles") { repoFirstLaunch.getStruggles() }
         offlineGuard("getStruggles")
         return api.getStruggles()
     }
@@ -952,6 +1001,12 @@ class BackendService(
     }
 
     suspend fun freeSpeakingHint(request: FreeSpeakingHintRequest?, isUser: Int): StringResponse {
+        if (OfflineMode.enabled) {
+            // no server AI offline: the hint is built on the device from the chat's task and the partner's message
+            return StringResponse(
+                com.lolaspeak.lolaspeak.services.offlinespeech.OfflineHint.generate(request?.message.orEmpty(), request?.task.orEmpty()),
+            )
+        }
         if (USE_OWN_ENGINE) {
             //TODO: should implement hint generator
             // It will generate an user answer for the question via ai task
@@ -1202,7 +1257,7 @@ class BackendService(
     }
 
     suspend fun getGrammarSpeaking(id: Int): GrammarSpeakingResponse {
-        if (USE_GRAMMAR_DB) return api.getGrammarSpeaking(id)
+        if (USE_GRAMMAR_DB) return repoGrammar.getGrammarSpeaking(id)
         return api.getGrammarSpeaking(id)
     }
 
@@ -1253,6 +1308,15 @@ class BackendService(
     suspend fun saveJourneyV3ItemProgress(request: JourneyItemProgressRequest?): OkResponse {
         if (USE_SPEAK_DB) return repoSpeak.saveJourneyV3ItemProgress(request).also { markStreakDay() }
         return api.saveJourneyV3ItemProgress(request)
+    }
+
+    /**
+     * Offline: completes the journey item when the practice opened from it was passed (the server does this
+     * online). Returns true when the item is done.
+     */
+    suspend fun completeJourneyItemIfFinished(itemId: Int): Boolean {
+        if (USE_SPEAK_DB) return repoSpeak.completeJourneyItemIfFinished(itemId)
+        return false
     }
 
     suspend fun getJourneyFlowVersion(): JourneyFlowVersionResponse {

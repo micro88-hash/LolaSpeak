@@ -13,8 +13,6 @@ import com.lolaspeak.lolaspeak.modules.custompractice.activity.CustomPracticeAct
 import com.lolaspeak.lolaspeak.modules.episodes.activity.EpisodesActivity
 import com.lolaspeak.lolaspeak.modules.freespeaking.activity.FreeSpeakingActivity
 import com.lolaspeak.lolaspeak.modules.grammarspeaking.activity.GrammarSpeakingActivity
-import com.lolaspeak.lolaspeak.modules.languages.activity.LanguagesActivity
-import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import com.lolaspeak.lolaspeak.modules.leaderboardresult.activity.LeaderboardResultActivity
 import com.lolaspeak.lolaspeak.modules.leaderboardresult.model.LeaderboardResultData
 import com.lolaspeak.lolaspeak.modules.main.activity.MainActivityInput
@@ -132,13 +130,6 @@ class SpeakRouter(
             intent.putExtra(LeaderboardResultActivity.LEADERBOARD_RESULT_DATA_EXTRA, data)
             speakFragment.activity?.startActivity(intent)
         }
-    }
-
-    override fun openLanguagesScreen(launcher: ActivityResultLauncher<Intent>) {
-        val activity = fragment.get()?.activity ?: return
-        val intent = Intent(activity, LanguagesActivity::class.java)
-        intent.putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, LanguagesScreenType.NATIVE_LANGUAGE)
-        launcher.launch(intent)
     }
 
     override fun openStudyBuddy() {

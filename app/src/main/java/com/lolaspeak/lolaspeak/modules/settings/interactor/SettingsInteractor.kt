@@ -9,7 +9,6 @@ import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
 import com.lolaspeak.lolaspeak.modules.giftpurchaselist.networking.GiftPurchaseListNetworkingInput
 import com.lolaspeak.lolaspeak.modules.journey.model.JourneyFlowType
 import com.lolaspeak.lolaspeak.modules.journey.networking.JourneyNetworkingInput
-import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
 import com.lolaspeak.lolaspeak.modules.settings.model.SettingsMenuType
 import com.lolaspeak.lolaspeak.modules.settings.networking.SettingsNetworkingInput
@@ -143,15 +142,6 @@ class SettingsInteractor(
 
     override fun setSelectedEnglishLevel(selectedEnglishLevel: EnglishLevel) {
         currentEnglishLevel = selectedEnglishLevel
-    }
-
-    override fun requestChangeLanguageDialog() {
-        mixpanelAnalytics.SETTINGS_PRESS_FIELD(SettingFieldName.LANGUAGE)
-        if (localStorage.currentLanguage == "en") {
-            presenter.presentChangeLanguageScreen()
-        } else {
-            presenter.presentLanguagesScreen(LanguagesScreenType.COMMON_LANGUAGE)
-        }
     }
 
     override fun requestLogout() {

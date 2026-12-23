@@ -57,13 +57,6 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
     private lateinit var headerPromptsItemAdapter: SearchPromptItemAdapter
     private var binding: FragmentSpeakBinding? = null
 
-    private val studyBuddyLanguagesLauncher: ActivityResultLauncher<Intent> =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                interactor.onStudyBuddyLanguageSelected()
-            }
-        }
-
     private val wordsToLearnResultLauncher: ActivityResultLauncher<Intent> =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode != Activity.RESULT_OK || result.data == null) return@registerForActivityResult
@@ -397,10 +390,6 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
             b.headerSearchContainer.textGradientView.isVisible = text.isNotEmpty()
             b.headerSearchContainer.searchTextView.textAlignment = View.TEXT_ALIGNMENT_CENTER
         }
-    }
-
-    override fun displayLanguagesForStudyBuddy() {
-        router.openLanguagesScreen(studyBuddyLanguagesLauncher)
     }
 
     override fun displayStudyBuddy() {

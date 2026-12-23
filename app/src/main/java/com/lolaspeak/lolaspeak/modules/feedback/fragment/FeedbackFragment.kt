@@ -43,6 +43,19 @@ class FeedbackFragment : KeyboardAwareBottomSheetDialogFragment(), FeedbackFragm
         dismissListener = listener
     }
 
+    /**
+     * The feedback questionnaire ("What did you like? What would you change?") is removed: it is not shown and
+     * nothing is sent. The caller's flow continues as if it had been dismissed. Explicit issue reports stay.
+     */
+    override fun show(manager: androidx.fragment.app.FragmentManager, tag: String?) {
+        val kind = arguments?.getSerializable(DIALOG_KIND_PARAM) as? FeedbackDialogKind
+        if (kind != null && kind != FeedbackDialogKind.REPORT) {
+            dismissListener?.onFeedbackDialogDismissed()
+            return
+        }
+        super.show(manager, tag)
+    }
+
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState)
         dialog.context.setTheme(R.style.BottomSheetDialogTheme)

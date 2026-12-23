@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.components
 
+import com.lolaspeak.lolaspeak.services.texttospeech.OfflineAudio
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.MediaPlayer
@@ -116,7 +117,15 @@ class NativeSpeakerPlayer @JvmOverloads constructor(
         binding.slowPlaybackButtonStop.isEnabled = enabled
     }
 
-    fun setAudioUrl(audioUrl: String) {
+    /**
+     * [fallbackText] is what the recording says: offline (the recording is a CDN URL) it is spoken by the
+     * on-device TTS instead, and it is used when the recording cannot be downloaded.
+     */
+    fun setAudioUrl(audioUrl: String, fallbackText: String? = null, fallbackVoice: String = "MALE") {
+        if (OfflineAudio.replacesSource(audioUrl, fallbackText)) {
+            setTtsData(fallbackText.orEmpty(), fallbackVoice)
+            return
+        }
         isReady.set(false)
         Thread {
             try {
@@ -129,6 +138,7 @@ class NativeSpeakerPlayer @JvmOverloads constructor(
                 localAudioPath = tempFile.absolutePath
                 post { onAudioReady() }
             } catch (_: Exception) {
+                if (!fallbackText.isNullOrBlank()) post { setTtsData(fallbackText, fallbackVoice) }
             }
         }.start()
     }

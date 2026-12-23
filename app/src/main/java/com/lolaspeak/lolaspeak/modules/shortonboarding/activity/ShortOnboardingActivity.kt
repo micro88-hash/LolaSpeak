@@ -118,8 +118,8 @@ class ShortOnboardingActivity : LocalizedActivity(), ShortOnboardingActivityInpu
         router.openPaywall()
     }
 
-    override fun displayLanguagesActivity() {
-        router.openLanguagesActivity()
+    override fun displayFirstLaunchLanguage() {
+        router.openFirstLaunchLanguage()
     }
 
     companion object {

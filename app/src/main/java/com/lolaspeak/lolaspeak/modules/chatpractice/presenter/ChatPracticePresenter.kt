@@ -374,10 +374,6 @@ class ChatPracticePresenter(
         activity.get()?.displayWordsCollectionSelector()
     }
 
-    override fun presentLanguagesScreen() {
-        activity.get()?.displayLanguagesScreen()
-    }
-
     override fun presentRecognitionModel(visible: Boolean, type: String) {
         activity.get()?.displayRecognitionModel(visible, type)
     }

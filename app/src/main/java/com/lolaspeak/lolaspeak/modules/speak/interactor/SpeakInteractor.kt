@@ -461,35 +461,8 @@ class SpeakInteractor(
     }
 
     override fun requestStudyBuddy() {
-        val languages = studyBuddyLanguages?.data
-        if (languages != null) {
-            if (languages.isNotEmpty()) {
-                for (language in languages) {
-                    if (language.iso == localStorage.currentLanguage ||
-                        language.iso == localStorage.secondLanguage
-                    ) {
-                        openStudyBuddy()
-                        return
-                    }
-                }
-            }
-        }
-        presenter.presentLanguagesForStudyBuddy()
-    }
-
-    override fun onStudyBuddyLanguageSelected() {
-        val languages = studyBuddyLanguages?.data ?: return
-        if (languages.isEmpty()) {
-            return
-        }
-        for (language in languages) {
-            if (language.iso == localStorage.currentLanguage ||
-                language.iso == localStorage.secondLanguage
-            ) {
-                openStudyBuddy()
-                return
-            }
-        }
+        // the languages are fixed (English learning, Korean native): no language to pick first
+        openStudyBuddy()
     }
 
     private fun openStudyBuddy() {

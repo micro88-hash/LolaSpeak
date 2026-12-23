@@ -4,6 +4,7 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.lolaspeak.lolaspeak.database.BackendDatabase
+import com.lolaspeak.lolaspeak.modules.languages.helpers.UserLanguageHelper
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.gift.GiftPromoListResponse
 import com.lolaspeak.lolaspeak.networking.model.languages.SelectedLanguagesResponse
@@ -111,7 +112,7 @@ class AppStateRepository(db: BackendDatabase) {
     suspend fun getSelectedLanguages(): SelectedLanguagesResponse =
         SelectedLanguagesResponse(
             language = getLanguage(KEY_LANGUAGE),
-            secondLanguage = getLanguage(KEY_SECOND_LANGUAGE),
+            secondLanguage = getLanguage(KEY_SECOND_LANGUAGE) ?: findLanguage(UserLanguageHelper.NATIVE_LANG_ID),
         )
 
     suspend fun saveLanguage(languageId: Int, setOnboardingFinished: Boolean) {
@@ -122,13 +123,14 @@ class AppStateRepository(db: BackendDatabase) {
         }
     }
 
-    suspend fun saveSecondLanguage(languageId: Int) {
-        putString(KEY_SECOND_LANGUAGE, gson.toJson(findLanguage(languageId)))
+    /** The native language is fixed to Korean (UserLanguageHelper.NATIVE_LANG_ID): any other id is ignored. */
+    suspend fun saveSecondLanguage(@Suppress("UNUSED_PARAMETER") languageId: Int) {
+        putString(KEY_SECOND_LANGUAGE, gson.toJson(findLanguage(UserLanguageHelper.NATIVE_LANG_ID)))
     }
 
+    /** The fixed native language cannot be removed: Korean is written back. */
     suspend fun deleteSecondLanguage(): OkResponse {
-        dao.delete(KEY_SECOND_LANGUAGE)
-        log("$KEY_SECOND_LANGUAGE deleted")
+        saveSecondLanguage(UserLanguageHelper.NATIVE_LANG_ID)
         return OkResponse(true)
     }
 

@@ -18,16 +18,16 @@ class MainPresenter(
         activity.get()?.displayAuthorizedWithLink(email)
     }
 
-    override fun presentLanguageActivity() {
-        activity.get()?.displayLanguageActivity()
-    }
-
-    override fun presentIntroScreens() {
-        activity.get()?.displayIntroScreens()
+    override fun presentFirstLaunchLanguage() {
+        activity.get()?.displayFirstLaunchLanguage()
     }
 
     override fun presentGetStartedActivity() {
         activity.get()?.displayGetStartedActivity()
+    }
+
+    override fun presentShortOnboardingActivity(isSubscribed: Boolean, freeTrialAvailable: Boolean, freeTrialDays: Int) {
+        activity.get()?.displayShortOnboardingActivity(isSubscribed, freeTrialAvailable, freeTrialDays)
     }
 
     override fun presentOnboardingActivity() {

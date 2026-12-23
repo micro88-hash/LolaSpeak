@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.firstlaunch.networking
 
+import com.lolaspeak.lolaspeak.database.entity.firstlaunch.UserPreferencesRow
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.FirstLaunchResponse
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.HowDidYouFindAndAgeResponse
@@ -25,4 +26,7 @@ interface FirstLaunchNetworkingInput {
     suspend fun saveHowYouFind(howYouFind: Int)
     suspend fun saveAge(age: Int)
     suspend fun saveOnboardingFinished(id: String): OkResponse?
+
+    /** Answers saved so far (DB table user_preferences); null when they cannot be read. */
+    suspend fun getSavedPreferences(): UserPreferencesRow?
 }

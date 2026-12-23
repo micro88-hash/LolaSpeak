@@ -128,6 +128,8 @@
     <string name="default_web_client_id">862111453467-bpcqnflklgk61qcpcf0cl01j1j5n2eeb.apps.googleusercontent.com</string>
     <string name="english.level.advanced">Advanced</string>
     <string name="english.level.advanced.subtitle">I speak with confidence</string>
+    <string name="english.level.zero">Starting from Zero</string>
+    <string name="english.level.zero.subtitle">I am just starting</string>
     <string name="english.level.beginner">Beginner</string>
     <string name="english.level.beginner.subtitle">I know some</string>
     <string name="english.level.description.advanced.to.intermediate.ai.chats">Less difficult AI Chats</string>
@@ -297,7 +299,7 @@ lessons"</string>
     <string name="paywall.try.for.free">Try for free</string>
     <string name="paywall.view.all.plans">View All Plans</string>
     <string name="personalizing.adding.chats">Adding Chats</string>
-    <string name="personalizing.adding.interests">Adding interests</string>
+    <string name="personalizing.adding.interests">Selecting topics you care about</string>
     <string name="personalizing.button.start">Start</string>
     <string name="personalizing.choosing.episodes">Choosing episodes</string>
     <string name="personalizing.creating.your.programm">Creating Your Program</string>
@@ -806,12 +808,18 @@ milestone"</string>
     <string name="words.tooltip.words.selector.meaning">Press to see meaning</string>
     <string name="words.tooltip.words.selector.skip.or.learn">Choose to learn or skip this word</string>
     <string name="words.tooltip.words.selector.translation">Press to see translation</string>
-    <string name="quiz.intro.title">Learn to speak English</string>
-    <string name="quiz.intro.title.with">with</string>
-    <string name="quiz.intro.title.highlight">confidence</string>
-    <string name="quiz.intro.subtitle">Improve faster with personalized learning</string>
-    <string name="quiz.intro.button">Test Your English (Quiz)</string>
-    <string name="quiz.intro.speaking">Speaking</string>
-    <string name="quiz.intro.words">Words</string>
-    <string name="quiz.intro.grammar">Grammar</string>
+    <string name="level.check.quote">“%1$s”</string>
+    <string name="level.check.welcome">Welcome!</string>
+    <string name="level.check.confirm">Let\'s confirm your level</string>
+    <string name="level.check.duration">Two minutes, and your path is ready</string>
+    <string name="level.check.dont.know">I don\'t know</string>
+    <string name="level.check.flagged">Thanks! We\'ll check this question</string>
+    <string name="level.check.result.title">Your level is set</string>
+    <string name="level.check.result.today">Today</string>
+    <string name="level.check.start.path">Start my path</string>
+    <string name="level.check.result.a1">Great start! We will build your English from the very basics</string>
+    <string name="level.check.result.a2">Nice! You know the basics — let\'s grow from here</string>
+    <string name="level.check.result.b1">Bravo! You have a solid foundation in English</string>
+    <string name="level.check.result.b2">Impressive! You already speak English with confidence</string>
+    <string name="level.check.result.c1">Excellent! Your English is advanced</string>
 </resources>

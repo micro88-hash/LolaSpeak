@@ -3,9 +3,9 @@ package com.lolaspeak.lolaspeak.modules.main.router
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 
 interface MainRouterInput {
-    fun openLanguageActivity()
+    fun openFirstLaunchLanguage()
     fun openGetStartedActivity()
-    fun openIntroScreens()
+    fun openShortOnboardingActivity(isSubscribed: Boolean, freeTrialAvailable: Boolean, freeTrialDays: Int)
     fun openOnboardingActivity()
     fun openFirstLaunchActivity()
     fun openPaywall(source: Source)

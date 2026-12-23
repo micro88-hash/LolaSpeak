@@ -5,7 +5,6 @@ import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 
 interface GrammarSpeakingInteractorInput {
 
-    fun checkSecondLanguage(): Unit
     fun initialize(): Unit
     fun onCloseClicked(): Unit
     fun close(): Unit

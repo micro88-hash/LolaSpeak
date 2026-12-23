@@ -2,8 +2,7 @@ package com.lolaspeak.lolaspeak.modules.getstarted.router
 
 import android.content.Intent
 import com.lolaspeak.lolaspeak.modules.getstarted.activity.GetStartedActivity
-import com.lolaspeak.lolaspeak.modules.languages.activity.LanguagesActivity
-import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
+import com.lolaspeak.lolaspeak.modules.languages.helpers.FirstLaunchLanguage
 import com.lolaspeak.lolaspeak.modules.shortonboarding.activity.ShortOnboardingActivity
 import com.lolaspeak.lolaspeak.modules.userloginmodal.fragment.UserLoginModalFragment
 import java.lang.ref.WeakReference
@@ -12,12 +11,9 @@ class GetStartedRouter(
     private val activity: WeakReference<GetStartedActivity>
 ) : GetStartedRouterInput {
 
-    override fun openLanguagesActivity() {
+    override fun openFirstLaunchLanguage() {
         val getStartedActivity = activity.get() ?: return
-        val intent = Intent(getStartedActivity, LanguagesActivity::class.java)
-        intent.putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, LanguagesScreenType.FIRST_LAUNCH)
-        getStartedActivity.startActivity(intent)
-        getStartedActivity.finish()
+        FirstLaunchLanguage.applyAndOpenMain(getStartedActivity)
     }
 
     override fun openUserLoginModal() {

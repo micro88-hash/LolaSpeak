@@ -5,7 +5,6 @@ import android.provider.Settings
 import androidx.activity.result.ActivityResultLauncher
 import com.lolaspeak.lolaspeak.components.DailyWordsWidgetModal
 import com.lolaspeak.lolaspeak.modules.cancelsubscription.activity.CancelSubscriptionActivity
-import com.lolaspeak.lolaspeak.modules.changelanguage.activity.ChangeLanguageActivity
 import com.lolaspeak.lolaspeak.modules.englishlevel.activity.EnglishLevelActivity
 import com.lolaspeak.lolaspeak.modules.familyplanlist.activity.FamilyPlanListActivity
 import com.lolaspeak.lolaspeak.modules.faqlist.activity.FaqListActivity
@@ -17,8 +16,6 @@ import com.lolaspeak.lolaspeak.modules.giftactivation.activity.GiftActivationAct
 import com.lolaspeak.lolaspeak.modules.giftpurchase.activity.GiftPurchaseActivity
 import com.lolaspeak.lolaspeak.modules.giftpurchaselist.activity.GiftPurchaseListActivity
 import com.lolaspeak.lolaspeak.modules.journeysettings.activity.JourneySettingsActivity
-import com.lolaspeak.lolaspeak.modules.languages.activity.LanguagesActivity
-import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import com.lolaspeak.lolaspeak.modules.main.activity.MainActivity
 import com.lolaspeak.lolaspeak.modules.paywall.activity.PaywallActivity
 import com.lolaspeak.lolaspeak.modules.settings.activity.SettingsActivity
@@ -114,17 +111,6 @@ class SettingsRouter(
         val intent = Intent(settingsActivity, EnglishLevelActivity::class.java)
         intent.putExtra(EnglishLevelActivity.CURRENT_ENGLISH_LEVEL_EXTRA, currentEnglishLevel)
         launcher.launch(intent)
-    }
-
-    override fun openLanguagesScreen(screenType: LanguagesScreenType) {
-        val intent = Intent(activity.get(), LanguagesActivity::class.java)
-        intent.putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, screenType)
-        activity.get()?.startActivity(intent)
-    }
-
-    override fun openChangeLanguageScreen() {
-        val intent = Intent(activity.get(), ChangeLanguageActivity::class.java)
-        activity.get()?.startActivity(intent)
     }
 
     override fun openJourneySettingsActivity(launcher: ActivityResultLauncher<Intent>) {

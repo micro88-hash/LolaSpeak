@@ -87,22 +87,6 @@ class WordsPracticeInteractor(
     private val currentPracticeItem: WordsPracticeItem?
         get() = practiceItems.getOrNull(currentPracticeItemIndex)
 
-    override fun checkSecondLanguage() {
-        val noSecondLanguage = localStorage.currentLanguage == UserLanguageHelper.ENG_LANG_CODE &&
-            localStorage.secondLanguage.isEmpty()
-        if (grammarTopicId != 0 && noSecondLanguage && !localStorage.getSecondLanguageGrammarShown(user.id)) {
-            localStorage.setSecondLanguageGrammarShown(user.id, true)
-            presenter.presentLanguagesScreen()
-            return
-        }
-        if (noSecondLanguage && !localStorage.getSecondLanguageWordsShown(user.id)) {
-            localStorage.setSecondLanguageWordsShown(user.id, true)
-            presenter.presentLanguagesScreen()
-            return
-        }
-        initialize()
-    }
-
     override fun initialize() {
         presenter.presentCounter()
         setRecognizerListener()

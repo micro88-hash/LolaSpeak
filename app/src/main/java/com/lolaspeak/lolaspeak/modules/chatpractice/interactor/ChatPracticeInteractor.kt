@@ -1,5 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.chatpractice.interactor
 
+import com.lolaspeak.lolaspeak.services.offlinespeech.SherpaOnnxSpeech
+import com.lolaspeak.lolaspeak.services.texttospeech.OfflineAudio
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import com.danikula.videocache.HttpProxyCacheServer
@@ -171,21 +173,6 @@ class ChatPracticeInteractor(
                 task = taskText,
             )
         }
-
-    override fun checkSecondLanguage() {
-            if (localStorage.currentLanguage == UserLanguageHelper.ENG_LANG_CODE) {
-            val secondLanguage = localStorage.secondLanguage
-            if (secondLanguage.isEmpty() &&
-                chatDifficulty == ChatDifficulty.GUIDED_SPEAKING.toString() &&
-                !localStorage.getSecondLanguageGuidedSpeakingShown(user.id)
-            ) {
-                localStorage.setSecondLanguageGuidedSpeakingShown(user.id, true)
-                presenter.presentLanguagesScreen()
-                return
-            }
-        }
-        initialize()
-    }
 
     override fun initialize() {
         presenter.presentLoaderState(true)
@@ -749,14 +736,18 @@ class ChatPracticeInteractor(
             AudioAttributes.Builder().setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                 .setUsage(AudioAttributes.USAGE_MEDIA).build(),
         )
-        try {
-            player.setDataSource(nextPhrase.audioSource)
-            player.setOnPreparedListener { prepared ->
-                prepared.start()
-                prepared.playbackParams = prepared.playbackParams.setSpeed(if (slowMode) 0.5f else 1f)
+        // offline the recording (CDN URL) is replaced by the on-device voice saying the phrase
+        OfflineAudio.resolve(SherpaOnnxSpeech.context(), nextPhrase.audioSource, nextPhrase.text) { source ->
+            if (nativeMediaPlayer !== player) return@resolve
+            try {
+                player.setDataSource(source)
+                player.setOnPreparedListener { prepared ->
+                    prepared.start()
+                    prepared.playbackParams = prepared.playbackParams.setSpeed(if (slowMode) 0.5f else 1f)
+                }
+                player.prepareAsync()
+            } catch (_: IOException) {
             }
-            player.prepareAsync()
-        } catch (_: IOException) {
         }
     }
 
@@ -1084,7 +1075,12 @@ class ChatPracticeInteractor(
                 pronunciationService.recognize(recordedAudioPath, nextPhrase.serviceTargetText)
             ChatPhraseContentType.LINKING -> linkingService.recognize(recordedAudioPath)
             ChatPhraseContentType.INTONATION ->
-                intonationService.recognize(recordedAudioPath, nextPhrase.serviceTargetText)
+                if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) {
+                    // the intonation chart comes from a server: offline the recording is just played back
+                    presenter.presentUserAudioPreview(recordedAudioPath, showAudioButton = true)
+                } else {
+                    intonationService.recognize(recordedAudioPath, nextPhrase.serviceTargetText)
+                }
             ChatPhraseContentType.FREE_SPEAKING ->
                 grammarService.recognizeWithCallback(
                     recordedAudioPath,

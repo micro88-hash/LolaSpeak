@@ -1,0 +1,455 @@
+{
+ "first_launch/first_launch.json": {
+  "topics": [
+   {
+    "id": 1,
+    "title": "Adventure",
+    "icon": "https://cdn-eu.lolaenglish.com/Adventure_icon.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Adventurebig.webp"
+   },
+   {
+    "id": 2,
+    "title": "Art",
+    "icon": "https://cdn-eu.lolaenglish.com/Art.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Artbig.webp"
+   },
+   {
+    "id": 3,
+    "title": "Beauty and Style",
+    "icon": "https://cdn-eu.lolaenglish.com/Beauty.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/BeautyStylebig.webp"
+   },
+   {
+    "id": 4,
+    "title": "Business",
+    "icon": "https://cdn-eu.lolaenglish.com/Business.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Businessbig.webp"
+   },
+   {
+    "id": 5,
+    "title": "Career",
+    "icon": "https://cdn-eu.lolaenglish.com/Career_icon.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Careerbig.webp"
+   },
+   {
+    "id": 7,
+    "title": "Daily Life",
+    "icon": "https://cdn-eu.lolaenglish.com/Daily.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/DailyLifebig.webp"
+   },
+   {
+    "id": 8,
+    "title": "Doctor",
+    "icon": "https://cdn-eu.lolaenglish.com/Doctor.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Doctorbig.webp"
+   },
+   {
+    "id": 10,
+    "title": "Embassy",
+    "icon": "https://cdn-eu.lolaenglish.com/Embassy.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Embassybig.webp"
+   },
+   {
+    "id": 11,
+    "title": "Food",
+    "icon": "https://cdn-eu.lolaenglish.com/Food.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Foodbig.webp"
+   },
+   {
+    "id": 12,
+    "title": "Gym",
+    "icon": "https://cdn-eu.lolaenglish.com/Gym.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Gymbig.webp"
+   },
+   {
+    "id": 13,
+    "title": "Party",
+    "icon": "https://cdn-eu.lolaenglish.com/Party.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Partybig.webp"
+   },
+   {
+    "id": 14,
+    "title": "Politics",
+    "icon": "https://cdn-eu.lolaenglish.com/Politics.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Politicsbig.webp"
+   },
+   {
+    "id": 15,
+    "title": "Restaurant",
+    "icon": "https://cdn-eu.lolaenglish.com/Restaurant.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Restaurantbig.webp"
+   },
+   {
+    "id": 16,
+    "title": "Romance",
+    "icon": "https://cdn-eu.lolaenglish.com/Romance_romance.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Romancebig.webp"
+   },
+   {
+    "id": 17,
+    "title": "Shopping",
+    "icon": "https://cdn-eu.lolaenglish.com/Shopping.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Shoppingbig.webp"
+   },
+   {
+    "id": 18,
+    "title": "Tech",
+    "icon": "https://cdn-eu.lolaenglish.com/Tech.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Techbig.webp"
+   },
+   {
+    "id": 19,
+    "title": "Travel",
+    "icon": "https://cdn-eu.lolaenglish.com/Travel_icon.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Travelbig.webp"
+   }
+  ],
+  "reviews": [
+   {
+    "id": 1,
+    "name": "Antonina",
+    "image": "https://cdn-eu.lolaenglish.com/paywall%2FUserspic%2FTonya%20copy.webp?alt=media&token=b5cc54a0-47e2-46f8-88cb-341136408afc",
+    "message": "Application for practicing conversations necessary for living in the USA 🙂 It's a shame it didn’t exist when I just moved"
+   },
+   {
+    "id": 2,
+    "name": "Ekaterina",
+    "image": "https://cdn-eu.lolaenglish.com/paywall%2FUserspic%2FKatya%20copy.webp?alt=media&token=992bed03-d5f0-45c3-b16c-ed6c66dea45d",
+    "message": "Great app for speaking practice. You can work at your own pace without limitations."
+   },
+   {
+    "id": 3,
+    "name": "Lubov",
+    "image": "https://cdn-eu.lolaenglish.com/paywall%2FUserspic%2FLuba%20copy.webp?alt=media&token=132fafb6-1f31-4841-bc85-58f36421ded1",
+    "message": "An app that gets you speaking in a very gentle way, without stress."
+   },
+   {
+    "id": 4,
+    "name": "Elena",
+    "image": "https://cdn-eu.lolaenglish.com/paywall%2FUserspic%2FElena%20copy.webp?alt=media&token=a2b3c7ae-36f1-480c-a97a-7ad4d66d501a",
+    "message": "An effective way to keep yourself in “speaking shape” when there isn't an opportunity to practice real life conversations."
+   },
+   {
+    "id": 5,
+    "name": "Maria",
+    "image": "https://cdn-eu.lolaenglish.com/paywall%2FUserspic%2FMaria%20copy.webp?alt=media&token=81d57ec2-e777-460d-a1f6-3076bfa0f969",
+    "message": "Tons of cool expressions and interactivity. It's not just an educational app, it's a game in which you get to be the main character."
+   }
+  ]
+ },
+ "first_launch/first_launch_ko.json": {
+  "topics": [
+   {
+    "id": 1,
+    "title": "모험",
+    "icon": "https://cdn-eu.lolaenglish.com/Adventure_icon.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Adventurebig.webp"
+   },
+   {
+    "id": 2,
+    "title": "예술",
+    "icon": "https://cdn-eu.lolaenglish.com/Art.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Artbig.webp"
+   },
+   {
+    "id": 3,
+    "title": "뷰티 & 스타일",
+    "icon": "https://cdn-eu.lolaenglish.com/Beauty.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/BeautyStylebig.webp"
+   },
+   {
+    "id": 4,
+    "title": "비즈니스",
+    "icon": "https://cdn-eu.lolaenglish.com/Business.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Businessbig.webp"
+   },
+   {
+    "id": 5,
+    "title": "커리어",
+    "icon": "https://cdn-eu.lolaenglish.com/Career_icon.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Careerbig.webp"
+   },
+   {
+    "id": 7,
+    "title": "일상 생활",
+    "icon": "https://cdn-eu.lolaenglish.com/Daily.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/DailyLifebig.webp"
+   },
+   {
+    "id": 8,
+    "title": "의사",
+    "icon": "https://cdn-eu.lolaenglish.com/Doctor.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Doctorbig.webp"
+   },
+   {
+    "id": 10,
+    "title": "대사관",
+    "icon": "https://cdn-eu.lolaenglish.com/Embassy.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Embassybig.webp"
+   },
+   {
+    "id": 11,
+    "title": "음식",
+    "icon": "https://cdn-eu.lolaenglish.com/Food.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Foodbig.webp"
+   },
+   {
+    "id": 12,
+    "title": "헬스장",
+    "icon": "https://cdn-eu.lolaenglish.com/Gym.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Gymbig.webp"
+   },
+   {
+    "id": 13,
+    "title": "파티",
+    "icon": "https://cdn-eu.lolaenglish.com/Party.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Partybig.webp"
+   },
+   {
+    "id": 14,
+    "title": "정치",
+    "icon": "https://cdn-eu.lolaenglish.com/Politics.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Politicsbig.webp"
+   },
+   {
+    "id": 15,
+    "title": "레스토랑",
+    "icon": "https://cdn-eu.lolaenglish.com/Restaurant.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Restaurantbig.webp"
+   },
+   {
+    "id": 16,
+    "title": "로맨스",
+    "icon": "https://cdn-eu.lolaenglish.com/Romance_romance.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Romancebig.webp"
+   },
+   {
+    "id": 17,
+    "title": "쇼핑",
+    "icon": "https://cdn-eu.lolaenglish.com/Shopping.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Shoppingbig.webp"
+   },
+   {
+    "id": 18,
+    "title": "기술",
+    "icon": "https://cdn-eu.lolaenglish.com/Tech.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Techbig.webp"
+   },
+   {
+    "id": 19,
+    "title": "여행",
+    "icon": "https://cdn-eu.lolaenglish.com/Travel_icon.webp",
+    "cover_image": "https://cdn-eu.lolaenglish.com/Travelbig.webp"
+   }
+  ],
+  "reviews": [
+   {
+    "id": 1,
+    "name": "Antonina",
+    "image": "https://cdn-eu.lolaenglish.com/paywall%2FUserspic%2FTonya%20copy.webp?alt=media&token=b5cc54a0-47e2-46f8-88cb-341136408afc",
+    "message": "미국 생활에 꼭 필요한 회화 연습용 앱이예요. 🙂 제가 막 이사 왔을 때 없던 게 아쉽네요."
+   },
+   {
+    "id": 2,
+    "name": "Ekaterina",
+    "image": "https://cdn-eu.lolaenglish.com/paywall%2FUserspic%2FKatya%20copy.webp?alt=media&token=992bed03-d5f0-45c3-b16c-ed6c66dea45d",
+    "message": "말하기 연습을 위한 훌륭한 앱이에요. 제한없이 자신에게 맞는 속도로 연습할 수 있습니다."
+   },
+   {
+    "id": 3,
+    "name": "Lubov",
+    "image": "https://cdn-eu.lolaenglish.com/paywall%2FUserspic%2FLuba%20copy.webp?alt=media&token=132fafb6-1f31-4841-bc85-58f36421ded1",
+    "message": "스트레스 없이 아주 부드러운 방법으로 말하기 연습을 도와주는 앱이예요."
+   },
+   {
+    "id": 4,
+    "name": "Elena",
+    "image": "https://cdn-eu.lolaenglish.com/paywall%2FUserspic%2FElena%20copy.webp?alt=media&token=a2b3c7ae-36f1-480c-a97a-7ad4d66d501a",
+    "message": "실제 상황에서 대화를 연습할 기회가 없을 때 '말하기 모드'를 유지할 수 있는 효과적인 방법입니다."
+   },
+   {
+    "id": 5,
+    "name": "Maria",
+    "image": "https://cdn-eu.lolaenglish.com/paywall%2FUserspic%2FMaria%20copy.webp?alt=media&token=81d57ec2-e777-460d-a1f6-3076bfa0f969",
+    "message": "Maria: 멋진 표현과 상호 작용의 기회가 많아요. 단순한 교육용 앱이 아니라 내가 주인공인 게임같아요."
+   }
+  ]
+ },
+ "first_launch/struggles.json": {
+  "data": [
+   {
+    "id": 3,
+    "title": "Lack of Practice",
+    "image": "https://cdn-eu.lolaenglish.com/Frame_296483448.webp",
+    "position": 1,
+    "published": true,
+    "selected": false
+   },
+   {
+    "id": 1,
+    "title": "Fear of Speaking",
+    "image": "https://cdn-eu.lolaenglish.com/Speaking_copy_Gjmop4g.webp",
+    "position": 2,
+    "published": true,
+    "selected": false
+   },
+   {
+    "id": 5,
+    "title": "Pronunciation",
+    "image": "https://cdn-eu.lolaenglish.com/Pronunciation_copy_O3xcdsY.webp",
+    "position": 3,
+    "published": true,
+    "selected": false
+   },
+   {
+    "id": 4,
+    "title": "Listening & Understanding",
+    "image": "https://cdn-eu.lolaenglish.com/Listening_copy_4ycnelw.webp",
+    "position": 4,
+    "published": true,
+    "selected": false
+   },
+   {
+    "id": 6,
+    "title": "Vocabulary",
+    "image": "https://cdn-eu.lolaenglish.com/Vocabulary_copy_XpPc5CJ.webp",
+    "position": 5,
+    "published": true,
+    "selected": false
+   }
+  ]
+ },
+ "first_launch/hows.json": {
+  "data": [
+   {
+    "id": 1,
+    "title": "At school",
+    "image": "https://cdn-eu.lolaenglish.com/school_copy_Mu7o281.webp",
+    "position": 1,
+    "published": true,
+    "selected": false
+   },
+   {
+    "id": 2,
+    "title": "At university",
+    "image": "https://cdn-eu.lolaenglish.com/university_copy_X4gz91q.webp",
+    "position": 2,
+    "published": true,
+    "selected": false
+   },
+   {
+    "id": 3,
+    "title": "Studying abroad",
+    "image": "https://cdn-eu.lolaenglish.com/abroad_copy_4es3Fkm.webp",
+    "position": 3,
+    "published": true,
+    "selected": false
+   },
+   {
+    "id": 4,
+    "title": "With a tutor",
+    "image": "https://cdn-eu.lolaenglish.com/tutor_copy_mPRvNvc.webp",
+    "position": 4,
+    "published": true,
+    "selected": false
+   },
+   {
+    "id": 5,
+    "title": "With apps",
+    "image": "https://cdn-eu.lolaenglish.com/apps_copy_J7EtGTR.webp",
+    "position": 5,
+    "published": true,
+    "selected": false
+   },
+   {
+    "id": 6,
+    "title": "With textbooks",
+    "image": "https://cdn-eu.lolaenglish.com/textbooks_copy_sjujkin.webp",
+    "position": 6,
+    "published": true,
+    "selected": false
+   }
+  ]
+ },
+ "first_launch/whys.json": {
+  "data": []
+ },
+ "first_launch/how_you_find_us.json": {
+  "data": {
+   "how_you_find": [
+    {
+     "id": 1,
+     "title": "Friends",
+     "position": 0
+    },
+    {
+     "id": 2,
+     "title": "Facebook",
+     "position": 1
+    },
+    {
+     "id": 3,
+     "title": "Instagram",
+     "position": 2
+    },
+    {
+     "id": 4,
+     "title": "Tik Tok",
+     "position": 3
+    },
+    {
+     "id": 5,
+     "title": "YouTube",
+     "position": 4
+    },
+    {
+     "id": 7,
+     "title": "Google",
+     "position": 5
+    },
+    {
+     "id": 8,
+     "title": "TV",
+     "position": 6
+    },
+    {
+     "id": 9,
+     "title": "Other",
+     "position": 8
+    }
+   ],
+   "age": [
+    {
+     "id": 1,
+     "title": "<18",
+     "position": 0
+    },
+    {
+     "id": 2,
+     "title": "18-25",
+     "position": 0
+    },
+    {
+     "id": 3,
+     "title": "25-35",
+     "position": 0
+    },
+    {
+     "id": 4,
+     "title": "35-45",
+     "position": 0
+    },
+    {
+     "id": 5,
+     "title": "45-55",
+     "position": 0
+    },
+    {
+     "id": 6,
+     "title": "55+",
+     "position": 0
+    }
+   ]
+  }
+ }
+}

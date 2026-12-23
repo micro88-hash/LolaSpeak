@@ -991,7 +991,8 @@ class SpeakRepository(private val db: BackendDatabase) {
 
     suspend fun getJourneysV4(sectionId: Int): JourneyResponseV4 {
         val snapshot = loadJourneySnapshot()
-        val id = sectionId.takeIf { requested -> snapshot.sections.any { it.id == requested } }
+        // a section opens once the sections before it are passed: any other id shows the current section
+        val id = sectionId.takeIf { requested -> requested in snapshot.unlockedSectionIds() }
             ?: snapshot.currentSectionId()
         return buildJourneyV4(snapshot, id)
     }
@@ -1052,6 +1053,45 @@ class SpeakRepository(private val db: BackendDatabase) {
             JourneyWordsProgressRequest.ACTION_COMPLETED -> completeJourneyItem(itemId)
         }
         return OkResponse(true)
+    }
+
+    /**
+     * Offline there is no server to mark a journey item done: when the practice opened from the journey is
+     * closed, the item is completed if that practice was passed (its result is in the progress tables).
+     * Tips / videos are done when opened and words when their practice completes (see above).
+     * Returns true when the item is done.
+     */
+    suspend fun completeJourneyItemIfFinished(itemId: Int): Boolean {
+        val item = dao.getJourneyUnitItem(itemId) ?: return false
+        if (item.isDone()) return true
+        if (!isJourneyItemFinished(item)) return false
+        completeJourneyItem(itemId)
+        DbLog.d(DbLog.TAG_APP_STATE, "  · journey item $itemId (${item.type} ${item.id}) passed -> COMPLETED")
+        return true
+    }
+
+    private suspend fun isJourneyItemFinished(item: JourneyUnitItemInfo): Boolean = when (item.type) {
+        // the episode was played to its end (training: with pauses, oscar: without)
+        "EPISODES" -> dao.findEpisodeInfoProgressInfo(item.id)
+            ?.let { (it.trainingQuality ?: 0f) > 0f || (it.oscarQuality ?: 0f) > 0f } == true
+        // every phrase of the pack was spoken once
+        "PHRASES" -> dao.getPhrasesByPack(item.id).let { phrases ->
+            phrases.isNotEmpty() && phrases.all { it.progress != null }
+        }
+        // every phrase of the user in the dialog was spoken once
+        "CHATS" -> {
+            val difficulty = if (item.isGuidedSpeaking == true) {
+                ChatDifficulty.GUIDED_SPEAKING.toString()
+            } else {
+                item.englishLevel ?: ChatDifficulty.BEGINNER.toString()
+            }
+            val userPhrases = dao.getOrderedChatPhraseInfo(item.id, difficulty).filter { it.isUserPhrase }
+            userPhrases.isNotEmpty() && userPhrases.all { it.progressId != null }
+        }
+        // all the goals of the conversation were reached
+        "FREE_SPEAKING" -> dao.getFreeSpeakingItemChatMap(item.id)
+            ?.let { dao.getFreeSpeakingProgress(it.chatId)?.completed } == true
+        else -> false
     }
 
     suspend fun getJourneyWordsToLearn(itemId: Int): WordsToLearnDataResponse =
@@ -1137,6 +1177,12 @@ class SpeakRepository(private val db: BackendDatabase) {
             sections.firstOrNull { section -> sectionItems(section.id).any { !it.isDone() } }?.id
                 ?: sections.lastOrNull()?.id
                 ?: error("Journey sections are empty in the local database")
+
+        /** The sections up to the first one that still has an unfinished item (the current section). */
+        fun unlockedSectionIds(): Set<Int> {
+            val currentId = currentSectionId()
+            return sections.map { it.id }.takeWhile { it != currentId }.toSet() + currentId
+        }
 
         fun unitsPassedCount(): Int =
             unitsBySection.values.flatten().count { unit ->

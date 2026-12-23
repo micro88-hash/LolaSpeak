@@ -39,6 +39,12 @@ class PaywallInteractor(
     private var offerDuration: OfferDuration = OfferDuration.ANNUAL
 
     override fun initialize() {
+        // The plans page is removed: leave through the normal close path, which still hands over to the
+        // next screen (short onboarding -> main, first launch -> broadcast) and returns to the caller otherwise.
+        if (!com.lolaspeak.lolaspeak.modules.paywall.activity.PaywallActivity.PLANS_PAGE_ENABLED) {
+            requestClose()
+            return
+        }
         val currentPaywallInfo = paywallService.getCurrentPaywallInfo()
         // TODO: make paywall type to be Special Offer with 3 months duration
         //val paywallType = currentPaywallInfo?.paywallType ?: PaywallType.NONE
@@ -283,7 +289,7 @@ class PaywallInteractor(
         trackCloseEvent()
         launch(Dispatchers.Main) {
             if (activitySource == Source.SHORT_ONBOARDING) {
-                presenter.presentLanguagesActivity()
+                presenter.presentFirstLaunchLanguage()
             } else if (activitySource == Source.FIRST_LAUNCH) {
                 presenter.presentFirstPaywallClosedBroadcast()
             }

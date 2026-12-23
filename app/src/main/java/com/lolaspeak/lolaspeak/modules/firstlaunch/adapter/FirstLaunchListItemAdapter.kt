@@ -1,5 +1,8 @@
 package com.lolaspeak.lolaspeak.modules.firstlaunch.adapter
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.util.LruCache
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -15,6 +18,7 @@ import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.FirstLaunchListItem
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
+import com.lolaspeak.lolaspeak.services.obb.ObbAssets
 
 class FirstLaunchListItemAdapter(
     private val itemsMatchParentWidth: Boolean,
@@ -79,7 +83,7 @@ class FirstLaunchListItemAdapter(
             itemIcon.visibility = if (item.showIcon) View.VISIBLE else View.GONE
             when {
                 item.iconResource != 0 -> itemIcon.setImageResource(item.iconResource)
-                item.iconUrl.isNotEmpty() -> DownloadImageTask(itemIcon).execute(item.iconUrl)
+                item.iconUrl.isNotEmpty() -> loadIcon(itemIcon, item.iconUrl)
                 else -> itemIcon.setImageResource(R.color.transparent)
             }
             if (item.labelResource != 0) {
@@ -131,8 +135,28 @@ class FirstLaunchListItemAdapter(
         }
     }
 
+    /**
+     * Icons bundled in the app (file:///android_asset/...: the offline content in the DB) are small, so they are
+     * decoded right away: the chip never shows an empty icon slot while an image request is still pending.
+     * Other URLs go through Glide.
+     */
+    private fun loadIcon(view: ImageView, url: String) {
+        if (url.startsWith(ASSET_PREFIX)) {
+            val bitmap = assetIcons.get(url) ?: runCatching {
+                ObbAssets.open(view.context, url.removePrefix(ASSET_PREFIX)).use { BitmapFactory.decodeStream(it) }
+            }.getOrNull()?.also { assetIcons.put(url, it) }
+            if (bitmap != null) {
+                view.setImageBitmap(bitmap)
+                return
+            }
+        }
+        DownloadImageTask(view).execute(url)
+    }
+
     private companion object {
         private const val ITEM_TYPE_MATCH_PARENT = 0
         private const val ITEM_TYPE_WRAP_CONTENT = 1
+        private const val ASSET_PREFIX = "file:///android_asset/"
+        private val assetIcons = LruCache<String, Bitmap>(64)
     }
 }

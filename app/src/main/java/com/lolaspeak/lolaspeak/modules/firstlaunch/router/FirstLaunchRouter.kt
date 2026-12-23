@@ -5,6 +5,7 @@ import androidx.activity.result.ActivityResultLauncher
 import com.lolaspeak.lolaspeak.modules.estimatedresults.activity.EstimatedResultsActivity
 import com.lolaspeak.lolaspeak.modules.firstlaunch.activity.FirstLaunchActivity
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.PracticeGoal
+import com.lolaspeak.lolaspeak.modules.levelcheck.LevelCheckActivity
 import com.lolaspeak.lolaspeak.modules.languagetest.activity.LanguageTestActivity
 import com.lolaspeak.lolaspeak.modules.tips.activity.TipsActivity
 import com.lolaspeak.lolaspeak.modules.tips.model.TipsSource
@@ -39,7 +40,8 @@ class FirstLaunchRouter(
     }
 
     override fun openEstimatedResults(practiceGoal: PracticeGoal, engagementRate: Float, ageTitle: String?, howId: Int?, userLevel: String) {
-        val intent = Intent(activity.get(), EstimatedResultsActivity::class.java)
+        // the level check ("Welcome! Let's confirm your level") comes first and passes these extras on
+        val intent = Intent(activity.get(), LevelCheckActivity::class.java)
         intent.putExtra(EstimatedResultsActivity.PRACTICE_GOAL_EXTRA, practiceGoal)
         intent.putExtra(EstimatedResultsActivity.ENGAGEMENT_RATE_EXTRA, engagementRate)
         intent.putExtra(EstimatedResultsActivity.AGE_EXTRA, ageTitle)

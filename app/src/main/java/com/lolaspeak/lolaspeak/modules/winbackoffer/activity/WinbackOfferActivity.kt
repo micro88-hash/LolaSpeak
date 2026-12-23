@@ -38,6 +38,10 @@ class WinbackOfferActivity : LocalizedActivity(), WinbackOfferActivityInput {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // offers are removed together with the plans page
+        finish()
+        overridePendingTransition(0, 0)
+        if (true) return
         binding = ActivityWinbackOfferBinding.inflate(layoutInflater)
         setContentView(binding.root)
         WinbackOfferConfigurator.configure(this)

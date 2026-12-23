@@ -113,11 +113,6 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
             processRewardActivityResult(result, StudyBuddyRewardActivity.TRY_AGAIN_EXTRA)
         }
 
-    private val languagesLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            interactor.initialize()
-        }
-
     private val resultMeaningBalloon: Balloon by lazy {
         ResultHintBalloon.create(this, this)
     }
@@ -174,7 +169,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         ChatPracticeConfigurator.configure(this)
         configureView()
-        interactor.checkSecondLanguage()
+        interactor.initialize()
     }
 
     fun configure(interactor: ChatPracticeInteractorInput, router: ChatPracticeRouterInput) {
@@ -1553,10 +1548,6 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
 
     override fun displayWordsCollectionSelector() {
         router.openWordsCollectionSelector(wordsCollectionSelectorLauncher)
-    }
-
-    override fun displayLanguagesScreen() {
-        router.openLanguagesScreen(languagesLauncher)
     }
 
     override fun displayRecognitionModel(visible: Boolean, type: String) {

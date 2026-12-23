@@ -1,7 +1,11 @@
 package com.lolaspeak.lolaspeak.database
 
 import com.lolaspeak.lolaspeak.database.dao.AssetJsonDao
+import com.lolaspeak.lolaspeak.database.dao.LevelCheckResultDao
+import com.lolaspeak.lolaspeak.database.dao.UserPreferencesDao
 import com.lolaspeak.lolaspeak.database.entity.assetjson.AssetJsonRow
+import com.lolaspeak.lolaspeak.database.entity.firstlaunch.UserPreferencesRow
+import com.lolaspeak.lolaspeak.database.entity.levelcheck.LevelCheckResultRow
 import com.lolaspeak.lolaspeak.database.dao.TutorContentDao
 import com.lolaspeak.lolaspeak.database.entity.tutor.TutorTopicRow
 import com.lolaspeak.lolaspeak.database.entity.tutor.TutorScenarioRow
@@ -173,8 +177,10 @@ import java.io.File
         TutorVectorCacheRow::class,
         AssetJsonRow::class,
         LanguageTestResultRow::class,
+        UserPreferencesRow::class,
+        LevelCheckResultRow::class,
     ],
-    version = 16,
+    version = 19,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
@@ -190,6 +196,8 @@ abstract class BackendDatabase : RoomDatabase() {
     abstract fun tutorContentDao(): TutorContentDao
     abstract fun assetJsonDao(): AssetJsonDao
     abstract fun languageTestResultDao(): LanguageTestResultDao
+    abstract fun userPreferencesDao(): UserPreferencesDao
+    abstract fun levelCheckResultDao(): LevelCheckResultDao
 
     companion object {
         private const val DATABASE_NAME = "backend.db"
@@ -234,10 +242,13 @@ abstract class BackendDatabase : RoomDatabase() {
                 migration13To14(context.applicationContext),
                 migration14To15(context.applicationContext),
                 MIGRATION_15_16,
+                migration16To17(context.applicationContext),
+                migration17To18(context.applicationContext),
+                migration18To19(context.applicationContext),
             ).build()
         }
 
-        private const val ASSET_DATABASE = "database/backend_new_created.db"
+        private const val ASSET_DATABASE = "database/backend_12_21.db" // built by tools/database/build_backend_db.py
 
         /**
          * First start: copy the bundled DB to [databaseFile]; Room then runs the migrations up to the
@@ -682,6 +693,69 @@ abstract class BackendDatabase : RoomDatabase() {
                 db.execSQL(LANGUAGE_TEST_RESULT_SCHEMA_SQL)
             }
         }
+
+        /**
+         * v17: CEFR level (A1..C2) for the words whose cefrLevel was empty, from assets/database/word_cefr_v17.sql
+         * (tools/words/build_word_cefr.py). Words that already had a value keep it. The native language is
+         * fixed to Korean: app_state_info.second_language. No schema change.
+         */
+        private fun migration16To17(context: Context) = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                val count = execSqlAsset(context, db, WORD_CEFR_SQL_ASSET)
+                db.execSQL(NATIVE_LANGUAGE_SQL)
+                Log.d("BackendDatabase", "migration 16->17: $count statements from $WORD_CEFR_SQL_ASSET, native language ko")
+            }
+        }
+
+        const val WORD_CEFR_SQL_ASSET = "database/word_cefr_v17.sql"
+
+        /**
+         * v18: the first-launch questionnaire works offline - its content (server answers of
+         * users_preferences/first_launch, struggles, hows, whys, how_you_find_us) as asset_json rows first_launch/...
+         * from assets/database/first_launch_v18.sql (tools/first_launch/build_first_launch.py), and the table
+         * user_preferences for the user's answers (UserPreferencesRow).
+         */
+        private fun migration17To18(context: Context) = object : Migration(17, 18) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(USER_PREFERENCES_SCHEMA_SQL)
+                val count = execSqlAsset(context, db, FIRST_LAUNCH_SQL_ASSET)
+                Log.d("BackendDatabase", "migration 17->18: $count statements from $FIRST_LAUNCH_SQL_ASSET")
+            }
+        }
+
+        const val FIRST_LAUNCH_SQL_ASSET = "database/first_launch_v18.sql"
+
+        /**
+         * v19: the level check ("Welcome! Let's confirm your level") works offline - its questions as asset_json
+         * row level_check/questions.json from assets/database/level_check_v19.sql
+         * (tools/level_check/build_level_check.py), and the table level_check_result for every run
+         * (LevelCheckResultRow).
+         */
+        private fun migration18To19(context: Context) = object : Migration(18, 19) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(LEVEL_CHECK_RESULT_SCHEMA_SQL)
+                val count = execSqlAsset(context, db, LEVEL_CHECK_SQL_ASSET)
+                Log.d("BackendDatabase", "migration 18->19: $count statements from $LEVEL_CHECK_SQL_ASSET")
+            }
+        }
+
+        const val LEVEL_CHECK_SQL_ASSET = "database/level_check_v19.sql"
+
+        const val LEVEL_CHECK_RESULT_SCHEMA_SQL =
+            "CREATE TABLE IF NOT EXISTS `level_check_result` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`started_at` INTEGER NOT NULL, `finished_at` INTEGER, `status` TEXT NOT NULL, `declared_level` TEXT, " +
+                "`correct` INTEGER NOT NULL, `total` INTEGER NOT NULL, `cefr_level` TEXT, `app_level` TEXT, `answers` TEXT)"
+
+        const val USER_PREFERENCES_SCHEMA_SQL =
+            "CREATE TABLE IF NOT EXISTS `user_preferences` (`id` INTEGER NOT NULL, `how_you_find_id` INTEGER, " +
+                "`username` TEXT, `age_id` INTEGER, `english_level` TEXT, `hows` TEXT, `whys` TEXT, `struggles` TEXT, " +
+                "`topics` TEXT, `practice_goal` TEXT, `notifications_enabled` INTEGER, `notification_time` TEXT, " +
+                "`onboarding_finished_at` INTEGER, `updated_at` INTEGER NOT NULL, PRIMARY KEY(`id`))"
+
+        /** The fixed native language (UserLanguageHelper.NATIVE_LANG_*) as AppStateRepository stores it. */
+        const val NATIVE_LANGUAGE_SQL =
+            "INSERT OR REPLACE INTO `app_state_info` (`key`, `value`) VALUES ('second_language', " +
+                "'{\"id\":82,\"iso\":\"ko\",\"name\":\"Korean\",\"icon\":null}')"
 
         const val LANGUAGE_TEST_RESULT_SCHEMA_SQL =
             "CREATE TABLE IF NOT EXISTS `language_test_result` (" +

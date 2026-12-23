@@ -157,8 +157,6 @@ class MainInteractor(
                 paywallInfo.subscriptionSource == SubscriptionSource.FAMILY_ATTACHMENT
             withContext(Dispatchers.Main) {
                 initializeTabsUI()
-                // The first-launch questionnaire comes from the server: offline, go straight to the app.
-                if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) return@withContext
                 if (isFamilyMember) {
                     presenter.presentOnboardingActivity()
                 } else {
@@ -167,12 +165,35 @@ class MainInteractor(
             }
             return
         }
-        // Offline the stored health check always says "onboarding finished", so the intro is tracked on the
-        // device: it shows at every launch until the user has gone through all its screens.
+        // Offline the stored health check always says "onboarding finished", so the intro is tracked on the device:
+        // it shows at every launch until the user has gone through all its pages (ShortOnboardingRouter sets
+        // introCompleted). The welcome screen (GetStartedActivity: video collage, "Get Started", "I Have an
+        // Account") is skipped: the app opens the intro pages directly, with the values it would have passed on.
         if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled && !localStorage.introCompleted) {
+            paywallService.fetchCurrentPaywallInfo()
+            val paywall = paywallService.getCurrentPaywallInfo()
             withContext(Dispatchers.Main) {
                 stopLoaderAnimation()
-                presenter.presentIntroScreens()
+                presenter.presentShortOnboardingActivity(
+                    paywall?.isSubscribed ?: false,
+                    paywall?.annualFreeTrial?.isAvailable ?: false,
+                    paywall?.annualFreeTrial?.days ?: 0,
+                )
+            }
+            return
+        }
+        // Offline the questionnaire (FirstLaunchActivity) is tracked in the DB (user_preferences): it shows at
+        // every launch after the intro until it has reached its last page.
+        if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled && !networking.isOnboardingQuestionnaireFinished()) {
+            coroutineScope {
+                val job1 = launch { networking.prepareUnspeakable() }
+                val job2 = launch { paywallService.fetchCurrentPaywallInfo() }
+                val job3 = launch { updateSelectedLanguages() }
+                joinAll(job1, job2, job3)
+            }
+            withContext(Dispatchers.Main) {
+                initializeTabsUI()
+                presenter.presentFirstLaunchActivity()
             }
             return
         }
@@ -192,7 +213,7 @@ class MainInteractor(
             stopLoaderAnimation()
             when (onboardingStartScreen) {
                 OnboardingStartScreen.GET_STARTED -> presenter.presentGetStartedActivity()
-                OnboardingStartScreen.LANGUAGES -> presenter.presentLanguageActivity()
+                OnboardingStartScreen.LANGUAGES -> presenter.presentFirstLaunchLanguage()
             }
         }
     }
@@ -245,6 +266,7 @@ class MainInteractor(
     }
 
     private suspend fun changeUserIdForAnalytics() {
+        if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) return
         if (localStorage.tokenForUserIdChanging.isNotEmpty()) {
             internalAnalytics.changeUserId(localStorage.tokenForUserIdChanging)
             localStorage.tokenForUserIdChanging = ""
@@ -300,6 +322,8 @@ class MainInteractor(
     }
 
     private suspend fun checkAndShowPaywall(source: Source) {
+        // plans page, winback offer and gift offer are removed
+        if (!com.lolaspeak.lolaspeak.modules.paywall.activity.PaywallActivity.PLANS_PAGE_ENABLED) return
         val showWinbackOffer = networking.getShowWinbackOffer()
         if (showWinbackOffer) {
             withContext(Dispatchers.Main) {
@@ -363,16 +387,8 @@ class MainInteractor(
 
     private fun updatePaywallAndGiftBadges() {
         val currentPaywallInfo = paywallService.getCurrentPaywallInfo() ?: return
-        if (currentPaywallInfo.paywallType == PaywallType.NONE) {
-            presenter.hidePaywallBadge()
-        } else {
-            presenter.showPaywallBadge(
-                currentPaywallInfo.paywallType,
-                currentPaywallInfo.annualFreeTrial.isAvailable,
-                currentPaywallInfo.offerExpiresMillis,
-                currentPaywallInfo.currentDiscount
-            )
-        }
+        // the plans page is removed, so its offer badge is never shown either
+        presenter.hidePaywallBadge()
         if (currentPaywallInfo.isSubscribed && currentPaywallInfo.giftPromoList.isNotEmpty()) {
             val giftPromo = currentPaywallInfo.giftPromoList.first()
             if (!localStorage.getGiftPromoViewed(user.id, giftPromo.id)) {
@@ -395,6 +411,7 @@ class MainInteractor(
     }
 
     override fun requestPaywall(source: Source) {
+        if (!com.lolaspeak.lolaspeak.modules.paywall.activity.PaywallActivity.PLANS_PAGE_ENABLED) return
         val paywallType = paywallService.getCurrentPaywallInfo()?.paywallType ?: return
         if (paywallType == PaywallType.NONE) return
         if (paywallType == PaywallType.WINBACK_OFFER) {

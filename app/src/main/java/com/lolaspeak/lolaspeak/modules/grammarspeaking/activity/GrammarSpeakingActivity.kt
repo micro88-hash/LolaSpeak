@@ -49,11 +49,6 @@ class GrammarSpeakingActivity : LocalizedActivity(), GrammarSpeakingActivityInpu
     private var correctAnswerBackground: Drawable? = null
     private var incorrectAnswerBackground: Drawable? = null
 
-    private val languagesLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            interactor.initialize()
-        }
-
     private val grammarRewardResultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK && result.data != null) {
@@ -88,7 +83,7 @@ class GrammarSpeakingActivity : LocalizedActivity(), GrammarSpeakingActivityInpu
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         GrammarSpeakingConfigurator.configure(this)
         configureView()
-        interactor.checkSecondLanguage()
+        interactor.initialize()
     }
 
     fun configure(interactor: GrammarSpeakingInteractorInput, router: GrammarSpeakingRouterInput) {
@@ -210,10 +205,6 @@ class GrammarSpeakingActivity : LocalizedActivity(), GrammarSpeakingActivityInpu
 
     override fun displayLoaderState(visible: Boolean) {
         binding.loader.isVisible = visible
-    }
-
-    override fun displayLanguagesScreen() {
-        router.openLanguagesScreen(languagesLauncher)
     }
 
     override fun displayReplayUserAudioButtonState(isPlaying: Boolean) {

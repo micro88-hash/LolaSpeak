@@ -53,6 +53,13 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!PLANS_PAGE_ENABLED) {
+            // no plans page: nothing is inflated or drawn; the interactor only does the hand-over and finishes
+            PaywallConfigurator.configure(this)
+            overridePendingTransition(0, 0)
+            interactor.initialize()
+            return
+        }
         binding = ActivityPaywallBinding.inflate(layoutInflater)
         setContentView(binding.root)
         PaywallConfigurator.configure(this)
@@ -664,8 +671,8 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
         LocalBroadcastManager.getInstance(this).sendBroadcast(Intent(FIRST_PAYWALL_CLOSED_ACTION))
     }
 
-    override fun displayLanguagesActivity() {
-        router.openLanguagesActivity()
+    override fun displayFirstLaunchLanguage() {
+        router.openFirstLaunchLanguage()
     }
 
     override fun onStop() {
@@ -721,6 +728,8 @@ class PaywallActivity : LocalizedActivity(), PaywallActivityInput {
     )
 
     companion object {
+        /** The subscription plans page is removed. */
+        const val PLANS_PAGE_ENABLED = false
         const val ACTIVITY_SOURCE_EXTRA = "ACTIVITY_SOURCE_EXTRA"
         const val EPISODE_NAME_EXTRA = "EPISODE_NAME_EXTRA"
         const val FIRST_PAYWALL_CLOSED_ACTION = "FIRST_PAYWALL_CLOSED_ACTION"

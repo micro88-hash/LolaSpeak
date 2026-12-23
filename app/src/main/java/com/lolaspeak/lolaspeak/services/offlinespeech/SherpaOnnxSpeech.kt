@@ -11,6 +11,7 @@ import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
+import com.lolaspeak.lolaspeak.services.obb.ObbAssets
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.io.File
@@ -18,13 +19,13 @@ import java.io.File
 /**
  * Offline speech engines (k2-fsa/sherpa-onnx, official Android AAR) used in offline mode.
  *
- *  ASR  Moonshine tiny (English, quantized .ort)  assets/sherpa/asr/moonshine-tiny-en
+ *  ASR  Moonshine tiny (English, quantized .ort)  obb sherpa/asr/moonshine-tiny-en
  *       Non-streaming: transcribes a recorded answer (16 kHz mono WAV) -> text.
- *  TTS  Piper VITS en_US-arctic-medium (int8)      assets/sherpa/tts/arctic
+ *  TTS  Piper VITS en_US-arctic-medium (int8)      obb sherpa/tts/arctic
  *       Text -> 22.05 kHz WAV file. English text is phonemized with lexicon-en-us.txt
  *       (sherpa-onnx v2 does not use espeak-ng any more).
  *
- * Models are read straight from the APK assets (no copy to storage) and loaded lazily on first use,
+ * Models come from the OBB (ObbAssets extracts them once to filesDir, sherpa reads files) and are loaded lazily on first use,
  * one instance per engine, on CPU with a small thread count (ARM64 big.LITTLE friendly).
  * Calls are serialized per engine with a mutex; call them from a background dispatcher.
  */
@@ -59,21 +60,22 @@ object SherpaOnnxSpeech {
     private fun recognizer(context: Context): OfflineRecognizer {
         recognizer?.let { return it }
         val start = System.currentTimeMillis()
+        val dir = File(ObbAssets.ensureExtracted(context, "sherpa/"), ASR_DIR).absolutePath
         val config = OfflineRecognizerConfig(
             featConfig = FeatureConfig(sampleRate = ASR_SAMPLE_RATE, featureDim = 80),
             modelConfig = OfflineModelConfig(
                 moonshine = OfflineMoonshineModelConfig(
-                    encoder = "$ASR_DIR/encoder_model.ort",
-                    mergedDecoder = "$ASR_DIR/decoder_model_merged.ort",
+                    encoder = "$dir/encoder_model.ort",
+                    mergedDecoder = "$dir/decoder_model_merged.ort",
                 ),
-                tokens = "$ASR_DIR/tokens.txt",
+                tokens = "$dir/tokens.txt",
                 numThreads = numThreads,
                 debug = false,
                 provider = "cpu",
             ),
             decodingMethod = "greedy_search",
         )
-        return OfflineRecognizer(assetManager = context.applicationContext.assets, config = config).also {
+        return OfflineRecognizer(config = config).also {
             recognizer = it
             Log.d(TAG, "ASR (moonshine-tiny-en) loaded in ${System.currentTimeMillis() - start} ms, threads=$numThreads")
         }
@@ -86,7 +88,7 @@ object SherpaOnnxSpeech {
         val asr = recognizer(context)
         val stream = asr.createStream()
         try {
-            stream.acceptWaveform(samples, sampleRate)
+            stream.acceptWaveform(AudioLevel.normalize(samples), sampleRate)
             asr.decode(stream)
             val text = asr.getResult(stream).text.trim()
             Log.d(TAG, "ASR ${"%.1f".format(samples.size / sampleRate.toFloat())} s audio -> '$text' " +
@@ -114,12 +116,13 @@ object SherpaOnnxSpeech {
     private fun tts(context: Context): OfflineTts {
         tts?.let { return it }
         val start = System.currentTimeMillis()
+        val dir = File(ObbAssets.ensureExtracted(context, "sherpa/"), TTS_DIR).absolutePath
         val config = OfflineTtsConfig(
             model = OfflineTtsModelConfig(
                 vits = OfflineTtsVitsModelConfig(
-                    model = "$TTS_DIR/en_US-arctic-medium.onnx",
-                    lexicon = "$TTS_DIR/lexicon-en-us.txt",
-                    tokens = "$TTS_DIR/tokens.txt",
+                    model = "$dir/en_US-arctic-medium.onnx",
+                    lexicon = "$dir/lexicon-en-us.txt",
+                    tokens = "$dir/tokens.txt",
                 ),
                 numThreads = numThreads,
                 debug = false,
@@ -127,7 +130,7 @@ object SherpaOnnxSpeech {
             ),
             maxNumSentences = 1,
         )
-        return OfflineTts(assetManager = context.applicationContext.assets, config = config).also {
+        return OfflineTts(config = config).also {
             tts = it
             Log.d(TAG, "TTS (piper arctic, ${it.numSpeakers()} speakers, ${it.sampleRate()} Hz) loaded in " +
                 "${System.currentTimeMillis() - start} ms, threads=$numThreads")

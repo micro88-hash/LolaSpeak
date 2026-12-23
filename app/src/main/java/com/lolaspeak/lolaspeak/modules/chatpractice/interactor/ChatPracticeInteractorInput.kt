@@ -8,7 +8,6 @@ interface ChatPracticeInteractorInput {
     fun cancelUserAnswer(): Unit
     fun checkAutoplayItem(): Unit
     fun checkFreeSpeakingTooltips(): Unit
-    fun checkSecondLanguage(): Unit
     fun close(): Unit
     fun closeClicked(): Unit
     fun finishUserAnswer(): Unit

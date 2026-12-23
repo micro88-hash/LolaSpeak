@@ -8,8 +8,8 @@ In offline mode these answers come from the DB table asset_json, rows
 added by migration 14 -> 15 from app/src/main/assets/database/asset_json_v15.sql (this script's output).
 
 The same SQL also seeds the app language list (GET /api/v1/languages, app_state_info "supported_languages",
-INSERT OR IGNORE so a list cached from the server is kept) for the language screen that follows the test; its
-flag icons are bundled in app/src/main/assets/languages/.
+INSERT OR IGNORE so a list cached from the server is kept). There is no language selection screen (English is
+learned, Korean is the native language) and no flag assets: the "icon" of each language is null.
 
 Source: the test content of ai.lolaspeak.com (same backend; data.json -> test_words, grammar_test, lex_test),
 kept in tools/language_test/test_content_web.json. Question images are bundled in app/src/main/assets/language_test/
@@ -31,8 +31,6 @@ SOURCE = os.path.join(ROOT, "tools", "language_test", "test_content_web.json")
 IMAGES = os.path.join(ROOT, "app", "src", "main", "assets", "language_test")
 OUT = os.path.join(ROOT, "app", "src", "main", "assets", "database", "asset_json_v15.sql")
 ASSET_URI = "file:///android_asset/language_test/"
-FLAGS = os.path.join(ROOT, "app", "src", "main", "assets", "languages")
-FLAG_URI = "file:///android_asset/languages/"
 
 
 def sql_str(text):
@@ -63,15 +61,6 @@ def refresh_source(data_json):
         with urllib.request.urlopen(request, timeout=60) as response, open(target, "wb") as fh:
             fh.write(response.read())
         print("image", local_name(url))
-    os.makedirs(FLAGS, exist_ok=True)
-    for language in content["languages"]:
-        target = os.path.join(FLAGS, language["iso"] + ".png")
-        if os.path.exists(target):
-            continue
-        request = urllib.request.Request(language["icon"], headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(request, timeout=60) as response, open(target, "wb") as fh:
-            fh.write(response.read())
-        print("flag", language["iso"])
 
 
 def image_urls(content):
@@ -141,12 +130,9 @@ def main():
         text = json.dumps(document, ensure_ascii=False, separators=(",", ":"))
         lines.append("INSERT INTO `asset_json` (`name`, `data`) VALUES ('%s', %s)" % (name, sql_str(text)))
     languages = {"data": [
-        {"id": l["id"], "iso": l["iso"], "name": l["name"], "icon": FLAG_URI + l["iso"] + ".png"}
+        {"id": l["id"], "iso": l["iso"], "name": l["name"], "icon": None}
         for l in content["languages"]
     ]}
-    for language in content["languages"]:
-        if not os.path.exists(os.path.join(FLAGS, language["iso"] + ".png")):
-            raise SystemExit(f"missing flag {language['iso']}: run with --data-json to download it")
     lines.append("INSERT OR IGNORE INTO `app_state_info` (`key`, `value`) VALUES ('supported_languages', %s)"
                  % sql_str(json.dumps(languages, ensure_ascii=False, separators=(",", ":"))))
     with open(OUT, "w", encoding="utf-8", newline="\n") as fh:

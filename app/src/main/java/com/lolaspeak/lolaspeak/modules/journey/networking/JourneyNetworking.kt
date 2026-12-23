@@ -116,6 +116,14 @@ class JourneyNetworking(
         }
     }
 
+    override suspend fun completeJourneyItemIfFinished(itemId: Int): Boolean {
+        return try {
+            apiService.completeJourneyItemIfFinished(itemId)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     override suspend fun saveJourneyItemType(data: JourneyItemTypeData): OkResponse? {
         return try {
             apiService.saveJourneyItemType(data)

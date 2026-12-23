@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.firstlaunch.interactor
 
+import com.lolaspeak.lolaspeak.database.entity.firstlaunch.UserPreferencesRow
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.FirstLaunchHelper
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.FirstLaunchListItem
@@ -76,6 +77,7 @@ class FirstLaunchInteractor(
             val whysResponseDeferred = async { networking.getFirstLaunchWhys() }
             val howDidYouFindAndAgeResponseDeferred = async { networking.getHowDidYouFindAndAge() }
             val subscriptionDataResponseDeferred = async { paywallService.getSubscriptionData() }
+            val savedPreferencesDeferred = async { networking.getSavedPreferences() }
             hows = howsResponseDeferred.await()?.data ?: emptyList()
             whys = whysResponseDeferred.await()?.data ?: emptyList()
             struggles = strugglesResponseDeferred.await()?.data ?: emptyList()
@@ -88,6 +90,7 @@ class FirstLaunchInteractor(
             val subscriptionData = subscriptionDataResponseDeferred.await()
             val isFamilyMember = subscriptionData.isSubscribed &&
                 subscriptionData.subscriptionSource == SubscriptionSource.FAMILY_ATTACHMENT
+            savedPreferencesDeferred.await()?.let(::restoreAnswers)
             firstLaunchHelper.setScreenScenario(isNewFlow && !isFamilyMember)
             val pages = getFirstLaunchPages()
             withContext(Dispatchers.Main) {
@@ -95,6 +98,22 @@ class FirstLaunchInteractor(
             }
         }
     }
+
+    /** Answers saved by an earlier, unfinished run of the questionnaire are selected again. */
+    private fun restoreAnswers(saved: UserPreferencesRow) {
+        saved.howYouFindId?.let { howDidYouFindId = it }
+        saved.username?.let { username = it }
+        saved.ageId?.let { ageId = it }
+        saved.englishLevel?.let { level -> EnglishLevel.entries.firstOrNull { it.name == level }?.let { englishLevel = it } }
+        saved.practiceGoal?.let { goal -> PracticeGoal.entries.firstOrNull { it.name == goal }?.let { practiceGoal = it } }
+        selectedHows = hows.filter { it.selected == true }.map { it.id }
+        selectedWhys = whys.filter { it.selected == true }.map { it.id }
+        selectedStruggles = savedIds(saved.struggles).filter { id -> struggles.any { it.id == id } }
+        selectedTopics = savedIds(saved.topics).filter { id -> topics.any { it.id == id } }
+    }
+
+    private fun savedIds(json: String?): List<Int> =
+        json?.removePrefix("[")?.removeSuffix("]")?.split(",")?.mapNotNull { it.trim().toIntOrNull() } ?: emptyList()
 
     private fun getFirstLaunchPages(): List<FirstLaunchPageItem> {
         return firstLaunchHelper.screensScenario.map { pageType ->
@@ -169,7 +188,7 @@ class FirstLaunchInteractor(
                 progress,
                 ageTitle,
                 howId,
-                englishLevel.name
+                englishLevel.appLevel.name
             )
             return
         }
@@ -214,10 +233,10 @@ class FirstLaunchInteractor(
         }
         if (currentScreen == FirstLaunchPageType.ENGLISH_LEVEL) {
             launch(Dispatchers.IO) {
-                networking.saveUsersLevel(englishLevel.name)
-                internalAnalytics.eventUsersLevel(englishLevel)
+                networking.saveUsersLevel(englishLevel.name)   // BackendService keeps ZERO in user_preferences only
+                internalAnalytics.eventUsersLevel(englishLevel.appLevel)
                 withContext(Dispatchers.Main) {
-                    presenter.presentEnglishLevelChangedBroadcast(englishLevel)
+                    presenter.presentEnglishLevelChangedBroadcast(englishLevel.appLevel)
                 }
             }
             mixpanelAnalytics.FIRST_LAUNCH_LEVEL_SELECTED(englishLevel.toString())

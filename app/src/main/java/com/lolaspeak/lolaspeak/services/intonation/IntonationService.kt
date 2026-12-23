@@ -26,6 +26,11 @@ class IntonationService : IntonationServiceType, CoroutineScope by MainScope() {
     }
 
     override fun recognize(filepath: String, target: String) {
+        if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) {
+            // no server offline: the caller shows the recording without the intonation chart
+            listener?.onError(java.io.IOException("Offline mode: intonation server is not available"))
+            return
+        }
         val preparedFilepath = filepath.replace(".wav", "-prepared.wav")
         val exe = " -i $filepath -ar 16000 -b:a 16k -ac 1 -y $preparedFilepath"
         launch(Dispatchers.IO) {

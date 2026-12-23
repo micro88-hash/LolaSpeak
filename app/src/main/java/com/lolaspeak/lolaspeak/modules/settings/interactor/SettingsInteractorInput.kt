@@ -9,7 +9,6 @@ interface SettingsInteractorInput {
     fun requestEnglishLevelActivity()
     fun requestJourneySettingsActivity()
     fun setSelectedEnglishLevel(selectedEnglishLevel: EnglishLevel)
-    fun requestChangeLanguageDialog()
     fun requestLogout()
     fun requestNotificationStateChanged(isEnabled: Boolean)
     fun requestNotificationTimeChanged(time: DailyNotificationTime)

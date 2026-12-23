@@ -122,6 +122,10 @@ class JourneyInteractor(
     }
 
     private suspend fun onResumeContinuation(leaderboardMyXp: LeaderboardMyXpResponse?) {
+        if (returningFromPractice) {
+            // offline: the item opened from the journey is passed when its practice was finished
+            lastOpenedJourneyItem?.takeIf { it.itemId != 0 }?.let { journeyNetworking.completeJourneyItemIfFinished(it.itemId) }
+        }
         if (journeyFlowData == null) {
             journeyFlowData = journeyNetworking.getJourneyFlowVersion()
         }

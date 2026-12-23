@@ -2,7 +2,10 @@ package com.lolaspeak.lolaspeak.services.pronunciation
 
 import com.google.common.net.HttpHeaders
 import com.google.gson.Gson
+import com.lolaspeak.lolaspeak.networking.OfflineMode
+import com.lolaspeak.lolaspeak.services.offlinespeech.SherpaOnnxSpeech
 import com.lolaspeak.lolaspeak.services.pronunciation.model.PronunciationResponse
+import com.lolaspeak.lolaspeak.services.pronunciation.offline.OfflinePronunciationScorer
 import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
@@ -25,6 +28,13 @@ class PronunciationService(
     private var waitingForRecognitionResult = false
     private var serverUrl: String = PronunciationServiceType.SERVICE_PATH
 
+    init {
+        // offline: load the phone recognizer now, so the first answer is not slower than the following ones
+        if (OfflineMode.enabled) {
+            launch(Dispatchers.IO) { OfflinePronunciationScorer.warmUp(SherpaOnnxSpeech.context()) }
+        }
+    }
+
     override fun setServerUrl(url: String) {
         serverUrl = url.ifEmpty { PronunciationServiceType.SERVICE_PATH }
     }
@@ -35,7 +45,29 @@ class PronunciationService(
         val exe = " -i $filepath -ar 16000 -b:a 16k -ac 1 -y $preparedFilepath"
         launch(Dispatchers.IO) {
             com.arthenica.ffmpegkit.FFmpegKit.execute(exe)
-            startServerSideRecognition(preparedFilepath, target)
+            if (OfflineMode.enabled) {
+                startOfflineRecognition(preparedFilepath, target)
+            } else {
+                startServerSideRecognition(preparedFilepath, target)
+            }
+        }
+    }
+
+    /** Offline mode: no server. The Pronunciada phone recognizer runs on the device (OfflinePronunciationScorer). */
+    private suspend fun startOfflineRecognition(preparedFilepath: String, target: String) {
+        try {
+            val response = OfflinePronunciationScorer.score(SherpaOnnxSpeech.context(), preparedFilepath, target)
+            if (waitingForRecognitionResult) {
+                waitingForRecognitionResult = false
+                withContext(Dispatchers.Main) {
+                    listener?.pronunciationOnRecognized(response, preparedFilepath)
+                }
+            }
+        } catch (e: Exception) {
+            waitingForRecognitionResult = false
+            withContext(Dispatchers.Main) {
+                listener?.pronunciationOnError(e)
+            }
         }
     }
 

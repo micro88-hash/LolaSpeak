@@ -382,7 +382,7 @@ class Recognizer(
     }
 
     private companion object {
-        private const val MINIMAL_AMPLITUDE = 2000
+        private const val MINIMAL_AMPLITUDE = 1000
         private const val POLL_INTERVAL_MS = 100L
         const val PERMISSIONS_REQUEST_RECORD_AUDIO = 1
     }

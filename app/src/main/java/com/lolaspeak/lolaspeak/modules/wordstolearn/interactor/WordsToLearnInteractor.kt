@@ -1,5 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.wordstolearn.interactor
 
+import com.lolaspeak.lolaspeak.services.offlinespeech.SherpaOnnxSpeech
+import com.lolaspeak.lolaspeak.services.texttospeech.OfflineAudio
 import com.lolaspeak.lolaspeak.modules.words.networking.WordsNetworkingInput
 import com.lolaspeak.lolaspeak.modules.wordstolearn.model.WordsToLearnItem
 import com.lolaspeak.lolaspeak.modules.wordstolearn.networking.WordsToLearnNetworkingInput
@@ -206,7 +208,10 @@ class WordsToLearnInteractor(
     override fun playCurrentWordSound() {
         val word = currentWord
         if (word != null && word.audio.isNotEmpty()) {
-            presenter.presentWordSoundPlay(word.audio)
+            // offline the recording (CDN URL) is replaced by the on-device voice saying the word
+            OfflineAudio.resolve(SherpaOnnxSpeech.context(), word.audio, word.word) { source ->
+                presenter.presentWordSoundPlay(source)
+            }
         }
     }
 

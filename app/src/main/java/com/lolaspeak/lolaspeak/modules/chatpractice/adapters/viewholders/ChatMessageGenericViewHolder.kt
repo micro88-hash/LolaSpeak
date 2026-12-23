@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.chatpractice.adapters.viewholders
 
+import com.lolaspeak.lolaspeak.services.texttospeech.OfflineAudio
 import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.animation.Animator
 import android.animation.ValueAnimator
@@ -682,11 +683,15 @@ class ChatMessageGenericViewHolder(
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .build(),
         )
-        try {
-            player.setDataSource(audioSource)
-            player.setOnPreparedListener { it.start() }
-            player.prepareAsync()
-        } catch (_: IOException) {
+        // offline the recording (CDN URL) is replaced by the on-device voice saying the line
+        OfflineAudio.resolve(binding.root.context, audioSource, item?.text) { source ->
+            if (audioPlayer !== player) return@resolve
+            try {
+                player.setDataSource(source)
+                player.setOnPreparedListener { it.start() }
+                player.prepareAsync()
+            } catch (_: IOException) {
+            }
         }
     }
 

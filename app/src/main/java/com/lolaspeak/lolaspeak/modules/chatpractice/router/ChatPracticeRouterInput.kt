@@ -48,7 +48,6 @@ interface ChatPracticeRouterInput {
 
     fun openIssueReportModal(chatId: Int, chatDifficulty: String, isFreeSpeaking: Boolean)
 
-    fun openLanguagesScreen(launcher: ActivityResultLauncher<Intent>)
 
     fun openReadingChatRewardScreen(
         launcher: ActivityResultLauncher<Intent>,

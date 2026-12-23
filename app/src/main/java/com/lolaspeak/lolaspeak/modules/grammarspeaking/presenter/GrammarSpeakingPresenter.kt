@@ -19,10 +19,6 @@ class GrammarSpeakingPresenter(
         activity.get()?.displayLoaderState(visible)
     }
 
-    override fun presentLanguagesScreen() {
-        activity.get()?.displayLanguagesScreen()
-    }
-
     override fun presentReplayUserAudioButtonState(isPlaying: Boolean) {
         activity.get()?.displayReplayUserAudioButtonState(isPlaying)
     }

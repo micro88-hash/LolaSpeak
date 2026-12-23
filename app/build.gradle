@@ -81,10 +81,20 @@ android {
         }
     }
 
-    androidResources {
-        // sherpa-onnx models are read straight from the APK assets; already compact, keep them uncompressed
-        noCompress += ['onnx', 'ort']
-    }
+}
+
+// The models (sherpa ASR/TTS, Vosk, pronunciada, tutor) and the images (achievements, first_launch, language_test)
+// are not in the APK: they are in one expansion file (OBB, a ZIP with stored entries). obb/content/ holds them
+// with the paths they had as assets (the database stays in app/src/main/assets/database).
+//   ./gradlew :app:packageObb  ->  obb/build/main.<versionCode>.<applicationId>.obb
+// which goes to <storage>/Android/obb/<applicationId>/ (Google Play does it for a published app, see tools/obb).
+tasks.register('packageObb', Zip) {
+    from rootProject.file('obb/content')
+    entryCompression = ZipEntryCompression.STORED
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    archiveFileName = "main.${android.defaultConfig.versionCode}.${android.defaultConfig.applicationId}.obb"
+    destinationDirectory = rootProject.file('obb/build')
 }
 
 dependencies {

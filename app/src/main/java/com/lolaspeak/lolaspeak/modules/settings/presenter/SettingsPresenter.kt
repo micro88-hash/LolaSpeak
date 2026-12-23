@@ -4,7 +4,6 @@ import android.app.Activity
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.networking.OfflineMode
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
-import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import com.lolaspeak.lolaspeak.modules.settings.activity.SettingsActivityInput
 import com.lolaspeak.lolaspeak.modules.settings.model.SettingsItem
 import com.lolaspeak.lolaspeak.modules.settings.model.SettingsMenuType
@@ -41,14 +40,6 @@ class SettingsPresenter(
 
     override fun presentEnglishLevelActivity(currentEnglishLevel: EnglishLevel) {
         activity.get()?.displayEnglishLevelActivity(currentEnglishLevel)
-    }
-
-    override fun presentLanguagesScreen(screenType: LanguagesScreenType) {
-        activity.get()?.displayLanguagesScreen(screenType)
-    }
-
-    override fun presentChangeLanguageScreen() {
-        activity.get()?.displayChangeLanguageScreen()
     }
 
     override fun presentJourneySettingsActivity() {
@@ -104,7 +95,6 @@ class SettingsPresenter(
             items.add(SettingsItem.Button(resources.getString(R.string.screen_settings_change_difficulty), SettingsItem.ButtonAction.DIFFICULTY))
         }
 
-        items.add(SettingsItem.Button(resources.getString(R.string.screen_settings_change_language_title), SettingsItem.ButtonAction.LANGUAGE))
 
         if (menuType == SettingsMenuType.LOLA_SPEAK) {
             if (newJourneyFlow)

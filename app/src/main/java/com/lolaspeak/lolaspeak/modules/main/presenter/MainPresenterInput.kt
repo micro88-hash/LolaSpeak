@@ -7,9 +7,9 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 interface MainPresenterInput {
     fun presentNavigationState(state: TabItemState)
     fun presentAuthorizedWithLink(email: String)
-    fun presentLanguageActivity()
+    fun presentFirstLaunchLanguage()
     fun presentGetStartedActivity()
-    fun presentIntroScreens()
+    fun presentShortOnboardingActivity(isSubscribed: Boolean, freeTrialAvailable: Boolean, freeTrialDays: Int)
     fun presentOnboardingActivity()
     fun presentFirstLaunchActivity()
     fun showLoader()

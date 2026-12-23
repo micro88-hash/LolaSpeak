@@ -1,0 +1,29 @@
+{
+ "title": "Level check",
+ "source": "questions of the 'Welcome! Let's confirm your level' placement test of the current LolaSpeak app (screen recording 2026-12-22), in the order the app asks them",
+ "types": {
+  "REPLY": "Choose the natural reply",
+  "COMPLETE": "Complete the sentence",
+  "MEANING": "What does this mean?"
+ },
+ "questions": [
+  {"id": 1, "type": "REPLY",    "cefr": "A1", "prompt": "Hello! How are you?",
+   "options": ["I'm good, thanks!", "I'm twenty.", "I live in New York.", "My name is Tom."], "answer": 0},
+  {"id": 2, "type": "COMPLETE", "cefr": "A1", "prompt": "Anna ___ in London.",
+   "options": ["to live", "living", "live", "lives"], "answer": 3},
+  {"id": 3, "type": "REPLY",    "cefr": "A2", "prompt": "What are you doing?",
+   "options": ["I'm a good reader.", "I read yesterday.", "I'm reading a book.", "I'll read it later."], "answer": 2},
+  {"id": 4, "type": "COMPLETE", "cefr": "A2", "prompt": "Yesterday I ___ to school.",
+   "options": ["went", "gone", "goed", "go"], "answer": 0},
+  {"id": 5, "type": "MEANING",  "cefr": "B1", "prompt": "I have already finished my work.",
+   "options": ["I do it every day.", "I'll do it later.", "I'm still on it.", "It's all done now."], "answer": 3},
+  {"id": 6, "type": "REPLY",    "cefr": "B1", "prompt": "Have you ever been to London?",
+   "options": ["Yes, I have.", "Yes, I am.", "Yes, I was being.", "Yes, I did."], "answer": 0},
+  {"id": 7, "type": "COMPLETE", "cefr": "B1", "prompt": "Tomorrow, if it rains, we ___ at home.",
+   "options": ["stay", "stayed", "will stay", "would stay"], "answer": 2},
+  {"id": 8, "type": "MEANING",  "cefr": "B2", "prompt": "If I had known, I would have helped. — Did I help?",
+   "options": ["Yes, I helped.", "No, I didn't want to.", "Yes, I'll help.", "No, I didn't know."], "answer": 3},
+  {"id": 9, "type": "COMPLETE", "cefr": "B2", "prompt": "When I arrived, she had already ___.",
+   "options": ["leaved", "leave", "left", "leaving"], "answer": 2}
+ ]
+}

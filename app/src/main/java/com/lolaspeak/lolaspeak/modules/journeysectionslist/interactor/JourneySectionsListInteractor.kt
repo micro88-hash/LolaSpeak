@@ -78,10 +78,8 @@ class JourneySectionsListInteractor(
                 close()
             }
             JourneySectionsListItem.State.LOCKED -> {
-                // TODO: locked section to be available
-                //presenter.presentFutureContentHint()
-                presenter.presentSelectedSectionResult(section.id)
-                close()
+                // the section opens after the section before it is passed
+                presenter.presentFutureContentHint()
             }
         }
     }

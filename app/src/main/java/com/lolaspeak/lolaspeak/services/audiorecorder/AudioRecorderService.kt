@@ -225,7 +225,7 @@ class AudioRecorderService(
         private const val FLOAT_WINDOW_SHIFT = FULL_BUFFER_SIZE - INPUT_BUFFER_SIZE
         private const val SAMPLE_RATE = 16000
         private const val AUDIO_RECORD_BUFFER_SIZE = 3200
-        private const val MINIMAL_AMPLITUDE = 4000
+        private const val MINIMAL_AMPLITUDE = 1500
         private const val INITIAL_CALLBACK_DELAY = 200L
     }
 }

@@ -87,6 +87,9 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
         }
         NetworkApi.INSTANCE.init(this)
         com.lolaspeak.lolaspeak.services.offlinespeech.SherpaOnnxSpeech.install(this)
+        // images that moved to the OBB are still addressed as file:///android_asset/...
+        com.lolaspeak.lolaspeak.services.obb.ObbGlideModelLoader.install(this)
+        launch(Dispatchers.IO) { prepareObb() }
         // JSON documents (Lottie animations, onboarding data) live in the DB (asset_json): load them early
         launch(Dispatchers.IO) { com.lolaspeak.lolaspeak.services.jsonassets.JsonAssets.preload(this@Application) }
         if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) {
@@ -99,6 +102,33 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
         }
         NetworkApi.INSTANCE.onConnectionError = ::onConnectionError
         //initializeFCM()
+    }
+
+    /**
+     * The models and images are in the OBB (services/obb/ObbAssets). Extract the models the app needs now, in the
+     * background, so that the first use of speech recognition is not delayed; report a missing OBB.
+     */
+    private fun prepareObb() {
+        if (!com.lolaspeak.lolaspeak.services.obb.ObbAssets.isAvailable(this)) {
+            android.util.Log.e("LolaObb", "content pack missing: main.<version>.$packageName.obb in $obbDir")
+            Handler(Looper.getMainLooper()).post {
+                android.widget.Toast.makeText(
+                    this,
+                    "Content pack (main.*.$packageName.obb) not found in $obbDir",
+                    android.widget.Toast.LENGTH_LONG,
+                ).show()
+            }
+            return
+        }
+        val prefixes = if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) {
+            listOf("model-en-us/", "pronunciada/", "sherpa/", "tutor/")
+        } else {
+            listOf("model-en-us/")
+        }
+        for (prefix in prefixes) {
+            runCatching { com.lolaspeak.lolaspeak.services.obb.ObbAssets.ensureExtracted(this, prefix) }
+                .onFailure { android.util.Log.e("LolaObb", "could not extract $prefix", it) }
+        }
     }
 
     private fun initializeFCM() {

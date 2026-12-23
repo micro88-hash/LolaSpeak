@@ -8,7 +8,6 @@ import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingPhrase
 interface GrammarSpeakingPresenterInput {
     fun close()
     fun presentLoaderState(visible: Boolean)
-    fun presentLanguagesScreen()
     fun presentReplayUserAudioButtonState(isPlaying: Boolean)
     fun presentProgressBarTotal(totalPhrasesCount: Int)
     fun presentProgressBarProgress(progress: Int)

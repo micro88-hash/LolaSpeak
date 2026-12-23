@@ -2,6 +2,7 @@ package com.lolaspeak.lolaspeak.services.tutor
 
 import android.content.Context
 import android.util.Log
+import com.lolaspeak.lolaspeak.services.obb.ObbAssets
 import com.lolaspeak.engine.bridge.EngineConfig
 import com.lolaspeak.engine.bridge.EngineHost
 import com.lolaspeak.lolaspeak.database.BackendDatabase
@@ -59,19 +60,11 @@ object OfflineTutor {
     private suspend fun load(context: Context): EngineHost {
         val t0 = System.currentTimeMillis()
         val base = File(context.filesDir, ASSET_ROOT)
-        // copy the ONNX models once per APK install / update (ONNX Runtime reads files)
-        val marker = File(base, "installed.version")
-        val apkVersion = runCatching {
-            context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime.toString()
-        }.getOrDefault("0")
-        if (!marker.exists() || marker.readText() != apkVersion) {
-            File(base, "content").deleteRecursively()  // content files of older versions (content is in the DB now)
-            File(base, "models/${EngineHost.CACHE_FILE}").delete()  // old file cache (vectors are in the DB now)
-            installAssetDir(context, "$ASSET_ROOT/models")
-            marker.parentFile?.mkdirs()
-            marker.writeText(apkVersion)
-            Log.d(TAG, "tutor models installed in ${System.currentTimeMillis() - t0} ms")
-        }
+        // the ONNX models come from the OBB: extracted once per version of the OBB (ONNX Runtime reads files)
+        File(base, "content").deleteRecursively()  // content files of older versions (content is in the DB now)
+        File(base, "models/${EngineHost.CACHE_FILE}").delete()  // old file cache (vectors are in the DB now)
+        ObbAssets.ensureExtracted(context, "$ASSET_ROOT/models/")
+        Log.d(TAG, "tutor models ready in ${System.currentTimeMillis() - t0} ms")
         // content: the tutor_* tables of the local DB (v13)
         val loader = TutorContentLoader(BackendDatabase.getInstance(context))
         check(loader.hasContent()) { "tutor content tables are empty" }
@@ -155,32 +148,4 @@ object OfflineTutor {
     }
 
     private fun TurnResult.toTurn() = Turn(message.text, state.toJson(), correction, ended)
-
-    // ------------------------------------------------------------------ assets -> files
-
-    private fun installAssetDir(context: Context, dir: String) {
-        for (name in context.assets.list(dir).orEmpty()) {
-            val path = "$dir/$name"
-            if (context.assets.list(path).isNullOrEmpty()) installAsset(context, path) else installAssetDir(context, path)
-        }
-    }
-
-    /** Copies one asset to app storage unless a copy of the same size is already there. */
-    private fun installAsset(context: Context, path: String) {
-        val target = File(context.filesDir, path)
-        val size = runCatching { context.assets.openFd(path).use { it.length } }.getOrNull()
-        if (size != null && target.exists() && target.length() == size) return
-        if (size == null && target.exists()) {
-            // compressed asset (no fd): compare the content
-            val bytes = context.assets.open(path).use { it.readBytes() }
-            if (target.length() == bytes.size.toLong() && target.readBytes().contentEquals(bytes)) return
-        }
-        target.parentFile?.mkdirs()
-        val tmp = File(target.path + ".tmp")
-        context.assets.open(path).use { input -> tmp.outputStream().use { input.copyTo(it, 1 shl 16) } }
-        if (!tmp.renameTo(target)) {
-            target.delete()
-            check(tmp.renameTo(target)) { "could not install $path" }
-        }
-    }
 }

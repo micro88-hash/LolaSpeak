@@ -1,36 +1,17 @@
 package com.lolaspeak.lolaspeak.modules.languages.helpers
 
 import com.lolaspeak.lolaspeak.R
-import com.lolaspeak.lolaspeak.modules.firstlaunch.model.FirstLaunchListItem
-import com.lolaspeak.lolaspeak.networking.model.languages.UsersLanguage
 
 object UserLanguageHelper {
     const val ENG_LANG_CODE = "en"
-    const val OTHER_LANG_ID = -1
 
-    fun createListItem(model: UsersLanguage, currentLanguage: String): FirstLaunchListItem {
-        return FirstLaunchListItem(
-            id = model.id,
-            value = model.iso,
-            label = model.name ?: "",
-            labelResource = 0,
-            selected = model.iso == currentLanguage,
-            iconUrl = "",
-            iconResource = getIconResource(model.iso)
-        )
-    }
-
-    fun createOtherLanguageItem(selected: Boolean): FirstLaunchListItem {
-        return FirstLaunchListItem(
-            id = OTHER_LANG_ID,
-            value = "",
-            label = "",
-            labelResource = R.string.screen_language_other_language,
-            selected = selected,
-            iconUrl = "",
-            iconResource = R.drawable.flag_other
-        )
-    }
+    /**
+     * The native (second) language is fixed: Korean. It is not asked ("What's your native language?" is never
+     * shown) and cannot be changed or removed. Stored in app_state_info.second_language (BackendDatabase v17).
+     */
+    const val NATIVE_LANG_ID = 82
+    const val NATIVE_LANG_CODE = "ko"
+    const val NATIVE_LANG_NAME = "Korean"
 
     fun getIconResource(language: String): Int {
         return when (language) {

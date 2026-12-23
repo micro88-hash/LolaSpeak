@@ -21,6 +21,5 @@ interface WordsPracticeRouterInput {
         nextPracticeAvailable: Boolean,
     )
     fun openCantSpeakHint()
-    fun openLanguagesScreen(launcher: ActivityResultLauncher<Intent>)
     fun openTheory(theoryId: Int)
 }

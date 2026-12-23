@@ -6,7 +6,6 @@ import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordsPracticeItemResu
 interface WordsPracticeInteractorInput {
 
     fun checkCurrentItem(): Unit
-    fun checkSecondLanguage(): Unit
     fun close(): Unit
     fun closeAfterReward(completedIds: List<Int>): Unit
     fun doNotShowSpeakItems(): Unit

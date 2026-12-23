@@ -6,7 +6,7 @@ interface ShortOnboardingPresenterInput {
 
     fun displayPages(pages: List<ShortOnboardingPageItem>): Unit
     fun presentFreeTrialEnabled(index: Int): Unit
-    fun presentLanguagesActivity(): Unit
+    fun presentFirstLaunchLanguage(): Unit
     fun presentPage(index: Int): Unit
     fun presentPaywall(): Unit
     fun presentWhatYouGetPaging(index: Int): Unit

@@ -11,8 +11,8 @@ class GetStartedPresenter(
         activity.get()?.displayLoaderState(visible)
     }
 
-    override fun presentLanguagesActivity() {
-        activity.get()?.displayLanguagesActivity()
+    override fun presentFirstLaunchLanguage() {
+        activity.get()?.displayFirstLaunchLanguage()
     }
 
     override fun presentUserLoginModal() {

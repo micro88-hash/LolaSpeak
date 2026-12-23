@@ -583,6 +583,9 @@ interface SpeakDataDao {
     @Query("SELECT * FROM journey_unit_item_info WHERE itemId = :itemId")
     suspend fun getJourneyUnitItem(itemId: Int): JourneyUnitItemInfo?
 
+    @Query("SELECT * FROM free_speaking_item_progress WHERE itemId = :chatRoomId")
+    suspend fun getFreeSpeakingProgress(chatRoomId: Int): FreeSpeakingItemProgress?
+
     @Query("UPDATE journey_unit_item_info SET state = :state WHERE itemId = :itemId")
     suspend fun updateJourneyItemState(itemId: Int, state: String): Int
 

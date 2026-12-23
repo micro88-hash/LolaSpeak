@@ -43,5 +43,5 @@ interface PaywallActivityInput {
     fun closeActivity()
     fun displayPriceAndDurationText(trialPeriod: Int, price: String, offerDuration: OfferDuration)
     fun displayFirstPaywallClosedBroadcast()
-    fun displayLanguagesActivity()
+    fun displayFirstLaunchLanguage()
 }

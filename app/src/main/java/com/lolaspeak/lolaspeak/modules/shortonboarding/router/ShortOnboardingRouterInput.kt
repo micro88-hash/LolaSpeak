@@ -2,6 +2,6 @@ package com.lolaspeak.lolaspeak.modules.shortonboarding.router
 
 interface ShortOnboardingRouterInput {
 
-    fun openLanguagesActivity(): Unit
+    fun openFirstLaunchLanguage(): Unit
     fun openPaywall(): Unit
 }

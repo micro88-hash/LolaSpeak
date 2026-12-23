@@ -235,16 +235,16 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         }, 100L)
     }
 
-    override fun displayLanguageActivity() {
-        router.openLanguageActivity()
-    }
-
-    override fun displayIntroScreens() {
-        router.openIntroScreens()
+    override fun displayFirstLaunchLanguage() {
+        router.openFirstLaunchLanguage()
     }
 
     override fun displayGetStartedActivity() {
         router.openGetStartedActivity()
+    }
+
+    override fun displayShortOnboardingActivity(isSubscribed: Boolean, freeTrialAvailable: Boolean, freeTrialDays: Int) {
+        router.openShortOnboardingActivity(isSubscribed, freeTrialAvailable, freeTrialDays)
     }
 
     override fun displayOnboardingActivity() {

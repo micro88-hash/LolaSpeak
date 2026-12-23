@@ -1,0 +1,11 @@
+Offline pronunciation scoring (LolaSpeak offline mode)
+
+model.q4.onnx, zipa_tokens.txt
+  Acoustic model of the Pronunciada project (github.com/moglearn/pronunciada, huggingface.co/kimitonatsu/pronunciada,
+  folder zipa-small-crctc-500k): a modified copy (weights stored in 4, 8 or 16 bits) of
+  anyspeech/zipa-small-crctc-500k, CC BY 4.0. Zhu et al., "ZIPA: A family of efficient models for multilingual
+  phone recognition", github.com/lingjzhu/zipa.
+  Pronunciada code: Apache License 2.0.
+
+The log-mel filterbank (services/pronunciation/offline/KaldiFbank.kt) follows kaldi-native-fbank / Kaldi
+(Apache-2.0) with the options Pronunciada uses (pronunciada/audio.py).

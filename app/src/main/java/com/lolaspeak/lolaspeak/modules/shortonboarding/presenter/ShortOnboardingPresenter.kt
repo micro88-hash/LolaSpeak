@@ -28,7 +28,7 @@ class ShortOnboardingPresenter(
         activity.get()?.displayPaywall()
     }
 
-    override fun presentLanguagesActivity() {
-        activity.get()?.displayLanguagesActivity()
+    override fun presentFirstLaunchLanguage() {
+        activity.get()?.displayFirstLaunchLanguage()
     }
 }

@@ -19,10 +19,12 @@ class User : UserInput {
     override val email: String
         get() = FirebaseAuth.getInstance().currentUser?.email.orEmpty()
 
+    // offline mode never talks to Firebase: the device is the account
     override suspend fun userHasAuthorized(): Boolean =
-        FirebaseAuth.getInstance().currentUser != null
+        com.lolaspeak.lolaspeak.networking.OfflineMode.enabled || FirebaseAuth.getInstance().currentUser != null
 
     override suspend fun authorize(): Boolean {
+        if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) return true
         return try {
             val result = FirebaseAuth.getInstance().signInAnonymously().await()
             Log.e("APP", "Auth Result user = ${result.user}")
@@ -87,6 +89,7 @@ class User : UserInput {
     }
 
     override fun revenueCatLogIn() {
+        if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) return
         val currentUser = FirebaseAuth.getInstance().currentUser ?: return
         if (!Purchases.isConfigured) {
             return

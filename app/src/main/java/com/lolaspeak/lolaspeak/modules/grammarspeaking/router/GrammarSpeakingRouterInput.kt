@@ -6,7 +6,6 @@ import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 
 interface GrammarSpeakingRouterInput {
     fun close()
-    fun openLanguagesScreen(launcher: ActivityResultLauncher<Intent>)
     fun openWordsCollectionSelector(launcher: ActivityResultLauncher<Intent>)
     fun openFavoritesScreen(
         phraseText: String,

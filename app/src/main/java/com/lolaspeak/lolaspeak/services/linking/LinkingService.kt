@@ -26,6 +26,10 @@ class LinkingService : LinkingServiceType, CoroutineScope by MainScope() {
     }
 
     override fun recognize(filepath: String) {
+        if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) {
+            listener?.onError(java.io.IOException("Offline mode: linking server is not available"))
+            return
+        }
         val preparedFilepath = filepath.replace(".wav", "-prepared.wav")
         val exe = " -i $filepath -ar 16000 -b:a 16k -ac 1 -y $preparedFilepath"
         launch(Dispatchers.IO) {
