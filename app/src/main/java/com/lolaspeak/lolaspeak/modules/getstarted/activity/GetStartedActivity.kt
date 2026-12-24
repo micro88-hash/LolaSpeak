@@ -109,8 +109,8 @@ class GetStartedActivity : LocalizedActivity(), GetStartedActivityInput {
         binding.loader.isVisible = visible
     }
 
-    override fun displayLanguagesActivity() {
-        router.openLanguagesActivity()
+    override fun displayFirstLaunchLanguage() {
+        router.openFirstLaunchLanguage()
     }
 
     override fun displayUserLoginModal() {

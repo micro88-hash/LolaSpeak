@@ -9,8 +9,6 @@ import com.lolaspeak.lolaspeak.modules.feedback.model.FeedbackDialogKind
 import com.lolaspeak.lolaspeak.modules.feedback.model.IssueReportSource
 import com.lolaspeak.lolaspeak.modules.grammarreward.activity.GrammarRewardActivity
 import com.lolaspeak.lolaspeak.modules.grammartheory.activity.GrammarTheoryActivity
-import com.lolaspeak.lolaspeak.modules.languages.activity.LanguagesActivity
-import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import com.lolaspeak.lolaspeak.modules.wordspractice.activity.WordsPracticeActivity
 import com.lolaspeak.lolaspeak.modules.wordsreward.activity.WordsRewardActivity
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.GrammarExerciseSource
@@ -105,15 +103,6 @@ class WordsPracticeRouter(
             R.string.words_practice_speak_mode_skip_modal,
             R.string.words_practice_speak_mode_skip_modal_button,
         ).show(wordsPracticeActivity.supportFragmentManager, LockedContentHint.TAG)
-    }
-
-    override fun openLanguagesScreen(launcher: ActivityResultLauncher<Intent>) {
-        val wordsPracticeActivity = activity.get() ?: return
-        val intent = Intent(wordsPracticeActivity, LanguagesActivity::class.java).apply {
-            putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, LanguagesScreenType.NATIVE_LANGUAGE)
-            putExtra(LanguagesActivity.SHOW_SKIP_EXTRA, true)
-        }
-        launcher.launch(intent)
     }
 
     override fun openTheory(theoryId: Int) {

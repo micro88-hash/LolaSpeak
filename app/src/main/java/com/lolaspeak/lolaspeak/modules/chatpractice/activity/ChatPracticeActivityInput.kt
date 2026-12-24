@@ -75,7 +75,6 @@ interface ChatPracticeActivityInput {
     fun displayIntonationResult(audioSource: String, imageSource: String)
     fun displayIssueReportModal(chatId: Int, chatDifficulty: String, isFreeSpeaking: Boolean)
     fun displayItemsShowAudioOnlyState()
-    fun displayLanguagesScreen()
     fun displayLinkingResult(result: Boolean)
     fun displayLoaderState(visible: Boolean)
     fun displayLocalTextToSpeech(text: String)

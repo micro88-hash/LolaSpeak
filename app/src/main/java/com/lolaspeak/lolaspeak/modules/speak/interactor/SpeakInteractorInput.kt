@@ -22,7 +22,6 @@ interface SpeakInteractorInput {
     fun requestGrammarNextPractice(nextPractice: GrammarNextPractice): Unit
     fun onPromptItemClickedFromHeader(item: SearchPromptItem): Unit
     fun requestStudyBuddy(): Unit
-    fun onStudyBuddyLanguageSelected(): Unit
     fun requestSearchHistory(): Unit
     fun requestPaywallFromBadge(): Unit
     fun requestGiftPurchaseScreen(): Unit

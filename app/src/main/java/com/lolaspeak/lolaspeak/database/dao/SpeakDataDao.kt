@@ -139,6 +139,10 @@ interface SpeakDataDao {
     @Query("DELETE FROM free_speaking_item_chat_map WHERE itemId=:itemId")
     suspend fun deleteFreeSpeakingChatItem(itemId: Int): Int
 
+    /** The task of an AI Speaking item's opening message (shown with the first AI message). */
+    @Query("SELECT aiTask FROM private_free_speaking_item_ai_content WHERE itemId = :itemId ORDER BY msgPos LIMIT 1")
+    suspend fun getFreeSpeakingOpeningTask(itemId: Int): String?
+
     @Query("SELECT * FROM free_speaking_item_chat_map WHERE itemId=:itemId")
     suspend fun getFreeSpeakingItemChatMap(itemId: Int): FreeSpeakingItemChatMap?
 
@@ -366,7 +370,8 @@ interface SpeakDataDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun savePronunciationPhrase(entity: PronunciationPhraseInfo)
 
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    /** phraseId is unique: a new attempt replaces the previous result of the same phrase. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun savePronunciationProgress(entity: PronunciationProgress): Long
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -556,7 +561,11 @@ interface SpeakDataDao {
     @Query("SELECT * FROM journey_section_info_info ORDER BY position, id")
     suspend fun getJourneySectionInfos(): List<JourneySectionInfoInfo>
 
-    @Query("SELECT * FROM journey_unit_info_info WHERE sectionId = :sectionId ORDER BY id")
+    /** The journey of one English level (v12). */
+    @Query("SELECT * FROM journey_section_info_info WHERE englishLevel = :level ORDER BY position, id")
+    suspend fun getJourneySectionInfos(level: String): List<JourneySectionInfoInfo>
+
+    @Query("SELECT * FROM journey_unit_info_info WHERE sectionId = :sectionId ORDER BY position, id")
     suspend fun getJourneyUnits(sectionId: Int): List<JourneyUnitInfoInfo>
 
     @Query("SELECT * FROM journey_unit_info_info WHERE id = :unitId")
@@ -574,6 +583,9 @@ interface SpeakDataDao {
     @Query("SELECT * FROM journey_unit_item_info WHERE itemId = :itemId")
     suspend fun getJourneyUnitItem(itemId: Int): JourneyUnitItemInfo?
 
+    @Query("SELECT * FROM free_speaking_item_progress WHERE itemId = :chatRoomId")
+    suspend fun getFreeSpeakingProgress(chatRoomId: Int): FreeSpeakingItemProgress?
+
     @Query("UPDATE journey_unit_item_info SET state = :state WHERE itemId = :itemId")
     suspend fun updateJourneyItemState(itemId: Int, state: String): Int
 
@@ -586,7 +598,7 @@ interface SpeakDataDao {
     @Query("SELECT COUNT(*) FROM journey_unit_info_info WHERE completed = 1")
     suspend fun countCompletedJourneyUnits(): Int
 
-    @Query("SELECT * FROM journey_unit_info_info ORDER BY sectionId, id")
+    @Query("SELECT * FROM journey_unit_info_info ORDER BY sectionId, position, id")
     suspend fun getAllJourneyUnits(): List<JourneyUnitInfoInfo>
 
     @Query("SELECT * FROM journey_unit_item_info")
@@ -611,4 +623,55 @@ interface SpeakDataDao {
     @Transaction
     @Query("SELECT * FROM journey_sections_item_info_info")
     suspend fun getJourneySectionsItemInfo(): List<JourneySectionsItemInfo>
+
+    // --- local episode progress engine
+
+    @Query("SELECT * FROM episode_info_progress_info WHERE episodeId = :episodeId")
+    suspend fun findEpisodeInfoProgressInfo(episodeId: Int): EpisodeInfoProgressInfo?
+
+    /** episodeId is unique, so this inserts the first progress or replaces the existing one. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertEpisodeInfoProgressInfo(entity: EpisodeInfoProgressInfo)
+
+    @Query("DELETE FROM segment_progress_info WHERE episodeInfoProgressId = :episodeId AND segmentId IN (:segmentIds)")
+    suspend fun deleteSegmentProgress(episodeId: Int, segmentIds: List<Int>)
+
+    @Query("SELECT episodeId FROM tips_data_info WHERE id = :tipId")
+    suspend fun findEpisodeIdForTip(tipId: Int): Int?
+
+    @Query(
+        """
+        SELECT COUNT(DISTINCT i.tipId) FROM tip_data_info_info AS i
+        JOIN tips_data_info AS t ON t.id = i.tipId
+        WHERE t.episodeId = :episodeId AND i.completed = 1
+        """
+    )
+    suspend fun countPassedTips(episodeId: Int): Int
+
+    @Query("SELECT courseId FROM episode_info WHERE id = :episodeId")
+    suspend fun findCourseIdForEpisode(episodeId: Int): Int?
+
+    @Query("SELECT COUNT(*) FROM episode_info WHERE courseId = :courseId")
+    suspend fun countCourseEpisodes(courseId: Int): Int
+
+    /** Episodes of the course whose Oscar (final speaking) step is done. */
+    @Query(
+        """
+        SELECT COUNT(*) FROM episode_info_progress_info AS p
+        JOIN episode_info AS e ON e.id = p.episodeId
+        WHERE e.courseId = :courseId AND p.oscarQuality > 0
+        """
+    )
+    suspend fun countCourseEpisodesWithOscar(courseId: Int): Int
+
+    @Query("UPDATE episode_data_info_info SET lastOscarQuality = :quality WHERE episodeId = :episodeId")
+    suspend fun updateLastOscarQuality(episodeId: Int, quality: Float)
+
+    @Query(
+        """
+        UPDATE episode_data_info_info SET courseEpisodesOscarFinishedCount = :finished
+        WHERE episodeId IN (SELECT id FROM episode_info WHERE courseId = :courseId)
+        """
+    )
+    suspend fun updateCourseOscarFinishedCount(courseId: Int, finished: Int)
 }

@@ -179,6 +179,8 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
                 interactor.openAchievement(achievement)
             }
             headerBinding.achievementRecyclerView.adapter = achievementAdapter
+            // an empty strip would still pull the stats cards up by its -56dp margin, over the "Words" title
+            headerBinding.achievementsContainer.visibility = View.GONE
             val practiceUi = headerBinding.wordsStartPracticeUiContainer
             practiceUi.learnedButton.setOnClickListener {
                 it.performHapticFeedback()
@@ -309,6 +311,7 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
     override fun displayAchievements(achievements: List<AchievementItem>) {
         achievementAdapter?.submitList(achievements)
         val headerBinding = wordsHeaderAdapter?.binding ?: return
+        headerBinding.achievementsContainer.visibility = if (achievements.isEmpty()) View.GONE else View.VISIBLE
         val position = achievementAdapter?.inProgressItemPosition ?: return
         smoothScrollToPosition(headerBinding.achievementRecyclerView, position)
     }

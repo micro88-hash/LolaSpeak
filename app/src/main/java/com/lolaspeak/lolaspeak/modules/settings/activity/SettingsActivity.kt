@@ -33,7 +33,6 @@ import com.lolaspeak.lolaspeak.extensions.openGooglePlayAppDetails
 import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
 import com.lolaspeak.lolaspeak.modules.englishlevel.activity.EnglishLevelActivity
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
-import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import com.lolaspeak.lolaspeak.modules.settings.SettingsConfigurator
 import com.lolaspeak.lolaspeak.modules.settings.adapter.SettingsViewAdapter
 import com.lolaspeak.lolaspeak.modules.settings.interactor.SettingsInteractorInput
@@ -184,14 +183,6 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
         router.openEnglishLevelActivity(englishLevelResultLauncher, currentEnglishLevel)
     }
 
-    override fun displayLanguagesScreen(screenType: LanguagesScreenType) {
-        router.openLanguagesScreen(screenType)
-    }
-
-    override fun displayChangeLanguageScreen() {
-        router.openChangeLanguageScreen()
-    }
-
     override fun displayJourneySettingsActivity() {
         router.openJourneySettingsActivity(journeySettingsResultLauncher)
     }
@@ -253,10 +244,6 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
 
     override fun onChangeDifficultyButtonClicked() {
         interactor.requestEnglishLevelActivity()
-    }
-
-    override fun onChangeLanguageButtonClicked() {
-        interactor.requestChangeLanguageDialog()
     }
 
     override fun onJourneySettingsButtonClicked() {

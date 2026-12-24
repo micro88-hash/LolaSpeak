@@ -32,4 +32,5 @@ interface JourneyNetworkingInput {
     ): OkResponse?
     suspend fun saveJourneyV3ItemProgress(itemId: Int, includeTips: Boolean): OkResponse?
     suspend fun saveJourneyItemType(data: JourneyItemTypeData): OkResponse?
+    suspend fun completeJourneyItemIfFinished(itemId: Int): Boolean
 }

@@ -2,7 +2,7 @@ package com.lolaspeak.lolaspeak.modules.onboarding
 
 import com.lolaspeak.lolaspeak.Application
 import com.lolaspeak.lolaspeak.extensions.getOutputDirectory
-import com.lolaspeak.lolaspeak.extensions.readFileFromAssets
+import com.lolaspeak.lolaspeak.services.jsonassets.JsonAssets
 import com.lolaspeak.lolaspeak.modules.onboarding.activity.OnboardingActivity
 import com.lolaspeak.lolaspeak.modules.onboarding.interactor.OnboardingInteractor
 import com.lolaspeak.lolaspeak.modules.onboarding.model.Onboarding
@@ -28,8 +28,8 @@ object OnboardingConfigurator {
                 application.mixpanelAnalytics,
                 application.localStorage,
                 activity.getOutputDirectory()!!.absolutePath,
-                activity.readFileFromAssets("onboarding_intro.json"),
-                activity.readFileFromAssets("onboarding_review.json"),
+                JsonAssets.getBlocking(activity, "onboarding_intro.json"),
+                JsonAssets.getBlocking(activity, "onboarding_review.json"),
                 activity.getVideoFilePath(Onboarding.REVIEW.fileName)
             ),
             onboardingRouter

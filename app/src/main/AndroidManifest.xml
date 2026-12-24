@@ -475,23 +475,16 @@
             android:screenOrientation="portrait"
             tools:replace="android:configChanges" />
         <activity
+            android:name="com.lolaspeak.lolaspeak.modules.levelcheck.LevelCheckActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
             android:name="com.lolaspeak.lolaspeak.modules.estimatedresults.activity.EstimatedResultsActivity"
             android:configChanges="locale|orientation"
             android:exported="false"
             android:screenOrientation="portrait"
-            tools:replace="android:configChanges" />
-        <activity
-            android:name="com.lolaspeak.lolaspeak.modules.languages.activity.LanguagesActivity"
-            android:configChanges="locale|orientation"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            tools:replace="android:configChanges" />
-        <activity
-            android:name="com.lolaspeak.lolaspeak.modules.changelanguage.activity.ChangeLanguageActivity"
-            android:configChanges="locale|orientation"
-            android:exported="false"
-            android:theme="@style/Theme.Transparent"
-            android:windowSoftInputMode="adjustResize"
             tools:replace="android:configChanges" />
         <activity
             android:name="com.lolaspeak.lolaspeak.modules.onboarding.activity.OnboardingActivity"

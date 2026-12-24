@@ -17,7 +17,6 @@ interface WordsPracticeActivityInput {
     fun displayFinalRecognitionResult(index: Int): Unit
     fun displayGrammarIssueReportModal(contentId: Int): Unit
     fun displayGrammarRewardScreen(quality: Int, nextPracticeAvailable: Boolean): Unit
-    fun displayLanguagesScreen(): Unit
     fun displayNextButtonState(visible: Boolean): Unit
     fun displayPermissionRequest(): Unit
     fun displayPracticeItem(index: Int): Unit

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The check badge on the "Your level is set" card (level check result). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="28"
+    android:viewportHeight="28">
+    <path
+        android:fillColor="#9BD32F"
+        android:pathData="M14,1a13,13 0,1 1,0 26a13,13 0,1 1,0 -26z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M8.5,14.2L12.2,17.8L19.5,10.2"
+        android:strokeWidth="2.4"
+        android:strokeColor="#16220C"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -34,6 +34,8 @@ class FirstLaunchHelper(context: Context) {
         )
     }
 
+    // GOOD_COMPANY ("You're in good company!": 2+ million users, 125,000+ ratings, 4.8 average rating) is hidden:
+    // it is not in the scenarios below. Put FirstLaunchPageType.GOOD_COMPANY back after FAVORITE_TOPIC to show it.
     var screensScenario: List<FirstLaunchPageType> = emptyList()
 
     private val screensScenarioBase = listOf(
@@ -44,11 +46,9 @@ class FirstLaunchHelper(context: Context) {
         FirstLaunchPageType.ENGLISH_LEVEL,
         FirstLaunchPageType.HOWS,
         FirstLaunchPageType.WHYS,
-        FirstLaunchPageType.GOOD_HANDS,
         FirstLaunchPageType.STRUGGLES,
         FirstLaunchPageType.LANGUAGE_TEST,
         FirstLaunchPageType.FAVORITE_TOPIC,
-        FirstLaunchPageType.GOOD_COMPANY,
         FirstLaunchPageType.PRACTICE_GOAL,
         FirstLaunchPageType.NOTIFICATION_TIME,
         FirstLaunchPageType.SUMMARY,
@@ -57,10 +57,8 @@ class FirstLaunchHelper(context: Context) {
 
     private val screensScenarioNew = listOf(
         FirstLaunchPageType.ENGLISH_LEVEL,
-        FirstLaunchPageType.GOOD_HANDS,
         FirstLaunchPageType.LANGUAGE_TEST,
         FirstLaunchPageType.FAVORITE_TOPIC,
-        FirstLaunchPageType.GOOD_COMPANY,
         FirstLaunchPageType.NOTIFICATION_TIME,
         FirstLaunchPageType.PERSONALIZATION,
     )

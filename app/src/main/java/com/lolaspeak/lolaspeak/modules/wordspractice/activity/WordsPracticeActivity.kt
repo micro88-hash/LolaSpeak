@@ -65,11 +65,6 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
             interactor.closeAfterReward(completedIds)
         }
 
-    private val languagesLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            interactor.initialize()
-        }
-
     private val grammarRewardResultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == RESULT_OK && result.data != null) {
@@ -91,7 +86,7 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
         setContentView(binding.root)
         WordsPracticeConfigurator.configure(this)
         configureView()
-        interactor.checkSecondLanguage()
+        interactor.initialize()
     }
 
     fun configure(interactor: WordsPracticeInteractorInput, router: WordsPracticeRouterInput) {
@@ -475,10 +470,6 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
 
     override fun displayCantSpeakHint() {
         router.openCantSpeakHint()
-    }
-
-    override fun displayLanguagesScreen() {
-        router.openLanguagesScreen(languagesLauncher)
     }
 
     override fun displayActivityNextPracticeResult(nextPractice: GrammarNextPractice) {

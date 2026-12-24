@@ -29,11 +29,13 @@
         app:layout_constraintStart_toStartOf="parent">
 
         <ImageView
+            android:id="@+id/shareButtonIcon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:src="@drawable/ic_share_arrow" />
 
         <TextView
+            android:id="@+id/shareButtonText"
             style="@style/PrimaryButtonStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

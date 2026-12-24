@@ -21,10 +21,11 @@ data class JourneySectionsListItem(
         model.progress.total,
         model.progress.completed
     ) {
-        // TODO: all sections to be completed
-        //if (model.progress.isCompleted) {
-        state = State.COMPLETED
-        //}
+        // a section is passed once all its items are; the first section not passed is the current one and
+        // the following sections stay locked (JourneySectionsListInteractor)
+        if (model.progress.isCompleted) {
+            state = State.COMPLETED
+        }
     }
 
     enum class State {

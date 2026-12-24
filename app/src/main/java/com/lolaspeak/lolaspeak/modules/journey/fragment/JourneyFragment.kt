@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.journey.fragment
 
+import com.lolaspeak.lolaspeak.networking.OfflineMode
 import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -188,6 +189,10 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
     private fun configureView() {
         val b = binding ?: return
         val context = context ?: return
+        if (OfflineMode.enabled) {
+            b.leaderboardButton.visibility = View.INVISIBLE
+            b.leaderboardButtonBorder.visibility = View.INVISIBLE
+        }
         player = ExoPlayer.Builder(context).build().apply {
             repeatMode = Player.REPEAT_MODE_ONE
             volume = 0f
@@ -352,6 +357,12 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
     override fun displayLeaderboardButton(data: LeaderboardButtonsData, xpDelta: Int?) {
         val b = binding ?: return
         val activity = activity ?: return
+        if (OfflineMode.enabled) {
+            // offline mode: no competition / leaderboard (needs the server)
+            b.leaderboardButton.visibility = View.INVISIBLE
+            b.leaderboardButtonBorder.visibility = View.INVISIBLE
+            return
+        }
         if (data.assigned) {
             b.leaderboardButton.setOnClickListener {
                 b.leaderboardButton.performHapticFeedback()

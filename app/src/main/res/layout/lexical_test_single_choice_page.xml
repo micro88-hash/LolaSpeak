@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lexical question with one picture / word and 2-4 answers, laid out like ai.lolaspeak.com:
+  grey task line under the timer, the picture, then the answers right below it.
+-->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -6,12 +10,15 @@
 
     <TextView
         android:id="@id/taskText"
-        style="@style/heading01"
         android:layout_width="0.0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="32.0dp"
+        android:layout_marginTop="4.0dp"
         android:breakStrategy="balanced"
-        android:textColor="@color/text_label01"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:textColor="#FF9AA0AC"
+        android:textSize="17sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -20,8 +27,8 @@
         android:id="@id/wordByImagesContainer"
         android:layout_width="0.0dp"
         android:layout_height="wrap_content"
+        android:layout_marginTop="48.0dp"
         android:layoutDirection="ltr"
-        app:layout_constraintBottom_toTopOf="@id/optionsRecycler"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/taskText">
@@ -57,10 +64,10 @@
 
     <ImageView
         android:id="@id/singleLargeImage"
-        android:layout_width="120.0dp"
-        android:layout_height="120.0dp"
+        android:layout_width="104.0dp"
+        android:layout_height="104.0dp"
+        android:layout_marginTop="48.0dp"
         android:scaleType="fitCenter"
-        app:layout_constraintBottom_toTopOf="@id/optionsRecycler"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/taskText" />
@@ -69,13 +76,11 @@
         android:id="@id/singleSmallImage"
         android:layout_width="80.0dp"
         android:layout_height="80.0dp"
-        android:layout_marginBottom="16.0dp"
+        android:layout_marginTop="40.0dp"
         android:scaleType="fitCenter"
-        app:layout_constraintBottom_toTopOf="@id/singleText"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/taskText"
-        app:layout_constraintVertical_chainStyle="packed" />
+        app:layout_constraintTop_toBottomOf="@id/taskText" />
 
     <TextView
         android:id="@id/singleText"
@@ -83,6 +88,7 @@
         android:layout_width="0.0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="32.0dp"
+        android:layout_marginTop="16.0dp"
         android:gravity="center"
         android:maxLines="1"
         android:textColor="@color/text_label01"
@@ -90,17 +96,28 @@
         app:autoSizeMaxTextSize="38.0dp"
         app:autoSizeMinTextSize="8.0dp"
         app:autoSizeTextType="uniform"
-        app:layout_constraintBottom_toTopOf="@id/optionsRecycler"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/singleSmallImage" />
+        app:layout_constraintTop_toBottomOf="@id/singleSmallImage"
+        app:layout_goneMarginTop="40.0dp" />
+
+    <!-- the answers start under whichever picture / word is shown -->
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/lexContentBottom"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierAllowsGoneWidgets="false"
+        app:barrierDirection="bottom"
+        app:constraint_referenced_ids="taskText,wordByImagesContainer,singleLargeImage,singleSmallImage,singleText" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@id/optionsRecycler"
-        android:layout_width="match_parent"
+        android:layout_width="0.0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24.0dp"
-        android:layout_marginBottom="-8.0dp"
+        android:layout_marginTop="40.0dp"
         android:overScrollMode="never"
-        app:layout_constraintBottom_toBottomOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/lexContentBottom"
+        app:layout_constraintWidth_max="296dp" />
 </androidx.constraintlayout.widget.ConstraintLayout>

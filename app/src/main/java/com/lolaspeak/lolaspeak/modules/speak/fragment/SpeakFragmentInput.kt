@@ -38,7 +38,6 @@ interface SpeakFragmentInput {
     fun displayHeaderPromptsVisibility(visible: Boolean): Unit
     fun displaySkeletonVisibility(visible: Boolean): Unit
     fun displayHeaderSearchText(text: String): Unit
-    fun displayLanguagesForStudyBuddy(): Unit
     fun displayStudyBuddy(): Unit
     fun displayLimitExceededMessage(): Unit
     fun displayAiContentTypeIcon(aiTabLayoutItemType: AiTabLayoutItemType): Unit

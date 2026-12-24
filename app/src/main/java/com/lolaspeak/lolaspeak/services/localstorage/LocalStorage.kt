@@ -3,6 +3,7 @@ package com.lolaspeak.lolaspeak.services.localstorage
 import android.content.Context
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.ChatMessagePlaybackSpeed
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.ChatVoiceType
+import com.lolaspeak.lolaspeak.modules.languages.helpers.UserLanguageHelper
 import com.lolaspeak.lolaspeak.modules.practice.model.PracticeMode
 import com.lolaspeak.lolaspeak.modules.readingchats.model.ChatDifficulty
 import com.lolaspeak.lolaspeak.modules.sortkindselector.model.SortKind
@@ -28,12 +29,13 @@ class LocalStorage private constructor(context: Context) : LocalStorageInput {
     override var currentLanguageName: String
         get() = sharedPref.getString("com.lolaspeak.lolaspeak.CURRENT_LANGUAGE_NAME_FLAG", "").orEmpty()
         set(value) { sharedPref.edit().putString("com.lolaspeak.lolaspeak.CURRENT_LANGUAGE_NAME_FLAG", value).apply() }
+    // the native language is fixed to Korean (UserLanguageHelper.NATIVE_LANG_*): writes are ignored
     override var secondLanguage: String
-        get() = sharedPref.getString("com.lolaspeak.lolaspeak.SECOND_LANGUAGE_FLAG", "").orEmpty()
-        set(value) { sharedPref.edit().putString("com.lolaspeak.lolaspeak.SECOND_LANGUAGE_FLAG", value).apply() }
+        get() = UserLanguageHelper.NATIVE_LANG_CODE
+        set(@Suppress("UNUSED_PARAMETER") value) {}
     override var secondLanguageName: String
-        get() = sharedPref.getString("com.lolaspeak.lolaspeak.SECOND_LANGUAGE_NAME_FLAG", "").orEmpty()
-        set(value) { sharedPref.edit().putString("com.lolaspeak.lolaspeak.SECOND_LANGUAGE_NAME_FLAG", value).apply() }
+        get() = UserLanguageHelper.NATIVE_LANG_NAME
+        set(@Suppress("UNUSED_PARAMETER") value) {}
     override var onboardingVideoCompleted: Boolean
         get() = sharedPref.getBoolean("com.lolaspeak.lolaspeak.ONBOARDING_VIDEO_COMPLETED_FLAG", false)
         set(value) { sharedPref.edit().putBoolean("com.lolaspeak.lolaspeak.ONBOARDING_VIDEO_COMPLETED_FLAG", value).apply() }
@@ -82,6 +84,9 @@ class LocalStorage private constructor(context: Context) : LocalStorageInput {
     override var dailyWordsWidgetTodayStreakActivated: Boolean
         get() = sharedPref.getBoolean("com.lolaspeak.lolaspeak.DAILY_WORDS_WIDGET_TODAY_STREAK_ACTIVATED", false)
         set(value) { sharedPref.edit().putBoolean("com.lolaspeak.lolaspeak.DAILY_WORDS_WIDGET_TODAY_STREAK_ACTIVATED", value).apply() }
+    override var introCompleted: Boolean
+        get() = sharedPref.getBoolean("com.lolaspeak.lolaspeak.INTRO_COMPLETED", false)
+        set(value) { sharedPref.edit().putBoolean("com.lolaspeak.lolaspeak.INTRO_COMPLETED", value).apply() }
     override var reviewAccountEmail: String
         get() = sharedPref.getString("com.lolaspeak.lolaspeak.REVIEW_ACCOUNT_EMAIL", "").orEmpty()
         set(value) { sharedPref.edit().putString("com.lolaspeak.lolaspeak.REVIEW_ACCOUNT_EMAIL", value).apply() }

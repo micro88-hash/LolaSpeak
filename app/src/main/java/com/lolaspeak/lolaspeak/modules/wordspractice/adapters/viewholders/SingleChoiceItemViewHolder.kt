@@ -66,7 +66,7 @@ class SingleChoiceItemViewHolder(
             binding.nativeSpeakerPlayer.visibility = android.view.View.VISIBLE
             binding.wordTextView.visibility = android.view.View.GONE
             binding.wordBottomLine.visibility = android.view.View.GONE
-            correctOption?.audio?.let { binding.nativeSpeakerPlayer.setAudioUrl(it) }
+            correctOption?.audio?.let { binding.nativeSpeakerPlayer.setAudioUrl(it, correctOption.word) }
             binding.nativeSpeakerPlayer.setNormalPlaybackButtonIcons(
                 R.drawable.ic_play_yellow_circle,
                 R.drawable.ic_stop_yellow_circle,

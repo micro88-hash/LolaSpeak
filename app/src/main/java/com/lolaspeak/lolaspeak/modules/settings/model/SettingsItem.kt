@@ -29,7 +29,6 @@ sealed class SettingsItem {
         PURCHASED_GIFTS,
         GIFT_ACTIVATION,
         DIFFICULTY,
-        LANGUAGE,
         TERMS,
         FAQ,
         JOURNEY_SETTINGS,

@@ -49,7 +49,6 @@ interface WordsPracticePresenterInput {
     fun presentUserSpeechAmplitude(index: Int, amplitude: Int)
     fun presentExtraRecognitionText(index: Int, recognizedText: String)
     fun presentCantSpeakHint()
-    fun presentLanguagesScreen()
     fun presentActivityNextPracticeResult(nextPractice: GrammarNextPractice)
     fun presentTheoryButtonState(visible: Boolean)
     fun presentTheory(theoryId: Int)

@@ -57,13 +57,6 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
     private lateinit var headerPromptsItemAdapter: SearchPromptItemAdapter
     private var binding: FragmentSpeakBinding? = null
 
-    private val studyBuddyLanguagesLauncher: ActivityResultLauncher<Intent> =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode == Activity.RESULT_OK) {
-                interactor.onStudyBuddyLanguageSelected()
-            }
-        }
-
     private val wordsToLearnResultLauncher: ActivityResultLauncher<Intent> =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode != Activity.RESULT_OK || result.data == null) return@registerForActivityResult
@@ -175,6 +168,11 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
         b.studyBuddyButton.root.setOnClickListener {
             it.performHapticFeedback()
             interactor.requestStudyBuddy()
+        }
+        if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) {
+            // offline mode: AI search ("I want to work on...") and Study Buddy need the server
+            b.headerSearchContainer.root.visibility = View.GONE
+            b.studyBuddyButton.root.visibility = View.GONE
         }
     }
 
@@ -394,10 +392,6 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
         }
     }
 
-    override fun displayLanguagesForStudyBuddy() {
-        router.openLanguagesScreen(studyBuddyLanguagesLauncher)
-    }
-
     override fun displayStudyBuddy() {
         router.openStudyBuddy()
     }
@@ -440,6 +434,7 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
 
     override fun displayGenerateCustomPracticeTooltip() {
         if (context == null) return
+        if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) return  // the search field is hidden offline
         val header = binding?.headerSearchContainer ?: return
         ModalTextTooltip(
             requireContext(),

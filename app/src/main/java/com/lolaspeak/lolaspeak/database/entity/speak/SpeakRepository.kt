@@ -1,8 +1,13 @@
 package com.lolaspeak.lolaspeak.database.entity.speak
 
+import com.lolaspeak.lolaspeak.utils.DbLog
 import com.google.gson.Gson
 import com.lolaspeak.lolaspeak.database.BackendDatabase
 import com.lolaspeak.lolaspeak.database.dao.SpeakDataDao
+import com.lolaspeak.lolaspeak.database.entity.appstate.AppStateRepository
+import com.lolaspeak.lolaspeak.networking.OfflineMode
+import com.lolaspeak.lolaspeak.services.offlinespeech.SherpaOnnxSpeech
+import com.lolaspeak.lolaspeak.services.tutor.OfflineTutor
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseContent
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseInfo
 import com.lolaspeak.lolaspeak.database.entity.chatpractice.ChatPhraseProgress
@@ -106,11 +111,23 @@ import com.lolaspeak.lolaspeak.networking.model.speak.FreeSpeakingProgramRespons
 import com.lolaspeak.lolaspeak.networking.model.speak.PhrasePacksResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.ReadingChatsResponse
 import com.lolaspeak.lolaspeak.networking.model.speak.SpeakResponse
+import com.lolaspeak.lolaspeak.networking.model.speak.SpeakReadingChatPartner
+import com.lolaspeak.lolaspeak.networking.model.speak.SpeakReadingChat
 import com.lolaspeak.lolaspeak.networking.model.tips.TipsProgressRequestData
 import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeDataResponse
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordsToLearnDataResponse
 import kotlin.collections.orEmpty
 
+
+/** Tasks for the learner after the role play's opening (one per AI message, in turn). */
+private val TUTOR_TASKS = listOf(
+    "Answer the question in a full sentence.",
+    "Add one more detail to your answer.",
+    "Give a reason in your answer.",
+    "Answer with two sentences.",
+    "Use a describing word (adjective) in your answer.",
+    "Say how you feel about it.",
+)
 
 class SpeakRepository(private val db: BackendDatabase) {
     private val dao: SpeakDataDao by lazy { db.speakDataDao() }
@@ -119,11 +136,40 @@ class SpeakRepository(private val db: BackendDatabase) {
     suspend fun getSpeakData(): SpeakResponse {
         return SpeakResponse(
             courses = getCourses().courses,
-            freeSpeaking = FreeSpeakingData(data = emptyList(), available = false),
+            // AI Speaking: one topic per category (the one in progress, else the first)
+            freeSpeaking = getFreeSpeakingByTopics().freeSpeaking,
             pronunciation = getPhrasePacks().phrasePacks,
-            chats = emptyList(),
-            position = listOf("courses", "pronunciation")
+            chats = getSpeakReadingChats(),
+            position = listOf("free_speaking", "chats", "courses", "pronunciation")
         )
+    }
+
+    /**
+     * Reading Chats row on the Speak tab: per partner, the next chat that is not completed yet.
+     * A chat not started yet gets the mode of the user's level, like the API:
+     * BEGINNER -> "BEGINNER", INTERMEDIATE / ADVANCED -> "GUIDED_SPEAKING".
+     */
+    private suspend fun getSpeakReadingChats(): List<SpeakReadingChat> {
+        val newChatLevel = if (userEnglishLevel() == LEVEL_BEGINNER) LEVEL_BEGINNER else "GUIDED_SPEAKING"
+        return getReadingChats().data.mapNotNull { partner ->
+            val chat = partner.chats.firstOrNull { preview -> preview.progress.none { it.completed } }
+                ?: partner.chats.firstOrNull()
+                ?: return@mapNotNull null
+            val lastProgress = chat.progress.lastOrNull()
+            SpeakReadingChat(
+                id = chat.id,
+                title = chat.title,
+                cover = chat.cover ?: partner.cover,
+                available = chat.available,
+                partner = SpeakReadingChatPartner(partner.id, partner.name, partner.cover),
+                completed = chat.progress.any { it.completed },
+                level = when {
+                    lastProgress == null -> newChatLevel
+                    lastProgress.isGuidedSpeaking -> "GUIDED_SPEAKING"
+                    else -> lastProgress.englishLevel
+                },
+            )
+        }
     }
 
     suspend fun getFreeSpeakingByTopics(): FreeSpeakingByTopicsResponse {
@@ -151,6 +197,8 @@ class SpeakRepository(private val db: BackendDatabase) {
     }
 
     suspend fun deleteFreeSpeakingChat(topicId: Int, isUser: Int): OkResponse {
+        // the offline tutor's conversation state of this chat goes with it
+        dao.getFreeSpeakingItemChatMap(topicId)?.let { db.appStateDao().delete(tutorStateKey(it.chatId)) }
         // NOTE: this query will delete all related messages also from free_speaking_chat_message table
         val chatRoomCount = dao.deleteFreeSpeakingChatItem(topicId)
         return OkResponse(true)
@@ -363,6 +411,11 @@ class SpeakRepository(private val db: BackendDatabase) {
         // TODO: generate a new ai message from ai task and make a response
         val chat = dao.getFreeSpeakingChatDetails(chatId)
             ?: throw IllegalArgumentException("chat room id is invalid: $chatId")
+        if (!chat.completed && OfflineMode.enabled) {
+            val userTurns = chat.messages.orEmpty().count { it.isUserPhrase }
+            val lastUserText = chat.messages.orEmpty().lastOrNull { it.isUserPhrase }?.message
+            tutorMessage(chatId, chat.room.id, userTurns, lastUserText)?.let { return it }
+        }
         return if (chat.completed) {
             val task =
                 if ((chat.messages?.count { it.isUserPhrase } ?: 0) < (chat.maxUsersPhraseCount
@@ -422,6 +475,39 @@ class SpeakRepository(private val db: BackendDatabase) {
             )
         }
     }
+
+    private fun tutorStateKey(chatId: Int) = "tutor_chat:$chatId"
+
+    /**
+     * Offline mode: the AI Speaking partner is the offline tutor engine (OfflineTutor). The first message is the
+     * item's role-play opening, every next one is the tutor's reply to the learner (reaction, follow-up question).
+     * The tutor's conversation state is kept in app_state_info ("tutor_chat:<chatId>").
+     * Null when the tutor fails, then the old local messages are used.
+     */
+    private suspend fun tutorMessage(chatId: Int, itemId: Int, userTurns: Int, lastUserText: String?): FreeSpeakingChatMessage? =
+        runCatching {
+            val context = SherpaOnnxSpeech.context()
+            val level = OfflineTutor.userLevel(context)
+            val key = tutorStateKey(chatId)
+            val stateJson = db.appStateDao().get(key)
+            val first = stateJson == null || lastUserText.isNullOrBlank()
+            val turn = if (first) {
+                OfflineTutor.start(context, itemId, level)
+            } else {
+                OfflineTutor.reply(context, stateJson!!, lastUserText!!, level)
+            }
+            db.appStateDao().put(com.lolaspeak.lolaspeak.database.entity.appstate.AppStateInfo(key, turn.stateJson))
+            val task = if (first) dao.getFreeSpeakingOpeningTask(itemId) ?: TUTOR_TASKS.first()
+            else TUTOR_TASKS[userTurns % TUTOR_TASKS.size]
+            DbLog.d(DbLog.TAG_APP_STATE, "tutor chat $chatId item $itemId turn $userTurns -> '${turn.text}' (task: $task)")
+            FreeSpeakingChatMessage(
+                isUserPhrase = false,
+                chatId = chatId,
+                message = turn.text,
+                aiTask = task,
+                isAiTaskCompleted = false,
+            )
+        }.onFailure { android.util.Log.e("LolaTutor", "offline tutor failed for chat $chatId", it) }.getOrNull()
 
     /***
      * TEMP public methods for save database
@@ -543,8 +629,12 @@ class SpeakRepository(private val db: BackendDatabase) {
     }
 
     suspend fun savePhraseProgress(data: PronunciationProgress) {
-        val savedId = dao.savePronunciationProgress(data)
-        val temp = savedId
+        dao.savePronunciationProgress(data)
+        logPronunciation(
+            "phrase ${data.phraseId} saved: quality=${data.pronunciationQuality} " +
+                "fluency=${data.fluencyQuality} intonation=${data.intonationQuality} level=${data.englishLevel} " +
+                "results=${data.results?.size ?: 0} audio=${data.audioFile}"
+        )
     }
 
 
@@ -617,51 +707,64 @@ class SpeakRepository(private val db: BackendDatabase) {
         dao.saveTipSegmentPronunciationDataInfo(data)
     }
 
+    /**
+     * Saves episode progress locally (replaces POST episodes progress).
+     * Creates the progress row on the first save (the table is empty after a progress reset),
+     * keeps previous values for fields the request does not send, and stores each segment
+     * result once per (episode, segment).
+     */
     suspend fun saveEpisodeInfoProgress(request: EpisodeProgressRequest) {
-        val episodeInfoProgress = dao.getEpisodeInfoProgressById(request.episodeID)
-        val newEpisodeInfoProgress = EpisodeInfoProgressInfo(
-            episodeId = request.episodeID,
-            trainingQuality = request.trainingQuality
-                ?: episodeInfoProgress.episodeInfoProgress.trainingQuality,
-            oscarQuality = request.oscarQuality
-                ?: episodeInfoProgress.episodeInfoProgress.oscarQuality,
-            journeyUnitId = request.journeyUnitId
-                ?: episodeInfoProgress.episodeInfoProgress.journeyUnitId,
-            tipsPassed = episodeInfoProgress.episodeInfoProgress.tipsPassed
+        val episodeId = request.episodeID
+        val previous = dao.findEpisodeInfoProgressInfo(episodeId)
+        val updated = EpisodeInfoProgressInfo(
+            id = previous?.id ?: 0,
+            episodeId = episodeId,
+            pronunciationQuality = previous?.pronunciationQuality,
+            tipsPassed = dao.countPassedTips(episodeId),
+            trainingQuality = request.trainingQuality ?: previous?.trainingQuality,
+            oscarQuality = request.oscarQuality ?: previous?.oscarQuality,
+            journeyUnitId = request.journeyUnitId ?: previous?.journeyUnitId,
         )
-        dao.updateEpisodeInfoProgress(
-            episodeId = newEpisodeInfoProgress.episodeId,
-            pronunciationQuality = newEpisodeInfoProgress.pronunciationQuality,
-            tipsPassed = newEpisodeInfoProgress.tipsPassed,
-            trainingQuality = newEpisodeInfoProgress.trainingQuality,
-            oscarQuality = newEpisodeInfoProgress.oscarQuality,
-            journeyUnitId = newEpisodeInfoProgress.journeyUnitId
+        dao.upsertEpisodeInfoProgressInfo(updated)
+        logEpisode(
+            "episode $episodeId progress ${if (previous == null) "CREATED" else "updated"}: " +
+                "training ${previous?.trainingQuality} -> ${updated.trainingQuality}, " +
+                "oscar ${previous?.oscarQuality} -> ${updated.oscarQuality}, " +
+                "tipsPassed ${previous?.tipsPassed} -> ${updated.tipsPassed}, journeyUnit=${updated.journeyUnitId}"
         )
-        if (episodeInfoProgress.segmentsProgress == null) {
-            request.segmentProgressList.orEmpty().forEach { segmentProgress ->
+
+        val segments = request.segmentProgressList.orEmpty()
+        if (segments.isNotEmpty()) {
+            dao.deleteSegmentProgress(episodeId, segments.map { it.segmentId })
+            segments.forEach { segment ->
                 dao.saveSegmentProgressInfo(
                     SegmentProgressInfo(
-                        episodeInfoProgressId = request.episodeID,
-                        segmentId = segmentProgress.segmentId,
-                        file = segmentProgress.file,
-                        recognizedText = segmentProgress.recognizedText,
-                        quality = segmentProgress.quality,
+                        episodeInfoProgressId = episodeId,
+                        segmentId = segment.segmentId,
+                        file = segment.file,
+                        recognizedText = segment.recognizedText,
+                        quality = segment.quality,
                     )
                 )
             }
-        } else {
-            episodeInfoProgress.segmentsProgress.forEachIndexed { index, info ->
-                request.segmentProgressList?.get(index)?.let { segmentProgress ->
-                    dao.updateSegmentProgressInfo(
-                        segmentId = segmentProgress.segmentId,
-                        file = segmentProgress.file,
-                        recognizedText = segmentProgress.recognizedText,
-                        quality = segmentProgress.quality
-                    )
-                }
+            logEpisode("episode $episodeId segments saved: " +
+                segments.joinToString { "${it.segmentId}=${it.quality}" })
+        }
+
+        val oscar = request.oscarQuality
+        if (oscar != null && oscar > 0f) {
+            dao.updateLastOscarQuality(episodeId, oscar)
+            dao.findCourseIdForEpisode(episodeId)?.let { courseId ->
+                val finished = dao.countCourseEpisodesWithOscar(courseId)
+                dao.updateCourseOscarFinishedCount(courseId, finished)
+                logEpisode("course $courseId: oscar finished $finished/${dao.countCourseEpisodes(courseId)} episodes")
             }
         }
     }
+
+    private fun logEpisode(message: String) = DbLog.d(DbLog.TAG_EPISODE, "  · $message")
+
+    private fun logPronunciation(message: String) = DbLog.d(DbLog.TAG_PRONUNCIATION, "  · $message")
 
     suspend fun getCourses(): CoursesResponse {
         val courses: List<Course> = dao.getAllCourses().map { course ->
@@ -823,13 +926,31 @@ class SpeakRepository(private val db: BackendDatabase) {
         )
     }
 
+    /** Marks the tip completed and refreshes tipsPassed of its episode. */
     suspend fun saveTipProgress(data: TipsProgressRequestData) {
-        dao.saveTipProgress(tipId = data.tipId, completed = data.completed)
+        val rows = dao.saveTipProgress(tipId = data.tipId, completed = data.completed)
+        val episodeId = dao.findEpisodeIdForTip(data.tipId)
+        if (episodeId == null) {
+            logEpisode("tip ${data.tipId} completed=${data.completed} (rows=$rows), no episode found for this tip")
+            return
+        }
+        val passed = dao.countPassedTips(episodeId)
+        val previous = dao.findEpisodeInfoProgressInfo(episodeId)
+        dao.upsertEpisodeInfoProgressInfo(
+            previous?.copy(tipsPassed = passed)
+                ?: EpisodeInfoProgressInfo(episodeId = episodeId, tipsPassed = passed, pronunciationQuality = null,
+                    trainingQuality = null, oscarQuality = null)
+        )
+        logEpisode("tip ${data.tipId} completed=${data.completed} (rows=$rows) -> episode $episodeId tipsPassed $passed")
     }
 
+    /** A course is passed when every episode of the course has finished its Oscar step. */
     suspend fun checkCourseIsCompleted(courseId: Int): CourseCompletedInfo {
-
-        return CourseCompletedInfo(true)
+        val total = dao.countCourseEpisodes(courseId)
+        val finished = dao.countCourseEpisodesWithOscar(courseId)
+        val passed = total > 0 && finished >= total
+        logEpisode("course $courseId completed check: $finished/$total episodes finished -> passed=$passed")
+        return CourseCompletedInfo(passed)
     }
 
     // SHS made for Journey
@@ -840,6 +961,7 @@ class SpeakRepository(private val db: BackendDatabase) {
     // (visible) item of a section is CURRENT and the rest are FUTURE.
 
     private val wordsRepository by lazy { WordsRepository(db) }
+    private val streaks by lazy { com.lolaspeak.lolaspeak.database.entity.streak.StreakRepository(db) }
 
     // --- kept for the API -> DB seeding code in BackendService (not used for reads any more)
     suspend fun saveJourneyV2Cache(response: JourneyResponse) =
@@ -869,7 +991,8 @@ class SpeakRepository(private val db: BackendDatabase) {
 
     suspend fun getJourneysV4(sectionId: Int): JourneyResponseV4 {
         val snapshot = loadJourneySnapshot()
-        val id = sectionId.takeIf { requested -> snapshot.sections.any { it.id == requested } }
+        // a section opens once the sections before it are passed: any other id shows the current section
+        val id = sectionId.takeIf { requested -> requested in snapshot.unlockedSectionIds() }
             ?: snapshot.currentSectionId()
         return buildJourneyV4(snapshot, id)
     }
@@ -881,8 +1004,8 @@ class SpeakRepository(private val db: BackendDatabase) {
             journeySections = snapshot.sections.mapNotNull { buildSection(snapshot, it.id) },
             inboxStatus = info?.inboxStatus ?: DEFAULT_INBOX_STATUS,
             hasRecentActivity = info?.hasRecentActivity ?: false,
-            streaksCount = info?.streaksCount ?: 0,
-            streakActivated = info?.streakActivated ?: false,
+            streaksCount = streaks.currentStreak(),
+            streakActivated = streaks.isTodayActivated(),
             congratulationNeeded = false,
             unitsPassedCount = snapshot.unitsPassedCount(),
         )
@@ -922,20 +1045,62 @@ class SpeakRepository(private val db: BackendDatabase) {
         when (progress.action) {
             JourneyWordsProgressRequest.ACTION_STARTED -> {
                 dao.updateJourneyItemStarted(itemId, true)
-                wordsRepository.startJourneyWords(itemId, progress.words.orEmpty())
+                val words = progress.words.orEmpty()
+                DbLog.call(DbLog.TAG_WORDS, "startJourneyWords", "itemId" to itemId, "words" to words) {
+                    wordsRepository.startJourneyWords(itemId, words)
+                }
             }
             JourneyWordsProgressRequest.ACTION_COMPLETED -> completeJourneyItem(itemId)
         }
         return OkResponse(true)
     }
 
+    /**
+     * Offline there is no server to mark a journey item done: when the practice opened from the journey is
+     * closed, the item is completed if that practice was passed (its result is in the progress tables).
+     * Tips / videos are done when opened and words when their practice completes (see above).
+     * Returns true when the item is done.
+     */
+    suspend fun completeJourneyItemIfFinished(itemId: Int): Boolean {
+        val item = dao.getJourneyUnitItem(itemId) ?: return false
+        if (item.isDone()) return true
+        if (!isJourneyItemFinished(item)) return false
+        completeJourneyItem(itemId)
+        DbLog.d(DbLog.TAG_APP_STATE, "  · journey item $itemId (${item.type} ${item.id}) passed -> COMPLETED")
+        return true
+    }
+
+    private suspend fun isJourneyItemFinished(item: JourneyUnitItemInfo): Boolean = when (item.type) {
+        // the episode was played to its end (training: with pauses, oscar: without)
+        "EPISODES" -> dao.findEpisodeInfoProgressInfo(item.id)
+            ?.let { (it.trainingQuality ?: 0f) > 0f || (it.oscarQuality ?: 0f) > 0f } == true
+        // every phrase of the pack was spoken once
+        "PHRASES" -> dao.getPhrasesByPack(item.id).let { phrases ->
+            phrases.isNotEmpty() && phrases.all { it.progress != null }
+        }
+        // every phrase of the user in the dialog was spoken once
+        "CHATS" -> {
+            val difficulty = if (item.isGuidedSpeaking == true) {
+                ChatDifficulty.GUIDED_SPEAKING.toString()
+            } else {
+                item.englishLevel ?: ChatDifficulty.BEGINNER.toString()
+            }
+            val userPhrases = dao.getOrderedChatPhraseInfo(item.id, difficulty).filter { it.isUserPhrase }
+            userPhrases.isNotEmpty() && userPhrases.all { it.progressId != null }
+        }
+        // all the goals of the conversation were reached
+        "FREE_SPEAKING" -> dao.getFreeSpeakingItemChatMap(item.id)
+            ?.let { dao.getFreeSpeakingProgress(it.chatId)?.completed } == true
+        else -> false
+    }
+
     suspend fun getJourneyWordsToLearn(itemId: Int): WordsToLearnDataResponse =
-        wordsRepository.getJourneyWordsToLearn(itemId)
+        DbLog.call(DbLog.TAG_WORDS, "getJourneyWordsToLearn", "itemId" to itemId) { wordsRepository.getJourneyWordsToLearn(itemId) }
 
     suspend fun getJourneyWordsPracticeData(itemId: Int): WordsPracticeDataResponse {
         val item = dao.getJourneyUnitItem(itemId)
         val inProgressItem = item?.type == JourneyWordsProgressRequest.TYPE_WORDS_IN_PROGRESS
-        return wordsRepository.getJourneyWordsPracticeData(itemId, inProgressItem)
+        return DbLog.call(DbLog.TAG_WORDS, "getJourneyWordsPracticeData", "itemId" to itemId, "inProgressItem" to inProgressItem) { wordsRepository.getJourneyWordsPracticeData(itemId, inProgressItem) }
     }
 
     private suspend fun completeJourneyItem(itemId: Int) {
@@ -987,6 +1152,12 @@ class SpeakRepository(private val db: BackendDatabase) {
     }
 
     // --- snapshot / builders
+    /** User's English level from app_state (POST users_preferences/levels); the app's default is INTERMEDIATE. */
+    private suspend fun userEnglishLevel(): String =
+        db.appStateDao().get(AppStateRepository.KEY_ENGLISH_LEVEL)?.trim()?.uppercase()
+            ?.takeIf { it in ENGLISH_LEVELS }
+            ?: DEFAULT_ENGLISH_LEVEL
+
     private class JourneySnapshot(
         val sections: List<JourneySectionInfoInfo>,
         val unitsBySection: Map<Int, List<JourneyUnitInfoInfo>>,
@@ -1007,6 +1178,12 @@ class SpeakRepository(private val db: BackendDatabase) {
                 ?: sections.lastOrNull()?.id
                 ?: error("Journey sections are empty in the local database")
 
+        /** The sections up to the first one that still has an unfinished item (the current section). */
+        fun unlockedSectionIds(): Set<Int> {
+            val currentId = currentSectionId()
+            return sections.map { it.id }.takeWhile { it != currentId }.toSet() + currentId
+        }
+
         fun unitsPassedCount(): Int =
             unitsBySection.values.flatten().count { unit ->
                 val items = itemsByUnit[unit.id].orEmpty()
@@ -1014,12 +1191,18 @@ class SpeakRepository(private val db: BackendDatabase) {
             }
     }
 
+    /**
+     * Every English level has its own journey (v12). Only the sections of the user's level are shown;
+     * a DB without level sections falls back to all sections.
+     */
     private suspend fun loadJourneySnapshot(): JourneySnapshot {
-        val sections = dao.getJourneySectionInfos()
-        val itemOrder = compareBy<JourneyUnitItemInfo>({ it.position }, { it.itemId })
+        val level = userEnglishLevel()
+        val sections = dao.getJourneySectionInfos(level).ifEmpty { dao.getJourneySectionInfos() }
+        val sectionIds = sections.map { it.id }.toSet()
+        val itemOrder = compareBy<JourneyUnitItemInfo>({ it.position }, { it.itemId }, { it.type })
         return JourneySnapshot(
             sections = sections,
-            unitsBySection = dao.getAllJourneyUnits().groupBy { it.sectionId },
+            unitsBySection = dao.getAllJourneyUnits().filter { it.sectionId in sectionIds }.groupBy { it.sectionId },
             itemsByUnit = dao.getAllJourneyItems().sortedWith(itemOrder).groupBy { it.unitId },
             descriptions = dao.getJourneySectionDescriptions().associate { it.sectionId to it.description },
             disabledTypes = getDisabledJourneyItemTypes(),
@@ -1083,8 +1266,8 @@ class SpeakRepository(private val db: BackendDatabase) {
             ),
             inboxStatus = info?.inboxStatus ?: DEFAULT_INBOX_STATUS,
             hasRecentActivity = info?.hasRecentActivity ?: false,
-            streaksCount = info?.streaksCount ?: 0,
-            streakActivated = info?.streakActivated ?: false,
+            streaksCount = streaks.currentStreak(),
+            streakActivated = streaks.isTodayActivated(),
             congratulationNeeded = false,
             unitsPassedCount = snapshot.unitsPassedCount(),
         )
@@ -1104,6 +1287,9 @@ class SpeakRepository(private val db: BackendDatabase) {
         const val JOURNEY_FLOW_V3 = "v3"
         const val DEFAULT_INBOX_STATUS = "EMPTY"
         const val MIN_AVAILABLE_ITEM_TYPES = 3
+        const val DEFAULT_ENGLISH_LEVEL = "INTERMEDIATE"
+        const val LEVEL_BEGINNER = "BEGINNER"
+        val ENGLISH_LEVELS = setOf("BEGINNER", "INTERMEDIATE", "ADVANCED")
 
         const val STATE_COMPLETED = "COMPLETED"
         const val STATE_COMPLETED_LOCKED = "COMPLETED_LOCKED"

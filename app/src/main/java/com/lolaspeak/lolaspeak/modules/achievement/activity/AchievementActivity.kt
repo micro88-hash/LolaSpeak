@@ -1,5 +1,14 @@
 package com.lolaspeak.lolaspeak.modules.achievement.activity
 
+import android.view.View
+import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
+import com.lolaspeak.lolaspeak.R
+import com.lolaspeak.lolaspeak.database.LocalProgressBackup
+import com.lolaspeak.lolaspeak.networking.OfflineMode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import android.os.Bundle
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.databinding.ActivityAchievementBinding
@@ -39,11 +48,38 @@ class AchievementActivity : LocalizedActivity(), AchievementActivityInput {
             interactor.close()
         }
         binding.shareButton.background = BackgroundFactory.primaryButton(this)
-        binding.shareButton.setOnClickListener {
-            binding.shareButton.performHapticFeedback()
-            interactor.share()
+        if (OfflineMode.enabled) {
+            // offline mode: "Save Progress" instead of sharing - writes all progress into the local DB
+            binding.shareButtonIcon.visibility = View.GONE
+            binding.shareButtonText.setText(R.string.screen_profile_auth_header)
+            binding.shareButton.setOnClickListener { button ->
+                button.performHapticFeedback()
+                saveProgress()
+            }
+        } else {
+            binding.shareButton.setOnClickListener {
+                binding.shareButton.performHapticFeedback()
+                interactor.share()
+            }
         }
         binding.achievementComponent.showShareButton(false)
+    }
+
+    private fun saveProgress() {
+        binding.shareButton.isEnabled = false
+        lifecycleScope.launch {
+            val localStorage = (application as com.lolaspeak.lolaspeak.Application).localStorage
+            val result = withContext(Dispatchers.IO) {
+                runCatching { LocalProgressBackup.saveAll(applicationContext, localStorage) }
+            }
+            binding.shareButton.isEnabled = true
+            Toast.makeText(
+                this@AchievementActivity,
+                result.fold({ "All progress saved to the DB" }, { "Saving progress failed: ${it.message}" }),
+                Toast.LENGTH_LONG,
+            ).show()
+            if (result.isSuccess) interactor.close()
+        }
     }
 
     override fun close() {

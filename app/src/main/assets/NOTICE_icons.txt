@@ -1,0 +1,4 @@
+Icons in first_launch/ and language_test/ (offline content images)
+
+Google Noto Color Emoji, "2D" flat set (github.com/googlefonts/noto-emoji), Apache License 2.0.
+Rendered by tools/assets/build_simple_icons.py. The achievements/ and languages/ folders are not part of this.

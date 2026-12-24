@@ -3,9 +3,9 @@ package com.lolaspeak.lolaspeak.modules.main.router
 import android.content.Intent
 import com.lolaspeak.lolaspeak.modules.firstlaunch.activity.FirstLaunchActivity
 import com.lolaspeak.lolaspeak.modules.getstarted.activity.GetStartedActivity
+import com.lolaspeak.lolaspeak.modules.shortonboarding.activity.ShortOnboardingActivity
 import com.lolaspeak.lolaspeak.modules.giftpurchase.activity.GiftPurchaseActivity
-import com.lolaspeak.lolaspeak.modules.languages.activity.LanguagesActivity
-import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
+import com.lolaspeak.lolaspeak.modules.languages.helpers.FirstLaunchLanguage
 import com.lolaspeak.lolaspeak.modules.main.activity.MainActivity
 import com.lolaspeak.lolaspeak.modules.main.components.GiftForYouModal
 import com.lolaspeak.lolaspeak.modules.onboarding.activity.OnboardingActivity
@@ -19,19 +19,28 @@ class MainRouter(
     private val activity: WeakReference<MainActivity>
 ) : MainRouterInput {
 
-    override fun openLanguageActivity() {
+    override fun openFirstLaunchLanguage() {
         val mainActivity = activity.get() ?: return
         mainActivity.finishAffinity()
-        val intent = Intent(mainActivity, LanguagesActivity::class.java)
-        intent.putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, LanguagesScreenType.FIRST_LAUNCH)
-        mainActivity.startActivity(intent)
-        mainActivity.overridePendingTransition(0, 0)
+        FirstLaunchLanguage.applyAndOpenMain(mainActivity)
     }
 
     override fun openGetStartedActivity() {
         val mainActivity = activity.get() ?: return
         mainActivity.finishAffinity()
         mainActivity.startActivity(Intent(mainActivity, GetStartedActivity::class.java))
+        mainActivity.overridePendingTransition(0, 0)
+    }
+
+    /** The intro pages, without the welcome screen (video collage, "Get Started" / "I Have an Account"). */
+    override fun openShortOnboardingActivity(isSubscribed: Boolean, freeTrialAvailable: Boolean, freeTrialDays: Int) {
+        val mainActivity = activity.get() ?: return
+        mainActivity.finishAffinity()
+        val intent = Intent(mainActivity, ShortOnboardingActivity::class.java)
+        intent.putExtra(ShortOnboardingActivity.IS_SUBSCRIBED_EXTRA, isSubscribed)
+        intent.putExtra(ShortOnboardingActivity.FREE_TRIAL_AVAILABLE_EXTRA, freeTrialAvailable)
+        intent.putExtra(ShortOnboardingActivity.FREE_TRIAL_DAYS_EXTRA, freeTrialDays)
+        mainActivity.startActivity(intent)
         mainActivity.overridePendingTransition(0, 0)
     }
 

@@ -41,7 +41,6 @@ interface SpeakPresenterInput {
     fun presentHeaderPromptsVisibility(visible: Boolean)
     fun presentSkeletonVisibility(visible: Boolean)
     fun presentHeaderSearchText(text: String)
-    fun presentLanguagesForStudyBuddy()
     fun presentStudyBuddy()
     fun presentLimitExceededMessage()
     fun presentAiContentTypeIcon(aiTabLayoutItemType: AiTabLayoutItemType)

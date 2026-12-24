@@ -307,6 +307,17 @@ interface WordsDataDao {
     @Query("SELECT * FROM words_offset_info WHERE wordsPackId = (SELECT MIN(wordsPackId) FROM words_offset_info) ORDER BY lowerOffset")
     suspend fun getOffsets(): List<WordsOffsetInfo>
 
+    /** Words of a vocabulary level (by text) that the user has not learned yet and that can be shown (translation). */
+    @Query(
+        """
+        SELECT * FROM word_item_data
+        WHERE word IN (:words) AND translation IS NOT NULL AND translation <> ''
+          AND id NOT IN (SELECT wordId FROM word_progress_info WHERE completed = 1)
+        ORDER BY id
+        """
+    )
+    suspend fun getUnlearnedWordsByText(words: List<String>): List<WordItemData>
+
     @Query("SELECT * FROM words_category_info ORDER BY position, id")
     suspend fun getCategories(): List<WordsCategoryInfo>
 

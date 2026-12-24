@@ -36,6 +36,7 @@ class AudioRecorderService(
     private var endOfSpeechTimeout = 0L
     private var hasStartedWholeTimeout = false
     private var recordingThreadStartTime = 0L
+    @Volatile private var peakAmplitude = 0
 
     override fun setListener(callback: AudioRecorderServiceType.Callback) {
         this.callback = callback
@@ -63,6 +64,7 @@ class AudioRecorderService(
         this.startOfSpeechTimeout = startOfSpeechTimeout
         this.endOfSpeechTimeout = endOfSpeechTimeout
         hasStartedWholeTimeout = false
+        peakAmplitude = 0
         startOfSpeechHandler.removeCallbacksAndMessages(null)
         endOfSpeechHandler.removeCallbacksAndMessages(null)
         wholeSpeechHandler.removeCallbacksAndMessages(null)
@@ -71,7 +73,9 @@ class AudioRecorderService(
         startOfSpeechHandler.postDelayed({ stop() }, startOfSpeechTimeout)
         recordingThreadStartTime = System.currentTimeMillis()
         val thread = Thread {
-            runRecordingLoop(endOfSpeechTimeout, wholeSpeechTimeout)
+            // offline a pause between words must not end the recording: at least 1.8 s of quiet
+            val effectiveEnd = if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) maxOf(endOfSpeechTimeout, 1800L) else endOfSpeechTimeout
+            runRecordingLoop(effectiveEnd, wholeSpeechTimeout)
         }
         thread.start()
         recordingThread = thread
@@ -99,8 +103,11 @@ class AudioRecorderService(
 
             var isSpeaking = false
             val amplitude = buffer.maxAmplitude
+            if (amplitude > peakAmplitude) peakAmplitude = amplitude
+            // relative to the loudest sound heard, so the quiet words of a quiet microphone still count as speech
+            val speechLevel = maxOf(MIN_SPEECH_AMPLITUDE, minOf(MINIMAL_AMPLITUDE, (peakAmplitude * RELATIVE_SPEECH_LEVEL).toInt()))
             if (System.currentTimeMillis() - recordingThreadStartTime >= INITIAL_CALLBACK_DELAY &&
-                amplitude > MINIMAL_AMPLITUDE
+                amplitude > speechLevel
             ) {
                 isSpeaking = true
                 startOfSpeechHandler.removeCallbacksAndMessages(null)
@@ -225,7 +232,9 @@ class AudioRecorderService(
         private const val FLOAT_WINDOW_SHIFT = FULL_BUFFER_SIZE - INPUT_BUFFER_SIZE
         private const val SAMPLE_RATE = 16000
         private const val AUDIO_RECORD_BUFFER_SIZE = 3200
-        private const val MINIMAL_AMPLITUDE = 4000
+        private const val MINIMAL_AMPLITUDE = 1500
+        private const val MIN_SPEECH_AMPLITUDE = 250
+        private const val RELATIVE_SPEECH_LEVEL = 0.12f
         private const val INITIAL_CALLBACK_DELAY = 200L
     }
 }

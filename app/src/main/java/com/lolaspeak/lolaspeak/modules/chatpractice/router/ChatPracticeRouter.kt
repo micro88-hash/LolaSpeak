@@ -11,8 +11,6 @@ import com.lolaspeak.lolaspeak.modules.feedback.model.IssueReportSource
 import com.lolaspeak.lolaspeak.modules.freespeakingreward.activity.FreeSpeakingRewardActivity
 import com.lolaspeak.lolaspeak.modules.grammardetails.activity.GrammarDetailsActivity
 import com.lolaspeak.lolaspeak.modules.guidedspeakingreward.activity.GuidedSpeakingRewardActivity
-import com.lolaspeak.lolaspeak.modules.languages.activity.LanguagesActivity
-import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import com.lolaspeak.lolaspeak.modules.readingchatreward.activity.ReadingChatRewardActivity
 import com.lolaspeak.lolaspeak.modules.tips.activity.TipsActivity
 import com.lolaspeak.lolaspeak.modules.tips.model.TipsSource
@@ -175,12 +173,4 @@ class ChatPracticeRouter(
         }
     }
 
-    override fun openLanguagesScreen(launcher: ActivityResultLauncher<Intent>) {
-        activity.get()?.let { chatPracticeActivity ->
-            val intent = Intent(chatPracticeActivity, LanguagesActivity::class.java)
-            intent.putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, LanguagesScreenType.NATIVE_LANGUAGE)
-            intent.putExtra(LanguagesActivity.SHOW_SKIP_EXTRA, true)
-            launcher.launch(intent)
-        }
-    }
 }

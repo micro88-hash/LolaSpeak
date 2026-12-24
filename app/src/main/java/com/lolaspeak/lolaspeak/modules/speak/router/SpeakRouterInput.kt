@@ -25,7 +25,6 @@ interface SpeakRouterInput {
         isUserGenerated: Boolean
     )
     fun openLeaderboardResult(data: LeaderboardResultData)
-    fun openLanguagesScreen(launcher: ActivityResultLauncher<Intent>)
     fun openStudyBuddy()
     fun openWordsToLearn(launcher: ActivityResultLauncher<Intent>, aiContentId: Int)
     fun openWordsPractice(selectedWords: List<Int>)

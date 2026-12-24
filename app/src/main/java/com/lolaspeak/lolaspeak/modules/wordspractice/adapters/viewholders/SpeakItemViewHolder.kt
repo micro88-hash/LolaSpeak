@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.wordspractice.adapters.viewholders
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.animation.Animator
 import android.graphics.drawable.Drawable
 import android.media.AudioAttributes
@@ -78,7 +79,7 @@ class SpeakItemViewHolder(
         })
 
         binding.micAnimation.apply {
-            setAnimation("DancingDots_Black.json")
+            setDbAnimation("DancingDots_Black.json")
             repeatMode = LottieDrawable.RESTART
             repeatCount = LottieDrawable.INFINITE
             addAnimatorListener(
@@ -88,9 +89,9 @@ class SpeakItemViewHolder(
                     override fun onAnimationCancel(animation: Animator) = Unit
                     override fun onAnimationRepeat(animation: Animator) {
                         if (speechAnimationActive) {
-                            binding.micAnimation.setAnimation("Amplitude_Black.json")
+                            binding.micAnimation.setDbAnimation("Amplitude_Black.json")
                         } else {
-                            binding.micAnimation.setAnimation("DancingDots_Black.json")
+                            binding.micAnimation.setDbAnimation("DancingDots_Black.json")
                         }
                         micAnimationAmplitude = speechAnimationActive
                         binding.micAnimation.playAnimation()
@@ -161,7 +162,7 @@ class SpeakItemViewHolder(
             binding.taskDescriptionTextView.text = task
         }
 
-        item.data.audio?.let { binding.nativeSpeakerPlayer.setAudioUrl(it) }
+        item.data.audio?.let { binding.nativeSpeakerPlayer.setAudioUrl(it, item.data.sentence ?: item.data.word) }
         binding.nativeSpeakerPlayer.setOnPlayerStateChanged { state ->
             if (state == NativeSpeakerPlayer.PlayerState.PLAYING_NORMALLY ||
                 state == NativeSpeakerPlayer.PlayerState.PLAYING_SLOWLY
@@ -382,7 +383,7 @@ class SpeakItemViewHolder(
             return
         }
         micAnimationAmplitude = true
-        binding.micAnimation.setAnimation("Amplitude_Black.json")
+        binding.micAnimation.setDbAnimation("Amplitude_Black.json")
         binding.micAnimation.playAnimation()
     }
 

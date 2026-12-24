@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.tips.activity
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.Manifest
 import android.animation.Animator
 import android.animation.ObjectAnimator
@@ -197,7 +198,7 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
             })
         }
 
-        binding.micAnimation.setAnimation("DancingDots.json")
+        binding.micAnimation.setDbAnimation("DancingDots.json")
         binding.micAnimation.repeatMode = LottieDrawable.RESTART
         binding.micAnimation.repeatCount = LottieDrawable.INFINITE
         binding.micAnimation.addAnimatorListener(object : Animator.AnimatorListener {
@@ -206,9 +207,9 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
             override fun onAnimationCancel(animator: Animator) = Unit
             override fun onAnimationRepeat(animator: Animator) {
                 if (speakAnimate) {
-                    binding.micAnimation.setAnimation("Amplitude.json")
+                    binding.micAnimation.setDbAnimation("Amplitude.json")
                 } else {
-                    binding.micAnimation.setAnimation("DancingDots.json")
+                    binding.micAnimation.setDbAnimation("DancingDots.json")
                 }
                 binding.micAnimation.playAnimation()
             }

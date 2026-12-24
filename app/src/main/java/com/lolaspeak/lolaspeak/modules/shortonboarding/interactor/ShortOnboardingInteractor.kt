@@ -50,7 +50,7 @@ class ShortOnboardingInteractor(
         currentPageIndex++
         if (currentPageIndex == totalPageCount) {
             if (isSubscribed) {
-                presenter.presentLanguagesActivity()
+                presenter.presentFirstLaunchLanguage()
             } else {
                 presenter.presentPaywall()
             }

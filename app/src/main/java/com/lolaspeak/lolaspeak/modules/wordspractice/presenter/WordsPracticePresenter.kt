@@ -151,10 +151,6 @@ class WordsPracticePresenter(
         activity.get()?.displayCantSpeakHint()
     }
 
-    override fun presentLanguagesScreen() {
-        activity.get()?.displayLanguagesScreen()
-    }
-
     override fun presentActivityNextPracticeResult(nextPractice: GrammarNextPractice) {
         activity.get()?.displayActivityNextPracticeResult(nextPractice)
     }

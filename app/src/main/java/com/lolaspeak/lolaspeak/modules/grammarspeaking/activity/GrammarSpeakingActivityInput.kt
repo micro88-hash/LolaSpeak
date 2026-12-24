@@ -20,7 +20,6 @@ interface GrammarSpeakingActivityInput {
     fun displayHintButtonState(visible: Boolean): Unit
     fun displayHintText(currentTask: GrammarSpeakingPhrase): Unit
     fun displayIssueReportModal(grammarSpeakingId: Int): Unit
-    fun displayLanguagesScreen(): Unit
     fun displayLoaderState(visible: Boolean): Unit
     fun displayProgressBarProgress(progress: Int): Unit
     fun displayProgressBarTotal(totalPhrasesCount: Int): Unit

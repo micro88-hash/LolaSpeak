@@ -31,6 +31,8 @@ class Recognizer(
     private var currentSegmentIndex = 0
     private var speedUpIsNeeded = false
     private var recognitionInProcess = false
+    private var offlineRecognitionPending = false
+    private var peakAmplitude = 0
     private var recorder: MediaRecorder? = null
     private var speechService: SpeechService? = null
     private var recognizer: org.vosk.Recognizer? = null
@@ -79,7 +81,11 @@ class Recognizer(
 
         var obj = Regex("\"").replace(parts[1], "")
         obj = obj.trim()
+        return matchWords(obj)
+    }
 
+    /** Keeps the heard words that match the phrase being read (in order); [obj] is plain lower-case text. */
+    private fun matchWords(obj: String): String {
         if (grammarWords.isEmpty()) {
             return obj
         }
@@ -175,7 +181,9 @@ class Recognizer(
         var isSpeaking = false
         try {
             amplitude = mediaRecorder.maxAmplitude
-            isSpeaking = amplitude > MINIMAL_AMPLITUDE
+            if (amplitude > peakAmplitude) peakAmplitude = amplitude
+            // relative to the loudest sound heard: on a quiet microphone the later words are far below a fixed level
+            isSpeaking = amplitude > maxOf(MIN_SPEECH_AMPLITUDE, minOf(MINIMAL_AMPLITUDE, (peakAmplitude * RELATIVE_SPEECH_LEVEL).toInt()))
         } catch (_: Exception) {
         }
 
@@ -251,7 +259,12 @@ class Recognizer(
         endOfSpeechTimeout: Long,
         withRecognition: Boolean,
     ) {
-        this.endOfSpeechTimeout = endOfSpeechTimeout
+        // offline a pause between words must not end the recording: at least 1.8 s of quiet
+        this.endOfSpeechTimeout = if (endOfSpeechTimeout > 0 && com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) {
+            maxOf(endOfSpeechTimeout, MIN_END_OF_SPEECH_OFFLINE_MS)
+        } else {
+            endOfSpeechTimeout
+        }
         performStart("recognized_phrase_$phraseId", phraseId, rateIsSlower = false, phrase, withRecognition)
         startPhraseTimer(phraseTimeout)
     }
@@ -277,10 +290,19 @@ class Recognizer(
         }
 
         recognitionInProcess = true
+        peakAmplitude = 0
         filePath = "$filesDir/$fileName.wav"
         currentSegmentIndex = index
         speedUpIsNeeded = rateIsSlower
         startRecording()
+
+        if (withRecognition && com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) {
+            // Offline: one capture only. Vosk's own microphone stream next to the MediaRecorder gets silence on
+            // some devices/emulators; the file is recognised by the on-device ASR when the recording stops.
+            getGrammar(phrase)
+            offlineRecognitionPending = true
+            return
+        }
 
         if (!withRecognition) {
             return
@@ -309,6 +331,15 @@ class Recognizer(
         recognitionInProcess = false
         speechService?.stop()
         stopRecording()
+        if (offlineRecognitionPending) {
+            offlineRecognitionPending = false
+            recognizeRecordedFile(filePath, currentSegmentIndex)
+            return
+        }
+        deliverRecordedFile()
+    }
+
+    private fun deliverRecordedFile() {
         if (speedUpIsNeeded) {
             speedUpTrack(filePath, currentSegmentIndex)
         } else {
@@ -316,7 +347,37 @@ class Recognizer(
         }
     }
 
+    /** Offline: transcribe the recorded file, report the words that match the phrase, then deliver the file. */
+    private fun recognizeRecordedFile(path: String, index: Int) {
+        val mainHandler = Handler(Looper.getMainLooper())
+        Thread {
+            val matched = try {
+                val wav = "$path.asr.wav"
+                FFmpegKit.execute("-i $path -ar 16000 -ac 1 -y $wav")
+                val text = kotlinx.coroutines.runBlocking {
+                    com.lolaspeak.lolaspeak.services.offlinespeech.SherpaOnnxSpeech.transcribeWav(
+                        com.lolaspeak.lolaspeak.services.offlinespeech.SherpaOnnxSpeech.context(),
+                        java.io.File(wav),
+                    )
+                }
+                val words = Regex("[^a-z0-9' ]").replace(text.lowercase(Locale.US).replace('\u2019', '\''), " ")
+                    .trim().replace(Regex("\\s+"), " ")
+                recognizedWordIndices.clear()
+                matchWords(words)
+            } catch (e: Exception) {
+                android.util.Log.e("Recognizer", "offline recognition failed", e)
+                ""
+            }
+            mainHandler.post {
+                callback?.onRecognized(index, matched)
+                callback?.onFinalResult(index, matched)
+                deliverRecordedFile()
+            }
+        }.start()
+    }
+
     override fun cancel() {
+        offlineRecognitionPending = false
         cancelPhraseTimer()
         cancelEndOfSpeechTimer()
         recognitionInProcess = false
@@ -382,7 +443,10 @@ class Recognizer(
     }
 
     private companion object {
-        private const val MINIMAL_AMPLITUDE = 2000
+        private const val MINIMAL_AMPLITUDE = 1000
+        private const val MIN_SPEECH_AMPLITUDE = 250
+        private const val RELATIVE_SPEECH_LEVEL = 0.12f
+        private const val MIN_END_OF_SPEECH_OFFLINE_MS = 1800L
         private const val POLL_INTERVAL_MS = 100L
         const val PERMISSIONS_REQUEST_RECORD_AUDIO = 1
     }

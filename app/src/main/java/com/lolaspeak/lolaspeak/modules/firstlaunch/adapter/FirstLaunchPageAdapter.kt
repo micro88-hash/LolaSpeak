@@ -7,7 +7,6 @@ import androidx.core.graphics.Insets
 import androidx.recyclerview.widget.RecyclerView
 import com.lolaspeak.lolaspeak.databinding.FirstLaunchGenericListViewBinding
 import com.lolaspeak.lolaspeak.databinding.FirstLaunchGoodCompanyViewBinding
-import com.lolaspeak.lolaspeak.databinding.FirstLaunchGoodHandsViewBinding
 import com.lolaspeak.lolaspeak.databinding.FirstLaunchLanguageTestViewBinding
 import com.lolaspeak.lolaspeak.databinding.FirstLaunchNameViewBinding
 import com.lolaspeak.lolaspeak.databinding.FirstLaunchNotificationTimeViewBinding
@@ -18,7 +17,6 @@ import com.lolaspeak.lolaspeak.databinding.FirstLaunchWelcomeAboardViewBinding
 import com.lolaspeak.lolaspeak.extensions.getSystemInsets
 import com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.viewholders.FirstLaunchGenericListViewHolder
 import com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.viewholders.FirstLaunchGoodCompanyViewHolder
-import com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.viewholders.FirstLaunchGoodHandsViewHolder
 import com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.viewholders.FirstLaunchLanguageTestViewHolder
 import com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.viewholders.FirstLaunchNameViewHolder
 import com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.viewholders.FirstLaunchNotificationTimeViewHolder
@@ -58,10 +56,6 @@ class FirstLaunchPageAdapter(
                 val binding = FirstLaunchWelcomeAboardViewBinding.inflate(inflater, parent, false)
                 FirstLaunchWelcomeAboardViewHolder(binding)
             }
-            ITEM_TYPE_GOOD_HANDS -> {
-                val binding = FirstLaunchGoodHandsViewBinding.inflate(inflater, parent, false)
-                FirstLaunchGoodHandsViewHolder(binding)
-            }
             ITEM_TYPE_GOOD_COMPANY -> {
                 val binding = FirstLaunchGoodCompanyViewBinding.inflate(inflater, parent, false)
                 FirstLaunchGoodCompanyViewHolder(binding)
@@ -89,7 +83,6 @@ class FirstLaunchPageAdapter(
         super.onViewRecycled(holder)
         when (holder) {
             is FirstLaunchWelcomeAboardViewHolder -> holder.releaseResources()
-            is FirstLaunchGoodHandsViewHolder -> holder.releaseResources()
         }
     }
 
@@ -107,7 +100,6 @@ class FirstLaunchPageAdapter(
             FirstLaunchPageType.PERSONALIZATION -> ITEM_TYPE_PERSONALIZATION
             FirstLaunchPageType.NAME -> ITEM_TYPE_NAME
             FirstLaunchPageType.WELCOME_ABOARD -> ITEM_TYPE_WELCOME_ABOARD
-            FirstLaunchPageType.GOOD_HANDS -> ITEM_TYPE_GOOD_HANDS
             FirstLaunchPageType.GOOD_COMPANY -> ITEM_TYPE_GOOD_COMPANY
             FirstLaunchPageType.PRACTICE_GOAL -> ITEM_TYPE_PRACTICE_GOAL
             FirstLaunchPageType.LANGUAGE_TEST -> ITEM_TYPE_LANGUAGE_TEST
@@ -143,7 +135,6 @@ class FirstLaunchPageAdapter(
         private const val ITEM_TYPE_PERSONALIZATION = 2
         private const val ITEM_TYPE_NAME = 3
         private const val ITEM_TYPE_WELCOME_ABOARD = 4
-        private const val ITEM_TYPE_GOOD_HANDS = 5
         private const val ITEM_TYPE_GOOD_COMPANY = 6
         private const val ITEM_TYPE_PRACTICE_GOAL = 7
         private const val ITEM_TYPE_LANGUAGE_TEST = 8

@@ -12,7 +12,6 @@ enum class FirstLaunchPageType(@StringRes private val headerResource: Int) {
     ENGLISH_LEVEL(R.string.english_level_title),
     HOWS(R.string.onboarding_source_list_header),
     WHYS(R.string.onboarding_reason_list_header),
-    GOOD_HANDS(R.string.onboarding_good_hands_header),
     STRUGGLES(R.string.struggle_options_title),
     LANGUAGE_TEST(R.string.words_test_entrance_header),
     FAVORITE_TOPIC(R.string.onboarding_topic_list_header),

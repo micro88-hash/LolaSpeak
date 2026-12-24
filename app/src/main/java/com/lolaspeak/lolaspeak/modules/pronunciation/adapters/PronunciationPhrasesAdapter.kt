@@ -128,7 +128,7 @@ class PronunciationPhrasesAdapter(
             if (audio.isNullOrEmpty()) {
                 binding.pronunciationPlayer.setTtsData(phrase.model.text, "MALE")
             } else {
-                binding.pronunciationPlayer.setAudioUrl(phrase.model.audio)
+                binding.pronunciationPlayer.setAudioUrl(phrase.model.audio, phrase.model.text)
             }
             binding.phraseText.text = phrase.model.text
             binding.translateButton.visibility = if (translationsEnabled) View.VISIBLE else View.GONE

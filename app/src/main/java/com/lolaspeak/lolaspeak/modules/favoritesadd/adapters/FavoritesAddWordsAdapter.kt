@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.favoritesadd.adapters
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -35,7 +36,7 @@ class FavoritesAddWordsAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         init {
-            binding.bookmarkAnimation.setAnimation("AnimationBookmark.json")
+            binding.bookmarkAnimation.setDbAnimation("AnimationBookmark.json")
         }
 
         fun bind(item: SentenceToWordsItem) {

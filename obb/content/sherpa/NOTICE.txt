@@ -1,0 +1,10 @@
+Offline speech models used in offline mode (k2-fsa/sherpa-onnx v2.0.4, Apache-2.0):
+
+ASR  asr/moonshine-tiny-en   Moonshine tiny (English), quantized, from
+     https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
+     (sherpa-onnx-moonshine-tiny-en-quantized-2026-02-27). MIT License, see LICENSE.txt.
+
+TTS  tts/arctic              Piper VITS en_US-arctic-medium (int8), 18 speakers, from
+     https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
+     (vits-piper-en_US-arctic-medium-int8). Dataset: CMU ARCTIC (http://www.festvox.org/cmu_arctic/).
+     lexicon-en-us.txt: sherpa-onnx English lexicon (CMUDict based), replaces espeak-ng.

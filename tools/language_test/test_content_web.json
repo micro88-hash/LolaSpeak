@@ -1,0 +1,1247 @@
+{
+ "test_words": {
+  "beginner": [
+   {
+    "id": 6832,
+    "title": "because"
+   },
+   {
+    "id": 6955,
+    "title": "booking"
+   },
+   {
+    "id": 8365,
+    "title": "excellent"
+   },
+   {
+    "id": 10394,
+    "title": "pay"
+   },
+   {
+    "id": 19773,
+    "title": "strawberry"
+   },
+   {
+    "id": 12309,
+    "title": "usual"
+   },
+   {
+    "id": 12528,
+    "title": "wife"
+   },
+   {
+    "id": 12614,
+    "title": "yesterday"
+   }
+  ],
+  "intermediate": [
+   {
+    "id": 6750,
+    "title": "avoid"
+   },
+   {
+    "id": 19532,
+    "title": "charisma"
+   },
+   {
+    "id": 8224,
+    "title": "emphasize"
+   },
+   {
+    "id": 8373,
+    "title": "excitement"
+   },
+   {
+    "id": 9149,
+    "title": "impact"
+   },
+   {
+    "id": 9722,
+    "title": "maintain"
+   },
+   {
+    "id": 11739,
+    "title": "stunning"
+   },
+   {
+    "id": 13050,
+    "title": "trustworthy"
+   }
+  ],
+  "advanced": [
+   {
+    "id": 23198,
+    "title": "ascertain"
+   },
+   {
+    "id": 23020,
+    "title": "frolic"
+   },
+   {
+    "id": 23074,
+    "title": "opaque"
+   },
+   {
+    "id": 23482,
+    "title": "opulent"
+   },
+   {
+    "id": 23448,
+    "title": "proprietary"
+   },
+   {
+    "id": 23392,
+    "title": "scrutinize"
+   },
+   {
+    "id": 20321,
+    "title": "tranquility"
+   },
+   {
+    "id": 21058,
+    "title": "viability"
+   }
+  ]
+ },
+ "grammar_test": {
+  "title": "English Grammar Level Test",
+  "description": "A comprehensive test to assess English grammar knowledge",
+  "questions": [
+   {
+    "id": 1,
+    "type": "multiple_choice",
+    "question": {
+     "en": "Which noun usually takes an (not a)?",
+     "translation_key": "web.q.noun.takes.an"
+    },
+    "options": [
+     {
+      "id": "1",
+      "text": "🍎",
+      "emoji": "https://cdn-eu.lolaenglish.com/WebOnboarding%2FApple.webp?alt=media&token=77a546a6-5274-4957-97ff-0f5ec1e62a13"
+     },
+     {
+      "id": "2",
+      "text": "🐱",
+      "emoji": "https://cdn-eu.lolaenglish.com/WebOnboarding%2FCat.webp?alt=media&token=ded77cf3-fa1c-4b8a-b5df-7bcf88a8926f"
+     },
+     {
+      "id": "3",
+      "text": "🎩",
+      "emoji": "https://cdn-eu.lolaenglish.com/WebOnboarding%2FHat.webp?alt=media&token=fce9f4cf-55b3-4f17-997a-94650809fe7a"
+     },
+     {
+      "id": "4",
+      "text": "🚗",
+      "emoji": "https://cdn-eu.lolaenglish.com/WebOnboarding%2FCar.webp?alt=media&token=c27522f5-a55b-4880-b4d0-19329c951752"
+     }
+    ],
+    "correct_answer": "1",
+    "translations": {
+     "ar": "أي اسم يُسبق عادةً بـ \"an\" (بدلاً من \"a\")؟",
+     "bg": "Кое съществително обикновено се предхожда от \"an\" (а не \"a\")?",
+     "cs": "Které podstatné jméno se obvykle pojí s \"an\" (místo \"a\")?",
+     "de": "Welches Substantiv steht gewöhnlich mit \"an\" (statt \"a\")?",
+     "el": "Ποιο ουσιαστικό συνήθως παίρνει \"an\" (αντί για \"a\");",
+     "en": "Which noun usually takes \"an\" (instead of \"a\")?",
+     "es": "¿Qué sustantivo suele llevar \"an\" (en lugar de \"a\")?",
+     "fi": "Mikä substantiivi saa tavallisesti \"an\"-artikkelin (eikä \"a\")?",
+     "fr": "Quel nom prend généralement \"an\" (au lieu de \"a\") ?",
+     "hi": "कौन-सा संज्ञा आमतौर पर \"an\" (\"a\" की बजाय) लेती है?",
+     "in": "Kata benda mana yang biasanya memakai \"an\" (bukan \"a\")?",
+     "it": "Quale sostantivo prende di solito \"an\" (invece di \"a\")?",
+     "ja": "通常 \"a\" ではなく \"an\" が付く名詞はどれ？",
+     "ko": "보통 \"a\" 대신 \"an\"을 쓰는 명사는 무엇인가요?",
+     "nb": "Hvilket substantiv tar vanligvis \"an\" (i stedet for \"a\")?",
+     "nl": "Welk zelfstandig naamwoord krijgt meestal \"an\" (in plaats van \"a\")?",
+     "no": "Hvilket substantiv tar vanligvis \"an\" (i stedet for \"a\")?",
+     "pl": "Przed którym rzeczownikiem zwykle stawia się \"an\" (zamiast \"a\")?",
+     "pt": "Que substantivo usa normalmente \"an\" (em vez de \"a\")?",
+     "pt-BR": "Qual substantivo costuma usar \"an\" (em vez de \"a\")?",
+     "ro": "Ce substantiv ia de obicei \"an\" (în loc de \"a\")?",
+     "ru": "Какое существительное обычно употребляется с «an» (а не «a»)?",
+     "sv": "Vilket substantiv brukar ta \"an\" (i stället för \"a\")?",
+     "tr": "Hangi isim genellikle \"a\" yerine \"an\" alır?",
+     "uk": "Який іменник зазвичай вживається з \"an\" (а не \"a\")?",
+     "zh": "哪个名词通常用 \"an\" 而不是 \"a\"？"
+    }
+   },
+   {
+    "id": 2,
+    "type": "fill_in_blank",
+    "question": {
+     "en": "My brother ____ eleven years old."
+    },
+    "options": [
+     {
+      "id": "5",
+      "text": "are",
+      "emoji": null
+     },
+     {
+      "id": "6",
+      "text": "is",
+      "emoji": null
+     },
+     {
+      "id": "7",
+      "text": "be",
+      "emoji": null
+     },
+     {
+      "id": "8",
+      "text": "am",
+      "emoji": null
+     }
+    ],
+    "correct_answer": "6",
+    "translations": null
+   },
+   {
+    "id": 3,
+    "type": "fill_in_blank",
+    "question": {
+     "en": "We ____ to school every morning."
+    },
+    "options": [
+     {
+      "id": "9",
+      "text": "go",
+      "emoji": null
+     },
+     {
+      "id": "10",
+      "text": "goes",
+      "emoji": null
+     },
+     {
+      "id": "11",
+      "text": "is going",
+      "emoji": null
+     },
+     {
+      "id": "12",
+      "text": "gone",
+      "emoji": null
+     }
+    ],
+    "correct_answer": "9",
+    "translations": null
+   },
+   {
+    "id": 4,
+    "type": "fill_in_blank",
+    "question": {
+     "en": "Look! The children ____ football in the yard."
+    },
+    "options": [
+     {
+      "id": "13",
+      "text": "played",
+      "emoji": null
+     },
+     {
+      "id": "14",
+      "text": "have played",
+      "emoji": null
+     },
+     {
+      "id": "15",
+      "text": "play",
+      "emoji": null
+     },
+     {
+      "id": "16",
+      "text": "are playing",
+      "emoji": null
+     }
+    ],
+    "correct_answer": "16",
+    "translations": null
+   },
+   {
+    "id": 5,
+    "type": "multiple_choice",
+    "question": {
+     "en": "Which noun is always plural in English?",
+     "translation_key": "web.q.noun.always.plural"
+    },
+    "options": [
+     {
+      "id": "17",
+      "text": "✂️",
+      "emoji": "https://cdn-eu.lolaenglish.com/WebOnboarding%2Fscissors.webp?alt=media&token=81f35bbb-76e7-47a3-8d51-3439dd2f4b7c"
+     },
+     {
+      "id": "18",
+      "text": "🏠",
+      "emoji": "https://cdn-eu.lolaenglish.com/WebOnboarding%2FHouse.webp?alt=media&token=89f92945-8f25-4be2-8cc6-20f042597bd5"
+     },
+     {
+      "id": "19",
+      "text": "📚",
+      "emoji": "https://cdn-eu.lolaenglish.com/WebOnboarding%2FBook.webp?alt=media&token=c9b3ae34-76d6-4e49-9168-e3c59889fe84"
+     },
+     {
+      "id": "20",
+      "text": "🔑",
+      "emoji": "https://cdn-eu.lolaenglish.com/WebOnboarding%2FKey.webp?alt=media&token=4d0192c7-3c5e-4f79-a1fb-ff52eef24cc2"
+     }
+    ],
+    "correct_answer": "17",
+    "translations": {
+     "ar": "أي اسم يكون دائماً جمعاً في الإنجليزية؟",
+     "bg": "Кое съществително е винаги в множествено число на английски?",
+     "cs": "Které podstatné jméno je v angličtině vždy v množném čísle?",
+     "de": "Welches Substantiv steht im Englischen immer im Plural?",
+     "el": "Ποιο ουσιαστικό είναι πάντα σε πληθυντικό στα αγγλικά;",
+     "en": "Which noun is always plural in English?",
+     "es": "¿Qué sustantivo es siempre plural en inglés?",
+     "fi": "Mikä substantiivi on englannissa aina monikossa?",
+     "fr": "Quel nom est toujours au pluriel en anglais ?",
+     "hi": "कौन-सी संज्ञा अंग्रेजी में हमेशा बहुवचन होती है?",
+     "in": "Kata benda mana yang selalu berbentuk jamak dalam bahasa Inggris?",
+     "it": "Quale sostantivo è sempre plurale in inglese?",
+     "ja": "英語で常に複数形になる名詞はどれ？",
+     "ko": "영어에서 항상 복수형인 명사는 무엇인가요?",
+     "nb": "Hvilket substantiv er alltid i flertall på engelsk?",
+     "nl": "Welk zelfstandig naamwoord is in het Engels altijd meervoud?",
+     "no": "Hvilket substantiv er alltid i flertall på engelsk?",
+     "pl": "Który rzeczownik jest w języku angielskim zawsze w liczbie mnogiej?",
+     "pt": "Que substantivo é sempre plural em inglês?",
+     "pt-BR": "Qual substantivo é sempre plural em inglês?",
+     "ro": "Ce substantiv este întotdeauna la plural în engleză?",
+     "ru": "Какое существительное в английском всегда во множественном числе?",
+     "sv": "Vilket substantiv är alltid plural på engelska?",
+     "tr": "Hangi isim İngilizcede daima çoğuldur?",
+     "uk": "Який іменник в англійській завжди вживається у множині?",
+     "zh": "哪个名词在英语中总是复数？"
+    }
+   },
+   {
+    "id": 6,
+    "type": "fill_in_blank",
+    "question": {
+     "en": "I can't talk now; I ____ dinner."
+    },
+    "options": [
+     {
+      "id": "21",
+      "text": "cook",
+      "emoji": null
+     },
+     {
+      "id": "22",
+      "text": "am cooking",
+      "emoji": null
+     },
+     {
+      "id": "23",
+      "text": "cooked",
+      "emoji": null
+     },
+     {
+      "id": "24",
+      "text": "have cooked",
+      "emoji": null
+     }
+    ],
+    "correct_answer": "22",
+    "translations": null
+   },
+   {
+    "id": 7,
+    "type": "fill_in_blank",
+    "question": {
+     "en": "It was the ____ movie I had ever seen."
+    },
+    "options": [
+     {
+      "id": "25",
+      "text": "scary",
+      "emoji": null
+     },
+     {
+      "id": "26",
+      "text": "scariest",
+      "emoji": null
+     },
+     {
+      "id": "27",
+      "text": "more scary",
+      "emoji": null
+     },
+     {
+      "id": "28",
+      "text": "most scary",
+      "emoji": null
+     }
+    ],
+    "correct_answer": "28",
+    "translations": null
+   },
+   {
+    "id": 8,
+    "type": "fill_in_blank",
+    "question": {
+     "en": "The report ____ by Friday, so please hurry."
+    },
+    "options": [
+     {
+      "id": "29",
+      "text": "must finish",
+      "emoji": null
+     },
+     {
+      "id": "30",
+      "text": "must be finished",
+      "emoji": null
+     },
+     {
+      "id": "31",
+      "text": "has finished",
+      "emoji": null
+     },
+     {
+      "id": "32",
+      "text": "was finishing",
+      "emoji": null
+     }
+    ],
+    "correct_answer": "30",
+    "translations": null
+   },
+   {
+    "id": 9,
+    "type": "fill_in_blank",
+    "question": {
+     "en": "That's the author ____ book won the prize last year."
+    },
+    "options": [
+     {
+      "id": "33",
+      "text": "who",
+      "emoji": null
+     },
+     {
+      "id": "34",
+      "text": "whose",
+      "emoji": null
+     },
+     {
+      "id": "35",
+      "text": "which",
+      "emoji": null
+     },
+     {
+      "id": "36",
+      "text": "whom",
+      "emoji": null
+     }
+    ],
+    "correct_answer": "34",
+    "translations": null
+   },
+   {
+    "id": 10,
+    "type": "fill_in_blank",
+    "question": {
+     "en": "If I ____ you, I wouldn't ignore that email."
+    },
+    "options": [
+     {
+      "id": "37",
+      "text": "am",
+      "emoji": null
+     },
+     {
+      "id": "38",
+      "text": "were",
+      "emoji": null
+     },
+     {
+      "id": "39",
+      "text": "had been",
+      "emoji": null
+     },
+     {
+      "id": "40",
+      "text": "will be",
+      "emoji": null
+     }
+    ],
+    "correct_answer": "38",
+    "translations": null
+   },
+   {
+    "id": 11,
+    "type": "multiple_choice",
+    "question": {
+     "en": "Which noun is used with \"much\" rather than \"many\"?",
+     "translation_key": "web.q.noun.much.not.many"
+    },
+    "options": [
+     {
+      "id": "41",
+      "text": "💰",
+      "emoji": "https://firebasestorage.googleapis.com/v0/b/cdn-eu.lolaenglish.com/o/WebOnboarding%2FMoney.webp?alt=media&token=cd1b4719-6139-4d9c-8133-c57fcf1ed4bc"
+     },
+     {
+      "id": "42",
+      "text": "📚",
+      "emoji": "https://firebasestorage.googleapis.com/v0/b/cdn-eu.lolaenglish.com/o/WebOnboarding%2FBooks.webp?alt=media&token=4860d006-97b6-4dc9-97c9-059d2c21ecdd"
+     },
+     {
+      "id": "43",
+      "text": "🪑",
+      "emoji": "https://firebasestorage.googleapis.com/v0/b/cdn-eu.lolaenglish.com/o/WebOnboarding%2FChair.webp?alt=media&token=aafa1e2a-8f3c-4fbb-9d7e-4f238ff56d8d"
+     },
+     {
+      "id": "44",
+      "text": "🍎",
+      "emoji": "https://firebasestorage.googleapis.com/v0/b/cdn-eu.lolaenglish.com/o/WebOnboarding%2FApple.webp?alt=media&token=77a546a6-5274-4957-97ff-0f5ec1e62a13"
+     }
+    ],
+    "correct_answer": "41",
+    "translations": {
+     "ar": "أي اسم يُستخدم مع \"much\" وليس مع \"many\"؟",
+     "bg": "Кое съществително се ползва с \"much\", а не с \"many\"?",
+     "cs": "Které podstatné jméno se používá s \"much\", nikoli s \"many\"?",
+     "de": "Welches Substantiv verwendet man mit \"much\" und nicht mit \"many\"?",
+     "el": "Ποιο ουσιαστικό χρησιμοποιείται με \"much\" και όχι με \"many\";",
+     "en": "Which noun is used with \"much\" rather than \"many\"?",
+     "es": "¿Qué sustantivo se usa con \"much\" en vez de \"many\"?",
+     "fi": "Minkä substantiivin kanssa käytetään \"much\", ei \"many\"?",
+     "fr": "Quel nom s'emploie avec \"much\" plutôt que \"many\" ?",
+     "hi": "कौन-सी संज्ञा \"many\" की बजाय \"much\" के साथ आती है?",
+     "in": "Kata benda mana yang dipakai dengan \"much\" alih-alih \"many\"?",
+     "it": "Con quale sostantivo si usa \"much\" anziché \"many\"?",
+     "ja": "\"many\" ではなく \"much\" を使う名詞はどれ？",
+     "ko": "\"many\"가 아니라 \"much\"와 쓰이는 명사는 무엇인가요?",
+     "nb": "Hvilket substantiv brukes med \"much\", ikke \"many\"?",
+     "nl": "Met welk zelfstandig naamwoord gebruik je \"much\" in plaats van \"many\"?",
+     "no": "Hvilket substantiv brukes med \"much\", ikke \"many\"?",
+     "pl": "Z którym rzeczownikiem używa się \"much\", a nie \"many\"?",
+     "pt": "Que substantivo se usa com \"much\" e não com \"many\"?",
+     "pt-BR": "Qual substantivo é usado com \"much\", não com \"many\"?",
+     "ro": "Cu ce substantiv se folosește \"much\", nu \"many\"?",
+     "ru": "С каким существительным употребляют «much», а не «many»?",
+     "sv": "Vilket substantiv används med \"much\" istället för \"many\"?",
+     "tr": "Hangi isim \"many\" yerine \"much\" ile kullanılır?",
+     "uk": "З яким іменником вживають \"much\", а не \"many\"?",
+     "zh": "哪个名词要用 \"much\" 而不是 \"many\"？"
+    }
+   },
+   {
+    "id": 12,
+    "type": "fill_in_blank",
+    "question": {
+     "en": "Hardly ____ left the house when the storm broke."
+    },
+    "options": [
+     {
+      "id": "45",
+      "text": "I had",
+      "emoji": null
+     },
+     {
+      "id": "46",
+      "text": "had I",
+      "emoji": null
+     },
+     {
+      "id": "47",
+      "text": "I have",
+      "emoji": null
+     },
+     {
+      "id": "48",
+      "text": "have I",
+      "emoji": null
+     }
+    ],
+    "correct_answer": "46",
+    "translations": null
+   }
+  ]
+ },
+ "lex_test": {
+  "questions": [
+   {
+    "id": 1,
+    "type": "lex_word_by_image",
+    "title": "Choose the correct option",
+    "localized_title": {
+     "ar": "يرجى اختيار الخيار الصحيح",
+     "bg": "Изберете правилния вариант",
+     "cs": "Vyberte správnou možnost",
+     "de": "Wählen Sie die richtige Option",
+     "el": "Επιλέξτε τη σωστή επιλογή",
+     "en": "Choose the correct option",
+     "es": "Elija la opción correcta",
+     "fi": "Valitse oikea vaihtoehto",
+     "fr": "Choisissez la bonne option",
+     "hi": "कृपया सही विकल्प चुनें",
+     "in": "Silakan pilih opsi yang benar",
+     "it": "Scelga l’opzione corretta",
+     "ja": "正しい選択肢を選んでください",
+     "ko": "올바른 보기를 선택하세요",
+     "nb": "Velg riktig alternativ",
+     "nl": "Kies de juiste optie",
+     "no": "Velg riktig alternativ",
+     "pl": "Wybierz poprawną opcję",
+     "pt": "Escolha a opção correta",
+     "pt-BR": "Escolha a opção correta",
+     "ro": "Alegeți opțiunea corectă",
+     "ru": "Выберите правильный вариант",
+     "sv": "Välj rätt alternativ",
+     "tr": "Lütfen doğru seçeneği seçin",
+     "uk": "Виберіть правильний варіант",
+     "zh": "请选择正确的选项"
+    },
+    "image": "https://cdn-eu.lolaenglish.com/lextTest%2FMeat_.webp?alt=media&token=462e7a23-b7bc-4200-9c0a-a10d5409f437",
+    "images": null,
+    "word": null,
+    "options": [
+     {
+      "id": 1,
+      "word": "meet",
+      "image": null,
+      "is_correct": false,
+      "correct_position": null
+     },
+     {
+      "id": 2,
+      "word": "meat",
+      "image": null,
+      "is_correct": true,
+      "correct_position": null
+     }
+    ],
+    "is_positive": null
+   },
+   {
+    "id": 2,
+    "type": "lex_combine_words_by_images",
+    "title": "Choose the correct images",
+    "localized_title": {
+     "ar": "يرجى اختيار الصور الصحيحة",
+     "bg": "Изберете правилните изображения",
+     "cs": "Vyberte správné obrázky",
+     "de": "Wählen Sie die richtigen Bilder",
+     "el": "Επιλέξτε τις σωστές εικόνες",
+     "en": "Choose the correct images",
+     "es": "Elija las imágenes correctas",
+     "fi": "Valitse oikeat kuvat",
+     "fr": "Choisissez les bonnes images",
+     "hi": "कृपया सही चित्र चुनें",
+     "in": "Silakan pilih gambar yang benar",
+     "it": "Scelga le immagini corrette",
+     "ja": "正しい画像を選んでください",
+     "ko": "올바른 이미지를 선택하세요",
+     "nb": "Velg riktige bilder",
+     "nl": "Kies de juiste afbeeldingen",
+     "no": "Velg riktige bilder",
+     "pl": "Wybierz poprawne obrazki",
+     "pt": "Escolha as imagens corretas",
+     "pt-BR": "Escolha as imagens corretas",
+     "ro": "Alegeți imaginile corecte",
+     "ru": "Выберите правильные изображения",
+     "sv": "Välj rätt bilder",
+     "tr": "Lütfen doğru görselleri seçin",
+     "uk": "Виберіть правильні зображення",
+     "zh": "请选择正确的图片"
+    },
+    "image": null,
+    "images": [
+     "https://cdn-eu.lolaenglish.com/lextTest%2FKey.webp?alt=media&token=9acc1a68-66be-4e53-b5a0-86c5445e2de2",
+     "https://cdn-eu.lolaenglish.com/lextTest%2Fboard.webp?alt=media&token=abb0698d-ec6d-43ed-84b5-31d6af3d9c61"
+    ],
+    "word": null,
+    "options": [
+     {
+      "id": 3,
+      "word": "keystone",
+      "image": null,
+      "is_correct": false,
+      "correct_position": null
+     },
+     {
+      "id": 4,
+      "word": "skateboard",
+      "image": null,
+      "is_correct": false,
+      "correct_position": null
+     },
+     {
+      "id": 5,
+      "word": "keyboard",
+      "image": null,
+      "is_correct": true,
+      "correct_position": null
+     },
+     {
+      "id": 6,
+      "word": "snowboard",
+      "image": null,
+      "is_correct": false,
+      "correct_position": null
+     }
+    ],
+    "is_positive": null
+   },
+   {
+    "id": 3,
+    "type": "lex_word_by_image",
+    "title": "Choose the correct pronunciation",
+    "localized_title": {
+     "ar": "يرجى اختيار النطق الصحيح",
+     "bg": "Изберете правилното произношение",
+     "cs": "Vyberte správnou výslovnost",
+     "de": "Wählen Sie die richtige Aussprache",
+     "el": "Επιλέξτε τη σωστή προφορά",
+     "en": "Choose the correct pronunciation",
+     "es": "Elija la pronunciación correcta",
+     "fi": "Valitse oikea ääntämys",
+     "fr": "Choisissez la bonne prononciation",
+     "hi": "कृपया सही उच्चारण चुनें",
+     "in": "Silakan pilih pelafalan yang benar",
+     "it": "Scelga la pronuncia corretta",
+     "ja": "正しい発音を選んでください",
+     "ko": "올바른 발음을 선택하세요",
+     "nb": "Velg riktig uttale",
+     "nl": "Kies de juiste uitspraak",
+     "no": "Velg riktig uttale",
+     "pl": "Wybierz poprawną wymowę",
+     "pt": "Escolha a pronúncia correta",
+     "pt-BR": "Escolha a pronúncia correta",
+     "ro": "Alegeți pronunția corectă",
+     "ru": "Выберите правильное произношение",
+     "sv": "Välj rätt uttal",
+     "tr": "Lütfen doğru telaffuzu seçin",
+     "uk": "Виберіть правильну вимову",
+     "zh": "请选择正确的发音"
+    },
+    "image": "https://cdn-eu.lolaenglish.com/lextTest%2FRecord.webp?alt=media&token=e825eaaf-4139-41a5-8c82-0f2189181898",
+    "images": null,
+    "word": null,
+    "options": [
+     {
+      "id": 7,
+      "word": "REcord",
+      "image": null,
+      "is_correct": true,
+      "correct_position": null
+     },
+     {
+      "id": 8,
+      "word": "reCORD",
+      "image": null,
+      "is_correct": false,
+      "correct_position": null
+     }
+    ],
+    "is_positive": null
+   },
+   {
+    "id": 4,
+    "type": "lex_combine_images_by_word",
+    "title": "Choose the correct images",
+    "localized_title": {
+     "ar": "يرجى اختيار الصور الصحيحة",
+     "bg": "Изберете правилните изображения",
+     "cs": "Vyberte správné obrázky",
+     "de": "Wählen Sie die richtigen Bilder",
+     "el": "Επιλέξτε τις σωστές εικόνες",
+     "en": "Choose the correct images",
+     "es": "Elija las imágenes correctas",
+     "fi": "Valitse oikeat kuvat",
+     "fr": "Choisissez les bonnes images",
+     "hi": "कृपया सही चित्र चुनें",
+     "in": "Silakan pilih gambar yang benar",
+     "it": "Scelga le immagini corrette",
+     "ja": "正しい画像を選んでください",
+     "ko": "올바른 이미지를 선택하세요",
+     "nb": "Velg riktige bilder",
+     "nl": "Kies de juiste afbeeldingen",
+     "no": "Velg riktige bilder",
+     "pl": "Proszę wybrać poprawne obrazy",
+     "pt": "Escolha as imagens corretas",
+     "pt-BR": "Escolha as imagens corretas",
+     "ro": "Alegeți imaginile corecte",
+     "ru": "Выберите правильные изображения",
+     "sv": "Välj rätt bilder",
+     "tr": "Lütfen doğru görselleri seçin",
+     "uk": "Виберіть правильні зображення",
+     "zh": "请选择正确的图片"
+    },
+    "image": null,
+    "images": null,
+    "word": "teacher",
+    "options": [
+     {
+      "id": 9,
+      "word": null,
+      "image": "https://cdn-eu.lolaenglish.com/lextTest%2FTea.webp?alt=media&token=fb50da19-2a15-4724-abfd-e8c400ac3e0d",
+      "is_correct": null,
+      "correct_position": 0
+     },
+     {
+      "id": 10,
+      "word": null,
+      "image": "https://cdn-eu.lolaenglish.com/lextTest%2Fball.webp?alt=media&token=c9eb6d37-8cf2-4b0b-be70-bbdb7e04088d",
+      "is_correct": null,
+      "correct_position": null
+     },
+     {
+      "id": 11,
+      "word": null,
+      "image": "https://cdn-eu.lolaenglish.com/lextTest%2FIcecube.webp?alt=media&token=04fd06e9-db99-4dc3-8e7c-9ebdda996dd2",
+      "is_correct": null,
+      "correct_position": null
+     },
+     {
+      "id": 12,
+      "word": null,
+      "image": "https://cdn-eu.lolaenglish.com/lextTest%2FChair.webp?alt=media&token=adfc4187-4d21-4b64-957e-ddbdeddec7d8",
+      "is_correct": null,
+      "correct_position": 1
+     }
+    ],
+    "is_positive": null
+   },
+   {
+    "id": 5,
+    "type": "lex_word_by_image",
+    "title": "Choose the correct option",
+    "localized_title": {
+     "ar": "يرجى اختيار الخيار الصحيح",
+     "bg": "Изберете правилния вариант",
+     "cs": "Vyberte správnou možnost",
+     "de": "Wählen Sie die richtige Option",
+     "el": "Επιλέξτε τη σωστή επιλογή",
+     "en": "Choose the correct option",
+     "es": "Elija la opción correcta",
+     "fi": "Valitse oikea vaihtoehto",
+     "fr": "Choisissez la bonne option",
+     "hi": "कृपया सही विकल्प चुनें",
+     "in": "Silakan pilih opsi yang benar",
+     "it": "Scelga l’opzione corretta",
+     "ja": "正しい選択肢を選んでください",
+     "ko": "올바른 보기를 선택하세요",
+     "nb": "Velg riktig alternativ",
+     "nl": "Kies de juiste optie",
+     "no": "Velg riktig alternativ",
+     "pl": "Proszę wybrać poprawną opcję",
+     "pt": "Escolha a opção correta",
+     "pt-BR": "Escolha a opção correta",
+     "ro": "Alegeți opțiunea corectă",
+     "ru": "Выберите правильный вариант",
+     "sv": "Välj rätt alternativ",
+     "tr": "Lütfen doğru seçeneği seçin",
+     "uk": "Виберіть правильний варіант",
+     "zh": "请选择正确的选项"
+    },
+    "image": "https://cdn-eu.lolaenglish.com/lextTest%2FCouple.webp?alt=media&token=c351eae6-fc76-42aa-a3a6-6731b97a576e",
+    "images": null,
+    "word": null,
+    "options": [
+     {
+      "id": 13,
+      "word": "makeup",
+      "image": null,
+      "is_correct": false,
+      "correct_position": null
+     },
+     {
+      "id": 14,
+      "word": "make up",
+      "image": null,
+      "is_correct": true,
+      "correct_position": null
+     }
+    ],
+    "is_positive": null
+   },
+   {
+    "id": 6,
+    "type": "lex_word_by_image_text",
+    "title": "Choose the synonym",
+    "localized_title": {
+     "ar": "يرجى اختيار المرادف",
+     "bg": "Изберете синонима",
+     "cs": "Vyberte synonymum",
+     "de": "Wählen Sie das Synonym",
+     "el": "Επιλέξτε το συνώνυμο",
+     "en": "Choose the synonym",
+     "es": "Elija el sinónimo",
+     "fi": "Valitse synonyymi",
+     "fr": "Choisissez le synonyme",
+     "hi": "कृपया समानार्थक शब्द चुनें",
+     "in": "Silakan pilih sinonim",
+     "it": "Scelga il sinonimo",
+     "ja": "同義語を選んでください",
+     "ko": "동의어를 선택하세요",
+     "nb": "Velg synonymet",
+     "nl": "Kies het synoniem",
+     "no": "Velg synonymet",
+     "pl": "Wybierz synonim",
+     "pt": "Escolha o sinónimo",
+     "pt-BR": "Escolha o sinônimo",
+     "ro": "Alegeți sinonimul",
+     "ru": "Выберите синоним",
+     "sv": "Välj synonymen",
+     "tr": "Lütfen eş anlamlıyı seçin",
+     "uk": "Виберіть синонім",
+     "zh": "请选择同义词"
+    },
+    "image": "https://cdn-eu.lolaenglish.com/lextTest%2Fhappy.webp?alt=media&token=89c5be98-4c6c-4fd9-ae53-5dfc3e5ed6b9",
+    "images": null,
+    "word": "happy",
+    "options": [
+     {
+      "id": 15,
+      "word": "sad",
+      "image": null,
+      "is_correct": false,
+      "correct_position": null
+     },
+     {
+      "id": 16,
+      "word": "curious",
+      "image": null,
+      "is_correct": false,
+      "correct_position": null
+     },
+     {
+      "id": 17,
+      "word": "angry",
+      "image": null,
+      "is_correct": false,
+      "correct_position": null
+     },
+     {
+      "id": 18,
+      "word": "joyful",
+      "image": null,
+      "is_correct": true,
+      "correct_position": null
+     }
+    ],
+    "is_positive": null
+   },
+   {
+    "id": 7,
+    "type": "lex_pos_neg",
+    "title": "Is the meaning positive or negative?",
+    "localized_title": {
+     "ar": "هل المعنى إيجابي أم سلبي؟",
+     "bg": "Значението положително ли е или отрицателно?",
+     "cs": "Je význam pozitivní, nebo negativní?",
+     "de": "Ist die Bedeutung positiv oder negativ?",
+     "el": "Το νόημα είναι θετικό ή αρνητικό;",
+     "en": "Is the meaning positive or negative?",
+     "es": "¿El significado es positivo o negativo?",
+     "fi": "Onko merkitys positiivinen vai negatiivinen?",
+     "fr": "Le sens est-il positif ou négatif ?",
+     "hi": "क्या अर्थ सकारात्मक है या नकारात्मक?",
+     "in": "Apakah maknanya positif atau negatif?",
+     "it": "Il significato è positivo o negativo?",
+     "ja": "意味はポジティブですか、ネガティブですか？",
+     "ko": "의미가 긍정적입니까, 부정적입니까?",
+     "nb": "Er betydningen positiv eller negativ?",
+     "nl": "Is de betekenis positief of negatief?",
+     "no": "Er betydningen positiv eller negativ?",
+     "pl": "Czy znaczenie jest pozytywne czy negatywne?",
+     "pt": "O significado é positivo ou negativo?",
+     "pt-BR": "O significado é positivo ou negativo?",
+     "ro": "Sensul este pozitiv sau negativ?",
+     "ru": "Значение положительное или отрицательное?",
+     "sv": "Är betydelsen positiv eller negativ?",
+     "tr": "Anlam olumlu mu, olumsuz mu?",
+     "uk": "Значення позитивне чи негативне?",
+     "zh": "含义是正面还是负面？"
+    },
+    "image": null,
+    "images": null,
+    "word": "lazy",
+    "options": null,
+    "is_positive": false
+   },
+   {
+    "id": 8,
+    "type": "lex_combine_images_by_word",
+    "title": "Choose the correct images",
+    "localized_title": {
+     "ar": "يرجى اختيار الصور الصحيحة",
+     "bg": "Изберете правилните изображения",
+     "cs": "Vyberte správné obrázky",
+     "de": "Wählen Sie die richtigen Bilder",
+     "el": "Επιλέξτε τις σωστές εικόνες",
+     "en": "Choose the correct images",
+     "es": "Elija las imágenes correctas",
+     "fi": "Valitse oikeat kuvat",
+     "fr": "Choisissez les bonnes images",
+     "hi": "कृपया सही चित्र चुनें",
+     "in": "Silakan pilih gambar yang benar",
+     "it": "Scelga le immagini corrette",
+     "ja": "正しい画像を選んでください",
+     "ko": "올바른 이미지를 선택하세요",
+     "nb": "Velg riktige bilder",
+     "nl": "Kies de juiste afbeeldingen",
+     "no": "Velg riktige bilder",
+     "pl": "Proszę wybrać poprawne obrazy",
+     "pt": "Escolha as imagens corretas",
+     "pt-BR": "Escolha as imagens corretas",
+     "ro": "Alegeți imaginile corecte",
+     "ru": "Выберите правильные изображения",
+     "sv": "Välj rätt bilder",
+     "tr": "Lütfen doğru görselleri seçin",
+     "uk": "Виберіть правильні зображення",
+     "zh": "请选择正确的图片"
+    },
+    "image": null,
+    "images": null,
+    "word": "honeymoon",
+    "options": [
+     {
+      "id": 19,
+      "word": null,
+      "image": "https://cdn-eu.lolaenglish.com/lextTest%2FMoon.webp?alt=media&token=0bada52f-fd5c-4a03-967e-34da0702fa54",
+      "is_correct": null,
+      "correct_position": 1
+     },
+     {
+      "id": 20,
+      "word": null,
+      "image": "https://cdn-eu.lolaenglish.com/lextTest%2Fapple.webp?alt=media&token=8d893dca-2f00-47f3-b1f8-93336f630e1f",
+      "is_correct": null,
+      "correct_position": null
+     },
+     {
+      "id": 21,
+      "word": null,
+      "image": "https://cdn-eu.lolaenglish.com/lextTest%2FChicken.webp?alt=media&token=275e78cb-9fe5-4b9f-9035-44665ce9ee0f",
+      "is_correct": null,
+      "correct_position": null
+     },
+     {
+      "id": 22,
+      "word": null,
+      "image": "https://cdn-eu.lolaenglish.com/lextTest%2FHoney.webp?alt=media&token=561eb75c-fc21-4aee-a293-0e55d10ed57b",
+      "is_correct": null,
+      "correct_position": 0
+     }
+    ],
+    "is_positive": null
+   },
+   {
+    "id": 9,
+    "type": "lex_word_by_image",
+    "title": "Choose the correct option",
+    "localized_title": {
+     "ar": "يرجى اختيار الخيار الصحيح",
+     "bg": "Изберете правилния вариант",
+     "cs": "Vyberte správnou možnost",
+     "de": "Wählen Sie die richtige Option",
+     "el": "Επιλέξτε τη σωστή επιλογή",
+     "en": "Choose the correct option",
+     "es": "Elija la opción correcta",
+     "fi": "Valitse oikea vaihtoehto",
+     "fr": "Choisissez la bonne option",
+     "hi": "कृपया सही विकल्प चुनें",
+     "in": "Silakan pilih opsi yang benar",
+     "it": "Scelga l’opzione corretta",
+     "ja": "正しい選択肢を選んでください",
+     "ko": "올바른 보기를 선택하세요",
+     "nb": "Velg riktig alternativ",
+     "nl": "Kies de juiste optie",
+     "no": "Velg riktig alternativ",
+     "pl": "Proszę wybrać poprawną opcję",
+     "pt": "Escolha a opção correta",
+     "pt-BR": "Escolha a opção correta",
+     "ro": "Alegeți opțiunea corectă",
+     "ru": "Выберите правильный вариант",
+     "sv": "Välj rätt alternativ",
+     "tr": "Lütfen doğru seçeneği seçin",
+     "uk": "Виберіть правильний варіант",
+     "zh": "请选择正确的选项"
+    },
+    "image": "https://cdn-eu.lolaenglish.com/lextTest%2Fproduce.webp?alt=media&token=87314efb-964c-444b-9c3f-4e9956c2adb0",
+    "images": null,
+    "word": null,
+    "options": [
+     {
+      "id": 23,
+      "word": "PROduce",
+      "image": null,
+      "is_correct": true,
+      "correct_position": null
+     },
+     {
+      "id": 24,
+      "word": "proDUCE",
+      "image": null,
+      "is_correct": false,
+      "correct_position": null
+     }
+    ],
+    "is_positive": null
+   },
+   {
+    "id": 10,
+    "type": "lex_pos_neg",
+    "title": "Is the meaning positive or negative?",
+    "localized_title": {
+     "ar": "هل المعنى إيجابي أم سلبي؟",
+     "bg": "Значението положително ли е или отрицателно?",
+     "cs": "Je význam pozitivní, nebo negativní?",
+     "de": "Ist die Bedeutung positiv oder negativ?",
+     "el": "Το νόημα είναι θετικό ή αρνητικό;",
+     "en": "Is the meaning positive or negative?",
+     "es": "¿El significado es positivo o negativo?",
+     "fi": "Onko merkitys positiivinen vai negatiivinen?",
+     "fr": "Le sens est-il positif ou négatif ?",
+     "hi": "क्या अर्थ सकारात्मक है या नकारात्मक?",
+     "in": "Apakah maknanya positif atau negatif?",
+     "it": "Il significato è positivo o negativo?",
+     "ja": "意味はポジティブですか、ネガティブですか？",
+     "ko": "의미가 긍정적입니까, 부정적입니까?",
+     "nb": "Er betydningen positiv eller negativ?",
+     "nl": "Is de betekenis positief of negatief?",
+     "no": "Er betydningen positiv eller negativ?",
+     "pl": "Czy znaczenie jest pozytywne czy negatywne?",
+     "pt": "O significado é positivo ou negativo?",
+     "pt-BR": "O significado é positivo ou negativo?",
+     "ro": "Sensul este pozitiv sau negativ?",
+     "ru": "Значение положительное или отрицательное?",
+     "sv": "Är betydelsen positiv eller negativ?",
+     "tr": "Anlam olumlu mu, olumsuz mu?",
+     "uk": "Значення позитивне чи негативне?",
+     "zh": "含义是正面还是负面？"
+    },
+    "image": null,
+    "images": null,
+    "word": "ambitious",
+    "options": null,
+    "is_positive": true
+   }
+  ]
+ },
+ "languages": [
+  {
+   "id": 67,
+   "iso": "bg",
+   "name": "Bulgarian",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/bulgaria_UnvHOUX.png"
+  },
+  {
+   "id": 96,
+   "iso": "zh",
+   "name": "Chinese",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/china_R8GnlTm.png"
+  },
+  {
+   "id": 68,
+   "iso": "cs",
+   "name": "Czech",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/czech_republic_O4ayRIR.png"
+  },
+  {
+   "id": 69,
+   "iso": "de",
+   "name": "Deutsch",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/germany_H56jXL4.png"
+  },
+  {
+   "id": 97,
+   "iso": "en",
+   "name": "English",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/Globe_Showing_Americas_sfMQFno.png"
+  },
+  {
+   "id": 94,
+   "iso": "uk",
+   "name": "Українська",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/ukraine_FQtX9TE.png"
+  },
+  {
+   "id": 71,
+   "iso": "es",
+   "name": "Español",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/spain_J6q4m4B.png"
+  },
+  {
+   "id": 72,
+   "iso": "fi",
+   "name": "Finnish",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/finland_Gxthusg.png"
+  },
+  {
+   "id": 73,
+   "iso": "fr",
+   "name": "Français",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/france_lwYfTCr.png"
+  },
+  {
+   "id": 70,
+   "iso": "el",
+   "name": "Greek (modern)",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/greece_NvBUlwu.png"
+  },
+  {
+   "id": 76,
+   "iso": "id",
+   "name": "Indonesian",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/indonesia_xfhfHrh.png"
+  },
+  {
+   "id": 77,
+   "iso": "it",
+   "name": "Italian",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/italy_tTy3Oxj.png"
+  },
+  {
+   "id": 79,
+   "iso": "ja",
+   "name": "Japanese",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/japan_f90mLqQ.png"
+  },
+  {
+   "id": 82,
+   "iso": "ko",
+   "name": "Korean",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/south_korea_0uTBFCK.png"
+  },
+  {
+   "id": 86,
+   "iso": "pl",
+   "name": "Polish",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/poland_ibRsVmf.png"
+  },
+  {
+   "id": 87,
+   "iso": "pt",
+   "name": "Portuguese",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/portugal_RlfmN9d.png"
+  },
+  {
+   "id": 89,
+   "iso": "ru",
+   "name": "Русский",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/russia_3vg3oKY.png"
+  },
+  {
+   "id": 90,
+   "iso": "sv",
+   "name": "Swedish",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/sweden_2jwEXlz.png"
+  },
+  {
+   "id": 93,
+   "iso": "tr",
+   "name": "Turkish",
+   "icon": "https://storage.googleapis.com/cdn-eu.lolaenglish.com/turkey_SiNtSwZ.png"
+  }
+ ]
+}

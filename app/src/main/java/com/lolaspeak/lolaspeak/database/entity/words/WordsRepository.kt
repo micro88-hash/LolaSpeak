@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.database.entity.words
 
+import com.lolaspeak.lolaspeak.utils.DbLog
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.lolaspeak.lolaspeak.database.BackendDatabase
@@ -52,6 +53,7 @@ import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeRequ
 import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeResultRequest
 import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeStatisticsRequest
 import com.lolaspeak.lolaspeak.networking.model.words.practice.WordsPracticeStatisticsResponse
+import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.DailyWordsWidgetDataResponse
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.SelectWordsRequest
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordsToLearnDataResponse
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordsToLearnItem
@@ -71,7 +73,10 @@ import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsBuiltInPackResp
 class WordsRepository(private val db: BackendDatabase) {
 
     private val dao: WordsDataDao by lazy { db.wordsDataDao() }
+    private val streaks by lazy { com.lolaspeak.lolaspeak.database.entity.streak.StreakRepository(db) }
     private val gson = Gson()
+
+    private fun log(message: String) = DbLog.d(DbLog.TAG_WORDS, "  · $message")
 
     companion object {
         /** Correct answers needed before a word counts as learned (same value the API used). */
@@ -363,7 +368,58 @@ class WordsRepository(private val db: BackendDatabase) {
             unspeakableWordsCount = getDailyWordsCount(),
         )
 
+    /**
+     * Home-screen widget word: the next word the user hasn't started, skipped or selected yet
+     * (same order as the words-to-learn list). Skipping in the widget stores the word in
+     * words_selected_word_info, so the next call returns the following word. When every word
+     * is used up, it falls back to a word that is still in progress.
+     * Streak fields come from StreakRepository.
+     */
+    /**
+     * GET /api/v1/widgets/words: one word of the user's current vocabulary level.
+     *
+     * The current level is the words_offset_info range that contains the number of learned words
+     * (Beginner 0-100, Elementary 100-500, ...). The word is picked from that level's words the
+     * user has not learned yet; it is fixed for the day (changes at local midnight).
+     * If the level has no word left, the next levels are tried, then the general "words to learn" order.
+     */
+    suspend fun getDailyWordsWidgetData(): DailyWordsWidgetDataResponse {
+        val learned = dao.countCompletedWords()
+        val offsets = dao.getOffsets()
+        val currentIndex = offsets.indexOfFirst { learned < (it.upperOffset ?: Int.MAX_VALUE) }
+            .takeIf { it >= 0 } ?: offsets.lastIndex
+        val dayNumber = java.util.concurrent.TimeUnit.MILLISECONDS.toDays(
+            System.currentTimeMillis() + java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis())
+        ).toInt()
+
+        var source = ""
+        var word: WordItemData? = null
+        for (index in currentIndex.coerceAtLeast(0) until offsets.size) {
+            val levelWords = dao.getUnlearnedWordsByText(offsets[index].words.filter { it.isNotBlank() })
+            if (levelWords.isNotEmpty()) {
+                word = levelWords[dayNumber % levelWords.size]
+                source = "level '${offsets[index].title}'" + if (index != currentIndex) " (next level)" else ""
+                break
+            }
+        }
+        if (word == null) {
+            word = dao.getWordsToLearnCandidates(emptyList(), 1).firstOrNull()
+                ?: dao.getInProgressWordIdsForPractice(1).firstOrNull()?.let { dao.getWord(it) }
+                ?: throw IllegalStateException("No word available for the daily words widget")
+            source = "words-to-learn fallback"
+        }
+        log("widget word: id=${word.id} '${word.word}' learned=$learned " +
+            "currentLevel='${offsets.getOrNull(currentIndex)?.title}' source=$source")
+        return DailyWordsWidgetDataResponse(
+            word = word.toLearnItem(),
+            streaksCount = streaks.currentStreak(),
+            todayStreakActivated = streaks.isTodayActivated(),
+        )
+    }
+
     suspend fun saveSelectedWords(request: SelectWordsRequest) {
+        log("selected words: prepareBatch=${request.prepareBatch} " +
+            request.words.joinToString { "${it.word}${if (it.skipped) "(skipped)" else ""}" })
         request.words.forEach { answer ->
             dao.saveSelectedWord(
                 WordsSelectedWordInfo(
@@ -404,11 +460,16 @@ class WordsRepository(private val db: BackendDatabase) {
                 reviewIds = dao.getCompletedWordIdsForPractice(REVIEW_WORDS_COUNT)
             }
         }
+        log("practice: type=${request?.wordsType} packId=${request?.packId} dailyCount=$daily " +
+            "explicitWords=$explicitWords -> main=$mainIds review=$reviewIds")
         return buildPractice(mainIds, reviewIds)
     }
 
     suspend fun saveWordsPracticeResult(request: WordsPracticeResultRequest) {
-        if (dao.getWord(request.word) == null) return
+        if (dao.getWord(request.word) == null) {
+            log("practice result ignored: word ${request.word} is not in word_item_data")
+            return
+        }
         val now = System.currentTimeMillis()
         val previous = dao.getWordProgress(request.word)
         val trainTotal = (previous?.trainTotal ?: 0) + request.trainTotal
@@ -424,6 +485,10 @@ class WordsRepository(private val db: BackendDatabase) {
                 updatedAt = if (previous?.completed == true) previous.updatedAt else now,
             )
         )
+        log("progress word ${request.word}: train ${previous?.trainTotal ?: 0} -> $trainTotal, " +
+            "mistakes ${previous?.mistakeTotal ?: 0} -> $mistakeTotal, " +
+            "score ${trainTotal - mistakeTotal}/$SUCCESS_TRAIN_COUNT, completed ${previous?.completed ?: false} -> $completed" +
+            if (completed && previous?.completed != true) "  ★ LEARNED" else "")
     }
 
     suspend fun retrieveWordsPracticeStatistics(request: WordsPracticeStatisticsRequest): WordsPracticeStatisticsResponse {

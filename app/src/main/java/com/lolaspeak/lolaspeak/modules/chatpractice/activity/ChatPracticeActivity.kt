@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.chatpractice.activity
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.Manifest
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
@@ -112,11 +113,6 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
             processRewardActivityResult(result, StudyBuddyRewardActivity.TRY_AGAIN_EXTRA)
         }
 
-    private val languagesLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            interactor.initialize()
-        }
-
     private val resultMeaningBalloon: Balloon by lazy {
         ResultHintBalloon.create(this, this)
     }
@@ -173,7 +169,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         ChatPracticeConfigurator.configure(this)
         configureView()
-        interactor.checkSecondLanguage()
+        interactor.initialize()
     }
 
     fun configure(interactor: ChatPracticeInteractorInput, router: ChatPracticeRouterInput) {
@@ -293,7 +289,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         }
 
         binding.partnerIsMessagingView.setBackground(BackgroundFactory.chatInfoItem(this))
-        binding.partnerIsMessagingAnimation.setAnimation("Messaging.json")
+        binding.partnerIsMessagingAnimation.setDbAnimation("Messaging.json")
         binding.partnerIsMessagingAnimation.repeatMode = LottieDrawable.RESTART
         binding.partnerIsMessagingAnimation.repeatCount = -1
         binding.partnerIsMessagingAnimation.playAnimation()
@@ -1168,7 +1164,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
         hintsTextToSpeech?.stop()
         playButton.cancelAnimation()
         if (playButtonVisible) {
-            playButton.setAnimation("playback_static.json")
+            playButton.setDbAnimation("playback_static.json")
             playButton.repeatMode = LottieDrawable.RESTART
             playButton.repeatCount = -1
             playButton.visibility = View.VISIBLE
@@ -1180,12 +1176,12 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
             val resetPlayAnimation = {
                 playButton.post {
                     playButton.cancelAnimation()
-                    playButton.setAnimation("playback_static.json")
+                    playButton.setDbAnimation("playback_static.json")
                 }
             }
             val startPlayAnimation = {
                 playButton.post {
-                    playButton.setAnimation("playback_dynamic.json")
+                    playButton.setDbAnimation("playback_dynamic.json")
                     playButton.playAnimation()
                 }
             }
@@ -1552,10 +1548,6 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
 
     override fun displayWordsCollectionSelector() {
         router.openWordsCollectionSelector(wordsCollectionSelectorLauncher)
-    }
-
-    override fun displayLanguagesScreen() {
-        router.openLanguagesScreen(languagesLauncher)
     }
 
     override fun displayRecognitionModel(visible: Boolean, type: String) {

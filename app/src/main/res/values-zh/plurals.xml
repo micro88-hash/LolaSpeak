@@ -6,9 +6,6 @@
     <plurals name="common.plural.days">
         <item quantity="other">%s 天</item>
     </plurals>
-    <plurals name="common.plural.days.capitalized">
-        <item quantity="other">%s 天数</item>
-    </plurals>
     <plurals name="common.plural.days.left">
         <item quantity="other">%s 剩余天数</item>
     </plurals>
@@ -36,14 +33,8 @@
     <plurals name="common.plural.months.of.premium">
         <item quantity="other">%s 月保费</item>
     </plurals>
-    <plurals name="common.plural.months.without.digits">
-        <item quantity="other">几个月</item>
-    </plurals>
     <plurals name="common.plural.new.phrases.without.digits">
         <item quantity="other">新词组</item>
-    </plurals>
-    <plurals name="common.plural.new.words">
-        <item quantity="other">%s 新</item>
     </plurals>
     <plurals name="common.plural.new.words.without.digits">
         <item quantity="other">新词</item>
@@ -51,35 +42,17 @@
     <plurals name="common.plural.phrases">
         <item quantity="other">%s 短语</item>
     </plurals>
-    <plurals name="common.plural.questions">
-        <item quantity="other">%s 问题</item>
-    </plurals>
     <plurals name="common.plural.seconds.without.digits">
         <item quantity="other">秒</item>
     </plurals>
     <plurals name="common.plural.unique.words">
         <item quantity="other">%s 独特的词语</item>
     </plurals>
-    <plurals name="common.plural.weeks">
-        <item quantity="other">%s 周</item>
-    </plurals>
-    <plurals name="common.plural.weeks.without.digits">
-        <item quantity="other">周</item>
-    </plurals>
     <plurals name="common.plural.words">
         <item quantity="other">%s 字</item>
     </plurals>
-    <plurals name="common.plural.words.daily">
-        <item quantity="other">每日 %s 字</item>
-    </plurals>
     <plurals name="common.plural.words.learned">
         <item quantity="other">%s 学到的单词</item>
-    </plurals>
-    <plurals name="common.plural.years">
-        <item quantity="other">%s 年</item>
-    </plurals>
-    <plurals name="common.plural.years.without.digits">
-        <item quantity="other">年</item>
     </plurals>
     <plurals name="episode.reward.oscar.success.higlighted">
         <item quantity="other">%1$d/%2$d 纪事</item>
@@ -89,8 +62,5 @@
     </plurals>
     <plurals name="screen.courses.row.episodes">
         <item quantity="other">纪事</item>
-    </plurals>
-    <plurals name="screen.pronunciation.row.phrases">
-        <item quantity="other">短语</item>
     </plurals>
 </resources>

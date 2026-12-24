@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.WindowCompat
 import androidx.core.view.doOnLayout
+import androidx.lifecycle.lifecycleScope
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.databinding.ActivityProfileBinding
@@ -30,6 +31,11 @@ import com.lolaspeak.lolaspeak.modules.profile.interactor.ProfileInteractorInput
 import com.lolaspeak.lolaspeak.modules.profile.model.LeaderboardButtonsData
 import com.lolaspeak.lolaspeak.modules.profile.router.ProfileRouterInput
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
+import com.lolaspeak.lolaspeak.networking.OfflineMode
+import com.lolaspeak.lolaspeak.database.LocalProgressBackup
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.lolaspeak.lolaspeak.networking.model.streak.StreakData
 import com.lolaspeak.lolaspeak.networking.model.streak.StreakProgress
 
@@ -140,11 +146,43 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
             it.performHapticFeedback()
             interactor.requestPaywall()
         }
+        configureOfflineMode()
         supportFragmentManager.setFragmentResultListener(
             AppIconSelectorFragment.APP_ICON_SELECTOR_REQUEST_KEY,
             this
         ) { _, _ ->
             interactor.requestCurrentIconUpdate()
+        }
+    }
+
+    /**
+     * Offline mode: no email login, competition or social links (they need the server).
+     * A "Save progress" button writes all progress into the local DB instead.
+     */
+    private fun configureOfflineMode() {
+        if (!OfflineMode.enabled) return
+        binding.loginButton.root.visibility = View.GONE
+        binding.leaderboardUserDataContainer.root.visibility = View.GONE
+        binding.leaderboardButtonContainer.root.visibility = View.GONE
+        binding.socialContainer.root.visibility = View.GONE
+        binding.saveProgressButton.visibility = View.VISIBLE
+        binding.saveProgressButton.background = BackgroundFactory.primaryButton(this, 12f, 1f)
+        binding.saveProgressButton.setOnClickListener { button ->
+            button.performHapticFeedback()
+            button.isEnabled = false
+            lifecycleScope.launch {
+                val localStorage = (application as com.lolaspeak.lolaspeak.Application).localStorage
+                val result = withContext(Dispatchers.IO) {
+                    runCatching { LocalProgressBackup.saveAll(applicationContext, localStorage) }
+                }
+                button.isEnabled = true
+                val message = result.fold(
+                    onSuccess = { "All progress saved to the DB" },
+                    onFailure = { "Saving progress failed: ${it.message}" },
+                )
+                if (result.isSuccess) interactor.onResume()  // show the saved values
+                Toast.makeText(this@ProfileActivity, message, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
@@ -162,7 +200,7 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
     }
 
     override fun displayLoginButtons(isAnonymousUser: Boolean) {
-        binding.loginButton.root.visibility = if (isAnonymousUser) View.VISIBLE else View.GONE
+        binding.loginButton.root.visibility = if (isAnonymousUser && !OfflineMode.enabled) View.VISIBLE else View.GONE
     }
 
     override fun displayUserStreak(
@@ -238,6 +276,7 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
     }
 
     override fun displayLeaderboardButtons(leaderboardButtonsData: LeaderboardButtonsData) {
+        if (OfflineMode.enabled) return
         if (leaderboardButtonsData.assigned) {
             binding.leaderboardUserDataContainer.root.visibility = View.VISIBLE
             binding.leaderboardUserDataContainer.usernameView.text = leaderboardButtonsData.username

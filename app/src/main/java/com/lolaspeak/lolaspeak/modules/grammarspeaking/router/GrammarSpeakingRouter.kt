@@ -11,8 +11,6 @@ import com.lolaspeak.lolaspeak.modules.grammardetails.activity.GrammarDetailsAct
 import com.lolaspeak.lolaspeak.modules.grammarreward.activity.GrammarRewardActivity
 import com.lolaspeak.lolaspeak.modules.grammarspeaking.activity.GrammarSpeakingActivity
 import com.lolaspeak.lolaspeak.modules.grammartheory.activity.GrammarTheoryActivity
-import com.lolaspeak.lolaspeak.modules.languages.activity.LanguagesActivity
-import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 import com.lolaspeak.lolaspeak.modules.wordscollectionlist.activity.WordsCollectionListActivity
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.GrammarExerciseSource
@@ -25,15 +23,6 @@ class GrammarSpeakingRouter(
 
     override fun close() {
         activity.get()?.finish()
-    }
-
-    override fun openLanguagesScreen(launcher: ActivityResultLauncher<Intent>) {
-        activity.get()?.let { grammarSpeakingActivity ->
-            val intent = Intent(grammarSpeakingActivity, LanguagesActivity::class.java)
-            intent.putExtra(LanguagesActivity.SCREEN_TYPE_EXTRA, LanguagesScreenType.NATIVE_LANGUAGE)
-            intent.putExtra(LanguagesActivity.SHOW_SKIP_EXTRA, true)
-            launcher.launch(intent)
-        }
     }
 
     override fun openWordsCollectionSelector(launcher: ActivityResultLauncher<Intent>) {

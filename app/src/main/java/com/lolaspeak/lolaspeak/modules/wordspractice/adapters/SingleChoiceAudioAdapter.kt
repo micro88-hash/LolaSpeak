@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.wordspractice.adapters
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.graphics.PorterDuff
 import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
@@ -56,7 +57,7 @@ class SingleChoiceAudioAdapter(
             selectedBackground = BackgroundFactory.listItemSelected(context)
             correctBackground = BackgroundFactory.listItemCorrect(context)
             incorrectBackground = BackgroundFactory.listItemIncorrect(context)
-            binding.waveAnimation.setAnimation("audio_wave_medium.json")
+            binding.waveAnimation.setDbAnimation("audio_wave_medium.json")
             binding.waveAnimation.repeatMode = LottieDrawable.RESTART
             binding.waveAnimation.repeatCount = -1
         }

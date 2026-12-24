@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.settings.interactor
 
+import com.lolaspeak.lolaspeak.networking.OfflineMode
 import com.lolaspeak.lolaspeak.BuildConfig
 import com.lolaspeak.lolaspeak.helpers.ValidationHelper
 import com.lolaspeak.lolaspeak.modules.englishlevel.networking.EnglishLevelNetworkingInput
@@ -8,7 +9,6 @@ import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
 import com.lolaspeak.lolaspeak.modules.giftpurchaselist.networking.GiftPurchaseListNetworkingInput
 import com.lolaspeak.lolaspeak.modules.journey.model.JourneyFlowType
 import com.lolaspeak.lolaspeak.modules.journey.networking.JourneyNetworkingInput
-import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
 import com.lolaspeak.lolaspeak.modules.settings.model.SettingsMenuType
 import com.lolaspeak.lolaspeak.modules.settings.networking.SettingsNetworkingInput
@@ -62,9 +62,9 @@ class SettingsInteractor(
         launch(Dispatchers.IO) {
             val subscriptionDataDeferred = async { paywallService.getSubscriptionData() }
             val usersLevelDeferred = async { englishLevelNetworking.getUsersLevel() }
-            val giftPurchaseListDeferred = async { giftPurchaseListNetworking.getGiftPurchaseList() }
+            val giftPurchaseListDeferred = async { if (OfflineMode.enabled) null else giftPurchaseListNetworking.getGiftPurchaseList() }
             val journeyFlowDeferred = async { journeyNetworking.getJourneyFlowVersion() }
-            val familyPlanDeferred = async { familyPlanListNetworking.getFamilyplanData() }
+            val familyPlanDeferred = async { if (OfflineMode.enabled) null else familyPlanListNetworking.getFamilyplanData() }
             newJourneyFlow = journeyFlowDeferred.await()?.currentFlow == JourneyFlowType.V3
             subscriptionData = subscriptionDataDeferred.await()
             currentEnglishLevel = EnglishLevel.parse(usersLevelDeferred.await()?.level)
@@ -142,15 +142,6 @@ class SettingsInteractor(
 
     override fun setSelectedEnglishLevel(selectedEnglishLevel: EnglishLevel) {
         currentEnglishLevel = selectedEnglishLevel
-    }
-
-    override fun requestChangeLanguageDialog() {
-        mixpanelAnalytics.SETTINGS_PRESS_FIELD(SettingFieldName.LANGUAGE)
-        if (localStorage.currentLanguage == "en") {
-            presenter.presentChangeLanguageScreen()
-        } else {
-            presenter.presentLanguagesScreen(LanguagesScreenType.COMMON_LANGUAGE)
-        }
     }
 
     override fun requestLogout() {
@@ -232,6 +223,7 @@ class SettingsInteractor(
     }
 
     override fun updateGiftPurchases() {
+        if (OfflineMode.enabled) return
         launch(Dispatchers.IO) {
             hasGiftPurchases = !giftPurchaseListNetworking.getGiftPurchaseList()?.purchases.isNullOrEmpty()
             withContext(Dispatchers.Main) {

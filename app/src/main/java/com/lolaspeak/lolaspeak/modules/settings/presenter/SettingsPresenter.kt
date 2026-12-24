@@ -2,8 +2,8 @@ package com.lolaspeak.lolaspeak.modules.settings.presenter
 
 import android.app.Activity
 import com.lolaspeak.lolaspeak.R
+import com.lolaspeak.lolaspeak.networking.OfflineMode
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
-import com.lolaspeak.lolaspeak.modules.languages.model.LanguagesScreenType
 import com.lolaspeak.lolaspeak.modules.settings.activity.SettingsActivityInput
 import com.lolaspeak.lolaspeak.modules.settings.model.SettingsItem
 import com.lolaspeak.lolaspeak.modules.settings.model.SettingsMenuType
@@ -42,14 +42,6 @@ class SettingsPresenter(
         activity.get()?.displayEnglishLevelActivity(currentEnglishLevel)
     }
 
-    override fun presentLanguagesScreen(screenType: LanguagesScreenType) {
-        activity.get()?.displayLanguagesScreen(screenType)
-    }
-
-    override fun presentChangeLanguageScreen() {
-        activity.get()?.displayChangeLanguageScreen()
-    }
-
     override fun presentJourneySettingsActivity() {
         activity.get()?.displayJourneySettingsActivity()
     }
@@ -72,6 +64,15 @@ class SettingsPresenter(
         val resources = hostActivity.resources ?: return
 
         val items = ArrayList<SettingsItem>()
+        if (OfflineMode.enabled) {
+            // offline: only the settings that work with the local DB
+            items.add(SettingsItem.PushNotification(notificationIsEnabled, dailyNotificationTime))
+            items.add(SettingsItem.Button(resources.getString(R.string.screen_settings_change_difficulty), SettingsItem.ButtonAction.DIFFICULTY))
+            items.add(SettingsItem.Button(resources.getString(R.string.screen_settings_journey_settings), SettingsItem.ButtonAction.JOURNEY_SETTINGS))
+            items.add(SettingsItem.Button(resources.getString(R.string.screen_settings_add_widget), SettingsItem.ButtonAction.WIDGET))
+            activity.get()?.displayMenu(items)
+            return
+        }
         items.add(SettingsItem.Authorization(isAuthorized, email))
 
         if (menuType == SettingsMenuType.LOLA_SPEAK && hasFamilyPlan) {
@@ -94,7 +95,6 @@ class SettingsPresenter(
             items.add(SettingsItem.Button(resources.getString(R.string.screen_settings_change_difficulty), SettingsItem.ButtonAction.DIFFICULTY))
         }
 
-        items.add(SettingsItem.Button(resources.getString(R.string.screen_settings_change_language_title), SettingsItem.ButtonAction.LANGUAGE))
 
         if (menuType == SettingsMenuType.LOLA_SPEAK) {
             if (newJourneyFlow)

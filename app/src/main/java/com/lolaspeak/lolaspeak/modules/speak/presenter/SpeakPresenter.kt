@@ -121,10 +121,6 @@ class SpeakPresenter(
         fragment.get()?.displayHeaderSearchText(text)
     }
 
-    override fun presentLanguagesForStudyBuddy() {
-        fragment.get()?.displayLanguagesForStudyBuddy()
-    }
-
     override fun presentStudyBuddy() {
         fragment.get()?.displayStudyBuddy()
     }

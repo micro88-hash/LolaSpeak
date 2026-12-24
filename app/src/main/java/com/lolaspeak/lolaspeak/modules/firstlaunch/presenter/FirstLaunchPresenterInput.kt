@@ -18,8 +18,6 @@ interface FirstLaunchPresenterInput {
     fun presentWelcomeAboardHeader(position: Int, username: String)
     fun presentWelcomeVideoPlay(position: Int)
     fun presentWelcomeVideoPause(position: Int)
-    fun presentGoodHandsStep(position: Int)
-    fun presentGoodHandsVideoPause(position: Int)
     fun presentGoodCompanyStep(position: Int)
     fun presentSummaryStep(position: Int, username: String, englishLevel: EnglishLevel, practiceGoal: PracticeGoal, currentLanguage: String, currentLanguageName: String, struggleItems: List<FirstLaunchSummaryListItem>, whysItems: List<FirstLaunchSummaryListItem>, topicItems: List<FirstLaunchSummaryListItem>, howsItems: List<FirstLaunchSummaryListItem>)
     fun presentContinueButtonAsStart(showStartText: Boolean)

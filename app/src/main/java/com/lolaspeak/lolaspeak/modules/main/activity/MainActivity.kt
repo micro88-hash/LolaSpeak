@@ -19,7 +19,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
+import com.lolaspeak.lolaspeak.BuildConfig
 import com.lolaspeak.lolaspeak.R
+import com.lolaspeak.lolaspeak.networking.ApiTraceInterceptor
 import com.lolaspeak.lolaspeak.components.InnerNotificationBanner
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.databinding.ActivityMainBinding
@@ -81,6 +83,11 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         interactor.initialize()
         trackAppNotificationEvent(intent)
 
+        // Dev START / Stop buttons (API capture): only when the app talks to the server,
+        // hidden in the simulated offline mode (ApiTraceInterceptor.SIMULATE_OFFLINE, debug builds).
+        val online = !(BuildConfig.DEBUG && ApiTraceInterceptor.SIMULATE_OFFLINE)
+        binding.actionStart.isVisible = online
+        binding.actionStop.isVisible = online
         binding.actionStart.setOnClickListener { interactor.actionStart() }
         binding.actionStop.setOnClickListener { interactor.actionStop() }
     }
@@ -228,12 +235,16 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         }, 100L)
     }
 
-    override fun displayLanguageActivity() {
-        router.openLanguageActivity()
+    override fun displayFirstLaunchLanguage() {
+        router.openFirstLaunchLanguage()
     }
 
     override fun displayGetStartedActivity() {
         router.openGetStartedActivity()
+    }
+
+    override fun displayShortOnboardingActivity(isSubscribed: Boolean, freeTrialAvailable: Boolean, freeTrialDays: Int) {
+        router.openShortOnboardingActivity(isSubscribed, freeTrialAvailable, freeTrialDays)
     }
 
     override fun displayOnboardingActivity() {

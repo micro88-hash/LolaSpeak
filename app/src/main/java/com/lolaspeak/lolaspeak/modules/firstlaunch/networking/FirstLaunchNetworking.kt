@@ -1,6 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.firstlaunch.networking
 
 import android.util.Log
+import com.lolaspeak.lolaspeak.database.entity.firstlaunch.UserPreferencesRow
 import com.lolaspeak.lolaspeak.networking.BackendService
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.AgeRequest
@@ -130,6 +131,14 @@ class FirstLaunchNetworking(
         try {
             apiService.saveAge(AgeRequest(age))
         } catch (_: Exception) {
+        }
+    }
+
+    override suspend fun getSavedPreferences(): UserPreferencesRow? {
+        return try {
+            apiService.getUserPreferences()
+        } catch (_: Exception) {
+            null
         }
     }
 

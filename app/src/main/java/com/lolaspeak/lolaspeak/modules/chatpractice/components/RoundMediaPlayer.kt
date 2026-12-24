@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.chatpractice.components
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.content.Context
 import android.net.Uri
 import android.util.AttributeSet
@@ -56,7 +57,7 @@ class RoundMediaPlayer @JvmOverloads constructor(
             binding.pauseOverlay.performHapticFeedback()
             play()
         }
-        binding.audioAnimation.setAnimation("ChatAudioWave.json")
+        binding.audioAnimation.setDbAnimation("ChatAudioWave.json")
         binding.audioAnimation.repeatMode = LottieDrawable.RESTART
         binding.audioAnimation.repeatCount = LottieDrawable.INFINITE
 

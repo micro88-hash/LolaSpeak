@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.pronunciation.activity
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.Manifest
 import android.animation.Animator
 import android.animation.LayoutTransition
@@ -183,7 +184,7 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
                 interactor.stopRecordedAudio()
             }
 
-            micAnimation.setAnimation("DancingDots_Black.json")
+            micAnimation.setDbAnimation("DancingDots_Black.json")
             micAnimation.repeatMode = LottieDrawable.RESTART
             micAnimation.repeatCount = LottieDrawable.INFINITE
             micAnimation.addAnimatorListener(object : Animator.AnimatorListener {
@@ -198,9 +199,9 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
 
                 override fun onAnimationRepeat(animator: Animator) {
                     if (speechAnimationActive) {
-                        micAnimation.setAnimation("Amplitude_Black.json")
+                        micAnimation.setDbAnimation("Amplitude_Black.json")
                     } else {
-                        micAnimation.setAnimation("DancingDots_Black.json")
+                        micAnimation.setDbAnimation("DancingDots_Black.json")
                     }
                     micAnimationAmplitude = speechAnimationActive
                     micAnimation.playAnimation()
@@ -208,7 +209,7 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
             })
             micAnimation.playAnimation()
 
-            congratulationAnimation.setAnimation("Pronunciation_Congratulations.json")
+            congratulationAnimation.setDbAnimation("Pronunciation_Congratulations.json")
             congratulationAnimation.doOnLayout { view ->
                 view.updateLayoutParams<ConstraintLayout.LayoutParams> {
                     topMargin = (view.measuredHeight * -0.58 + UIHelper.dip2px(this@PronunciationActivity, 118f)).roundToInt()
@@ -647,7 +648,7 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
         speechAnimationActive = value
         if (value && !micAnimationAmplitude) {
             micAnimationAmplitude = true
-            binding.micAnimation.setAnimation("Amplitude_Black.json")
+            binding.micAnimation.setDbAnimation("Amplitude_Black.json")
             binding.micAnimation.playAnimation()
         }
     }

@@ -27,9 +27,7 @@ interface FirstLaunchActivityInput {
 
     fun displayWelcomeVideoPause(position: Int)
 
-    fun displayGoodHandsStep(position: Int)
 
-    fun displayGoodHandsVideoPause(position: Int)
 
     fun displayGoodCompanyStep(position: Int)
 

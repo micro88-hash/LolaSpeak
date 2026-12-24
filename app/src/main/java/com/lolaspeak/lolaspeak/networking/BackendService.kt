@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.networking
 
+import com.lolaspeak.lolaspeak.utils.DbLog
 import android.util.Log
 import com.google.gson.GsonBuilder
 import com.lolaspeak.lolaspeak.database.BackendDatabase
@@ -72,6 +73,7 @@ import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsInProgressPackRe
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsPackItemMap
 import com.lolaspeak.lolaspeak.database.entity.words.packs.WordsProgressPackItemInfo
 import com.lolaspeak.lolaspeak.database.entity.words.practice.WordsPracticeDataResponseInfoInfo
+import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.FreeSpeakingChatProgressRequestParams
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.RegularChatProgressRequestParams
 import com.lolaspeak.lolaspeak.modules.readingchats.model.ChatDifficulty
@@ -79,6 +81,17 @@ import com.lolaspeak.lolaspeak.modules.sortkindselector.model.SortKind
 import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordsPracticeItemKind
 import com.lolaspeak.lolaspeak.networking.model.achievements.AchievementsProgressData
+import com.lolaspeak.lolaspeak.database.entity.achievements.AchievementsRepository
+import com.lolaspeak.lolaspeak.database.entity.appstate.AppStateRepository
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchPackInfo
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchPackVideoMap
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchRecommendedVideoInfo
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchSegmentInfo
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchTipInfo
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchVideoInfo
+import com.lolaspeak.lolaspeak.database.entity.watch.WatchYoutubeVideoInfo
+import com.lolaspeak.lolaspeak.networking.model.watchpacks.WatchVideoPreview
+import com.google.gson.Gson
 import com.lolaspeak.lolaspeak.networking.model.activitytime.ActivityTimeResponseData
 import com.lolaspeak.lolaspeak.networking.model.cancelsubscription.CancelSubscriptionFeedbackData
 import com.lolaspeak.lolaspeak.networking.model.cancelsubscription.SubscriptionCancellationState
@@ -248,7 +261,7 @@ class BackendService(
 ) {
     private val USE_DB = true
     private val USE_GRAMMAR_DB get() = USE_DB
-    private val USE_COURSES_DB get() = USE_DB
+    private val USE_COURSES_DB get() = USE_DB  // Episodes / courses / tips / pronunciation from the local DB
     private val USE_SPEAK_DB get() = USE_DB
     private val USE_WORDS_DB get() = USE_DB
     private val USE_OWN_ENGINE get() = false
@@ -257,11 +270,36 @@ class BackendService(
 
     private val repoWords by lazy { WordsRepository(db) }
 
+    private val repoAchievements by lazy { AchievementsRepository(db) }
+
+    /** English test (vocabulary / grammar / lexical) content and result, see LanguageTestRepository. */
+    private val repoLanguageTest by lazy { com.lolaspeak.lolaspeak.database.entity.languagetest.LanguageTestRepository(db) }
+
+    private val USE_APP_STATE_DB get() = USE_DB  // languages / level / leaderboard / server-content caches
+
+    /**
+     * Step-by-step DB switch (independent of USE_DB): main APIs answered from the local DB.
+     *  health_check, promo/list, personal_offers (+ DELETE), activity_time, widgets/words,
+     *  and the actions that change them (onboarding finished, language saved).
+     */
+    private val USE_MAIN_DB = true
+    private val repoAppState by lazy { AppStateRepository(db) }
+    private val repoLevelCheck by lazy { com.lolaspeak.lolaspeak.database.entity.levelcheck.LevelCheckRepository(db) }
+    /** First-launch questionnaire: content from asset_json, the user's answers in user_preferences. */
+    private val repoFirstLaunch by lazy { com.lolaspeak.lolaspeak.database.entity.firstlaunch.FirstLaunchRepository(db) }
+
     /*****
      * Health & Main Module
      *****/
 
     suspend fun healthCheck(secsFromGmt: Int): HealthCheckResponse {
+        if (USE_MAIN_DB) {
+            // Online: the server sets up a new (anonymous) user on health_check, without this call every
+            // other API answers 403. The answer the app uses still comes from the DB.
+            if (!USE_APP_STATE_DB) runCatching { api.healthCheck(secsFromGmt) }
+                .onFailure { Log.w(TAG, "healthCheck: server call failed (${it.message})") }
+            return DbLog.call(DbLog.TAG_APP_STATE, "healthCheck", "secsFromGmt" to secsFromGmt) { repoAppState.healthCheck() }
+        }
         return api.healthCheck(secsFromGmt)
     }
 
@@ -270,6 +308,7 @@ class BackendService(
      *****/
 
     suspend fun getAchievementsProgress(): AchievementsProgressData {
+        if (USE_DB) return repoAchievements.getAchievementsProgress()
         return api.getAchievementsProgress()
     }
 
@@ -278,6 +317,10 @@ class BackendService(
      *****/
 
     suspend fun increaseActivityTime(data: ActivityTimeResponseData) {
+        // Activity time is stored per day in activity_time_info (Profile minutes, LORD_OF_TIME); no server call.
+        if (USE_MAIN_DB) return DbLog.call(DbLog.TAG_APP_STATE, "increaseActivityTime", "seconds" to data.timeInSeconds) {
+            repoAchievements.addActivityTime(data.timeInSeconds)
+        }
         return api.increaseActivityTime(data)
     }
 
@@ -286,10 +329,12 @@ class BackendService(
      *****/
 
     suspend fun sendEmail(data: UsersEmailRequestData) {
+        offlineGuard("sendEmail")
         return api.sendEmail(data)
     }
 
     suspend fun deleteAccount() {
+        offlineGuard("deleteAccount")
         return api.deleteAccount()
     }
 
@@ -298,6 +343,7 @@ class BackendService(
      *****/
 
     suspend fun saveLeaderboardAvatar(request: LeaderboardAvatarRequest?): OkResponse {
+        offlineGuard("saveLeaderboardAvatar")
         return api.saveLeaderboardAvatar(request)
     }
 
@@ -306,82 +352,167 @@ class BackendService(
      *****/
 
     suspend fun getHowDidYouFindAndAge(): HowDidYouFindAndAgeResponse {
-        return getHowDidYouFindAndAge()
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getHowDidYouFindAndAge") { repoFirstLaunch.getHowDidYouFindAndAge() }
+        offlineGuard("getHowDidYouFindAndAge")
+        return api.getHowDidYouFindAndAge()
     }
 
     suspend fun getFirstLaunchHows(): HowsResponse {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getFirstLaunchHows") { repoFirstLaunch.getHows() }
+        offlineGuard("getFirstLaunchHows")
         return api.getFirstLaunchHows()
     }
 
     suspend fun getLexicalTestData(): LexicalTestDataResponse {
-        return getLexicalTestData()
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getLexicalTestData") { repoLanguageTest.getLexicalTestData() }
+        offlineGuard("getLexicalTestData")
+        return api.getLexicalTestData()
     }
 
     suspend fun getFirstLaunchData(): FirstLaunchResponse {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getFirstLaunchData") { repoFirstLaunch.getFirstLaunchData() }
+        offlineGuard("getFirstLaunchData")
         return api.getFirstLaunchData()
     }
 
     suspend fun saveHowDidYouFind(request: HowDidYouFindRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveHowDidYouFind", "request" to request) { repoFirstLaunch.saveHowYouFind(request.howYouFind) }
+        offlineGuard("saveHowDidYouFind")
         return api.saveHowDidYouFind(request)
     }
 
     suspend fun saveAge(ageRequest: AgeRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveAge", "request" to ageRequest) { repoFirstLaunch.saveAge(ageRequest.age) }
+        offlineGuard("saveAge")
         return api.saveAge(ageRequest)
     }
 
     suspend fun saveFirstLaunchHows(request: HowsRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveFirstLaunchHows", "request" to request) { repoFirstLaunch.saveHows(request.hows) }
+        offlineGuard("saveFirstLaunchHows")
         return api.saveFirstLaunchHows(request)
     }
 
     suspend fun getUsersLevel(): UsersLevelResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getUsersLevel") { repoAppState.getUsersLevel() }
         return api.getUsersLevel()
     }
 
     suspend fun saveUsersLevel(request: UsersLevelRequest) {
-        return api.saveUsersLevel(request)
+        // "ZERO" (Starting from Zero) exists only in the questionnaire: the app and the server know the 3 levels
+        val appRequest = request.copy(level = EnglishLevel.appLevelName(request.level))
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveUsersLevel", "level" to request.level) {
+            repoAppState.saveUsersLevel(appRequest.level)
+            repoFirstLaunch.saveEnglishLevel(request.level)  // the questionnaire's answer as given (user_preferences)
+        }
+        return api.saveUsersLevel(appRequest)
     }
 
     suspend fun saveNotifications(request: NotificationRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveNotifications", "request" to request) { repoFirstLaunch.saveNotifications(request.notificationEnabled, request.notificationTime) }
+        offlineGuard("saveNotifications")
         return api.saveNotifications(request)
     }
 
     suspend fun saveOnboardingFinished(): OkResponse {
+        if (USE_MAIN_DB) {
+            // updates onboarding_finished of the stored health_check answer
+            val result = DbLog.call(DbLog.TAG_APP_STATE, "saveOnboardingFinished") {
+                repoFirstLaunch.saveOnboardingFinished()  // user_preferences.onboarding_finished_at
+                repoAppState.saveOnboardingFinished()
+            }
+            if (!USE_APP_STATE_DB) runCatching { api.saveOnboardingFinished() }  // keep the server in step
+            return result
+        }
         return api.saveOnboardingFinished()
     }
 
     suspend fun savePracticeGoal(request: PracticeGoalRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "savePracticeGoal", "request" to request) { repoFirstLaunch.savePracticeGoal(request.practiceGoal) }
+        offlineGuard("savePracticeGoal")
         return api.savePracticeGoal(request)
     }
 
     suspend fun saveUserStruggles(request: StrugglesRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveUserStruggles", "request" to request) { repoFirstLaunch.saveStruggles(request.struggles) }
+        offlineGuard("saveUserStruggles")
         return api.saveUserStruggles(request)
     }
 
     suspend fun saveFavoriteTopics(request: TopicsRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveFavoriteTopics", "request" to request) { repoFirstLaunch.saveTopics(request.favoriteTopics) }
+        offlineGuard("saveFavoriteTopics")
         return api.saveFavoriteTopics(request)
     }
 
     suspend fun saveUsername(request: UsernameRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveUsername", "request" to request) { repoFirstLaunch.saveUsername(request.username) }
+        offlineGuard("saveUsername")
         return api.saveUsername(request)
     }
 
     suspend fun saveFirstLaunchWhys(request: WhysRequest) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveFirstLaunchWhys", "request" to request) { repoFirstLaunch.saveWhys(request.whys) }
+        offlineGuard("saveFirstLaunchWhys")
         return api.saveFirstLaunchWhys(request)
     }
 
     suspend fun getVocabularyTestData(): VocabularyTestDataResponse {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getVocabularyTestData") { repoLanguageTest.getVocabularyTestData() }
+        offlineGuard("getVocabularyTestData")
         return api.getVocabularyTestData()
     }
 
     suspend fun saveVocabularyTestResult(result: VocabularyTestResult) {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveVocabularyTestResult", "result" to result) { repoLanguageTest.saveVocabularyTestResult(result) }
+        offlineGuard("saveVocabularyTestResult")
         return api.saveVocabularyTestResult(result)
     }
 
+    /**
+     * Full English test result (vocabulary estimate, grammar level, lexical score). The server has no API for
+     * it, so it is always kept in the local DB (table language_test_result). Returns the run id.
+     */
+    suspend fun saveLanguageTestResult(row: com.lolaspeak.lolaspeak.database.entity.languagetest.LanguageTestResultRow): Long =
+        DbLog.call(DbLog.TAG_APP_STATE, "saveLanguageTestResult", "row" to row) { repoLanguageTest.saveTestResult(row) }
+
+    /** Level check ("Welcome! Let's confirm your level"): questions from asset_json, every run in level_check_result. */
+    suspend fun getLevelCheckContent(): com.lolaspeak.lolaspeak.database.entity.levelcheck.LevelCheckContent =
+        DbLog.call(DbLog.TAG_APP_STATE, "getLevelCheckContent") { repoLevelCheck.getContent() }
+
+    suspend fun saveLevelCheckResult(row: com.lolaspeak.lolaspeak.database.entity.levelcheck.LevelCheckResultRow): Long =
+        DbLog.call(DbLog.TAG_APP_STATE, "saveLevelCheckResult", "row" to row) { repoLevelCheck.saveResult(row) }
+
+    /**
+     * The level check sets the app's English level (BEGINNER / INTERMEDIATE / ADVANCED). The questionnaire's own
+     * answer in user_preferences stays as the user gave it, so this does not go through [saveUsersLevel].
+     */
+    suspend fun applyLevelCheckLevel(appLevel: String) {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "applyLevelCheckLevel", "level" to appLevel) {
+            repoAppState.saveUsersLevel(appLevel)
+        }
+        return api.saveUsersLevel(UsersLevelRequest(appLevel))
+    }
+
+    suspend fun getLatestLevelCheckResult():com.lolaspeak.lolaspeak.database.entity.levelcheck.LevelCheckResultRow? =
+        DbLog.call(DbLog.TAG_APP_STATE, "getLatestLevelCheckResult") { repoLevelCheck.getLatestResult() }
+
+    /** The questionnaire's answers so far (table user_preferences; the server has no API returning them all). */
+    suspend fun getUserPreferences(): com.lolaspeak.lolaspeak.database.entity.firstlaunch.UserPreferencesRow =
+        DbLog.call(DbLog.TAG_APP_STATE, "getUserPreferences") { repoFirstLaunch.preferences() }
+
+    suspend fun getLatestLanguageTestResult(): com.lolaspeak.lolaspeak.database.entity.languagetest.LanguageTestResultRow? =
+        DbLog.call(DbLog.TAG_APP_STATE, "getLatestLanguageTestResult") { repoLanguageTest.getLatestTestResult() }
+
     suspend fun getFirstLaunchWhys(): WhysResponse {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getFirstLaunchWhys") { repoFirstLaunch.getWhys() }
+        offlineGuard("getFirstLaunchWhys")
         return api.getFirstLaunchWhys()
     }
 
     suspend fun getStruggles(): StruggleResponse {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getStruggles") { repoFirstLaunch.getStruggles() }
+        offlineGuard("getStruggles")
         return api.getStruggles()
     }
 
@@ -390,22 +521,49 @@ class BackendService(
      *****/
 
     suspend fun getSupportedLanguages(): SupportedLanguagesResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getSupportedLanguages") {
+            // The language list is reference data from the server: refresh the local copy when online,
+            // fall back to the copy in the DB when offline (seeded by asset_json_v15.sql).
+            if (OfflineMode.enabled) return@call repoAppState.getSupportedLanguages()
+            try {
+                api.getSupportedLanguages().also { repoAppState.cacheSupportedLanguages(it) }
+            } catch (e: Exception) {
+                DbLog.d(DbLog.TAG_APP_STATE, "  · server unreachable (${e.message}), using DB copy")
+                repoAppState.getSupportedLanguages()
+            }
+        }
         return api.getSupportedLanguages()
     }
 
     suspend fun getSelectedLanguages(): SelectedLanguagesResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getSelectedLanguages") { repoAppState.getSelectedLanguages() }
         return api.getSelectedLanguages()
     }
 
     suspend fun saveLanguage(request: LanguageRequest) {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveLanguage", "request" to request) {
+            repoAppState.saveLanguage(request.language, request.setOnboardingFinished)
+        }
+        if (USE_MAIN_DB) {
+            // languages still live on the server: save there, then update the stored health_check flags
+            api.saveLanguage(request)
+            DbLog.call(DbLog.TAG_APP_STATE, "saveLanguage(health_check)", "request" to request) {
+                repoAppState.saveLanguage(request.language, request.setOnboardingFinished)
+            }
+            return
+        }
         return api.saveLanguage(request)
     }
 
     suspend fun deleteSecondLanguage(): OkResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "deleteSecondLanguage") { repoAppState.deleteSecondLanguage() }
         return api.deleteSecondLanguage()
     }
 
     suspend fun saveSecondLanguage(request: SecondLanguageRequest) {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "saveSecondLanguage", "request" to request) {
+            repoAppState.saveSecondLanguage(request.secondLanguage)
+        }
         return api.saveSecondLanguage(request)
     }
 
@@ -414,30 +572,38 @@ class BackendService(
      *****/
 
     suspend fun isSubscribed(): SubscriptionInfoData {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "isSubscribed") { repoAppState.getSubscriptionInfo() }
         return api.isSubscribed()
     }
 
     suspend fun cancelPersonalOffer(): PersonalOffersData {
+        if (USE_MAIN_DB) return DbLog.call(DbLog.TAG_APP_STATE, "cancelPersonalOffer") { repoAppState.cancelPersonalOffer() }
         return api.cancelPersonalOffer()
     }
 
     suspend fun getPersonalOffers(): PersonalOffersData {
+        if (USE_MAIN_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getPersonalOffers") { repoAppState.getPersonalOffers() }
         return api.getPersonalOffers()
     }
 
     suspend fun notifyWasSubscribed(): SubscriptionInfoData {
+        offlineGuard("notifyWasSubscribed")
         return api.notifyWasSubscribed()
     }
 
     suspend fun sendSubscriptionCancellationFeedback(data: CancelSubscriptionFeedbackData) {
+        offlineGuard("sendSubscriptionCancellationFeedback")
         return api.sendSubscriptionCancellationFeedback(data)
     }
 
     suspend fun getSubscriptionCancellationState(): SubscriptionCancellationState {
+        // DB mode: no server-side subscriptions, so never a winback offer.
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getSubscriptionCancellationState") { SubscriptionCancellationState(false) }
         return api.getSubscriptionCancellationState()
     }
 
     suspend fun startWinbackTimer(): OkResponse {
+        offlineGuard("startWinbackTimer")
         return api.startWinbackTimer()
     }
 
@@ -446,6 +612,7 @@ class BackendService(
      *****/
 
     suspend fun activateGiftCode(code: String): GiftCodeActivationResponse {
+        offlineGuard("activateGiftCode")
         return api.activateGiftCode(code)
     }
 
@@ -453,14 +620,17 @@ class BackendService(
         purchaseId: String?,
         params: GiftCodeGenerationParams?
     ): GiftCodeGenerationResponse {
+        offlineGuard("generateGiftCode")
         return api.generateGiftCode(purchaseId, params)
     }
 
     suspend fun getGiftPromoList(): GiftPromoListResponse {
+        if (USE_MAIN_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getGiftPromoList") { repoAppState.getGiftPromoList() }
         return api.getGiftPromoList()
     }
 
     suspend fun getGiftPurchaseList(): GiftPurchaseListResponse {
+        offlineGuard("getGiftPurchaseList")
         return api.getGiftPurchaseList()
     }
 
@@ -469,14 +639,17 @@ class BackendService(
      *****/
 
     suspend fun addFamilyPlanAccount(request: FamilyPlanAccountRequest): OkResponse {
+        offlineGuard("addFamilyPlanAccount")
         return api.addFamilyPlanAccount(request)
     }
 
     suspend fun getFamilyplanData(): FamilyPlanDataResponse {
+        offlineGuard("getFamilyplanData")
         return api.getFamilyplanData()
     }
 
     suspend fun deleteFamilyPlanAccount(id: Int): OkResponse {
+        offlineGuard("deleteFamilyPlanAccount")
         return api.deleteFamilyPlanAccount(id)
     }
 
@@ -485,14 +658,18 @@ class BackendService(
      *****/
 
     suspend fun getChallenges(): ChallengeListResponse {
+        offlineGuard("getChallenges")
         return api.getChallenges()
     }
 
     suspend fun getChallenge(challengeId: Int): ChallengeDetailsResponse {
+        offlineGuard("getChallenge")
         return api.getChallenge(challengeId)
     }
 
     suspend fun startStreakChallenge(): OkResponse {
+        // DB mode: streak challenges are not tracked locally yet (STREAKS_POWER stays 0).
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "startStreakChallenge") { OkResponse(true) }
         return api.startStreakChallenge()
     }
 
@@ -501,34 +678,42 @@ class BackendService(
      *****/
 
     suspend fun getLeaderboard(): LeaderboardResponse {
+        offlineGuard("getLeaderboard")
         return api.getLeaderboard()
     }
 
     suspend fun startLeaderboardCompetition(): OkResponse {
+        offlineGuard("startLeaderboardCompetition")
         return api.startLeaderboardCompetition()
     }
 
     suspend fun generateLeaderboardAvatar(): LeaderboardAvatarResponse {
+        offlineGuard("generateLeaderboardAvatar")
         return api.generateLeaderboardAvatar()
     }
 
     suspend fun getLeaderboardMyXp(): LeaderboardMyXpResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getLeaderboardMyXp") { repoAppState.getLeaderboardMyXp() }
         return api.getLeaderboardMyXp()
     }
 
     suspend fun checkLeaderboardResult(): LeaderboardResultResponse {
+        offlineGuard("checkLeaderboardResult")
         return api.checkLeaderboardResult()
     }
 
     suspend fun notifyLeaderboardResultSeen(): OkResponse {
+        offlineGuard("notifyLeaderboardResultSeen")
         return api.notifyLeaderboardResultSeen()
     }
 
     suspend fun generateLeaderboardUsername(): LeaderboardUsernameResponse {
+        offlineGuard("generateLeaderboardUsername")
         return api.generateLeaderboardUsername()
     }
 
     suspend fun saveLeaderboardUsername(request: LeaderboardUsernameRequest?): OkResponse {
+        offlineGuard("saveLeaderboardUsername")
         return api.saveLeaderboardUsername(request)
     }
 
@@ -537,50 +722,67 @@ class BackendService(
      *****/
 
     suspend fun getCourse(id: Int): CourseData {
-        if (USE_COURSES_DB) return repoSpeak.getCourse(id)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "getCourse", "id" to id) { repoSpeak.getCourse(id) }
         return api.getCourse(id)
     }
 
     suspend fun getEpisode(id: Int): EpisodeData {
-        if (USE_COURSES_DB) return repoSpeak.getEpisode(id)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "getEpisode", "id" to id) { repoSpeak.getEpisode(id) }
         return api.getEpisode(id)
     }
 
     suspend fun getEpisodeFromJourney(id: Int, unitId: Int): EpisodeData {
-        if (USE_COURSES_DB) return repoSpeak.getEpisode(id)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "getEpisodeFromJourney", "id" to id) { repoSpeak.getEpisode(id) }
         return api.getEpisodeFromJourney(id, unitId)
     }
 
     suspend fun getEpisodeInfo(episodeId: Int): EpisodeInfoData {
-        if (USE_COURSES_DB) return repoSpeak.getEpisodeInfoData(episodeId)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "getEpisodeInfo", "episodeId" to episodeId) { repoSpeak.getEpisodeInfoData(episodeId) }
         return api.getEpisodeInfo(episodeId)
     }
 
     suspend fun getPhrasesByEpisode(episodeId: Int): PronunciationPhrasesData {
-        if (USE_COURSES_DB) return repoSpeak.getPhrasesByEpisode(episodeId)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_PRONUNCIATION, "getPhrasesByEpisode", "episodeId" to episodeId) { repoSpeak.getPhrasesByEpisode(episodeId) }
         return api.getPhrasesByEpisode(episodeId)
     }
 
     suspend fun getFullEpisodeInfo(episodeId: Int): FullEpisodeInfoData {
+        offlineGuard("getFullEpisodeInfo")
         return api.getFullEpisodeInfo(episodeId)
     }
 
     suspend fun getEpisodeTips(episodeId: Int): TipsData {
-        if (USE_COURSES_DB) return repoSpeak.getEpisodeTips(episodeId)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "getEpisodeTips", "episodeId" to episodeId) { repoSpeak.getEpisodeTips(episodeId) }
         return api.getEpisodeTips(episodeId)
     }
 
     suspend fun getEpisodeTipsFromJourney(episodeId: Int, unitId: Int): TipsData {
-        if (USE_COURSES_DB) return repoSpeak.getEpisodeTips(episodeId)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "getEpisodeTipsFromJourney", "episodeId" to episodeId) { repoSpeak.getEpisodeTips(episodeId) }
         return api.getEpisodeTipsFromJourney(episodeId, unitId)
     }
 
     suspend fun getTip(tipId: Int): TipsData {
+        offlineGuard("getTip")
         return api.getTip(tipId)
     }
 
+    /**
+     * Offline mode: APIs without a local DB version fail here, before any request is made
+     * (no network call, so no "Connection Lost" banner). Callers already handle the failure.
+     */
+    private fun offlineGuard(api: String) {
+        if (OfflineMode.enabled) throw java.io.IOException("Offline mode: $api is not available")
+    }
+
+    /** Local streak: a day with saved learning progress is a streak day. */
+    private val repoStreak by lazy { com.lolaspeak.lolaspeak.database.entity.streak.StreakRepository(db) }
+
+    private suspend fun markStreakDay() {
+        runCatching { repoStreak.markToday() }.onFailure { Log.w(TAG, "markStreakDay failed (${it.message})") }
+    }
+
     suspend fun saveTipProgress(data: TipsProgressRequestData) {
-        if (USE_COURSES_DB) return repoSpeak.saveTipProgress(data)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "saveTipProgress", "data" to data) { repoSpeak.saveTipProgress(data) }.also { markStreakDay() }
         return api.saveTipProgress(data)
     }
 
@@ -589,19 +791,24 @@ class BackendService(
      *****/
 
     suspend fun checkCourseIsCompleted(courseId: Int): CourseCompletedInfo {
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "checkCourseIsCompleted", "courseId" to courseId) { repoSpeak.checkCourseIsCompleted(courseId) }
         return api.checkCourseIsCompleted(courseId)
     }
 
     suspend fun saveEpisodesProgress(request: EpisodeProgressRequest) {
-        if (USE_COURSES_DB) return repoSpeak.saveEpisodeInfoProgress(request)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "saveEpisodesProgress", "request" to request) { repoSpeak.saveEpisodeInfoProgress(request) }.also { markStreakDay() }
         return api.saveEpisodesProgress(request)
     }
 
     suspend fun getEpisodesCompletedCount(): EpisodesCompletedCountData {
+        offlineGuard("getEpisodesCompletedCount")
         return api.getEpisodesCompletedCount()
     }
 
     suspend fun getProgressData(): ProgressData {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getProgressData") {
+            repoAchievements.getProgressData(repoSpeak.getCourses().courses)
+        }
         return api.getProgressData()
     }
 
@@ -610,8 +817,7 @@ class BackendService(
      *****/
 
     suspend fun savePhraseProgress(data: PronunciationProgressRequestData) {
-        if (USE_COURSES_DB)
-            return repoSpeak.savePhraseProgress(data.toPronunciationProgressEntity())
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_PRONUNCIATION, "savePhraseProgress", "data" to data) { repoSpeak.savePhraseProgress(data.toPronunciationProgressEntity()) }.also { markStreakDay() }
         return api.savePhraseProgress(data)
     }
 
@@ -619,12 +825,12 @@ class BackendService(
         packId: Int,
         source: PhrasesPackSource?
     ): PronunciationPhrasesData {
-        if (USE_COURSES_DB) return repoSpeak.getPhrasesByPack(packId, source)
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_PRONUNCIATION, "getPhrasesByPack", "packId" to packId, "source" to source) { repoSpeak.getPhrasesByPack(packId, source) }
         return api.getPhrasesByPack(packId, source)
     }
 
     suspend fun getPhrasePacks(): PhrasePacksResponse {
-        if (USE_COURSES_DB) return repoSpeak.getPhrasePacks()
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_PRONUNCIATION, "getPhrasePacks") { repoSpeak.getPhrasePacks() }
         return api.getPhrasePacks()
     }
 
@@ -648,7 +854,7 @@ class BackendService(
     }
 
     suspend fun saveChatPhraseProgress(params: RegularChatProgressRequestParams): ChatPhraseProgressResponse {
-        if (USE_SPEAK_DB) return repoSpeak.saveChatPhraseProgress(params)
+        if (USE_SPEAK_DB) return repoSpeak.saveChatPhraseProgress(params).also { markStreakDay() }
 
         val audioPart = if (params.audioPath.isNotEmpty()) {
             val file = File(params.audioPath)
@@ -775,7 +981,7 @@ class BackendService(
      *****/
 
     suspend fun getCourses(): CoursesResponse {
-        if (USE_COURSES_DB) return repoSpeak.getCourses()
+        if (USE_COURSES_DB) return DbLog.call(DbLog.TAG_EPISODE, "getCourses") { repoSpeak.getCourses() }
         return api.getCourses()
     }
 
@@ -795,11 +1001,18 @@ class BackendService(
     }
 
     suspend fun freeSpeakingHint(request: FreeSpeakingHintRequest?, isUser: Int): StringResponse {
+        if (OfflineMode.enabled) {
+            // no server AI offline: the hint is built on the device from the chat's task and the partner's message
+            return StringResponse(
+                com.lolaspeak.lolaspeak.services.offlinespeech.OfflineHint.generate(request?.message.orEmpty(), request?.task.orEmpty()),
+            )
+        }
         if (USE_OWN_ENGINE) {
             //TODO: should implement hint generator
             // It will generate an user answer for the question via ai task
             return StringResponse(request?.message ?: "")
         }
+        offlineGuard("freeSpeakingHint")  // AI hint needs the server
         return api.freeSpeakingHint(request, isUser)
     }
 
@@ -817,7 +1030,7 @@ class BackendService(
     }
 
     suspend fun saveFreeSpeakingProgress(params: FreeSpeakingChatProgressRequestParams): FreeSpeakingProgressResponse {
-        if (USE_SPEAK_DB) return repoSpeak.saveFreeSpeakingProgress(params)
+        if (USE_SPEAK_DB) return repoSpeak.saveFreeSpeakingProgress(params).also { markStreakDay() }
 
         val audioPart = if (params.audioPath.isNotEmpty()) {
             val file = File(params.audioPath)
@@ -922,50 +1135,68 @@ class BackendService(
      *****/
 
     suspend fun getGeneratedAiChatList(): GeneratedAiChatListResponse {
+        offlineGuard("getGeneratedAiChatList")
         return api.getGeneratedAiChatList()
     }
 
     suspend fun getAiContentSearchPrompts(): AiContentSearchPromptsResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getAiContentSearchPrompts") {
+            repoAppState.cacheThrough("ai_search_prompts", AiContentSearchPromptsResponse::class.java,
+                { AiContentSearchPromptsResponse(emptyList()) }) { api.getAiContentSearchPrompts() }
+        }
         return api.getAiContentSearchPrompts()
     }
 
     suspend fun generateAiGrammarExercise(request: AiContentGenerateRequest?): AiContentGenerateResponse {
+        offlineGuard("generateAiGrammarExercise")
         return api.generateAiGrammarExercise(request)
     }
 
     suspend fun getAiGrammarExercise(id: Int): WordsPracticeDataResponse {
+        offlineGuard("getAiGrammarExercise")
         return api.getAiGrammarExercise(id)
     }
 
     suspend fun generateAiGrammarSpeaking(id: Int): AiGenerateGrammarSpeakingResponse {
+        offlineGuard("generateAiGrammarSpeaking")
         return api.generateAiGrammarSpeaking(id)
     }
 
     suspend fun getAiSearchHistory(p: Int): AiSearchHistoryResponse {
+        offlineGuard("getAiSearchHistory")
         return api.getAiSearchHistory(p)
     }
 
     suspend fun generateAiPronunciation(request: AiContentGenerateRequest?): AiContentGenerateResponse {
+        offlineGuard("generateAiPronunciation")
         return api.generateAiPronunciation(request)
     }
 
     suspend fun getAiPronunciationList(packId: Int): PronunciationPhrasesData {
+        offlineGuard("getAiPronunciationList")
         return api.getAiPronunciationList(packId)
     }
 
     suspend fun generateAiWords(request: AiContentGenerateRequest?): AiContentGenerateResponse {
+        offlineGuard("generateAiWords")
         return api.generateAiWords(request)
     }
 
     suspend fun getAiWordsList(packId: Int): WordsToLearnDataResponse {
+        offlineGuard("getAiWordsList")
         return api.getAiWordsList(packId)
     }
 
     suspend fun generateAiChat(request: AiContentGenerateRequest?): AiContentGenerateResponse {
+        offlineGuard("generateAiChat")
         return api.generateAiChat(request)
     }
 
     suspend fun getLastGeneratedAiContent(): GeneratedAiContentResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getLastGeneratedAiContent") {
+            repoAppState.cacheThrough("ai_content_last", GeneratedAiContentResponse::class.java,
+                { GeneratedAiContentResponse(null, null, false, false, 0) }) { api.getLastGeneratedAiContent() }
+        }
         return api.getLastGeneratedAiContent()
     }
 
@@ -974,6 +1205,8 @@ class BackendService(
      *****/
 
     suspend fun getGrammarTestData(): GrammarTestDataResponse {
+        if (USE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getGrammarTestData") { repoLanguageTest.getGrammarTestData() }
+        offlineGuard("getGrammarTestData")
         return api.getGrammarTestData()
     }
 
@@ -1014,6 +1247,7 @@ class BackendService(
     }
 
     suspend fun deleteGrammarSpeaking(id: Int): OkResponse {
+        offlineGuard("deleteGrammarSpeaking")
         return api.deleteGrammarSpeaking(id)
     }
 
@@ -1023,7 +1257,7 @@ class BackendService(
     }
 
     suspend fun getGrammarSpeaking(id: Int): GrammarSpeakingResponse {
-        if (USE_GRAMMAR_DB) return api.getGrammarSpeaking(id)
+        if (USE_GRAMMAR_DB) return repoGrammar.getGrammarSpeaking(id)
         return api.getGrammarSpeaking(id)
     }
 
@@ -1043,6 +1277,7 @@ class BackendService(
     }
 
     suspend fun getGrammarTheoryByAiContentId(id: Int): GrammarTheoryResponse {
+        offlineGuard("getGrammarTheoryByAiContentId")
         return api.getGrammarTheoryByAiContentId(id)
     }
 
@@ -1051,14 +1286,17 @@ class BackendService(
      *****/
 
     suspend fun sendJourneyItemFeedback(data: JourneyItemFeedbackRequestData) {
+        offlineGuard("sendJourneyItemFeedback")
         return api.sendJourneyItemFeedback(data)
     }
 
     suspend fun checkJourneyUpdates(unitId: Int, type: String, state: String): JourneyUpdates {
+        offlineGuard("checkJourneyUpdates")
         return api.checkJourneyUpdates(unitId, type, state)
     }
 
     suspend fun sendNewJourneyItemFeedback(data: NewJourneyItemFeedbackRequestData) {
+        offlineGuard("sendNewJourneyItemFeedback")
         return api.sendNewJourneyItemFeedback(data)
     }
 
@@ -1068,8 +1306,17 @@ class BackendService(
     }
 
     suspend fun saveJourneyV3ItemProgress(request: JourneyItemProgressRequest?): OkResponse {
-        if (USE_SPEAK_DB) return repoSpeak.saveJourneyV3ItemProgress(request)
+        if (USE_SPEAK_DB) return repoSpeak.saveJourneyV3ItemProgress(request).also { markStreakDay() }
         return api.saveJourneyV3ItemProgress(request)
+    }
+
+    /**
+     * Offline: completes the journey item when the practice opened from it was passed (the server does this
+     * online). Returns true when the item is done.
+     */
+    suspend fun completeJourneyItemIfFinished(itemId: Int): Boolean {
+        if (USE_SPEAK_DB) return repoSpeak.completeJourneyItemIfFinished(itemId)
+        return false
     }
 
     suspend fun getJourneyFlowVersion(): JourneyFlowVersionResponse {
@@ -1091,7 +1338,7 @@ class BackendService(
         itemId: Int,
         request: JourneyWordsProgressRequest?
     ): OkResponse {
-        if (USE_SPEAK_DB) return repoSpeak.saveJourneyWordsState(itemId, request)
+        if (USE_SPEAK_DB) return repoSpeak.saveJourneyWordsState(itemId, request).also { markStreakDay() }
         return api.saveJourneyWordsState(itemId, request)
     }
 
@@ -1130,47 +1377,47 @@ class BackendService(
      *****/
 
     suspend fun prepareUnspeakable(): OkResponse {
-        if (USE_WORDS_DB) return repoWords.prepareUnspeakable()
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "prepareUnspeakable") { repoWords.prepareUnspeakable() }
         return api.prepareUnspeakable()
     }
 
     suspend fun createWordsUserPack(request: WordsUserPackDataRequest): WordsUserPackDataResponse {
-        if (USE_WORDS_DB) return repoWords.createWordsUserPack(request)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "createWordsUserPack", "request" to request) { repoWords.createWordsUserPack(request) }
         return api.createWordsUserPack(request)
     }
 
     suspend fun deleteCollection(packId: Int): OkResponse {
-        if (USE_WORDS_DB) return repoWords.deleteCollection(packId)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "deleteCollection", "packId" to packId) { repoWords.deleteCollection(packId) }
         return api.deleteCollection(packId)
     }
 
     suspend fun getWordsUpdateData(): WordsUpdateDataResponse {
-        if (USE_WORDS_DB) return repoWords.getWordsUpdateData()
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getWordsUpdateData") { repoWords.getWordsUpdateData() }
         return api.getWordsUpdateData()
     }
 
     suspend fun getBuiltInWordsPack(packId: Int, sortBy: String?): WordsBuiltInPackResponse {
-        if (USE_WORDS_DB) return repoWords.getBuiltInWordsPack(packId, sortBy)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getBuiltInWordsPack", "packId" to packId, "sortBy" to sortBy) { repoWords.getBuiltInWordsPack(packId, sortBy) }
         return api.getBuiltInWordsPack(packId, sortBy)
     }
 
     suspend fun getCompletedWords(sortBy: String?): WordsCompletedPackResponse {
-        if (USE_WORDS_DB) return repoWords.getCompletedWords(sortBy)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getCompletedWords", "sortBy" to sortBy) { repoWords.getCompletedWords(sortBy) }
         return api.getCompletedWords(sortBy)
     }
 
     suspend fun getInProgressWords(sortBy: String?): WordsInProgressPackResponse {
-        if (USE_WORDS_DB) return repoWords.getInProgressWords(sortBy)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getInProgressWords", "sortBy" to sortBy) { repoWords.getInProgressWords(sortBy) }
         return api.getInProgressWords(sortBy)
     }
 
     suspend fun saveWordsPracticeResult(request: WordsPracticeResultRequest) {
-        if (USE_WORDS_DB) return repoWords.saveWordsPracticeResult(request)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "saveWordsPracticeResult", "request" to request) { repoWords.saveWordsPracticeResult(request) }.also { markStreakDay() }
         return api.saveWordsPracticeResult(request)
     }
 
     suspend fun retrieveWordsPracticeStatistics(request: WordsPracticeStatisticsRequest): WordsPracticeStatisticsResponse {
-        if (USE_WORDS_DB) return repoWords.retrieveWordsPracticeStatistics(request)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "retrieveWordsPracticeStatistics", "request" to request) { repoWords.retrieveWordsPracticeStatistics(request) }
         return api.retrieveWordsPracticeStatistics(request)
     }
 
@@ -1178,42 +1425,42 @@ class BackendService(
         packId: Int,
         request: WordsUserPackDataRequest?
     ): WordsUserPackDataResponse {
-        if (USE_WORDS_DB) return repoWords.updateWordsUserPack(packId, request)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "updateWordsUserPack", "packId" to packId, "request" to request) { repoWords.updateWordsUserPack(packId, request) }
         return api.updateWordsUserPack(packId, request)
     }
 
     suspend fun saveDailyWordsCount(request: DailyWordsCountRequest) {
-        if (USE_WORDS_DB) return repoWords.saveDailyWordsCount(request.unspeakableWordsCount)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "saveDailyWordsCount", "request.unspeakableWordsCount" to request.unspeakableWordsCount) { repoWords.saveDailyWordsCount(request.unspeakableWordsCount) }
         return api.saveDailyWordsCount(request)
     }
 
     suspend fun addWordToCollection(packId: Int, request: AddWordToCollectionRequest): OkResponse {
-        if (USE_WORDS_DB) return repoWords.addWordToCollection(packId, request.wordId)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "addWordToCollection", "packId" to packId, "request.wordId" to request.wordId) { repoWords.addWordToCollection(packId, request.wordId) }
         return api.addWordToCollection(packId, request)
     }
 
     suspend fun deleteWordFromCollection(packId: Int, wordId: Int): OkResponse {
-        if (USE_WORDS_DB) return repoWords.deleteWordFromCollection(packId, wordId)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "deleteWordFromCollection", "packId" to packId, "wordId" to wordId) { repoWords.deleteWordFromCollection(packId, wordId) }
         return api.deleteWordFromCollection(packId, wordId)
     }
 
     suspend fun deleteWordFromFavorites(wordId: Int): OkResponse {
-        if (USE_WORDS_DB) return repoWords.deleteWordFromFavorites(wordId)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "deleteWordFromFavorites", "wordId" to wordId) { repoWords.deleteWordFromFavorites(wordId) }
         return api.deleteWordFromFavorites(wordId)
     }
 
     suspend fun getWordsCollectionsData(): WordsCollectionsDataResponse {
-        if (USE_WORDS_DB) return repoWords.getWordsCollectionsData()
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getWordsCollectionsData") { repoWords.getWordsCollectionsData() }
         return api.getWordsCollectionsData()
     }
 
     suspend fun getUserWordsPack(packId: Int, sortBy: String?): WordsUserPackResponse {
-        if (USE_WORDS_DB) return repoWords.getUserWordsPack(packId, sortBy)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getUserWordsPack", "packId" to packId, "sortBy" to sortBy) { repoWords.getUserWordsPack(packId, sortBy) }
         return api.getUserWordsPack(packId, sortBy)
     }
 
     suspend fun getFavoriteWordsPack(sortBy: String?): WordsUserPackResponse {
-        if (USE_WORDS_DB) return repoWords.getFavoriteWordsPack(sortBy)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getFavoriteWordsPack", "sortBy" to sortBy) { repoWords.getFavoriteWordsPack(sortBy) }
         return api.getFavoriteWordsPack(sortBy)
     }
 
@@ -1221,22 +1468,22 @@ class BackendService(
         userWordFromWidget: Int,
         abTestState: String?
     ): WordsToLearnDataResponse {
-        if (USE_WORDS_DB) return repoWords.getWordsToLearn(userWordFromWidget, abTestState)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getWordsToLearn", "userWordFromWidget" to userWordFromWidget, "abTestState" to abTestState) { repoWords.getWordsToLearn(userWordFromWidget, abTestState) }
         return api.getWordsToLearn(userWordFromWidget, abTestState)
     }
 
     suspend fun saveSelectedWords(request: SelectWordsRequest) {
-        if (USE_WORDS_DB) return repoWords.saveSelectedWords(request)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "saveSelectedWords", "request" to request) { repoWords.saveSelectedWords(request) }
         return api.saveSelectedWords(request)
     }
 
     suspend fun getWordsData(): WordsDataResponse {
-        if (USE_WORDS_DB) return repoWords.getWordsData()
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "getWordsData") { repoWords.getWordsData() }
         return api.getWordsData()
     }
 
     suspend fun startWordsPractice(request: WordsPracticeRequest?): WordsPracticeDataResponse {
-        if (USE_WORDS_DB) return repoWords.startWordsPractice(request)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "startWordsPractice", "request" to request) { repoWords.startWordsPractice(request) }
         return api.startWordsPractice(request)
     }
 
@@ -1245,11 +1492,12 @@ class BackendService(
      *****/
 
     suspend fun addWordToFavorites(id: Int): OkResponse {
-        if (USE_WORDS_DB) return repoWords.addWordToFavorites(id)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "addWordToFavorites", "id" to id) { repoWords.addWordToFavorites(id) }
         return api.addWordToFavorites(id)
     }
 
     suspend fun sentenceToWords(request: SentenceToWordsRequest?): SentenceToWordsResponse {
+        offlineGuard("sentenceToWords")
         return api.sentenceToWords(request)
     }
 
@@ -1258,26 +1506,38 @@ class BackendService(
      *****/
 
     suspend fun getStudyBuddyLanguages(): SupportedLanguagesResponse {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getStudyBuddyLanguages") {
+            repoAppState.cacheThrough("study_buddy_languages", SupportedLanguagesResponse::class.java,
+                { SupportedLanguagesResponse(emptyList()) }) { api.getStudyBuddyLanguages() }
+        }
         return api.getStudyBuddyLanguages()
     }
 
     suspend fun getStudyBuddyData(collaborative: Int): StudyBuddyDataResponse {
+        offlineGuard("getStudyBuddyData")
         return api.getStudyBuddyData(collaborative)
     }
 
     suspend fun notifyStudyBuddyFinished() {
+        offlineGuard("notifyStudyBuddyFinished")
         return api.notifyStudyBuddyFinished()
     }
 
     suspend fun getStudyBuddyIsAvailable(): StudyBuddyIsAvailableResponse {
+        // Study buddy = live matching with other users: needs the server, unavailable when it can't be reached.
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getStudyBuddyIsAvailable") {
+            try { offlineGuard("getStudyBuddyIsAvailable"); api.getStudyBuddyIsAvailable() } catch (e: Exception) { StudyBuddyIsAvailableResponse(false) }
+        }
         return api.getStudyBuddyIsAvailable()
     }
 
     suspend fun saveStudyBuddyPhraseStatistics(request: StudyBuddyPhraseStatisticsRequest) {
+        offlineGuard("saveStudyBuddyPhraseStatistics")
         return api.saveStudyBuddyPhraseStatistics(request)
     }
 
     suspend fun getStudyBuddyVoiceOvers(): StudyBuddyVoiceOversResponse {
+        offlineGuard("getStudyBuddyVoiceOvers")
         return api.getStudyBuddyVoiceOvers()
     }
 
@@ -1286,20 +1546,27 @@ class BackendService(
      *****/
 
     suspend fun getWatchPackById(packId: Int): WatchPackData {
+        offlineGuard("getWatchPackById")
         return api.getWatchPackById(packId)
     }
 
     suspend fun getWatchVideo(videoId: Int): TipsData {
+        offlineGuard("getWatchVideo")
         // TODO: watch videos come from the API's watch packs; their ids are not episode ids,
         //  so repoSpeak.getEpisodeTips(videoId) would return the wrong tips. Keep the API until a watch table exists.
         return api.getWatchVideo(videoId)
     }
 
     suspend fun saveWatchVideoProgress(data: WatchVideoProgressRequestData) {
+        offlineGuard("saveWatchVideoProgress")
         return api.saveWatchVideoProgress(data)
     }
 
     suspend fun getWatchPacks(): WatchPacksData {
+        if (USE_APP_STATE_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getWatchPacks") {
+            repoAppState.cacheThrough("watch_packs", WatchPacksData::class.java,
+                { WatchPacksData("", false, emptyList(), emptyList(), emptyList(), 0) }) { api.getWatchPacks() }
+        }
         return api.getWatchPacks()
     }
 
@@ -1308,6 +1575,7 @@ class BackendService(
      *****/
 
     suspend fun getYoutubeVideos(): YoutubeVideoData {
+        offlineGuard("getYoutubeVideos")
         return api.getYoutubeVideos()
     }
 
@@ -1316,7 +1584,7 @@ class BackendService(
      *****/
 
     suspend fun getDailyWordsWidgetData(): DailyWordsWidgetDataResponse {
-        // TODO: repoWords.getDailyWordsWidgetData() is not implemented yet; fall back to API
+        if (USE_MAIN_DB) return DbLog.call(DbLog.TAG_WORDS, "getDailyWordsWidgetData") { repoWords.getDailyWordsWidgetData() }
         return api.getDailyWordsWidgetData()
     }
 
@@ -1325,10 +1593,12 @@ class BackendService(
      *****/
 
     suspend fun getNotificationInfo(): NotificationInfo {
+        offlineGuard("getNotificationInfo")
         return api.getNotificationInfo()
     }
 
     suspend fun registerFcmToken(data: FcmTokenData?): OkResponse {
+        offlineGuard("registerFcmToken")
         return api.registerFcmToken(data)
     }
 
@@ -1337,22 +1607,27 @@ class BackendService(
      *****/
 
     suspend fun sendChatFeedback(data: ChatFeedbackRequestData) {
+        offlineGuard("sendChatFeedback")
         return api.sendChatFeedback(data)
     }
 
     suspend fun sendCourseFeedback(data: CourseFeedbackRequestData) {
+        offlineGuard("sendCourseFeedback")
         return api.sendCourseFeedback(data)
     }
 
     suspend fun sendEpisodeFeedback(data: EpisodeFeedbackRequestData) {
+        offlineGuard("sendEpisodeFeedback")
         return api.sendEpisodeFeedback(data)
     }
 
     suspend fun sendUniversalFeedback(data: UniversalFeedbackRequestData) {
+        offlineGuard("sendUniversalFeedback")
         return api.sendUniversalFeedback(data)
     }
 
     suspend fun sendUnspeakableItemFeedback(data: UnspeakableItemFeedbackRequestData) {
+        offlineGuard("sendUnspeakableItemFeedback")
         return api.sendUnspeakableItemFeedback(data)
     }
 
@@ -1361,6 +1636,7 @@ class BackendService(
      *****/
 
     suspend fun sendIssue(data: IssueRequestData) {
+        offlineGuard("sendIssue")
         return api.sendIssue(data)
     }
 
@@ -1369,6 +1645,7 @@ class BackendService(
      *****/
 
     suspend fun getFaq(): FaqResponse {
+        offlineGuard("getFaq")
         return api.getFaq()
     }
 
@@ -1377,6 +1654,7 @@ class BackendService(
      *****/
 
     suspend fun getInbox(): InboxResponseData {
+        offlineGuard("getInbox")
         return api.getInbox()
     }
 
@@ -1385,6 +1663,7 @@ class BackendService(
      *****/
 
     suspend fun getRecent(): RecentData {
+        offlineGuard("getRecent")
         return api.getRecent()
     }
 
@@ -1405,7 +1684,7 @@ class BackendService(
 //            savePronunciation()
 //            saveAllPhrasePacks()
 //            saveEpisodes()
-            saveJourneys()
+//            saveJourneys()
 //            saveWords()
 //            saveWordsAndSentenceByPackId()
 
@@ -1425,9 +1704,296 @@ class BackendService(
 //            saveInProgressWordsPack()
 //            saveCompletedWordsPack()
 //            createCategory()
+////            saveWatchVideo()
+//            checkEnglishLevelApis()      // switches the server account level while it runs
+//            checkLevelMissingContent()
 
             Log.e(TAG, "actionStart: ~~~~~  ENDED ~~~~~")
         }
+    }
+
+    /**
+     * Dev capture: what the server returns for each English level (BEGINNER / INTERMEDIATE / ADVANCED).
+     * For every level: POST users_preferences/levels, then the raw JSON of the level dependent APIs
+     * is written to <db dir>/level_check/<LEVEL>/<name>.json. The original level is restored at the end.
+     *
+     * Level specs (modules/englishlevel/model/EnglishLevelDetails.kt):
+     *  AI chats, Pronunciation phrases, Words exercises, Pronunciation after Episodes, Guided Speaking.
+     */
+    suspend fun checkEnglishLevelApis() {
+        val root = File(File(db.openHelper.writableDatabase.path!!).parentFile, "level_check")
+        // Resumable: already saved <name>.json files are reused, only missing / failed ones are fetched again.
+        root.mkdirs()
+        val originalFile = File(root, "original_level.txt")
+        val original = originalFile.takeIf { it.exists() }?.readText()?.trim()
+            ?: runCatching { api.getUsersLevel().level }.getOrNull()?.also { originalFile.writeText(it) }
+        Log.e(TAG, "checkEnglishLevelApis: original level = $original, output = ${root.absolutePath}")
+
+        suspend fun <T> retry(block: suspend () -> T): T {
+            var last: Exception? = null
+            repeat(3) { attempt ->
+                try { return block() } catch (e: Exception) { last = e; kotlinx.coroutines.delay(3000L * (attempt + 1)) }
+            }
+            throw last!!
+        }
+
+        suspend fun save(dir: File, name: String, url: String): com.google.gson.JsonElement? {
+            val file = File(dir, "$name.json")
+            val errorFile = File(dir, "$name.error.txt")
+            if (file.exists()) return runCatching { com.google.gson.JsonParser.parseString(file.readText()) }.getOrNull()
+            return try {
+                val text = retry { api.rawGet(url).string() }
+                file.writeText(text)
+                errorFile.delete()
+                com.google.gson.JsonParser.parseString(text)
+            } catch (e: Exception) {
+                errorFile.writeText("$url\n${e.javaClass.simpleName}: ${e.message}")
+                Log.e(TAG, "checkEnglishLevelApis: $url failed (${e.message})")
+                null
+            }
+        }
+
+        /** every journey item object: {"id", "item_id", "type", ...} */
+        fun journeyItems(json: com.google.gson.JsonElement?, out: MutableList<com.google.gson.JsonObject>) {
+            when {
+                json == null || json.isJsonNull -> Unit
+                json.isJsonArray -> json.asJsonArray.forEach { journeyItems(it, out) }
+                json.isJsonObject -> {
+                    val obj = json.asJsonObject
+                    if (obj.has("item_id") && obj.has("type") && obj.has("id")) out += obj
+                    obj.entrySet().forEach { journeyItems(it.value, out) }
+                }
+            }
+        }
+
+        try {
+            for (level in listOf("BEGINNER", "INTERMEDIATE", "ADVANCED")) {
+                val dir = File(root, level).apply { mkdirs() }
+                val complete = File(dir, "complete.txt")
+                if (complete.exists() && dir.listFiles { f -> f.name.endsWith(".error.txt") }.isNullOrEmpty()) {
+                    Log.e(TAG, "checkEnglishLevelApis: $level already captured, skipped")
+                    continue
+                }
+                // The server answers by the user's level, so a level is captured only when switching succeeded.
+                if (runCatching { retry { api.saveUsersLevel(UsersLevelRequest(level)) } }.isFailure) {
+                    Log.e(TAG, "checkEnglishLevelApis: $level - could not switch level, skipped")
+                    continue
+                }
+                save(dir, "users_level", "/api/v1/users_preferences/levels")
+
+                // Journey (AI chats / guided speaking / episodes with pronunciation in the journey items)
+                save(dir, "journey_flow_version", "/api/v3/journeys/flow_version")
+                save(dir, "journey_item_types", "/api/v4/journeys/disabled")
+                val sections = save(dir, "journey_sections", "/api/v4/journeys/sections")
+                save(dir, "journey_current", "/api/v4/journeys")
+                val items = mutableListOf<com.google.gson.JsonObject>()
+                sections?.asJsonObject?.getAsJsonArray("journey_sections")?.forEach { section ->
+                    val id = section.asJsonObject.get("id").asInt
+                    journeyItems(save(dir, "journey_section_$id", "/api/v4/journeys/$id"), items)
+                }
+
+                // Speak tab
+                save(dir, "speaks", "/api/v3/speaks")
+                save(dir, "speaks_ai_chats", "/api/v2/speaks/ai_chats")
+                save(dir, "free_speaking_program", "/api/v1/free_speaking/program")
+                save(dir, "speaks_experiences", "/api/v1/speaks/experiences")
+                save(dir, "chats", "/api/v1/chats")
+
+                // Pronunciation phrases of every pack
+                val packs = save(dir, "speaks_pronunciation", "/api/v1/speaks/pronunciation")
+                packs?.asJsonObject?.getAsJsonArray("pronunciation")?.forEach { pack ->
+                    val id = pack.asJsonObject.get("id").asInt
+                    save(dir, "phrases_pack_$id", "/api/v1/phrases_packs/$id/SPEAK")
+                }
+
+                // Episodes: pronunciation phrases after the episode (first 5 journey episodes)
+                items.filter { it.get("type").asString == "EPISODE" }.distinctBy { it.get("item_id").asInt }.take(5)
+                    .forEach { save(dir, "episode_phrases_${it.get("item_id").asInt}", "/api/v1/episodes_phrases/${it.get("item_id").asInt}") }
+
+                // Words: main data + the exercises of the first 3 journey words items (GET, no progress saved)
+                save(dir, "unspeakable_data", "/api/v3/get_unspeakable_data")
+                items.filter { it.get("type").asString.contains("WORD") }.take(3)
+                    .forEach { save(dir, "journey_words_${it.get("id").asInt}", "/api/v3/journeys/words/${it.get("id").asInt}") }
+
+                complete.writeText(level)
+                val errors = dir.listFiles { f -> f.name.endsWith(".error.txt") }?.size ?: 0
+                Log.e(TAG, "checkEnglishLevelApis: $level done - ${dir.listFiles()?.size} files, ${items.size} journey items, $errors errors")
+            }
+        } finally {
+            val restored = original != null &&
+                runCatching { retry { api.saveUsersLevel(UsersLevelRequest(original)) } }.isSuccess
+            Log.e(TAG, "checkEnglishLevelApis: level restored to $original = $restored")
+        }
+    }
+
+    /**
+     * Dev capture: content referenced by the level journeys that the local DB does not have yet
+     * (journey phrase packs and free speaking topics). Written to <db dir>/level_check/MISSING/.
+     */
+    suspend fun checkLevelMissingContent() {
+        val dir = File(File(File(db.openHelper.writableDatabase.path!!).parentFile, "level_check"), "MISSING")
+            .apply { mkdirs() }
+        suspend fun save(name: String, url: String) {
+            val file = File(dir, "$name.json")
+            if (file.exists()) return
+            for (attempt in 1..3) {
+                try {
+                    file.writeText(api.rawGet(url).string())
+                    File(dir, "$name.error.txt").delete()
+                    return
+                } catch (e: Exception) {
+                    if (attempt == 3) {
+                        File(dir, "$name.error.txt").writeText("$url\n${e.javaClass.simpleName}: ${e.message}")
+                        Log.e(TAG, "checkLevelMissingContent: $url failed (${e.message})")
+                    } else kotlinx.coroutines.delay(3000L * attempt)
+                }
+            }
+        }
+        // journey phrase packs of INTERMEDIATE (452..491) and ADVANCED (427..451)
+        (427..491).forEach { save("journey_phrases_pack_$it", "/api/v1/phrases_packs/$it/JOURNEY") }
+        // journey free speaking topics
+        listOf(261, 262, 263, 264, 301, 321).forEach { save("free_speaking_$it", "/api/v6/free_speaking/$it?is_user=0") }
+        val errors = dir.listFiles { f -> f.name.endsWith(".error.txt") }?.size ?: 0
+        Log.e(TAG, "checkLevelMissingContent: done - ${dir.listFiles()?.size} files, $errors errors")
+    }
+
+    /**
+     * Saves the Watch tab content from the API into the DB (watch_* tables).
+     * Only information is saved: video / image fields keep the server URLs, nothing is downloaded.
+     *
+     *  GET /api/v2/watch_packs            -> watch_pack_info, watch_recommended_video_info
+     *  GET /api/v1/watch_packs/{packId}   -> watch_pack_video_map, watch_video_info (all videos of the pack)
+     *  GET /api/v1/watch_videos/{videoId} -> watch_video_info (header), watch_tip_info, watch_segment_info
+     *  GET /api/v1/youtube_videos         -> watch_youtube_video_info
+     *
+     * Existing watch rows are replaced, so it can be run again to refresh the content.
+     */
+    suspend fun saveWatchVideo() {
+        val dao = db.watchDataDao()
+        val gson = Gson()
+        Log.e(TAG, "saveWatchVideo: started")
+
+        dao.clearPacks(); dao.clearPackVideoMaps(); dao.clearVideos(); dao.clearRecommendedVideos()
+        dao.clearTips(); dao.clearSegments(); dao.clearYoutubeVideos()
+
+        val watchPacks = api.getWatchPacks()
+
+        // 1. packs
+        dao.savePacks(watchPacks.watchPacks.mapIndexed { index, pack ->
+            WatchPackInfo(
+                id = pack.id,
+                title = pack.title,
+                coverShape = pack.coverShape,
+                isWholeCollection = pack.isWholeCollection,
+                totalCount = pack.totalCount,
+                meta = pack.meta,
+                position = index,
+            )
+        })
+
+        // 2. recommended videos (top carousel)
+        dao.saveRecommendedVideos(watchPacks.recommendedVideos.mapIndexed { index, video ->
+            WatchRecommendedVideoInfo(
+                videoId = video.id,
+                position = index,
+                name = video.name,
+                coverVideo = video.coverVideo,
+                coverImage = video.coverImage,
+                packId = video.pack?.id,
+                packTitle = video.pack?.title,
+                available = video.available,
+            )
+        })
+
+        // 3. all videos of every pack (the v2 list can be shortened, the pack endpoint has all items)
+        val previews = LinkedHashMap<Int, WatchVideoPreview>()
+        watchPacks.watchPacks.forEach { pack ->
+            val items = try {
+                api.getWatchPackById(pack.id).items
+            } catch (e: Exception) {
+                Log.e(TAG, "saveWatchVideo: pack ${pack.id} failed (${e.message}), using the short list")
+                pack.items
+            }
+            dao.savePackVideoMaps(items.mapIndexed { index, item -> WatchPackVideoMap(pack.id, item.id, index) })
+            items.forEach { previews.putIfAbsent(it.id, it) }
+            Log.e(TAG, "saveWatchVideo: pack ${pack.id} '${pack.title}' -> ${items.size} videos")
+        }
+        // recommended videos that are not in any pack
+        watchPacks.recommendedVideos.filter { it.id !in previews }.forEach { video ->
+            previews[video.id] = WatchVideoPreview(video.id, video.name, video.coverImage, 0f, "", video.available)
+        }
+
+        // 4. video details: clips + subtitle segments
+        var failed = 0
+        previews.values.forEachIndexed { index, preview ->
+            val details = try {
+                api.getWatchVideo(preview.id)
+            } catch (e: Exception) {
+                failed++
+                Log.e(TAG, "saveWatchVideo: video ${preview.id} details failed (${e.message})")
+                null
+            }
+            dao.saveVideo(
+                WatchVideoInfo(
+                    id = preview.id,
+                    name = preview.name,
+                    coverImage = preview.coverImage,
+                    duration = preview.duration,
+                    available = preview.available,
+                    episodeName = details?.episodeName,
+                    nextVideoId = details?.nextVideo?.id,
+                    nextVideoName = details?.nextVideo?.name,
+                    nextVideoPackTitle = details?.nextVideo?.packTitle,
+                    nextVideoCoverImage = details?.nextVideo?.coverImage,
+                )
+            )
+            details?.tips?.let { tips ->
+                dao.saveTips(tips.mapIndexed { tipIndex, tip ->
+                    WatchTipInfo(
+                        id = tip.id,
+                        videoId = preview.id,
+                        position = tipIndex,
+                        name = tip.name,
+                        duration = tip.duration,
+                        video = tip.video,
+                    )
+                })
+                dao.saveSegments(tips.flatMap { tip ->
+                    tip.timeline.map { segment ->
+                        WatchSegmentInfo(
+                            id = segment.id,
+                            tipId = tip.id,
+                            startTime = segment.startTime,
+                            endTime = segment.endTime,
+                            recognition = segment.recognition,
+                            position = segment.position,
+                            subtitlesSource = segment.subtitlesSource,
+                            subtitlesAudio = segment.subtitlesAudio,
+                            wizardId = segment.wizardID,
+                            subtitlesTarget = segment.subtitlesTarget,
+                            hiddenWords = segment.hiddenWords?.let(gson::toJson),
+                            listenAndSpeak = segment.listenAndSpeak?.let(gson::toJson),
+                            pronunciationId = segment.pronunciation?.id,
+                            pronunciationText = segment.pronunciation?.text,
+                            pronunciationTranscription = segment.pronunciation?.transcription,
+                            alignedText = segment.alignedText?.let(gson::toJson),
+                        )
+                    }
+                })
+            }
+            Log.e(TAG, "saveWatchVideo: video ${index + 1}/${previews.size} id=${preview.id} '${preview.name}' clips=${details?.tips?.size ?: 0}")
+        }
+
+        // 5. YouTube list
+        val youtube = try {
+            api.getYoutubeVideos().data
+        } catch (e: Exception) {
+            Log.e(TAG, "saveWatchVideo: youtube_videos failed (${e.message}), using the watch_packs list")
+            watchPacks.youtubeVideos
+        }
+        dao.saveYoutubeVideos(youtube.map { WatchYoutubeVideoInfo(it.videoId, it.position, it.image) })
+
+        Log.e(TAG, "saveWatchVideo: finished - ${dao.summary()}, $failed video details failed")
     }
 
 //    suspend fun createCategory() {

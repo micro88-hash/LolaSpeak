@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Lime check mark of a selected answer (ai.lolaspeak.com .icon-choose, 24 x 20 px with
+  filter: drop-shadow(0 0 4px rgba(129,184,0,.8)) - the glow is the wide soft stroke underneath).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="28"
+    android:viewportHeight="28">
+    <path
+        android:pathData="M6,15.2 L11.2,20 L22.5,7.5"
+        android:strokeWidth="7"
+        android:strokeAlpha="0.28"
+        android:strokeColor="#FF81B800"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M6,15.2 L11.2,20 L22.5,7.5"
+        android:strokeWidth="3.6"
+        android:strokeColor="#FF6E8A00"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:translateY="0.7" />
+    <path
+        android:pathData="M6,15.2 L11.2,20 L22.5,7.5"
+        android:strokeWidth="3.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="22"
+                android:endY="20"
+                android:startX="6"
+                android:startY="7"
+                android:type="linear">
+                <item android:color="#FFE8FF4A" android:offset="0" />
+                <item android:color="#FFB6E61A" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

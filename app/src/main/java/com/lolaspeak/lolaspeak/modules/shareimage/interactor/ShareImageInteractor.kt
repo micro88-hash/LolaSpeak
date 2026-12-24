@@ -14,10 +14,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.lolaspeak.lolaspeak.services.obb.ObbAssets
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okio.buffer
 import okio.sink
+
+private const val ASSET_URI_PREFIX = "file:///android_asset/"
 
 class ShareImageInteractor(
     private val presenter: ShareImagePresenterInput,
@@ -94,6 +97,13 @@ class ShareImageInteractor(
         return try {
             val file = File(context.filesDir, "achievement.webp")
             file.deleteOnExit()
+            if (imageUrl.startsWith(ASSET_URI_PREFIX)) {
+                // Bundled achievement image (assets/achievements/...): copy it instead of downloading.
+                ObbAssets.open(context, imageUrl.removePrefix(ASSET_URI_PREFIX)).use { input ->
+                    file.outputStream().use { output -> input.copyTo(output) }
+                }
+                return FileProvider.getUriForFile(context, context.packageName, file)
+            }
             val client = OkHttpClient()
             val request = Request.Builder().url(imageUrl).build()
             val body = client.newCall(request).execute().body

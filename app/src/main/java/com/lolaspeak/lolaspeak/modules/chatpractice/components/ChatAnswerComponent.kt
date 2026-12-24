@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.chatpractice.components
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.animation.Animator
 import android.content.Context
 import android.util.AttributeSet
@@ -79,7 +80,7 @@ class ChatAnswerComponent @JvmOverloads constructor(
                 }
             }
         })
-        binding.actionAnimation.setAnimation("DancingDots_Black.json")
+        binding.actionAnimation.setDbAnimation("DancingDots_Black.json")
         binding.actionAnimation.repeatMode = LottieDrawable.RESTART
         binding.actionAnimation.repeatCount = LottieDrawable.INFINITE
         binding.actionAnimation.addAnimatorListener(object : Animator.AnimatorListener {
@@ -91,9 +92,9 @@ class ChatAnswerComponent @JvmOverloads constructor(
 
             override fun onAnimationRepeat(animator: Animator) {
                 if (actionAnimationActive) {
-                    binding.actionAnimation.setAnimation("Amplitude_Black.json")
+                    binding.actionAnimation.setDbAnimation("Amplitude_Black.json")
                 } else {
-                    binding.actionAnimation.setAnimation("DancingDots_Black.json")
+                    binding.actionAnimation.setDbAnimation("DancingDots_Black.json")
                 }
                 actionAnimationAmplitude = actionAnimationActive
                 binding.actionAnimation.playAnimation()
@@ -243,7 +244,7 @@ class ChatAnswerComponent @JvmOverloads constructor(
     fun onUserIsSpeaking(isSpeaking: Boolean) {
         if (isSpeaking && !actionAnimationAmplitude) {
             actionAnimationAmplitude = true
-            binding.actionAnimation.setAnimation("Amplitude_Black.json")
+            binding.actionAnimation.setDbAnimation("Amplitude_Black.json")
             binding.actionAnimation.playAnimation()
         }
     }

@@ -170,7 +170,7 @@ class PuzzleItemViewHolder(
 
         if (item.kind == WordsPracticeItemKind.LISTEN_PUZZLE) {
             binding.nativeSpeakerPlayer.visibility = View.VISIBLE
-            item.data.audio?.let { binding.nativeSpeakerPlayer.setAudioUrl(it) }
+            item.data.audio?.let { binding.nativeSpeakerPlayer.setAudioUrl(it, item.data.sentence) }
             binding.nativeSpeakerPlayer.setNormalPlaybackButtonIcons(
                 R.drawable.ic_play_yellow_circle,
                 R.drawable.ic_stop_yellow_circle,

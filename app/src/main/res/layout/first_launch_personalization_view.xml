@@ -2,16 +2,8 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
-
-    <SurfaceView
-        android:id="@id/videoSurfaceView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    android:layout_height="match_parent"
+    android:background="#101214">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@id/controlsContainer"
@@ -29,6 +21,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="48.0dp"
             android:alpha="0.0"
+            android:gravity="center"
             android:paddingHorizontal="24.0dp"
             android:scaleX="0.8"
             android:scaleY="0.8"
@@ -38,119 +31,60 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <LinearLayout
-            android:id="@id/topicContainer"
-            android:layout_width="wrap_content"
+        <!-- the progress arc, its percentage and the caption: one block in the middle of the screen -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="@id/progressAnimation"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
-            <androidx.cardview.widget.CardView
-                android:id="@id/topicCardView"
-                android:layout_width="130.0dp"
-                android:layout_height="130.0dp"
-                app:cardBackgroundColor="@android:color/transparent"
-                app:cardCornerRadius="65.0dp"
-                app:cardElevation="0.0dp">
-
-                <ImageView
-                    android:id="@id/topicImage"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
-            </androidx.cardview.widget.CardView>
+            <com.airbnb.lottie.LottieAnimationView
+                android:id="@id/progressAnimation"
+                android:layout_width="244.0dp"
+                android:layout_height="122.0dp"
+                android:scaleX="@integer/layout.direction.sign"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
             <TextView
-                android:id="@id/topicTitle"
-                style="@style/heading01"
+                android:id="@id/progressTextView"
+                style="@style/display02"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24.0dp"
-                android:textColor="@color/text_label01" />
-        </LinearLayout>
+                android:layout_marginBottom="12.0dp"
+                android:text="0"
+                android:textColor="@color/text_label01"
+                app:layout_constraintBottom_toBottomOf="@id/progressAnimation"
+                app:layout_constraintEnd_toStartOf="@id/progressPercentTextView"
+                app:layout_constraintHorizontal_chainStyle="packed"
+                app:layout_constraintStart_toStartOf="parent" />
 
-        <LinearLayout
-            android:id="@id/reviewsContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="invisible"
-            app:layout_constraintBottom_toBottomOf="@id/progressAnimation"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            <TextView
+                android:id="@id/progressPercentTextView"
+                style="@style/display02"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12.0dp"
+                android:text="%"
+                android:textColor="@color/text_label01"
+                app:layout_constraintBottom_toBottomOf="@id/progressAnimation"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/progressTextView" />
 
-            <com.asksira.loopingviewpager.LoopingViewPager
-                android:id="@id/reviewsPager"
+            <TextView
+                android:id="@id/creatingProgramTextView"
+                style="@style/heading02"
                 android:layout_width="match_parent"
-                android:layout_height="180.0dp"
-                android:clipChildren="false"
-                android:clipToPadding="false"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16.0dp"
+                android:gravity="center"
                 android:paddingHorizontal="32.0dp"
-                app:autoScroll="true"
-                app:isInfinite="true" />
-
-            <com.google.android.material.tabs.TabLayout
-                android:id="@id/reviewsPageIndicator"
-                android:layout_width="match_parent"
-                android:layout_height="8.0dp"
-                android:layout_marginTop="32.0dp"
-                android:background="@null"
-                app:layout_constraintBottom_toTopOf="@id/continueButton"
-                app:tabGravity="center"
-                app:tabIndicatorHeight="0.0dp"
-                app:tabPaddingEnd="4.0dp"
-                app:tabPaddingStart="4.0dp" />
-        </LinearLayout>
-
-        <com.airbnb.lottie.LottieAnimationView
-            android:id="@id/progressAnimation"
-            android:layout_width="183.0dp"
-            android:layout_height="92.0dp"
-            android:layout_marginBottom="24.0dp"
-            android:scaleX="@integer/layout.direction.sign"
-            app:layout_constraintBottom_toTopOf="@id/creatingProgramTextView"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <TextView
-            android:id="@id/progressTextView"
-            style="@style/display02"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="24.0dp"
-            android:text="0"
-            android:textColor="@color/text_label01"
-            app:layout_constraintBottom_toTopOf="@id/creatingProgramTextView"
-            app:layout_constraintEnd_toStartOf="@id/progressPercentTextView"
-            app:layout_constraintHorizontal_chainStyle="packed"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <TextView
-            android:id="@id/progressPercentTextView"
-            style="@style/display02"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="24.0dp"
-            android:text="%"
-            android:textColor="@color/text_label01"
-            app:layout_constraintBottom_toTopOf="@id/creatingProgramTextView"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/progressTextView" />
-
-        <TextView
-            android:id="@id/creatingProgramTextView"
-            style="@style/heading02"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="100.0dp"
-            android:paddingHorizontal="32.0dp"
-            android:text="@string/personalizing.creating.your.programm"
-            android:textColor="@color/text_label01"
-            app:layout_constraintBottom_toBottomOf="parent" />
+                android:text="@string/personalizing.creating.your.programm"
+                android:textColor="@color/text_label01"
+                app:layout_constraintTop_toBottomOf="@id/progressAnimation" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

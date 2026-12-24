@@ -63,18 +63,6 @@ class GrammarSpeakingInteractor(
     private var theoryId: Int? = null
     private var nextPractice: GrammarNextPractice? = null
 
-    override fun checkSecondLanguage() {
-        if (localStorage.currentLanguage == UserLanguageHelper.ENG_LANG_CODE &&
-            localStorage.secondLanguage.isEmpty() &&
-            !localStorage.getSecondLanguageGrammarShown(user.id)
-        ) {
-            localStorage.setSecondLanguageGrammarShown(user.id, true)
-            presenter.presentLanguagesScreen()
-            return
-        }
-        initialize()
-    }
-
     override fun initialize() {
         setRecognizerListener()
         startPractice()

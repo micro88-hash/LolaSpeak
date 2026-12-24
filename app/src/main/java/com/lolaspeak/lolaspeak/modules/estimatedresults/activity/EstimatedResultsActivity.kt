@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.estimatedresults.activity
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.content.res.Resources
 import android.os.Bundle
 import android.view.View
@@ -70,7 +71,7 @@ class EstimatedResultsActivity : LocalizedActivity(), EstimatedResultsActivityIn
                     super.onPageScrolled(position, positionOffset, positionOffsetPixels)
                     waveAnimation.progress = (position + positionOffset) / 3f
                     if (positionOffset == 0f) {
-                        pulseAnimation.setAnimation(pulseAnimationSources[position])
+                        pulseAnimation.setDbAnimation(pulseAnimationSources[position])
                         pulseAnimation.playAnimation()
                         pulseAnimation.visibility = View.VISIBLE
                         getViewHolder(position)?.playAnimation()
@@ -96,10 +97,10 @@ class EstimatedResultsActivity : LocalizedActivity(), EstimatedResultsActivityIn
                 imageView.setImageResource(R.drawable.tab_selector)
                 tab.customView = imageView
             }.attach()
-            pulseAnimation.setAnimation(pulseAnimationSources[0])
+            pulseAnimation.setDbAnimation(pulseAnimationSources[0])
             pulseAnimation.repeatMode = LottieDrawable.RESTART
             pulseAnimation.repeatCount = LottieDrawable.INFINITE
-            waveAnimation.setAnimation("FirstLaunchWave.json")
+            waveAnimation.setDbAnimation("FirstLaunchWave.json")
         }
         setupBackPressedHandler()
     }

@@ -5,7 +5,7 @@ import com.lolaspeak.lolaspeak.modules.shortonboarding.model.ShortOnboardingPage
 interface ShortOnboardingActivityInput {
 
     fun displayFreeTrialEnabled(index: Int): Unit
-    fun displayLanguagesActivity(): Unit
+    fun displayFirstLaunchLanguage(): Unit
     fun displayPage(index: Int): Unit
     fun displayPages(pages: List<ShortOnboardingPageItem>): Unit
     fun displayPaywall(): Unit

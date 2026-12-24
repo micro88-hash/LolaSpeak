@@ -31,4 +31,12 @@ class MainNetworking(
             false
         }
     }
+
+    override suspend fun isOnboardingQuestionnaireFinished(): Boolean {
+        return try {
+            apiService.getUserPreferences().onboardingFinishedAt != null
+        } catch (_: Exception) {
+            true  // the DB cannot be read: do not hold the user in the questionnaire
+        }
+    }
 }

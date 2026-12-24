@@ -28,6 +28,7 @@ class RemoteConfigService : RemoteConfigServiceInput {
         get() = remoteConfig.getString(PAYWALL_CONGRATULATION)
 
     override suspend fun fetch() {
+        if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) return  // defaults only, no request
         try {
             remoteConfig.fetchAndActivate().await()
         } catch (_: Exception) {
@@ -60,12 +61,9 @@ class RemoteConfigService : RemoteConfigServiceInput {
             } catch (_: Exception) {
             }
         }
-        return PronunciationSettings(
-            beginnerSensitivity = 0,
-            endOfSpeechTimeout = 0L,
-            phonemesPerSecond = 0,
-            sensitivity = 0,
-        )
+        // no remote value (always the case offline): the model's own defaults. All zeros made the phrase timeout
+        // overflow to 1 s (recordings cut after a second) and set the scoring sensitivity to 0.
+        return PronunciationSettings()
     }
 
     override fun getOnboardingSettings(): OnboardingSettings {

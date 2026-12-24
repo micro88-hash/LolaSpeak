@@ -1,5 +1,6 @@
 package com.lolaspeak.lolaspeak.modules.review.activity
 
+import com.lolaspeak.lolaspeak.services.jsonassets.setDbAnimation
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
@@ -65,7 +66,7 @@ class ReviewActivity :
     }
 
     private fun configureView() {
-        binding.progressLoaderAnimation.setAnimation("logo-loader.json")
+        binding.progressLoaderAnimation.setDbAnimation("logo-loader.json")
         binding.progressLoaderAnimation.repeatMode = 1
         binding.progressLoaderAnimation.repeatCount = -1
         binding.progressLoaderAnimation.playAnimation()
