@@ -13,13 +13,10 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.lolaspeak.lolaspeak.R
-import com.lolaspeak.lolaspeak.databinding.ShortOnboardingAiPoweredPageBinding
 import com.lolaspeak.lolaspeak.databinding.ShortOnboardingExerciseYourBrainPageBinding
 import com.lolaspeak.lolaspeak.databinding.ShortOnboardingFreeTrialEnabledPageBinding
 import com.lolaspeak.lolaspeak.databinding.ShortOnboardingGetFeedbackPageBinding
-import com.lolaspeak.lolaspeak.databinding.ShortOnboardingImprovePronunciationPageBinding
 import com.lolaspeak.lolaspeak.databinding.ShortOnboardingLearnNewWordsPageBinding
-import com.lolaspeak.lolaspeak.databinding.ShortOnboardingProgressGrowPageBinding
 import com.lolaspeak.lolaspeak.databinding.ShortOnboardingWhatYouGetPageBinding
 import com.lolaspeak.lolaspeak.extensions.getFullScreenSize
 import com.lolaspeak.lolaspeak.extensions.getSystemInsets
@@ -34,24 +31,12 @@ class ShortOnboardingPageAdapter :
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
-            ShortOnboardingPageType.AI_POWERED.ordinal -> {
-                val binding = ShortOnboardingAiPoweredPageBinding.inflate(inflater, parent, false)
-                VideoItemViewHolder(binding.root, binding.edgeToEdgeContentContainer, binding.videoTexture)
-            }
             ShortOnboardingPageType.GET_FEEDBACK.ordinal -> {
                 val binding = ShortOnboardingGetFeedbackPageBinding.inflate(inflater, parent, false)
                 VideoItemViewHolder(binding.root, binding.edgeToEdgeContentContainer, binding.videoTexture)
             }
             ShortOnboardingPageType.LEARN_NEW_WORDS.ordinal -> {
                 val binding = ShortOnboardingLearnNewWordsPageBinding.inflate(inflater, parent, false)
-                VideoItemViewHolder(binding.root, binding.edgeToEdgeContentContainer, binding.videoTexture)
-            }
-            ShortOnboardingPageType.IMPROVE_PRONUNCIATION.ordinal -> {
-                val binding = ShortOnboardingImprovePronunciationPageBinding.inflate(inflater, parent, false)
-                VideoItemViewHolder(binding.root, binding.edgeToEdgeContentContainer, binding.videoTexture)
-            }
-            ShortOnboardingPageType.PROGRESS_GROW.ordinal -> {
-                val binding = ShortOnboardingProgressGrowPageBinding.inflate(inflater, parent, false)
                 VideoItemViewHolder(binding.root, binding.edgeToEdgeContentContainer, binding.videoTexture)
             }
             ShortOnboardingPageType.EXERCISE_YOUR_BRAIN.ordinal -> {

@@ -49,14 +49,6 @@ class FirstLaunchPresenter(
         activity.get()?.displayWelcomeVideoPause(position)
     }
 
-    override fun presentGoodHandsStep(position: Int) {
-        activity.get()?.displayGoodHandsStep(position)
-    }
-
-    override fun presentGoodHandsVideoPause(position: Int) {
-        activity.get()?.displayGoodHandsVideoPause(position)
-    }
-
     override fun presentGoodCompanyStep(position: Int) {
         activity.get()?.displayGoodCompanyStep(position)
     }

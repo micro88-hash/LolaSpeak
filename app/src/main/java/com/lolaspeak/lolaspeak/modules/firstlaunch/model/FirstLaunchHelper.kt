@@ -34,7 +34,6 @@ class FirstLaunchHelper(context: Context) {
         )
     }
 
-    // GOOD_HANDS ("You are in good hands") is hidden as well (not in the scenarios below).
     // GOOD_COMPANY ("You're in good company!": 2+ million users, 125,000+ ratings, 4.8 average rating) is hidden:
     // it is not in the scenarios below. Put FirstLaunchPageType.GOOD_COMPANY back after FAVORITE_TOPIC to show it.
     var screensScenario: List<FirstLaunchPageType> = emptyList()

@@ -12,12 +12,6 @@
         <item quantity="many">%s дней</item>
         <item quantity="other">%s дней</item>
     </plurals>
-    <plurals name="common.plural.days.capitalized">
-        <item quantity="one">%s День</item>
-        <item quantity="few">%s Дня</item>
-        <item quantity="many">%s Дней</item>
-        <item quantity="other">%s Дней</item>
-    </plurals>
     <plurals name="common.plural.days.left">
         <item quantity="one">Остался %s день</item>
         <item quantity="few">Осталось %s дня</item>
@@ -72,23 +66,11 @@
         <item quantity="many">%s месяцев Premium</item>
         <item quantity="other">%s месяцев Premium</item>
     </plurals>
-    <plurals name="common.plural.months.without.digits">
-        <item quantity="one">месяц</item>
-        <item quantity="few">месяца</item>
-        <item quantity="many">месяца</item>
-        <item quantity="other">месяца</item>
-    </plurals>
     <plurals name="common.plural.new.phrases.without.digits">
         <item quantity="one">новая фраза</item>
         <item quantity="few">новые фразы</item>
         <item quantity="many">новых фраз</item>
         <item quantity="other">новых фраз</item>
-    </plurals>
-    <plurals name="common.plural.new.words">
-        <item quantity="one">%s новое</item>
-        <item quantity="few">%s новых</item>
-        <item quantity="many">%s новых</item>
-        <item quantity="other">%s новых</item>
     </plurals>
     <plurals name="common.plural.new.words.without.digits">
         <item quantity="one">новое слово</item>
@@ -102,12 +84,6 @@
         <item quantity="many">%s фраз</item>
         <item quantity="other">%s фраз</item>
     </plurals>
-    <plurals name="common.plural.questions">
-        <item quantity="one">%s вопрос</item>
-        <item quantity="few">%s вопроса</item>
-        <item quantity="many">%s вопросов</item>
-        <item quantity="other">%s вопроса</item>
-    </plurals>
     <plurals name="common.plural.seconds.without.digits">
         <item quantity="one">секунда</item>
         <item quantity="few">секунды</item>
@@ -120,47 +96,17 @@
         <item quantity="many">%s уникальных слов</item>
         <item quantity="other">%s уникальных слов</item>
     </plurals>
-    <plurals name="common.plural.weeks">
-        <item quantity="one">%s неделя</item>
-        <item quantity="few">%s недели</item>
-        <item quantity="many">%s недель</item>
-        <item quantity="other">%s недель</item>
-    </plurals>
-    <plurals name="common.plural.weeks.without.digits">
-        <item quantity="one">неделя</item>
-        <item quantity="few">недели</item>
-        <item quantity="many">недель</item>
-        <item quantity="other">недель</item>
-    </plurals>
     <plurals name="common.plural.words">
         <item quantity="one">%s слово</item>
         <item quantity="few">%s слова</item>
         <item quantity="many">%s слов</item>
         <item quantity="other">%s слов</item>
     </plurals>
-    <plurals name="common.plural.words.daily">
-        <item quantity="one">%s слово ежедневно</item>
-        <item quantity="few">%s слова ежедневно</item>
-        <item quantity="many">%s слов ежедневно</item>
-        <item quantity="other">%s слова ежедневно</item>
-    </plurals>
     <plurals name="common.plural.words.learned">
         <item quantity="one">%s слово выучено</item>
         <item quantity="few">%s слова выучено</item>
         <item quantity="many">%s слов выучено</item>
         <item quantity="other">%s слова выучено</item>
-    </plurals>
-    <plurals name="common.plural.years">
-        <item quantity="one">%s год</item>
-        <item quantity="few">%s года</item>
-        <item quantity="many">%s год</item>
-        <item quantity="other">%s лет</item>
-    </plurals>
-    <plurals name="common.plural.years.without.digits">
-        <item quantity="one">год</item>
-        <item quantity="few">год</item>
-        <item quantity="many">год</item>
-        <item quantity="other">годы</item>
     </plurals>
     <plurals name="episode.reward.oscar.success.higlighted">
         <item quantity="one">%1$d/%2$d эпизод</item>
@@ -179,11 +125,5 @@
         <item quantity="few">эпизодов</item>
         <item quantity="many">эпизодов</item>
         <item quantity="other">эпизодов</item>
-    </plurals>
-    <plurals name="screen.pronunciation.row.phrases">
-        <item quantity="one">фразы</item>
-        <item quantity="few">фраз</item>
-        <item quantity="many">фраз</item>
-        <item quantity="other">фраз</item>
     </plurals>
 </resources>

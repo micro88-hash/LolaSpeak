@@ -132,8 +132,6 @@ class FirstLaunchInteractor(
                     FirstLaunchPageItem(pageType, firstLaunchHelper.getHowsItems(hows, selectedHows), true, true)
                 FirstLaunchPageType.WHYS ->
                     FirstLaunchPageItem(pageType, firstLaunchHelper.getWhysItems(whys, selectedWhys), true, true)
-                FirstLaunchPageType.GOOD_HANDS ->
-                    FirstLaunchPageItem(pageType, emptyList(), false, true)
                 FirstLaunchPageType.STRUGGLES ->
                     FirstLaunchPageItem(pageType, firstLaunchHelper.getStruggleItems(struggles, selectedStruggles), true, true)
                 FirstLaunchPageType.LANGUAGE_TEST ->
@@ -321,8 +319,6 @@ class FirstLaunchInteractor(
         presenter.presentBackButtonVisible(showBack)
         val welcomeIndex = firstLaunchHelper.screensScenario.indexOf(FirstLaunchPageType.WELCOME_ABOARD)
         presenter.presentWelcomeVideoPause(welcomeIndex)
-        val goodHandsIndex = firstLaunchHelper.screensScenario.indexOf(FirstLaunchPageType.GOOD_HANDS)
-        presenter.presentGoodHandsVideoPause(goodHandsIndex)
         if (currentScreen == null) return
         when (currentScreen) {
             FirstLaunchPageType.HOW_DID_YOU_FIND -> presenter.presentHowDidYouFindStep()
@@ -350,7 +346,6 @@ class FirstLaunchInteractor(
                 )
                 mixpanelAnalytics.FIRST_LAUNCH_START_PERSONALIZATION()
             }
-            FirstLaunchPageType.GOOD_HANDS -> presenter.presentGoodHandsStep(position)
             FirstLaunchPageType.STRUGGLES -> presenter.presentContinueButtonEnabled(selectedStruggles.isNotEmpty())
             FirstLaunchPageType.LANGUAGE_TEST -> presenter.presentContinueButtonAsStart(true)
             FirstLaunchPageType.SUMMARY -> {

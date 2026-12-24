@@ -26,7 +26,6 @@ import com.lolaspeak.lolaspeak.modules.englishlevel.activity.EnglishLevelActivit
 import com.lolaspeak.lolaspeak.modules.firstlaunch.FirstLaunchConfigurator
 import com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.FirstLaunchPageAdapter
 import com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.viewholders.FirstLaunchGoodCompanyViewHolder
-import com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.viewholders.FirstLaunchGoodHandsViewHolder
 import com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.viewholders.FirstLaunchNameViewHolder
 import com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.viewholders.FirstLaunchPersonalizationViewHolder
 import com.lolaspeak.lolaspeak.modules.firstlaunch.adapter.viewholders.FirstLaunchSummaryViewHolder
@@ -257,26 +256,6 @@ class FirstLaunchActivity : LocalizedActivity(), FirstLaunchActivityInput {
             null
         }
         welcomeAboardViewHolder?.pauseVideo()
-    }
-
-    override fun displayGoodHandsStep(position: Int) {
-        val viewHolder = getViewHolder(position)
-        val goodHandsViewHolder = if (viewHolder is FirstLaunchGoodHandsViewHolder) {
-            viewHolder
-        } else {
-            null
-        }
-        goodHandsViewHolder?.startPlayback()
-    }
-
-    override fun displayGoodHandsVideoPause(position: Int) {
-        val viewHolder = getViewHolder(position)
-        val goodHandsViewHolder = if (viewHolder is FirstLaunchGoodHandsViewHolder) {
-            viewHolder
-        } else {
-            null
-        }
-        goodHandsViewHolder?.pausePlayback()
     }
 
     override fun displayGoodCompanyStep(position: Int) {

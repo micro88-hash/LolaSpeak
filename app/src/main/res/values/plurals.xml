@@ -16,14 +16,6 @@
         <item quantity="many">%s days</item>
         <item quantity="other">%s days</item>
     </plurals>
-    <plurals name="common.plural.days.capitalized">
-        <item quantity="zero">%s Days</item>
-        <item quantity="one">%s Day</item>
-        <item quantity="two">%s Days</item>
-        <item quantity="few">%s Days</item>
-        <item quantity="many">%s Days</item>
-        <item quantity="other">%s Days</item>
-    </plurals>
     <plurals name="common.plural.days.left">
         <item quantity="zero">%s Days Left</item>
         <item quantity="one">%s Day Left</item>
@@ -96,14 +88,6 @@
         <item quantity="many">%s Months of Premium</item>
         <item quantity="other">%s Months of Premium</item>
     </plurals>
-    <plurals name="common.plural.months.without.digits">
-        <item quantity="zero">months</item>
-        <item quantity="one">month</item>
-        <item quantity="two">months</item>
-        <item quantity="few">months</item>
-        <item quantity="many">months</item>
-        <item quantity="other">months</item>
-    </plurals>
     <plurals name="common.plural.new.phrases.without.digits">
         <item quantity="zero">new phrases</item>
         <item quantity="one">new phrase</item>
@@ -111,14 +95,6 @@
         <item quantity="few">new phrases</item>
         <item quantity="many">new phrases</item>
         <item quantity="other">new phrases</item>
-    </plurals>
-    <plurals name="common.plural.new.words">
-        <item quantity="zero">%s new</item>
-        <item quantity="one">%s new</item>
-        <item quantity="two">%s new</item>
-        <item quantity="few">%s new</item>
-        <item quantity="many">%s new</item>
-        <item quantity="other">%s new</item>
     </plurals>
     <plurals name="common.plural.new.words.without.digits">
         <item quantity="zero">new words</item>
@@ -136,14 +112,6 @@
         <item quantity="many">%s phrases</item>
         <item quantity="other">%s phrases</item>
     </plurals>
-    <plurals name="common.plural.questions">
-        <item quantity="zero">%s questions</item>
-        <item quantity="one">%s question</item>
-        <item quantity="two">%s questions</item>
-        <item quantity="few">%s questions</item>
-        <item quantity="many">%s questions</item>
-        <item quantity="other">%s questions</item>
-    </plurals>
     <plurals name="common.plural.seconds.without.digits">
         <item quantity="zero">seconds</item>
         <item quantity="one">second</item>
@@ -160,22 +128,6 @@
         <item quantity="many">%s unique words</item>
         <item quantity="other">%s unique words</item>
     </plurals>
-    <plurals name="common.plural.weeks">
-        <item quantity="zero">%s weeks</item>
-        <item quantity="one">%s week</item>
-        <item quantity="two">%s weeks</item>
-        <item quantity="few">%s weeks</item>
-        <item quantity="many">%s weeks</item>
-        <item quantity="other">%s weeks</item>
-    </plurals>
-    <plurals name="common.plural.weeks.without.digits">
-        <item quantity="zero">weeks</item>
-        <item quantity="one">week</item>
-        <item quantity="two">weeks</item>
-        <item quantity="few">weeks</item>
-        <item quantity="many">weeks</item>
-        <item quantity="other">weeks</item>
-    </plurals>
     <plurals name="common.plural.words">
         <item quantity="zero">%s words</item>
         <item quantity="one">%s word</item>
@@ -184,14 +136,6 @@
         <item quantity="many">%s words</item>
         <item quantity="other">%s words</item>
     </plurals>
-    <plurals name="common.plural.words.daily">
-        <item quantity="zero">%s words daily</item>
-        <item quantity="one">%s word daily</item>
-        <item quantity="two">%s words daily</item>
-        <item quantity="few">%s words daily</item>
-        <item quantity="many">%s words daily</item>
-        <item quantity="other">%s words daily</item>
-    </plurals>
     <plurals name="common.plural.words.learned">
         <item quantity="zero">%s words learned</item>
         <item quantity="one">%s word learned</item>
@@ -199,22 +143,6 @@
         <item quantity="few">%s words learned</item>
         <item quantity="many">%s words learned</item>
         <item quantity="other">%s words learned</item>
-    </plurals>
-    <plurals name="common.plural.years">
-        <item quantity="zero">%s years</item>
-        <item quantity="one">%s year</item>
-        <item quantity="two">%s years</item>
-        <item quantity="few">%s years</item>
-        <item quantity="many">%s years</item>
-        <item quantity="other">%s years</item>
-    </plurals>
-    <plurals name="common.plural.years.without.digits">
-        <item quantity="zero">years</item>
-        <item quantity="one">year</item>
-        <item quantity="two">years</item>
-        <item quantity="few">years</item>
-        <item quantity="many">years</item>
-        <item quantity="other">years</item>
     </plurals>
     <plurals name="episode.reward.oscar.success.higlighted">
         <item quantity="zero">%1$d/%2$d episode</item>
@@ -239,13 +167,5 @@
         <item quantity="few">episodes</item>
         <item quantity="many">episodes</item>
         <item quantity="other">episodes</item>
-    </plurals>
-    <plurals name="screen.pronunciation.row.phrases">
-        <item quantity="zero">phrase</item>
-        <item quantity="one">phrase</item>
-        <item quantity="two">phrases</item>
-        <item quantity="few">phrases</item>
-        <item quantity="many">phrases</item>
-        <item quantity="other">phrases</item>
     </plurals>
 </resources>

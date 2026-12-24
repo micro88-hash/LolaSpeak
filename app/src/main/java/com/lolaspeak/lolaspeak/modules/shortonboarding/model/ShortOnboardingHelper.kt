@@ -1,8 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.shortonboarding.model
 
 object ShortOnboardingHelper {
-    // AI_POWERED ("AI-powered speaking practice"), IMPROVE_PRONUNCIATION and PROGRESS_GROW are removed from the
-    // intro: put them back in this list (their pages are still in the code) to show them again.
+    // "AI-powered speaking practice", "Improve Your Pronunciation" and "Progress & Grow" are removed from the intro.
     val screensScenarioBase: List<ShortOnboardingPageType> = listOf(
         ShortOnboardingPageType.GET_FEEDBACK,
         ShortOnboardingPageType.LEARN_NEW_WORDS,
