@@ -248,7 +248,7 @@ abstract class BackendDatabase : RoomDatabase() {
             ).build()
         }
 
-        private const val ASSET_DATABASE = "database/backend_2026_12_23.db" // built by tools/database/build_backend_db.py
+        private const val ASSET_DATABASE = "database/backend_2026_12_25.db" // built by tools/database/build_backend_db.py
 
         /**
          * First start: copy the bundled DB (in the OBB, folder database/) to [databaseFile]; Room then runs the migrations up to the

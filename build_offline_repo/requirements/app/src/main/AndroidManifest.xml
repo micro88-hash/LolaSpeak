@@ -1,0 +1,915 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="com.android.vending.BILLING" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!--
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <category android:name="android.intent.category.BROWSABLE"/>
+            <data android:scheme="https"/>
+        </intent>
+        <package android:name="com.facebook.katana"/>
+        <intent>
+            <action android:name="com.android.vending.billing.InAppBillingService.BIND"/>
+        </intent>
+        <intent>
+            <action android:name="com.google.android.apps.play.billingtestcompanion.BillingOverrideService.BIND"/>
+        </intent>
+        <intent>
+            <action android:name="com.appsflyer.referrer.INSTALL_PROVIDER"/>
+        </intent>
+        <package android:name="com.instagram.android"/>
+        <package android:name="com.facebook.lite"/>
+        <package android:name="com.samsung.android.mapsagent"/>
+    </queries>
+    -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
+    <uses-permission android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE" />
+    <!--<uses-permission android:name="com.google.android.gms.permission.AD_ID"/>-->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="com.google.android.providers.gsf.permission.READ_GSERVICES" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_CUSTOM_AUDIENCE" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_TOPICS" />
+
+    <permission
+        android:name="com.lolaspeak.lolaspeak.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        android:protectionLevel="signature" />
+
+    <uses-permission android:name="com.lolaspeak.lolaspeak.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <uses-permission android:name="com.samsung.android.mapsagent.permission.READ_APP_INFO" />
+    <uses-permission android:name="com.huawei.appmarket.service.commondata.permission.GET_COMMON_DATA" />
+
+    <application
+        android:name="com.lolaspeak.lolaspeak.LolaSpeakApplication"
+        android:allowBackup="true"
+        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+        android:icon="@mipmap/ic_launcher_default"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:requestLegacyExternalStorage="true"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme.NoActionBar"
+        android:usesCleartextTraffic="true">
+        <!--
+        android:dataExtractionRules="@xml/appsflyer_data_extraction_rules"
+        android:fullBackupContent="@xml/appsflyer_backup_rules"-->
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.custompractice.activity.CustomPracticeActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.familyplanadd.activity.FamilyPlanAddActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.familyplanlist.activity.FamilyPlanListActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.grammarspeaking.activity.GrammarSpeakingActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.grammarreward.activity.GrammarRewardActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.grammartheory.activity.GrammarTheoryActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.studybuddyreward.activity.StudyBuddyRewardActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.studybuddy.activity.StudyBuddyActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.leaderboardresult.activity.LeaderboardResultActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.leaderboarduser.activity.LeaderboardUserActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.leaderboard.activity.LeaderboardActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.favoritesadd.activity.FavoritesAddActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.getstarted.activity.GetStartedActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.chatpractice.activity.ChatPracticeActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.grammardetails.activity.GrammarDetailsActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.freespeaking.activity.FreeSpeakingActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.freespeakingcategory.activity.FreeSpeakingCategoryActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.wordspractice.activity.WordsPracticeActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.wordstolearn.activity.WordsToLearnActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.languagetest.activity.LanguageTestActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.wordscollectiondata.activity.WordsCollectionDataActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.wordscollectionlist.activity.WordsCollectionListActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.wordslist.activity.WordsListActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.wordsreward.activity.WordsRewardActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.inbox.activity.InboxActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.journeysectionslist.activity.JourneySectionsListActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.contentfilter.activity.ContentFilterActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.recent.activity.RecentActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.unitcompleted.activity.UnitCompletedActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.shareimage.activity.ShareImageActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.achievement.activity.AchievementActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.streakdaycompleted.activity.StreakDayCompletedActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.streakaward.activity.StreakAwardActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.halloffame.activity.HallOfFameActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.profile.activity.ProfileActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.achievementlist.activity.AchievementListActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.faqitem.activity.FaqItemActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.faqlist.activity.FaqListActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.universalfeedback.activity.UniversalFeedbackActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.settings.activity.SettingsActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.englishlevel.activity.EnglishLevelActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.cancelsubscription.activity.CancelSubscriptionActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.watchlist.activity.WatchListActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.youtubelist.activity.YoutubeListActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.courselist.activity.CourseListActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.phrasepacklist.activity.PhrasePackListActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.readingchats.activity.ReadingChatsActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.youtubevideo.activity.YoutubeVideoActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
+            android:exported="false"
+            android:screenOrientation="fullSensor"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.pronunciation.activity.PronunciationActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.winbackoffer.activity.WinbackOfferActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.pronunciationdetails.activity.PronunciationDetailsActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.moreaboutcourse.activity.MoreAboutCourseActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.paywall.activity.PaywallActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.giftpurchase.activity.GiftPurchaseActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.giftpurchaselist.activity.GiftPurchaseListActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.giftactivation.activity.GiftActivationActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.journeysettings.activity.JourneySettingsActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.review.activity.ReviewActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.reward.activity.RewardActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.readingchatreward.activity.ReadingChatRewardActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.guidedspeakingreward.activity.GuidedSpeakingRewardActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.freespeakingreward.activity.FreeSpeakingRewardActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.episodeinfo.activity.EpisodeInfoActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.tips.activity.TipsActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.shortonboarding.activity.ShortOnboardingActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.firstlaunch.activity.FirstLaunchActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.levelcheck.LevelCheckActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.estimatedresults.activity.EstimatedResultsActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.onboarding.activity.OnboardingActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.practice.activity.PracticeActivity"
+            android:configChanges="orientation"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges">
+            <intent-filter android:label="Open an episode">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="episode"
+                    android:scheme="lolaspeak" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.episodes.activity.EpisodesActivity"
+            android:configChanges="orientation"
+            android:exported="true"
+            android:theme="@style/Theme.Transparent"
+            tools:replace="android:configChanges">
+            <intent-filter android:label="Open an episode">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="course"
+                    android:scheme="lolaspeak" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.main.activity.MainActivity"
+            android:configChanges="locale|orientation"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <data
+                    android:host="lolaspeak.page.link"
+                    android:scheme="https" />
+
+                <category android:name="android.intent.category.BROWSABLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity-alias
+            android:name="com.lolaspeak.lolaspeak.modules.main.activity.MainActivityIcon4"
+            android:configChanges="locale|orientation"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_4"
+            android:screenOrientation="portrait"
+            android:targetActivity="com.lolaspeak.lolaspeak.modules.main.activity.MainActivity"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.lolaspeak.lolaspeak.modules.main.activity.MainActivityIcon3"
+            android:configChanges="locale|orientation"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_3"
+            android:screenOrientation="portrait"
+            android:targetActivity="com.lolaspeak.lolaspeak.modules.main.activity.MainActivity"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.lolaspeak.lolaspeak.modules.main.activity.MainActivityIcon2"
+            android:configChanges="locale|orientation"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_2"
+            android:screenOrientation="portrait"
+            android:targetActivity="com.lolaspeak.lolaspeak.modules.main.activity.MainActivity"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.lolaspeak.lolaspeak.modules.main.activity.MainActivityIcon1"
+            android:configChanges="locale|orientation"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_1"
+            android:screenOrientation="portrait"
+            android:targetActivity="com.lolaspeak.lolaspeak.modules.main.activity.MainActivity"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.lolaspeak.lolaspeak.modules.main.activity.MainActivityIcon0"
+            android:configChanges="locale|orientation"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_0"
+            android:screenOrientation="portrait"
+            android:targetActivity="com.lolaspeak.lolaspeak.modules.main.activity.MainActivity"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name="com.lolaspeak.lolaspeak.modules.main.activity.MainActivityDefaultIcon"
+            android:configChanges="locale|orientation"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_default"
+            android:screenOrientation="portrait"
+            android:targetActivity="com.lolaspeak.lolaspeak.modules.main.activity.MainActivity"
+            android:windowSoftInputMode="adjustResize"
+            tools:replace="android:configChanges">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <!--        <meta-data android:name="io.sentry.dsn" android:value="https://19d6660f01cb4c3193c6435c54bb8384@o222208.ingest.sentry.io/6491965"/>-->
+        <!--        <meta-data android:name="io.sentry.traces.sample-rate" android:value="1.0"/>-->
+        <!--        <meta-data android:name="io.sentry.traces.activity.enable" android:value="false"/>-->
+        <!--        <meta-data android:name="io.sentry.anr.enabled" android:value="true"/>-->
+        <!--        <meta-data android:name="io.sentry.anr.foreground.only" android:value="true"/>-->
+        <receiver
+            android:name="com.lolaspeak.lolaspeak.receivers.ApplicationUpdateReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="com.lolaspeak.lolaspeak.modules.dailywords.widget.DailyWordsWidget"
+            android:exported="false"
+            android:label="@string/daily.words.widget.title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.android.example.firstwidgetapp.action.SKIP_WORD" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/daily_words_widget_info" />
+        </receiver>
+        <receiver
+            android:name="com.lolaspeak.lolaspeak.receivers.DailyAlarmReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.lolaspeak.lolaspeak.receivers.BootCompletedReceiver"
+            android:enabled="false"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.lolaspeak.lolaspeak"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/paths" />
+        </provider>
+        <!--
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="lola.lola.local"/>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@null"/>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notification_bg_color"/>
+        <service android:exported="false" android:name="com.lolaspeak.lolaspeak.notifications.LolaSpeakMessagingService">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+            </intent-filter>
+        </service>
+        <meta-data
+            android:name="google_analytics_default_allow_analytics_storage"
+            android:value="true" />
+        <meta-data
+            android:name="google_analytics_default_allow_ad_storage"
+            android:value="true" />
+        <meta-data
+            android:name="google_analytics_default_allow_ad_user_data"
+            android:value="true" />
+        <meta-data
+            android:name="google_analytics_default_allow_ad_personalization_signals"
+            android:value="true" />
+        -->
+
+        <!--
+        <meta-data
+            android:name="com.appsflyer.FacebookApplicationId"
+            android:value="@string/facebook_app_id" />
+        <meta-data
+            android:name="com.facebook.sdk.ApplicationId"
+            android:value="@string/facebook_app_id" />
+        <meta-data
+            android:name="com.facebook.sdk.ClientToken"
+            android:value="@string/facebook_client_token" />
+        <meta-data
+            android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled"
+            android:value="true" />
+        -->
+
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="com.lolaspeak.lolaspeak.androidx-startup"
+            android:exported="false">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                android:value="androidx.startup" />
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup" />
+            <meta-data
+                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+                android:value="androidx.startup" />
+            <meta-data
+                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+                android:value="androidx.startup" />
+        </provider>
+
+        <activity
+            android:name="com.facebook.FacebookActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize"
+            android:theme="@style/com_facebook_activity_theme"
+            tools:replace="android:configChanges" />
+        <activity android:name="com.facebook.CustomTabMainActivity" />
+        <activity
+            android:name="com.facebook.CustomTabActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="cct.com.lolaspeak.lolaspeak"
+                    android:scheme="fbconnect" />
+            </intent-filter>
+        </activity>
+        <!--        <activity android:excludeFromRecents="true" android:exported="true" android:launchMode="singleTask" android:name="com.google.firebase.auth.internal.GenericIdpActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar">-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="android.intent.action.VIEW"/>-->
+        <!--                <category android:name="android.intent.category.DEFAULT"/>-->
+        <!--                <category android:name="android.intent.category.BROWSABLE"/>-->
+        <!--                <data android:host="firebase.auth" android:path="/" android:scheme="genericidp"/>-->
+        <!--            </intent-filter>-->
+        <!--        </activity>-->
+        <!--        <activity android:excludeFromRecents="true" android:exported="true" android:launchMode="singleTask" android:name="com.google.firebase.auth.internal.RecaptchaActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar">-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="android.intent.action.VIEW"/>-->
+        <!--                <category android:name="android.intent.category.DEFAULT"/>-->
+        <!--                <category android:name="android.intent.category.BROWSABLE"/>-->
+        <!--                <data android:host="firebase.auth" android:path="/" android:scheme="recaptcha"/>-->
+        <!--            </intent-filter>-->
+        <!--        </activity>-->
+        <!--        <service android:directBootAware="true" android:exported="false" android:name="com.google.firebase.components.ComponentDiscoveryService">-->
+        <!--            <meta-data android:name="com.google.firebase.components:com.google.firebase.auth.FirebaseAuthRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>-->
+        <!--            <meta-data android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>-->
+        <!--            <meta-data android:name="com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>-->
+        <!--            <meta-data android:name="com.google.firebase.components:com.google.firebase.storage.FirebaseStorageKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>-->
+        <!--            <meta-data android:name="com.google.firebase.components:com.google.firebase.storage.StorageRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>-->
+        <!--            <meta-data android:name="com.google.firebase.components:com.google.firebase.appcheck.FirebaseAppCheckKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>-->
+        <!--            <meta-data android:name="com.google.firebase.components:com.google.firebase.appcheck.FirebaseAppCheckRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>-->
+        <!--            <meta-data android:name="com.google.firebase.components:com.google.firebase.remoteconfig.FirebaseRemoteConfigKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>-->
+        <!--            <meta-data android:name="com.google.firebase.components:com.google.firebase.remoteconfig.RemoteConfigRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>-->
+        <!--            <meta-data android:name="com.google.firebase.components:com.google.firebase.analytics.connector.internal.AnalyticsConnectorRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>-->
+        <!--            <meta-data android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>-->
+        <!--            <meta-data android:name="com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>-->
+        <!--            <meta-data android:name="com.google.firebase.components:com.google.firebase.FirebaseCommonKtxRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>-->
+        <!--            <meta-data android:name="com.google.firebase.components:com.google.firebase.abt.component.AbtRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>-->
+        <!--            <meta-data android:name="com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar" android:value="com.google.firebase.components.ComponentRegistrar"/>-->
+        <!--        </service>-->
+        <!--        <service android:enabled="true" android:exported="false" android:name="androidx.credentials.playservices.CredentialProviderMetadataHolder">-->
+        <!--            <meta-data android:name="androidx.credentials.CREDENTIAL_PROVIDER_KEY" android:value="androidx.credentials.playservices.CredentialProviderPlayServicesImpl"/>-->
+        <!--        </service>-->
+        <!--        <activity android:configChanges="keyboardHidden|orientation|screenLayout|screenSize" android:enabled="true" android:exported="false" android:fitsSystemWindows="true" android:name="androidx.credentials.playservices.HiddenActivity" android:theme="@style/Theme.Hidden" tools:replace="android:configChanges"/>-->
+        <!--        <activity android:excludeFromRecents="true" android:exported="false" android:name="com.google.android.gms.auth.api.signin.internal.SignInHubActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>-->
+        <!--        <service android:exported="true" android:name="com.google.android.gms.auth.api.signin.RevocationBoundService" android:permission="com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION" android:visibleToInstantApps="true"/>-->
+        <!--        <receiver android:exported="true" android:name="com.google.firebase.iid.FirebaseInstanceIdReceiver" android:permission="com.google.android.c2dm.permission.SEND">-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="com.google.android.c2dm.intent.RECEIVE"/>-->
+        <!--            </intent-filter>-->
+        <!--            <meta-data android:name="com.google.android.gms.cloudmessaging.FINISHED_AFTER_HANDLED" android:value="true"/>-->
+        <!--        </receiver>-->
+        <!--        <service android:directBootAware="true" android:exported="false" android:name="com.google.firebase.messaging.FirebaseMessagingService">-->
+        <!--            <intent-filter android:priority="-500">-->
+        <!--                <action android:name="com.google.firebase.MESSAGING_EVENT"/>-->
+        <!--            </intent-filter>-->
+        <!--        </service>-->
+        <activity
+            android:name="com.revenuecat.purchases.amazon.purchasing.ProxyAmazonBillingActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            tools:replace="android:configChanges" />
+        <!--        <meta-data android:name="com.google.android.play.billingclient.version" android:value="7.1.1" tools:replace="android:value"/>-->
+        <!--        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize" android:exported="false" android:name="com.android.billingclient.api.ProxyBillingActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar" tools:replace="android:configChanges"/>-->
+        <!--        <activity android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize" android:exported="false" android:name="com.android.billingclient.api.ProxyBillingActivityV2" android:theme="@android:style/Theme.Translucent.NoTitleBar" tools:replace="android:configChanges"/>-->
+        <!--        <receiver android:enabled="true" android:exported="false" android:name="com.google.android.gms.measurement.AppMeasurementReceiver"/>-->
+        <!--        <service android:enabled="true" android:exported="false" android:name="com.google.android.gms.measurement.AppMeasurementService"/>-->
+        <!--        <service android:enabled="true" android:exported="false" android:name="com.google.android.gms.measurement.AppMeasurementJobService" android:permission="android.permission.BIND_JOB_SERVICE"/>-->
+        <!--        <activity android:exported="false" android:name="com.google.android.gms.common.api.GoogleApiActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>-->
+        <!--        <service android:directBootAware="false" android:enabled="@bool/enable_system_alarm_service_default" android:exported="false" android:name="androidx.work.impl.background.systemalarm.SystemAlarmService"/>-->
+        <!--        <service android:directBootAware="false" android:enabled="@bool/enable_system_job_service_default" android:exported="true" android:name="androidx.work.impl.background.systemjob.SystemJobService" android:permission="android.permission.BIND_JOB_SERVICE"/>-->
+        <!--        <service android:directBootAware="false" android:enabled="@bool/enable_system_foreground_service_default" android:exported="false" android:name="androidx.work.impl.foreground.SystemForegroundService"/>-->
+        <!--        <receiver android:directBootAware="false" android:enabled="true" android:exported="false" android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"/>-->
+        <!--        <receiver android:directBootAware="false" android:enabled="false" android:exported="false" android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy">-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="android.intent.action.ACTION_POWER_CONNECTED"/>-->
+        <!--                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED"/>-->
+        <!--            </intent-filter>-->
+        <!--        </receiver>-->
+        <!--        <receiver android:directBootAware="false" android:enabled="false" android:exported="false" android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy">-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="android.intent.action.BATTERY_OKAY"/>-->
+        <!--                <action android:name="android.intent.action.BATTERY_LOW"/>-->
+        <!--            </intent-filter>-->
+        <!--        </receiver>-->
+        <!--        <receiver android:directBootAware="false" android:enabled="false" android:exported="false" android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy">-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="android.intent.action.DEVICE_STORAGE_LOW"/>-->
+        <!--                <action android:name="android.intent.action.DEVICE_STORAGE_OK"/>-->
+        <!--            </intent-filter>-->
+        <!--        </receiver>-->
+        <!--        <receiver android:directBootAware="false" android:enabled="false" android:exported="false" android:name="androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy">-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="android.net.conn.CONNECTIVITY_CHANGE"/>-->
+        <!--            </intent-filter>-->
+        <!--        </receiver>-->
+        <!--        <receiver android:directBootAware="false" android:enabled="false" android:exported="false" android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver">-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="android.intent.action.BOOT_COMPLETED"/>-->
+        <!--                <action android:name="android.intent.action.TIME_SET"/>-->
+        <!--                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>-->
+        <!--            </intent-filter>-->
+        <!--        </receiver>-->
+        <!--        <receiver android:directBootAware="false" android:enabled="@bool/enable_system_alarm_service_default" android:exported="false" android:name="androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver">-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="androidx.work.impl.background.systemalarm.UpdateProxies"/>-->
+        <!--            </intent-filter>-->
+        <!--        </receiver>-->
+        <!--        <receiver android:directBootAware="false" android:enabled="true" android:exported="true" android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver" android:permission="android.permission.DUMP">-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS"/>-->
+        <!--            </intent-filter>-->
+        <!--        </receiver>-->
+        <!--        <service android:directBootAware="true" android:exported="false" android:name="androidx.room.MultiInstanceInvalidationService"/>-->
+        <!--        <provider android:authorities="com.lolaspeak.lolaspeak.SentryInitProvider" android:exported="false" android:name="io.sentry.android.core.SentryInitProvider"/>-->
+        <!--        <provider android:authorities="com.lolaspeak.lolaspeak.SentryPerformanceProvider" android:exported="false" android:initOrder="200" android:name="io.sentry.android.core.SentryPerformanceProvider"/>-->
+        <!--        <provider android:authorities="com.lolaspeak.lolaspeak.FacebookInitProvider" android:exported="false" android:name="com.facebook.internal.FacebookInitProvider"/>-->
+        <!--        <receiver android:exported="false" android:name="com.facebook.CurrentAccessTokenExpirationBroadcastReceiver">-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="com.facebook.sdk.ACTION_CURRENT_ACCESS_TOKEN_CHANGED"/>-->
+        <!--            </intent-filter>-->
+        <!--        </receiver>-->
+        <!--        <receiver android:exported="false" android:name="com.facebook.AuthenticationTokenManager$CurrentAuthenticationTokenChangedBroadcastReceiver">-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="com.facebook.sdk.ACTION_CURRENT_AUTHENTICATION_TOKEN_CHANGED"/>-->
+        <!--            </intent-filter>-->
+        <!--        </receiver>-->
+        <!--        <uses-library android:name="android.ext.adservices" android:required="false"/>-->
+        <!--        <provider android:authorities="com.lolaspeak.lolaspeak.firebaseinitprovider" android:directBootAware="true" android:exported="false" android:initOrder="100" android:name="com.google.firebase.provider.FirebaseInitProvider"/>-->
+        <!--        <meta-data android:name="com.google.android.gms.version" android:value="@integer/google_play_services_version"/>-->
+        <!--        <receiver android:directBootAware="false" android:enabled="true" android:exported="true" android:name="androidx.profileinstaller.ProfileInstallReceiver" android:permission="android.permission.DUMP">-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE"/>-->
+        <!--            </intent-filter>-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="androidx.profileinstaller.action.SKIP_FILE"/>-->
+        <!--            </intent-filter>-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE"/>-->
+        <!--            </intent-filter>-->
+        <!--            <intent-filter>-->
+        <!--                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION"/>-->
+        <!--            </intent-filter>-->
+        <!--        </receiver>-->
+        <!--        <service android:exported="false" android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery">-->
+        <!--            <meta-data android:name="backend:com.google.android.datatransport.cct.CctBackendFactory" android:value="cct"/>-->
+        <!--        </service>-->
+        <!--        <service android:exported="false" android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService" android:permission="android.permission.BIND_JOB_SERVICE"/>-->
+        <!--        <receiver android:exported="false" android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"/>-->
+        <!--        <activity android:exported="false" android:name="com.google.android.play.core.common.PlayCoreDialogWrapperActivity" android:stateNotNeeded="true" android:theme="@style/Theme.PlayCore.Transparent"/>-->
+        <!--        <activity android:exported="false" android:name="com.pairip.licensecheck.LicenseActivity"/>-->
+        <!--        <provider android:authorities="com.lolaspeak.lolaspeak.com.pairip.licensecheck.LicenseContentProvider" android:exported="false" android:name="com.pairip.licensecheck.LicenseContentProvider"/>-->
+        <!--        <meta-data android:name="com.android.vending.splits.required" android:value="true"/>-->
+        <!--        <meta-data android:name="com.android.stamp.source" android:value="https://play.google.com/store"/>-->
+        <!--        <meta-data android:name="com.android.stamp.type" android:value="STAMP_TYPE_DISTRIBUTION_APK"/>-->
+        <!--        <meta-data android:name="com.android.vending.splits" android:resource="@xml/splits0"/>-->
+        <!--        <meta-data android:name="com.android.vending.derived.apk.id" android:value="2"/>-->
+    </application>
+    <!--    <uses-permission android:name="com.android.vending.CHECK_LICENSE"/>-->
+</manifest>

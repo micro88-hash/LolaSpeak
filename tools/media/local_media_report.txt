@@ -1,0 +1,23 @@
+LOCAL IMAGES REPORT (source H:/lola_media)
+
+Images: 1675 files copied, 2240 rows now point at a local file.
+
+TABLE / COLUMN WITHOUT AN IMAGE FOLDER (rows still use the online URL):
+  reading_chat                       cover                  100 rows
+  pronunciation_phrase_info          coverImage             1453 rows
+  transcription_element              watchImageCover        44 rows
+  benefits                           image                  84 rows
+  journey_next_section_info          image                  49 rows
+  watch_video_info                   coverImage             281 rows
+  watch_video_info                   nextVideoCoverImage    265 rows
+  watch_recommended_video_info       coverImage             5 rows
+  watch_youtube_video_info           image                  41 rows
+
+FOLDERS WITH MISSING IMAGES (some rows of the table have no file):
+  free_speaking_item_info            image                        files=260  rows with url=266   local=260   still online=6
+  free_speaking_item_info            smallImage                   files=260  rows with url=266   local=260   still online=6
+  free_speaking_item_info            smallestImage                files=260  rows with url=266   local=260   still online=6
+  journey_section_info_info          image                        files=16   rows with url=52    local=16    still online=36
+  journey_sections_item_info_info    image                        files=16   rows with url=52    local=16    still online=36
+  journey_unit_item_info             coverImage                   files=228  rows with url=1154  local=585   still online=569
+  journey_unit_item_info             largePreviewImage            files=160  rows with url=1045  local=368   still online=677

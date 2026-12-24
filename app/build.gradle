@@ -33,6 +33,9 @@ android {
         }
         resConfigs "en", "ru", "ja", "ko", "zh"
 
+        // Offline mode: the app runs on the local DB and on-device models only and never calls the backend server
+        // (debug AND release). Set to "false" to build the online app again.
+        buildConfigField "boolean", "OFFLINE_MODE", "true"
         buildConfigField "boolean", "IS_CHALLENGE_APP", "false"
         buildConfigField "boolean", "IS_DEV_BACKEND", "false"
         buildConfigField "boolean", "IS_LOLA_SPEAK_APP", "true"

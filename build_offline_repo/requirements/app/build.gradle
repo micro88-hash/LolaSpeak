@@ -1,0 +1,207 @@
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.google.services)
+    //alias(libs.plugins.sentry.android)
+    //alias(libs.plugins.firebase.crashlytics)
+}
+
+def shippedAbis = ["arm64-v8a", "armeabi-v7a", "x86_64"]
+def isReleaseBuild = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
+
+android {
+    namespace 'com.lolaspeak.lolaspeak'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.lolaspeak.lolaspeak"
+        minSdk 28
+        targetSdk 36
+        versionCode 607
+        versionName "12.12.1"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // debug: one APK with every ABI; release: one APK per ABI (splits below)
+        if (!isReleaseBuild) {
+            ndk {
+                abiFilters(*shippedAbis)
+            }
+        }
+        resConfigs "en", "ru", "ja", "ko", "zh"
+
+        buildConfigField "boolean", "IS_CHALLENGE_APP", "false"
+        buildConfigField "boolean", "IS_DEV_BACKEND", "false"
+        buildConfigField "boolean", "IS_LOLA_SPEAK_APP", "true"
+        buildConfigField "String", "FLAVOR", "\"lolaspeakProd\""
+        buildConfigField "String", "FLAVOR_backend", "\"prod\""
+        buildConfigField "String", "FLAVOR_product", "\"lolaspeak\""
+        buildConfigField "String", "AUTH_DOMAIN", "\"lolaspeak.page.link\""
+        buildConfigField "String", "AUTH_LINK", "\"https://lolaspeak.page.link/NLtk\""
+        buildConfigField "String", "FLASHFUND_API_KEY", "\"4075edae2cc3664a0382a3b38d6721d3f2e549080978a97608d6982499962906\""
+        buildConfigField "String", "FLASHFUND_BASE_URL", "\"https://flashfundme.com\""
+        buildConfigField "String", "MIXPANEL_TOKEN", "\"a2c41319d673e7b2e9ee492b6c3ab20b\""
+        buildConfigField "String", "NOTIFICATION_CHANNEL_ID", "\"lola.lola.local\""
+        buildConfigField "String", "NOTIFICATION_CHANNEL_NAME", "\"Lola Speak\""
+        buildConfigField "String", "SERVER_URL", "\"https://lolametaverse.com:88\""
+        buildConfigField "String", "TERMS_LINK", "\"https://lolaspeak.com/terms\""
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+            debuggable true
+        }
+
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    // Release: one APK per ABI (each holds only its own native libraries, ~1/3 of the universal APK's).
+    // A phone installs the one of its ABI: arm64-v8a (all current phones), armeabi-v7a (old 32-bit phones),
+    // x86_64 (emulators). For Google Play, prefer an AAB (bundleRelease), which splits the same way by itself.
+    splits {
+        abi {
+            enable isReleaseBuild
+            reset()
+            include(*shippedAbis)
+            universalApk false
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+        viewBinding true
+        dataBinding false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    kotlinOptions {
+        jvmTarget = '11'
+        freeCompilerArgs += [
+                "-Xdebug"
+        ]
+    }
+
+    packaging {
+        // dex compressed in the APK (AGP stores it uncompressed by default for minSdk >= 28): ~9 MB smaller APK
+        dex {
+            useLegacyPackaging = true
+        }
+        jniLibs {
+            useLegacyPackaging = true
+            // x86 is not shipped (abiFilters); sherpa-onnx and onnxruntime-android both carry an x86 libonnxruntime.so
+            excludes += ['lib/x86/**']
+        }
+    }
+
+}
+
+// The models (sherpa ASR/TTS, Vosk, pronunciada, tutor), the images (achievements, first_launch, language_test),
+// the videos (video/) and the database with its migration SQL (database/) are not in the APK: they are in one
+// expansion file (OBB, a ZIP with stored entries). obb/content/ holds them with the paths they had as assets.
+//   ./gradlew :app:packageObb  ->  obb/build/main.<versionCode>.<applicationId>.obb
+// which goes to <storage>/Android/obb/<applicationId>/ (Google Play does it for a published app, see tools/obb).
+tasks.register('packageObb', Zip) {
+    from rootProject.file('obb/content')
+    entryCompression = ZipEntryCompression.STORED
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    archiveFileName = "main.${android.defaultConfig.versionCode}.${android.defaultConfig.applicationId}.obb"
+    destinationDirectory = rootProject.file('obb/build')
+}
+
+dependencies {
+    implementation project(':videocache')
+    //implementation(files("libs/ffmpeg-kit-v1.0.7.aar"))
+    implementation libs.ffmpeg
+    implementation libs.kotlin.stdlib
+    implementation libs.kotlinx.coroutines.android
+    implementation libs.kotlinx.coroutines.play.services
+    implementation libs.kotlinx.serialization.json
+
+    implementation libs.androidx.core.ktx
+    implementation libs.androidx.appcompat
+    implementation libs.material
+    implementation libs.androidx.constraintlayout
+    implementation libs.androidx.recyclerview
+    implementation libs.androidx.fragment.ktx
+    implementation libs.androidx.activity.ktx
+    implementation libs.androidx.lifecycle.runtime.ktx
+    implementation libs.androidx.lifecycle.viewmodel.ktx
+    implementation libs.androidx.viewpager2
+    implementation libs.androidx.cardview
+    implementation libs.androidx.media3.exoplayer
+    implementation libs.androidx.media3.common
+    implementation libs.androidx.emoji2.emojipicker
+    implementation libs.androidx.localbroadcastmanager
+    implementation libs.androidx.exifinterface
+    implementation libs.androidx.swiperefreshlayout
+    implementation libs.androidx.credentials
+    implementation libs.androidx.credentials.play.services
+    implementation libs.androidx.work.ktx
+    implementation libs.androidx.room.runtime
+    implementation libs.androidx.room.ktx
+    ksp libs.androidx.room.compiler
+
+    implementation platform(libs.firebase.bom)
+    implementation libs.firebase.analytics
+    implementation libs.firebase.auth
+    implementation libs.firebase.messaging
+    implementation libs.firebase.config
+    implementation libs.firebase.storage
+    implementation libs.play.services.auth
+    implementation libs.play.services.location
+
+    implementation libs.retrofit
+    implementation libs.retrofit.converter.gson
+    implementation libs.okhttp
+    implementation libs.okhttp.logging
+    implementation libs.gson
+
+    implementation libs.glide
+    implementation libs.lottie
+    implementation libs.facebook.core
+    implementation libs.facebook.login
+    implementation libs.facebook.share
+    implementation libs.revenuecat
+//    implementation libs.sentry.android
+    implementation libs.mixpanel
+    implementation libs.appsflyer
+    implementation libs.permissionx
+    implementation libs.balloon
+    implementation libs.slidr
+    implementation libs.youtube.player
+    implementation libs.looping.viewpager
+    implementation libs.swipe
+    implementation libs.billing
+    //implementation libs.jna
+    implementation libs.vosk
+    // sherpa-onnx (k2-fsa/sherpa-onnx v2.0.4, official shared-library Android build): offline ASR + TTS for
+    // offline mode. Only libsherpa-onnx-jni.so (7 MB) is in this AAR: it links libonnxruntime.so dynamically and
+    // uses the one of onnxruntime-android below (C API, backward compatible: built against ORT 1.28.2, runs on 1.29).
+    // The former static-link AAR carried a second, private copy of ONNX Runtime inside a 26 MB libsherpa-onnx-jni.so.
+    implementation files('libs/sherpa-onnx-shared-2.0.4.aar')
+    // ONNX Runtime Java API (official): libonnxruntime.so for sherpa-onnx, pronunciation scoring and the offline
+    // tutor engine's MiniLM + T5 grammar models
+    implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.29.0'
+    implementation libs.flexbox
+    implementation libs.play.review
+    implementation libs.audiowave
+//    implementation libs.slf4j.android
+//    implementation libs.videocache
+
+    testImplementation libs.junit
+    androidTestImplementation libs.androidx.espresso.core
+    androidTestImplementation libs.androidx.junit
+}

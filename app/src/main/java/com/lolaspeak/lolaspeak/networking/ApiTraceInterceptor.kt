@@ -12,8 +12,9 @@ import java.io.IOException
  * Logs every request that still goes to the backend server under the tag "LolaApi", so the
  * remaining API calls are easy to find:  adb logcat -s LolaApi
  *
- * When [SIMULATE_OFFLINE] is true (debug builds only) every request fails immediately, exactly
- * as if the device had no network. Set it to false to talk to the real server again.
+ * In offline mode ([OfflineMode], BuildConfig.OFFLINE_MODE) every request fails immediately, exactly as if the
+ * device had no network, in debug and release builds. In debug builds [SIMULATE_OFFLINE] = false talks to the
+ * real server again.
  */
 class ApiTraceInterceptor : Interceptor {
 
@@ -21,12 +22,12 @@ class ApiTraceInterceptor : Interceptor {
         val request = chain.request()
         val call = "${request.method} ${request.url.encodedPath}" +
             (request.url.encodedQuery?.let { "?$it" } ?: "")
-        if (!BuildConfig.DEBUG) return chain.proceed(request)
-
-        if (SIMULATE_OFFLINE) {
-            Log.w(TAG, "✖ BLOCKED (offline): $call")
-            throw IOException("Offline mode (simulated): $call")
+        // offline mode (release too): nothing goes to the backend server
+        if (OfflineMode.enabled) {
+            if (BuildConfig.DEBUG) Log.w(TAG, "✖ BLOCKED (offline): $call")
+            throw IOException("Offline mode: $call")
         }
+        if (!BuildConfig.DEBUG) return chain.proceed(request)
         val start = System.currentTimeMillis()
         return try {
             chain.proceed(request).also {

@@ -18,7 +18,8 @@ import java.util.zip.ZipFile
  * tools/obb/README.md) that holds, with the same relative paths they had as APK assets:
  *
  *   models   sherpa/ (offline ASR + TTS), model-en-us/ (Vosk), pronunciada/ (pronunciation scoring), tutor/
- *   images   achievements/, first_launch/, language_test/
+ *   images   achievements/, first_launch/, language_test/, media/<table>/<column>/<column>_<id>.<ext> (the images of
+ *            the content tables; the DB holds `file:///android_asset/media/...`, see tools/media/build_local_media.py)
  *   videos   video/ (played from the extracted files, see [videoUri])
  *   data     database/ (the prebuilt Room database and its migration SQL, streamed by BackendDatabase via [open])
  *
@@ -32,7 +33,7 @@ object ObbAssets {
 
     /** Top-level folders that live in the OBB (everything else is read from the APK assets). */
     private val OBB_ROOTS = listOf(
-        "achievements/", "first_launch/", "language_test/", "video/", "database/",
+        "achievements/", "first_launch/", "language_test/", "video/", "database/", "media/",
         "sherpa/", "model-en-us/", "pronunciada/", "tutor/",
     )
 

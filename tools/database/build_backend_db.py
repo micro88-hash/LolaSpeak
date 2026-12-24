@@ -17,9 +17,11 @@ Steps:
                  obb/content/database/level_check_v19.sql (level check questions, tools/level_check/build_level_check.py)
   4. content patch (not a Room migration): tools/words/word_descriptions.sql, the short first-meaning description of
      every word that had none or a wrong one (tools/words/build_word_descriptions.py)
-  5. stamp it as the current Room version: PRAGMA user_version and room_master_table identity hash
+  5. local images: tools/database/local_media.sql points the image columns at the files of the OBB (media/),
+     built by tools/media/build_local_media.py
+  6. stamp it as the current Room version: PRAGMA user_version and room_master_table identity hash
      (read from the generated BackendDatabase_Impl.kt, so build the app once first)
-  6. VACUUM, then write db/<name>.db and obb/content/database/<name>.db
+  7. VACUUM, then write db/<name>.db and obb/content/database/<name>.db
 
 Afterwards point BackendDatabase.ASSET_DATABASE to "database/<name>.db".
 When a new migration is added, add its step to MIGRATIONS below.
@@ -39,6 +41,7 @@ ROOM_IMPL = os.path.join(ROOT, "app", "build", "generated", "ksp", "debug", "kot
                          "database", "BackendDatabase_Impl.kt")
 
 WORD_DESCRIPTIONS_SQL = os.path.join(ROOT, "tools", "words", "word_descriptions.sql")
+LOCAL_MEDIA_SQL = os.path.join(ROOT, "tools", "database", "local_media.sql")
 
 SOURCE_VERSION = 14
 
@@ -110,6 +113,13 @@ def main():
         for statement in descriptions:
             con.execute(statement)
     print(f"word descriptions: {len(descriptions)} statements")
+
+    with con:
+        images = [line.rstrip("\r\n") for line in open(LOCAL_MEDIA_SQL, encoding="utf-8")
+                  if line.strip() and not line.startswith("--")]
+        for statement in images:
+            con.execute(statement)
+    print(f"local image paths: {len(images)} statements")
 
     with con:
         con.execute(f"PRAGMA user_version = {version}")

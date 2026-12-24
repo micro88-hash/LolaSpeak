@@ -94,9 +94,10 @@ def person(skin, hair, shirt, hair_style, glasses=False, beard=None, hat=None, e
     if mustache:
         parts.append(path("M82,100 Q100,92 118,100 Q108,106 100,102 Q92,106 82,100 Z", mustache))
     if glasses:
-        parts.append(path("M74,88 m-11,0 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0", stroke=DARK, width=3))
-        parts.append(path("M126,88 m-11,0 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0", stroke=DARK, width=3))
-        parts.append(path("M85,88 L115,88", stroke=DARK, width=3))
+        # lenses centered on the eyes (x 86 / 114), narrow bridge
+        parts.append(path("M86,88 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0", stroke=DARK, width=2.5))
+        parts.append(path("M114,88 m-9,0 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0", stroke=DARK, width=2.5))
+        parts.append(path("M95,88 L105,88", stroke=DARK, width=2.5))
     parts.append(extra_front)
     return "\n".join(p for p in parts if p)
 
