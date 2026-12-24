@@ -33,5 +33,4 @@ interface GrammarFragmentInput {
     fun displayFirstLoadTooltip(): Unit
     fun displayCurrentTopicBannerVisibility(visible: Boolean): Unit
     fun displayCurrentTopicBannerData(topic: GrammarTopic): Unit
-    fun displayGiftPurchaseScreen(): Unit
 }

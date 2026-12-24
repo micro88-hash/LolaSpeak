@@ -19,5 +19,4 @@ interface WatchRouterInput {
     fun openLockedGiftContentHint()
     fun openProfile()
     fun openLeaderboardResult(data: LeaderboardResultData)
-    fun openGiftPurchaseScreen()
 }

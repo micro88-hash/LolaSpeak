@@ -9,7 +9,7 @@
     android:layout_height="match_parent">
 
     <TextView
-        android:id="@id/taskText"
+        android:id="@+id/taskText"
         android:layout_width="0.0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="32.0dp"
@@ -24,7 +24,7 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@id/wordByImagesContainer"
+        android:id="@+id/wordByImagesContainer"
         android:layout_width="0.0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="48.0dp"
@@ -63,7 +63,7 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <ImageView
-        android:id="@id/singleLargeImage"
+        android:id="@+id/singleLargeImage"
         android:layout_width="104.0dp"
         android:layout_height="104.0dp"
         android:layout_marginTop="48.0dp"
@@ -73,7 +73,7 @@
         app:layout_constraintTop_toBottomOf="@id/taskText" />
 
     <ImageView
-        android:id="@id/singleSmallImage"
+        android:id="@+id/singleSmallImage"
         android:layout_width="80.0dp"
         android:layout_height="80.0dp"
         android:layout_marginTop="40.0dp"
@@ -83,7 +83,7 @@
         app:layout_constraintTop_toBottomOf="@id/taskText" />
 
     <TextView
-        android:id="@id/singleText"
+        android:id="@+id/singleText"
         style="@style/display01"
         android:layout_width="0.0dp"
         android:layout_height="wrap_content"

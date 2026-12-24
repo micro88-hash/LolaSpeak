@@ -224,10 +224,6 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
             it.performHapticFeedback()
             interactor.requestPaywall(Source.PAYWALL_BADGE)
         }
-        b.giftBadge.setOnClickListener {
-            it.performHapticFeedback()
-            interactor.requestGiftPurchaseScreen()
-        }
         b.streakButton.setOnClickListener {
             it.performHapticFeedback()
             interactor.requestProfile(scrollToStreak = true)
@@ -469,10 +465,6 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
 
     override fun displayLeaderboardResult(data: LeaderboardResultData) {
         router.openLeaderboardResult(data)
-    }
-
-    override fun displayGiftPurchaseScreen() {
-        router.openGiftPurchaseScreen()
     }
 
     override fun displayJourneyItems(items: List<JourneyItem>) {
@@ -733,20 +725,9 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
         }
     }
 
-    override fun showGiftBadge(image: String, text: String) {
-        binding?.giftBadge?.apply {
-            visibility = View.VISIBLE
-            setData(image, text)
-        }
-    }
-
-    override fun hideGiftBadge() {
-        binding?.giftBadge?.visibility = View.GONE
-    }
-
     private fun scrollTopOffset(isUnitItem: Boolean): Int {
         val b = binding ?: return 0
-        val badgeVisible = b.paywallBadge.visibility == View.VISIBLE || b.giftBadge.visibility == View.VISIBLE
+        val badgeVisible = b.paywallBadge.visibility == View.VISIBLE
         return when {
             badgeVisible && isUnitItem -> unitScrollTopOffsetWithBadge
             badgeVisible -> itemScrollTopOffsetWithBadge

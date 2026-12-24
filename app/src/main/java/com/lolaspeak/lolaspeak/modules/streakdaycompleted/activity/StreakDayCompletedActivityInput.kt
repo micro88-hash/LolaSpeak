@@ -7,8 +7,6 @@ interface StreakDayCompletedActivityInput {
 
     fun close()
 
-    fun displayShareStreak(currentStreaksCount: Int)
-
     fun displayUserStreak(
         currentStreaksCount: Int,
         lastWeek: List<StreakData>,

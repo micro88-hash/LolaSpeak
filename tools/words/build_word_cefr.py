@@ -1,6 +1,6 @@
 """
 Fills the empty CEFR level of the app's words (table word_item_data, column cefrLevel) with standard codes
-A1 ... C2, and writes them as the DB migration 16 -> 17 (app/src/main/assets/database/word_cefr_v17.sql).
+A1 ... C2, and writes them as the DB migration 16 -> 17 (obb/content/database/word_cefr_v17.sql).
 
     python tools/words/build_word_cefr.py [--words-data DIR] [--db db/backend.db]
 
@@ -34,7 +34,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"]
 RANK = {lv: i for i, lv in enumerate(LEVELS)}
 C2_ZIPF = 3.0
-SQL_OUT = os.path.join(ROOT, "app", "src", "main", "assets", "database", "word_cefr_v17.sql")
+SQL_OUT = os.path.join(ROOT, "obb", "content", "database", "word_cefr_v17.sql")
 CSV_OUT = os.path.join(ROOT, "tools", "words", "word_cefr_levels.csv")
 
 

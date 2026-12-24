@@ -342,7 +342,6 @@ class MainInteractor(
                 lastShownPaywall.add(PaywallType.BEST_OFFER)
                 lastShownPaywall.add(PaywallType.SPECIAL_OFFER)
                 withContext(Dispatchers.Main) {
-                    presenter.presentGiftForYouModal(source)
                 }
                 return
             }
@@ -392,13 +391,10 @@ class MainInteractor(
         if (currentPaywallInfo.isSubscribed && currentPaywallInfo.giftPromoList.isNotEmpty()) {
             val giftPromo = currentPaywallInfo.giftPromoList.first()
             if (!localStorage.getGiftPromoViewed(user.id, giftPromo.id)) {
-                presenter.showGiftBadge(giftPromo.image ?: "", giftPromo.title)
                 return
             }
-            presenter.hideGiftBadge()
             return
         }
-        presenter.hideGiftBadge()
     }
 
     override fun paywallBadgeTimeExpired() {

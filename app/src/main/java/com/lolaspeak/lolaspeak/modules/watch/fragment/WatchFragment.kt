@@ -107,9 +107,6 @@ class WatchFragment : Fragment(), WatchFragmentInput, BadgesAwareComponent {
             },
             {
                 interactor.requestPaywallFromBadge()
-            },
-            {
-                interactor.requestGiftPurchaseScreen()
             }
         )
         fragmentWatchBinding.watchRecycleView.adapter =
@@ -177,10 +174,6 @@ class WatchFragment : Fragment(), WatchFragmentInput, BadgesAwareComponent {
         router.openLeaderboardResult(data)
     }
 
-    override fun displayGiftPurchaseScreen() {
-        router.openGiftPurchaseScreen()
-    }
-
     override fun onResume() {
         super.onResume()
         watchPackHeaderAdapter?.onResume()
@@ -228,11 +221,4 @@ class WatchFragment : Fragment(), WatchFragmentInput, BadgesAwareComponent {
         watchPackHeaderAdapter?.hidePaywallBadge()
     }
 
-    override fun showGiftBadge(image: String, text: String) {
-        watchPackHeaderAdapter?.showGiftBadge(image, text)
-    }
-
-    override fun hideGiftBadge() {
-        watchPackHeaderAdapter?.hideGiftBadge()
-    }
 }

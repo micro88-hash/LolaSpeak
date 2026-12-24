@@ -232,7 +232,7 @@ class WordsPracticeActivity : LocalizedActivity(), WordsPracticeActivityInput {
         binding.counter.start(
             getString(R.string.common_practice_begins),
             "",
-            "android.resource://$packageName/${R.raw.start_counter}",
+            com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(this, "start_counter").toString(),
             object : PracticeCounterComponent.Callback {
                 override fun onSkipClicked() {
                     binding.counter.visibility = View.GONE

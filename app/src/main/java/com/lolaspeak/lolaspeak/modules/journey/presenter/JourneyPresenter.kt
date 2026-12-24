@@ -90,10 +90,6 @@ class JourneyPresenter(
         fragment.get()?.displayLeaderboardResult(data)
     }
 
-    override fun presentGiftPurchaseScreen() {
-        fragment.get()?.displayGiftPurchaseScreen()
-    }
-
     override fun presentPronunciation(packId: Int, unitId: Int?) {
         fragment.get()?.displayPronunciation(packId, unitId)
     }

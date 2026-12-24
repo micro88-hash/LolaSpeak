@@ -44,7 +44,4 @@ class AchievementPresenter(
         activity.get()?.displayResult(resId)
     }
 
-    override fun shareAchievement(shareImage: String) {
-        activity.get()?.shareAchievement(shareImage)
-    }
 }

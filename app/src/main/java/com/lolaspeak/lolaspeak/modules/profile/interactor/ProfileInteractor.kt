@@ -184,10 +184,6 @@ class ProfileInteractor(
         presenter.presentSettings()
     }
 
-    override fun requestShareStreak() {
-        presenter.presentShareStreak(currentStreakCount)
-    }
-
     override fun requestChangeIcon() {
         presenter.presentIconChangeModal(lastAvailableIconNumber)
     }

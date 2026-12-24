@@ -31,8 +31,7 @@ class WatchPackHeaderAdapter(
     private val context: Context?,
     private val onStartClicked: (RecommendedWatchVideo) -> Unit,
     private val onProfileClicked: () -> Unit,
-    private val onPaywallBadgeClicked: () -> Unit,
-    private val onGiftBadgeClicked: () -> Unit
+    private val onPaywallBadgeClicked: () -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>(), BadgesAwareComponent {
 
     private var headerBinding: WatchRecyclerHeaderBinding? = null
@@ -182,16 +181,6 @@ class WatchPackHeaderAdapter(
         binding.paywallBadge.setData(PaywallType.NONE)
     }
 
-    override fun showGiftBadge(image: String, text: String) {
-        val binding = headerBinding ?: return
-        binding.giftBadge.visibility = View.VISIBLE
-        binding.giftBadge.setData(image, text)
-    }
-
-    override fun hideGiftBadge() {
-        headerBinding?.giftBadge?.visibility = View.GONE
-    }
-
     private inner class WatchHeaderViewHolder(
         binding: WatchRecyclerHeaderBinding
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -215,10 +204,6 @@ class WatchPackHeaderAdapter(
                 binding.paywallBadge.setOnClickListener {
                     it.performHapticFeedback()
                     onPaywallBadgeClicked()
-                }
-                binding.giftBadge.setOnClickListener {
-                    it.performHapticFeedback()
-                    onGiftBadgeClicked()
                 }
                 binding.profileButton.setOnClickListener {
                     it.performHapticFeedback()

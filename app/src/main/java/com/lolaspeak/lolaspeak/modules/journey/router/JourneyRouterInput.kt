@@ -37,7 +37,6 @@ interface JourneyRouterInput {
     fun openFeedbackModal(dialogKind: FeedbackDialogKind, episodeId: Int, courseId: Int)
     fun openFiveStarRateModal(journeyItemTypeSettingsMode: JourneyItemTypeSettingsMode, journeyItemType: JourneyItemType?)
     fun openFutureJourneyContentHint()
-    fun openGiftPurchaseScreen()
     fun openJourneySettingsActivity(launcher: ActivityResultLauncher<Intent>)
     fun openLeaderboard()
     fun openLeaderboardResult(data: LeaderboardResultData)

@@ -48,11 +48,7 @@ import com.lolaspeak.lolaspeak.networking.model.firstlaunch.UsernameRequest
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.UsersLevelRequest
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.WhysRequest
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.WhysResponse
-import com.lolaspeak.lolaspeak.networking.model.gift.GiftCodeActivationResponse
-import com.lolaspeak.lolaspeak.networking.model.gift.GiftCodeGenerationParams
-import com.lolaspeak.lolaspeak.networking.model.gift.GiftCodeGenerationResponse
 import com.lolaspeak.lolaspeak.networking.model.gift.GiftPromoListResponse
-import com.lolaspeak.lolaspeak.networking.model.gift.GiftPurchaseListResponse
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarHistoryRequest
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarProgramResponse
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarSpeakingCompareRequest
@@ -310,19 +306,8 @@ interface NetworkApiService {
      * Gift & Promo Module
      *****/
 
-    @PUT("/api/v1/promo/activate/{code}")
-    suspend fun activateGiftCode(@Path("code") code: String): GiftCodeActivationResponse
-
-    @POST("/api/v1/promo/generate/{purchase_id}")
-    suspend fun generateGiftCode(
-        @Path("purchase_id") purchaseId: String?,
-        @Body params: GiftCodeGenerationParams?): GiftCodeGenerationResponse
-
     @GET("/api/v1/promo/list")
     suspend fun getGiftPromoList(): GiftPromoListResponse
-
-    @GET("/api/v1/promo/purchase/list")
-    suspend fun getGiftPurchaseList(): GiftPurchaseListResponse
 
     /*****
      * Family Plan Module

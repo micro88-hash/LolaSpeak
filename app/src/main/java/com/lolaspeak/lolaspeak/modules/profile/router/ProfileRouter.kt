@@ -14,7 +14,6 @@ import com.lolaspeak.lolaspeak.modules.paywall.activity.PaywallActivity
 import com.lolaspeak.lolaspeak.modules.profile.activity.ProfileActivity
 import com.lolaspeak.lolaspeak.modules.settings.activity.SettingsActivity
 import com.lolaspeak.lolaspeak.modules.settings.model.SettingsMenuType
-import com.lolaspeak.lolaspeak.modules.shareimage.activity.ShareImageActivity
 import com.lolaspeak.lolaspeak.modules.streakdaycompleted.activity.StreakDayCompletedActivity
 import com.lolaspeak.lolaspeak.modules.winbackoffer.activity.WinbackOfferActivity
 import com.lolaspeak.lolaspeak.networking.model.streak.StreakProgress
@@ -55,13 +54,6 @@ class ProfileRouter(
         val profileActivity = activity.get() ?: return
         val intent = Intent(profileActivity, StreakDayCompletedActivity::class.java)
         intent.putExtra(StreakDayCompletedActivity.STREAK_PROGRESS_EXTRA, streakProgress)
-        profileActivity.startActivity(intent)
-    }
-
-    override fun openShareStreak(streakCount: Int) {
-        val profileActivity = activity.get() ?: return
-        val intent = Intent(profileActivity, ShareImageActivity::class.java)
-        intent.putExtra(ShareImageActivity.STREAK_COUNT_EXTRA, streakCount.toString())
         profileActivity.startActivity(intent)
     }
 

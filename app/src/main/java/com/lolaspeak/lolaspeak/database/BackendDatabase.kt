@@ -251,7 +251,7 @@ abstract class BackendDatabase : RoomDatabase() {
         private const val ASSET_DATABASE = "database/backend_2026_12_23.db" // built by tools/database/build_backend_db.py
 
         /**
-         * First start: copy the bundled DB to [databaseFile]; Room then runs the migrations up to the
+         * First start: copy the bundled DB (in the OBB, folder database/) to [databaseFile]; Room then runs the migrations up to the
          * current version. Room's createFromAsset() can't be used because it copies into the internal
          * cache dir and renames the file, and a rename can't cross into external storage
          * ("Failed to move intermediate file").
@@ -260,7 +260,7 @@ abstract class BackendDatabase : RoomDatabase() {
             if (databaseFile.exists()) return
             databaseFile.parentFile?.mkdirs()
             val tmp = File(databaseFile.parentFile, databaseFile.name + ".tmp")
-            context.assets.open(ASSET_DATABASE).use { input ->
+            com.lolaspeak.lolaspeak.services.obb.ObbAssets.open(context, ASSET_DATABASE).use { input ->
                 tmp.outputStream().use { output -> input.copyTo(output) }
             }
             if (!tmp.renameTo(databaseFile)) {
@@ -790,10 +790,10 @@ abstract class BackendDatabase : RoomDatabase() {
             "CREATE TABLE IF NOT EXISTS `tutor_vector_cache` (`modelId` TEXT NOT NULL, `data` BLOB NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`modelId`))",
         )
 
-        /** Runs an asset SQL file that has one statement per line. */
+        /** Runs an SQL file of the OBB (folder database/) that has one statement per line. */
         private fun execSqlAsset(context: Context, db: SupportSQLiteDatabase, asset: String): Int {
             var count = 0
-            context.assets.open(asset).bufferedReader(Charsets.UTF_8).useLines { lines ->
+            com.lolaspeak.lolaspeak.services.obb.ObbAssets.open(context, asset).bufferedReader(Charsets.UTF_8).useLines { lines ->
                 lines.filter { it.isNotBlank() && !it.startsWith("--") }.forEach {
                     db.execSQL(it)
                     count++

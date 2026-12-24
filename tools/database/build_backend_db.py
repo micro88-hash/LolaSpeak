@@ -7,19 +7,19 @@ Steps:
   1. copy db/backend.db (the content DB, version 14)
   2. run db/reset_progress.sql (removes all user progress, default app state)
   3. apply the later Room migrations exactly as BackendDatabase does:
-       14 -> 15  app/src/main/assets/database/asset_json_v15.sql (English test content, language list)
+       14 -> 15  obb/content/database/asset_json_v15.sql (English test content, language list)
        15 -> 16  table language_test_result (BackendDatabase.LANGUAGE_TEST_RESULT_SCHEMA_SQL)
-       16 -> 17  app/src/main/assets/database/word_cefr_v17.sql (cefrLevel of words, tools/words/build_word_cefr.py),
+       16 -> 17  obb/content/database/word_cefr_v17.sql (cefrLevel of words, tools/words/build_word_cefr.py),
                  native language Korean (BackendDatabase.NATIVE_LANGUAGE_SQL)
        17 -> 18  table user_preferences (BackendDatabase.USER_PREFERENCES_SCHEMA_SQL) and
-                 app/src/main/assets/database/first_launch_v18.sql (questionnaire content, tools/first_launch/build_first_launch.py)
+                 obb/content/database/first_launch_v18.sql (questionnaire content, tools/first_launch/build_first_launch.py)
        18 -> 19  table level_check_result (BackendDatabase.LEVEL_CHECK_RESULT_SCHEMA_SQL) and
-                 app/src/main/assets/database/level_check_v19.sql (level check questions, tools/level_check/build_level_check.py)
+                 obb/content/database/level_check_v19.sql (level check questions, tools/level_check/build_level_check.py)
   4. content patch (not a Room migration): tools/words/word_descriptions.sql, the short first-meaning description of
      every word that had none or a wrong one (tools/words/build_word_descriptions.py)
   5. stamp it as the current Room version: PRAGMA user_version and room_master_table identity hash
      (read from the generated BackendDatabase_Impl.kt, so build the app once first)
-  6. VACUUM, then write db/<name>.db and app/src/main/assets/database/<name>.db
+  6. VACUUM, then write db/<name>.db and obb/content/database/<name>.db
 
 Afterwards point BackendDatabase.ASSET_DATABASE to "database/<name>.db".
 When a new migration is added, add its step to MIGRATIONS below.
@@ -33,7 +33,7 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SOURCE_DB = os.path.join(ROOT, "db", "backend.db")
 RESET_SQL = os.path.join(ROOT, "db", "reset_progress.sql")
-ASSETS = os.path.join(ROOT, "app", "src", "main", "assets", "database")
+ASSETS = os.path.join(ROOT, "obb", "content", "database")
 DATABASE_KT = os.path.join(ROOT, "app", "src", "main", "java", "com", "lolaspeak", "lolaspeak", "database", "BackendDatabase.kt")
 ROOM_IMPL = os.path.join(ROOT, "app", "build", "generated", "ksp", "debug", "kotlin", "com", "lolaspeak", "lolaspeak",
                          "database", "BackendDatabase_Impl.kt")

@@ -91,18 +91,6 @@ class MainPresenter(
         activity.get()?.showPaywallBadge(currentPaywallType, trialAvailable, expirationMillis, discount)
     }
 
-    override fun hideGiftBadge() {
-        activity.get()?.hideGiftBadge()
-    }
-
-    override fun showGiftBadge(image: String, text: String) {
-        activity.get()?.showGiftBadge(image, text)
-    }
-
-    override fun presentGiftForYouModal(source: Source) {
-        activity.get()?.displayGiftForYouModal(source)
-    }
-
     override fun presentProfileStreak() {
         activity.get()?.displayProfileStreak()
     }

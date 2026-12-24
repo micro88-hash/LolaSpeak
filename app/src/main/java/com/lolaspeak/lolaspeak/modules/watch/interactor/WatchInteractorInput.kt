@@ -11,7 +11,6 @@ interface WatchInteractorInput {
     fun requestRecommendedVideo(video: RecommendedWatchVideo)
     fun requestProfile()
     fun requestPaywallFromBadge()
-    fun requestGiftPurchaseScreen()
     fun requestWatchVideo(watchPackItemVideo: WatchPackItemVideo)
     fun requestWatchPack(watchPackId: Int, watchPackName: String)
     fun requestYoutubeVideo(youtubeVideo: YoutubeVideo)

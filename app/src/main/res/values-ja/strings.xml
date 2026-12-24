@@ -53,7 +53,6 @@
     <string name="chats.list.my.topics">私のトピック</string>
     <string name="common.add">追加</string>
     <string name="common.all">全て</string>
-    <string name="common.apply">適用する</string>
     <string name="common.apply.icon">アイコンを適用</string>
     <string name="common.back">戻る</string>
     <string name="common.cancel">中止</string>
@@ -64,7 +63,6 @@
     <string name="common.copy">コピー</string>
     <string name="common.create">作成する</string>
     <string name="common.delete">削除</string>
-    <string name="common.got.it">わかった</string>
     <string name="common.minutes.short">議事録</string>
     <string name="common.next.video">次のビデオ</string>
     <string name="common.no.thanks">結構</string>
@@ -241,23 +239,6 @@ Loscarーを獲得したね！"</string>
     <string name="screen.favorites.title">お気に入り</string>
     <string name="screen.feedback.with.options.textarea.hint">何か改善できることはありますか? あらゆるご提案に感謝いたします</string>
     <string name="screen.feedback.with.options.title">フィードバック</string>
-    <string name="screen.gift.activation.enter.activation.code">アクティベーションコードを入力</string>
-    <string name="screen.gift.activation.failed.message">もう一度お試しください。ご不明な点がございましたら、help@lolaspeak.com までお問い合わせください。</string>
-    <string name="screen.gift.activation.failed.title">ギフトコードを確認できませんでした</string>
-    <string name="screen.gift.activation.successful.message">%s 月プランがご利用可能になりました</string>
-    <string name="screen.gift.activation.successful.title">プレミアムが有効化されました!</string>
-    <string name="screen.gift.purchase.activation.code">アクティベーションコード</string>
-    <string name="screen.gift.purchase.activation.code.hint">購入後、固有のアクティベーション コードが記載されたギフト券が届きます。</string>
-    <string name="screen.gift.purchase.available.in.profile">ギフト購入が必要な場合は、プロフィール → 設定で購入できます！</string>
-    <string name="screen.gift.purchase.completed">購入完了</string>
-    <string name="screen.gift.purchase.one.time.purchase.hint">一度購入すれば更新されません</string>
-    <string name="screen.gift.purchase.saved.in">ギフトを保存しました</string>
-    <string name="screen.gift.purchase.share.hint">これで友人と共有できる！</string>
-    <string name="screen.gift.purchase.share.text.content">"おめでとうございます！ Lola Speak Premium の %1$s をプレゼントしました！
-
-Premium を有効化するには、iOS または Android で Lola Speak をダウンロードし、[プロフィール] → [設定] を開いて固有の有効化コードを入力してください: %2$s"</string>
-    <string name="screen.gift.purchase.subtitle">Lola Speak Premium のすべての機能へのアクセスをギフトとして贈る</string>
-    <string name="screen.gift.purchase.title">英語の贈り物を贈ろう</string>
     <string name="screen.grammar.difficulty.tooltip">難易度を変更するには押してください</string>
     <string name="screen.intonation.description">"どれだけ表情豊かに聞こえるか。
 音量を変える&amp; 音程を変えてイントネーションを良くする。"</string>
@@ -309,7 +290,6 @@ Premium を有効化するには、iOS または Android で Lola Speak をダ�
     <string name="screen.paywall.purchase.modal.button.label">スタート</string>
     <string name="screen.paywall.purchase.modal.subtitle">ショーが始まる！</string>
     <string name="screen.paywall.purchase.modal.title">さあ、ロックしよう！</string>
-    <string name="screen.paywall.special.best">ベストオファー</string>
     <string name="screen.practice.guide.control.next">次のページ</string>
     <string name="screen.practice.modal.exit.button.close">終了</string>
     <string name="screen.practice.modal.exit.description">進捗状況を保存することができなくなる</string>
@@ -350,9 +330,6 @@ Premium を有効化するには、iOS または Android で Lola Speak をダ�
     <string name="screen.pronunciation.tooltips.mic.tooltip">タップして話す</string>
     <string name="screen.pronunciation.tooltips.pronunciation.tooltip">発音のフィードバックを見る</string>
     <string name="screen.pronunciation.tooltips.translation.tooltip">翻訳を見る</string>
-    <string name="screen.purchased.gifts.activated">有効化</string>
-    <string name="screen.purchased.gifts.gifted.subscription">ギフトサブスクリプション</string>
-    <string name="screen.purchased.gifts.not.activated">有効化されていません</string>
     <string name="screen.recent.section.earlier.label">以以前は</string>
     <string name="screen.recent.section.today.label">本日</string>
     <string name="screen.recent.section.yesterday.label">昨日</string>
@@ -404,11 +381,9 @@ Premium を有効化するには、iOS または Android で Lola Speak をダ�
     <string name="screen.settings.cancel.web.subscription.guide.option_3">「サブスクリプションをキャンセル」を押します</string>
     <string name="screen.settings.change.difficulty">難易度の変更</string>
     <string name="screen.settings.change.language.title">言語を変更</string>
-    <string name="screen.settings.gift.activation">ギフトの有効化</string>
     <string name="screen.settings.give.a.gift">ギフトを贈る</string>
     <string name="screen.settings.journey.settings">旅の設定</string>
     <string name="screen.settings.leave.review">批評する</string>
-    <string name="screen.settings.purchased.gifts">購入したギフト</string>
     <string name="screen.settings.report.issue">問題を報告する</string>
     <string name="screen.settings.terms">ご利用条件</string>
     <string name="screen.speak.filter.all.categories">すべてのカテゴリー</string>

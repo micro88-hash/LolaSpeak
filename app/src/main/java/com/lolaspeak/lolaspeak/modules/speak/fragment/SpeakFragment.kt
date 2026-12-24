@@ -119,10 +119,6 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
             it.performHapticFeedback()
             interactor.requestPaywallFromBadge()
         }
-        b.giftBadge.setOnClickListener {
-            it.performHapticFeedback()
-            interactor.requestGiftPurchaseScreen()
-        }
         b.profileButton.setOnClickListener {
             it.performHapticFeedback()
             interactor.requestProfile()
@@ -466,10 +462,6 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
 
     override fun displaySearchHistoryButton(visible: Boolean) = Unit
 
-    override fun displayGiftPurchaseScreen() {
-        router.openGiftPurchaseScreen()
-    }
-
     override fun showPaywallBadge(
         currentPaywallType: PaywallType,
         trialAvailable: Boolean,
@@ -493,14 +485,4 @@ class SpeakFragment : Fragment(), SpeakFragmentInput, BadgesAwareComponent {
         }
     }
 
-    override fun showGiftBadge(image: String, text: String) {
-        binding?.giftBadge?.apply {
-            visibility = View.VISIBLE
-            setData(image, text)
-        }
-    }
-
-    override fun hideGiftBadge() {
-        binding?.giftBadge?.visibility = View.GONE
-    }
 }

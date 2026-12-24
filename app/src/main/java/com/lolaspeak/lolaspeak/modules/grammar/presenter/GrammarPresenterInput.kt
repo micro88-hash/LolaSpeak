@@ -37,5 +37,4 @@ interface GrammarPresenterInput {
     fun presentFirstLoadTooltip()
     fun presentCurrentTopicBannerVisibility(visible: Boolean)
     fun presentCurrentTopicBannerData(topic: GrammarTopic)
-    fun presentGiftPurchaseScreen()
 }

@@ -3,7 +3,6 @@ package com.lolaspeak.lolaspeak.modules.settings
 import com.lolaspeak.lolaspeak.Application
 import com.lolaspeak.lolaspeak.modules.englishlevel.networking.EnglishLevelNetworking
 import com.lolaspeak.lolaspeak.modules.familyplanlist.networking.FamilyPlanListNetworking
-import com.lolaspeak.lolaspeak.modules.giftpurchaselist.networking.GiftPurchaseListNetworking
 import com.lolaspeak.lolaspeak.modules.journey.networking.JourneyNetworking
 import com.lolaspeak.lolaspeak.modules.settings.activity.SettingsActivity
 import com.lolaspeak.lolaspeak.modules.settings.interactor.SettingsInteractor
@@ -29,7 +28,6 @@ object SettingsConfigurator {
                 settingsPresenter,
                 SettingsNetworking(NetworkApi.INSTANCE.service),
                 EnglishLevelNetworking(NetworkApi.INSTANCE.service),
-                GiftPurchaseListNetworking(NetworkApi.INSTANCE.service),
                 JourneyNetworking(NetworkApi.INSTANCE.service),
                 FamilyPlanListNetworking(NetworkApi.INSTANCE.service),
                 InternalAnalytics(WeakReference(activity)),

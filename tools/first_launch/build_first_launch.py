@@ -6,7 +6,7 @@ The questionnaire reads the server answers of
     GET /api/v1/users_preferences/first_launch   topics + reviews (English, and Korean titles)
     GET /api/v1/struggles   GET /api/v1/hows   GET /api/v1/whys   GET /api/v1/how_you_find_us (with ages)
 In offline mode these answers come from the DB table asset_json, rows first_launch/*.json, added by
-migration 17 -> 18 from app/src/main/assets/database/first_launch_v18.sql (this script's output). The answers
+migration 17 -> 18 from obb/content/database/first_launch_v18.sql (this script's output). The answers
 the user gives are kept in the table user_preferences (FirstLaunchRepository).
 
 Source: the saved responses of the LolaSpeak API Postman collection (API_BACKUP), kept in
@@ -27,8 +27,8 @@ import urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SOURCE = os.path.join(ROOT, "tools", "first_launch", "first_launch_content.json")
-IMAGES = os.path.join(ROOT, "app", "src", "main", "assets", "first_launch")
-OUT = os.path.join(ROOT, "app", "src", "main", "assets", "database", "first_launch_v18.sql")
+IMAGES = os.path.join(ROOT, "obb", "content", "first_launch")
+OUT = os.path.join(ROOT, "obb", "content", "database", "first_launch_v18.sql")
 ASSET_URI = "file:///android_asset/first_launch/"
 
 # asset_json row -> (GET path in the collection, saved response name or None for the first one)

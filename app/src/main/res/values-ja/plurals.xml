@@ -27,12 +27,6 @@
     <plurals name="common.plural.minutes.of.speaking.without.digits">
         <item quantity="other">スピーチの分数</item>
     </plurals>
-    <plurals name="common.plural.months">
-        <item quantity="other">%s つき</item>
-    </plurals>
-    <plurals name="common.plural.months.of.premium">
-        <item quantity="other">%s プレミアムの月数</item>
-    </plurals>
     <plurals name="common.plural.new.phrases.without.digits">
         <item quantity="other">新フレーズ</item>
     </plurals>

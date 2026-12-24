@@ -726,8 +726,6 @@ class JourneyInteractor(
         presenter.presentCompetitionStart()
     }
 
-    override fun requestGiftPurchaseScreen() = presenter.presentGiftPurchaseScreen()
-
     override fun showFiveStarRateFeedback() {
         presenter.presentFiveStarRateModal(
             journeyItemTypeSettingsMode,

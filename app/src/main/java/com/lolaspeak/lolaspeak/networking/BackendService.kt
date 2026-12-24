@@ -140,11 +140,7 @@ import com.lolaspeak.lolaspeak.networking.model.firstlaunch.UsernameRequest
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.UsersLevelRequest
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.WhysRequest
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.WhysResponse
-import com.lolaspeak.lolaspeak.networking.model.gift.GiftCodeActivationResponse
-import com.lolaspeak.lolaspeak.networking.model.gift.GiftCodeGenerationParams
-import com.lolaspeak.lolaspeak.networking.model.gift.GiftCodeGenerationResponse
 import com.lolaspeak.lolaspeak.networking.model.gift.GiftPromoListResponse
-import com.lolaspeak.lolaspeak.networking.model.gift.GiftPurchaseListResponse
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarExerciseType
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarHistoryRequest
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarProgramResponse
@@ -611,27 +607,9 @@ class BackendService(
      * Gift & Promo Module
      *****/
 
-    suspend fun activateGiftCode(code: String): GiftCodeActivationResponse {
-        offlineGuard("activateGiftCode")
-        return api.activateGiftCode(code)
-    }
-
-    suspend fun generateGiftCode(
-        purchaseId: String?,
-        params: GiftCodeGenerationParams?
-    ): GiftCodeGenerationResponse {
-        offlineGuard("generateGiftCode")
-        return api.generateGiftCode(purchaseId, params)
-    }
-
     suspend fun getGiftPromoList(): GiftPromoListResponse {
         if (USE_MAIN_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getGiftPromoList") { repoAppState.getGiftPromoList() }
         return api.getGiftPromoList()
-    }
-
-    suspend fun getGiftPurchaseList(): GiftPurchaseListResponse {
-        offlineGuard("getGiftPurchaseList")
-        return api.getGiftPurchaseList()
     }
 
     /*****

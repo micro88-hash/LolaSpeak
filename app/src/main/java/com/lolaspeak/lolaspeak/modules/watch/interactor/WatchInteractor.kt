@@ -163,10 +163,6 @@ class WatchInteractor(
         presenter.presentPaywall(Source.PAYWALL_BADGE)
     }
 
-    override fun requestGiftPurchaseScreen() {
-        presenter.presentGiftPurchaseScreen()
-    }
-
     override fun requestWatchVideo(watchPackItemVideo: WatchPackItemVideo) {
         if (watchPackItemVideo.isAvailable) {
             presenter.presentWatchVideo(watchPackItemVideo.tipId)

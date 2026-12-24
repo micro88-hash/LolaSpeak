@@ -11,8 +11,8 @@ class OnboardingPresenter(
     private val activity: WeakReference<OnboardingActivityInput>
 ) : OnboardingPresenterInput {
 
-    override fun presentVideo(rawId: Int) {
-        activity.get()?.displayVideo(rawId)
+    override fun presentVideo(name: String) {
+        activity.get()?.displayVideo(name)
     }
 
     override fun presentVideo(uri: Uri) {

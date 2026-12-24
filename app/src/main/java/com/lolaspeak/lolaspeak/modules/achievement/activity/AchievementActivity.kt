@@ -118,10 +118,6 @@ class AchievementActivity : LocalizedActivity(), AchievementActivityInput {
         binding.achievementComponent.setResult(resId)
     }
 
-    override fun shareAchievement(shareImage: String) {
-        router.openShareAchievement(shareImage)
-    }
-
     companion object {
         const val ACHIEVEMENT_ITEM_EXTRA = "ACHIEVEMENT_ITEM_EXTRA"
         const val IS_NEW_ACHIEVEMENT_EXTRA = "IS_NEW_ACHIEVEMENT_EXTRA"

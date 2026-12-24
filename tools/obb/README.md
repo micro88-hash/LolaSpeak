@@ -1,6 +1,6 @@
 # OBB (expansion file)
 
-The APK only holds code, resources and the database (`app/src/main/assets/database/`). The big content lives in
+The APK only holds code, resources and short UI sounds (`res/raw/`). All the big content, the database included, lives in
 **one OBB file**:
 
 | in the OBB | what |
@@ -10,6 +10,8 @@ The APK only holds code, resources and the database (`app/src/main/assets/databa
 | `pronunciada/` | ZIPA model + tokens (offline pronunciation scoring) |
 | `tutor/` | tutor models (MiniLM encoder, T5 grammar) |
 | `achievements/`, `first_launch/`, `language_test/` | images |
+| `video/` | all app videos (extracted at start, played by `ObbAssets.videoUri`) |
+| `database/` | prebuilt Room DB + migration SQL (streamed by `BackendDatabase` via `ObbAssets.open`) |
 
 Sources: `obb/content/` at the project root, with the same relative paths the files had as assets.
 

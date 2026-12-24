@@ -4,10 +4,8 @@ import android.content.Intent
 import com.lolaspeak.lolaspeak.modules.firstlaunch.activity.FirstLaunchActivity
 import com.lolaspeak.lolaspeak.modules.getstarted.activity.GetStartedActivity
 import com.lolaspeak.lolaspeak.modules.shortonboarding.activity.ShortOnboardingActivity
-import com.lolaspeak.lolaspeak.modules.giftpurchase.activity.GiftPurchaseActivity
 import com.lolaspeak.lolaspeak.modules.languages.helpers.FirstLaunchLanguage
 import com.lolaspeak.lolaspeak.modules.main.activity.MainActivity
-import com.lolaspeak.lolaspeak.modules.main.components.GiftForYouModal
 import com.lolaspeak.lolaspeak.modules.onboarding.activity.OnboardingActivity
 import com.lolaspeak.lolaspeak.modules.paywall.activity.PaywallActivity
 import com.lolaspeak.lolaspeak.modules.profile.activity.ProfileActivity
@@ -71,12 +69,6 @@ class MainRouter(
         mainActivity.startActivity(intent)
     }
 
-    override fun openGiftForYouModal(source: Source) {
-        val mainActivity = activity.get() ?: return
-        GiftForYouModal.newInstance(source)
-            .show(mainActivity.supportFragmentManager, GiftForYouModal.TAG)
-    }
-
     override fun openProfileStreak() {
         val mainActivity = activity.get() ?: return
         val intent = Intent(mainActivity, ProfileActivity::class.java)
@@ -97,9 +89,4 @@ class MainRouter(
         }
     }
 
-    override fun openGiftPurchaseScreen() {
-        val intent = Intent(activity.get(), GiftPurchaseActivity::class.java)
-        intent.putExtra(GiftPurchaseActivity.ACTIVITY_SOURCE_EXTRA, Source.GIFT_BADGE)
-        activity.get()?.startActivity(intent)
-    }
 }

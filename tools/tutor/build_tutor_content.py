@@ -7,7 +7,7 @@ Source of the role plays: LolaSpeak's AI Speaking items in the local DB
 (free_speaking_item_info + private_free_speaking_item_ai_content + categories / sections).
 
 Output: app/src/main/assets/tutor/models (ONNX models, read as files by ONNX Runtime) and
-        app/src/main/assets/database/tutor_content_v13.sql (all content as rows of the tutor_* DB tables,
+        obb/content/database/tutor_content_v13.sql (all content as rows of the tutor_* DB tables,
         run by migration 12 -> 13). The merged content files are written to tools/tutor/build/content:
   - the tutor content as it is, plus
   - questions/lola_<topic>.json : one scenario per AI Speaking item ("lola.<itemId>"), in the tutor topic
@@ -32,12 +32,12 @@ TUTOR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "..", "AI_chatt
 DB = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "db", "backend_12_16.db")
 SRC_CONTENT = os.path.join(TUTOR, "app", "src", "main", "assets", "content")
 SRC_MODELS = os.path.join(TUTOR, "app", "src", "main", "assets", "models")
-OUT = os.path.join(ROOT, "app", "src", "main", "assets", "tutor")
+OUT = os.path.join(ROOT, "obb", "content", "tutor")
 OUT_MODELS = os.path.join(OUT, "models")
 # The content is not shipped as files any more (v13): it goes into the DB through this SQL file.
 BUILD = os.path.join(ROOT, "tools", "tutor", "build")
 OUT_CONTENT = os.path.join(BUILD, "content")
-OUT_SQL = os.path.join(ROOT, "app", "src", "main", "assets", "database", "tutor_content_v13.sql")
+OUT_SQL = os.path.join(ROOT, "obb", "content", "database", "tutor_content_v13.sql")
 MODEL_FILES = ["minilm_l6_v2_qint8.onnx", "vocab.txt", "gec_t5_small_encoder_int8.onnx",
                "gec_t5_small_decoder_int8.onnx", "gec_spiece.tsv"]
 

@@ -121,9 +121,9 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
             return
         }
         val prefixes = if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) {
-            listOf("model-en-us/", "pronunciada/", "sherpa/", "tutor/")
+            listOf("video/", "model-en-us/", "pronunciada/", "sherpa/", "tutor/")
         } else {
-            listOf("model-en-us/")
+            listOf("video/", "model-en-us/")
         }
         for (prefix in prefixes) {
             runCatching { com.lolaspeak.lolaspeak.services.obb.ObbAssets.ensureExtracted(this, prefix) }

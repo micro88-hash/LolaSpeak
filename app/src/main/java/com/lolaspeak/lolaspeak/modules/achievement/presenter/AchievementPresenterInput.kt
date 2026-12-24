@@ -10,7 +10,6 @@ interface AchievementPresenterInput {
     fun presentKind(kind: AchievementKind): Unit
     fun presentLevel(level: Int): Unit
     fun presentResult(kind: AchievementKind, totalAmount: Int): Unit
-    fun shareAchievement(shareImage: String): Unit
     fun presentCourseLogo(image: String): Unit
     fun presentResult(resId: Int): Unit
     fun presentLogo(resId: Int): Unit

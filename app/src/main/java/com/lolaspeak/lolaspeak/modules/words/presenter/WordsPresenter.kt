@@ -144,7 +144,4 @@ class WordsPresenter(
         fragment.get()?.displayLeaderboardResult(data)
     }
 
-    override fun presentGiftPurchaseScreen() {
-        fragment.get()?.displayGiftPurchaseScreen()
-    }
 }

@@ -26,5 +26,4 @@ interface WatchPresenterInput {
     fun presentStreakDayCompleted(streakProgress: StreakProgress)
     fun presentProfile()
     fun presentLeaderboardResult(data: LeaderboardResultData)
-    fun presentGiftPurchaseScreen()
 }

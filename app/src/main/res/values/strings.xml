@@ -63,7 +63,6 @@
     <string name="chats.list.my.topics">My Topics</string>
     <string name="common.add">Add</string>
     <string name="common.all">All</string>
-    <string name="common.apply">Apply</string>
     <string name="common.apply.icon">Apply Icon</string>
     <string name="common.back">Back</string>
     <string name="common.cancel">Cancel</string>
@@ -74,7 +73,6 @@
     <string name="common.copy">Copy</string>
     <string name="common.create">Create</string>
     <string name="common.delete">Delete</string>
-    <string name="common.got.it">Got it</string>
     <string name="common.minutes.short">min</string>
     <string name="common.next.video">Next video</string>
     <string name="common.no.thanks">No Thanks</string>
@@ -292,24 +290,6 @@ You earned a Loscar!"</string>
     <string name="screen.favorites.title">Favorites</string>
     <string name="screen.feedback.with.options.textarea.hint">Anything we can improve? We appreciate all suggestions</string>
     <string name="screen.feedback.with.options.title">Feedback</string>
-    <string name="screen.gift.activation.enter.activation.code">Enter Activation code</string>
-    <string name="screen.gift.activation.failed.message">Please try again. If you have questions, please contact help@lolaspeak.com</string>
-    <string name="screen.gift.activation.failed.title">The gift code could not be verified</string>
-    <string name="screen.gift.activation.successful.message">Your %s month plan is now ready to use</string>
-    <string name="screen.gift.activation.successful.title">Premium Activated!</string>
-    <string name="screen.gift.profile.settings">Profile → Settings</string>
-    <string name="screen.gift.purchase.activation.code">Activation code</string>
-    <string name="screen.gift.purchase.activation.code.hint">After purchase, you’ll receive a gift certificate with a unique activation code.</string>
-    <string name="screen.gift.purchase.available.in.profile">Gift purchase available in Profile → Settings if you need it later!</string>
-    <string name="screen.gift.purchase.completed">Purchase completed</string>
-    <string name="screen.gift.purchase.one.time.purchase.hint">One time purchase, does not renew</string>
-    <string name="screen.gift.purchase.saved.in">Gift saved in</string>
-    <string name="screen.gift.purchase.share.hint">You can now share it with your friend!</string>
-    <string name="screen.gift.purchase.share.text.content">"Congrats! You’ve received a gift of %1$s of Lola Speak Premium!
-
-To activate Premium, download Lola Speak on iOS or Android, open Profile → Settings and enter your unique activation code: %2$s"</string>
-    <string name="screen.gift.purchase.subtitle">Gift access to all Lola Speak Premium features</string>
-    <string name="screen.gift.purchase.title">Give the Gift of English</string>
     <string name="screen.grammar.difficulty.tooltip">Press to change difficulty level</string>
     <string name="screen.grammar.header">Grammar</string>
     <string name="screen.inbox.header">Inbox</string>
@@ -372,7 +352,6 @@ Just one step away from the Top 3!"</string>
     <string name="screen.paywall.purchase.modal.button.label">Start</string>
     <string name="screen.paywall.purchase.modal.subtitle">Show is starting!</string>
     <string name="screen.paywall.purchase.modal.title">Let’s rock!</string>
-    <string name="screen.paywall.special.best">BEST OFFER</string>
     <string name="screen.practice.guide.control.next">Next</string>
     <string name="screen.practice.header.mode.hidden.words">"Remember 
 &amp; Speak"</string>
@@ -426,9 +405,6 @@ Just one step away from the Top 3!"</string>
     <string name="screen.pronunciation.tooltips.mic.tooltip">Tap and speak</string>
     <string name="screen.pronunciation.tooltips.pronunciation.tooltip">See feedback on your pronunciation</string>
     <string name="screen.pronunciation.tooltips.translation.tooltip">Hold to see translation</string>
-    <string name="screen.purchased.gifts.activated">Activated</string>
-    <string name="screen.purchased.gifts.gifted.subscription">Gifted Subscription</string>
-    <string name="screen.purchased.gifts.not.activated">Not Activated</string>
     <string name="screen.recent.header">Recent</string>
     <string name="screen.recent.rubric.journey.label">Journey</string>
     <string name="screen.recent.rubric.speak.label">Speak</string>
@@ -485,11 +461,9 @@ Type 'delete account' to confirm."</string>
     <string name="screen.settings.cancel.web.subscription.guide.option_3">Press “Cancel Subscription”</string>
     <string name="screen.settings.change.difficulty">Change Difficulty</string>
     <string name="screen.settings.change.language.title">Change Language</string>
-    <string name="screen.settings.gift.activation">Gift Activation</string>
     <string name="screen.settings.give.a.gift">Give a Gift</string>
     <string name="screen.settings.journey.settings">Journey Settings</string>
     <string name="screen.settings.leave.review">Leave Review</string>
-    <string name="screen.settings.purchased.gifts">Purchased Gifts</string>
     <string name="screen.settings.report.issue">Report Issue</string>
     <string name="screen.settings.terms">Terms and Conditions</string>
     <string name="screen.smoothness.choppy.button">Choppy</string>

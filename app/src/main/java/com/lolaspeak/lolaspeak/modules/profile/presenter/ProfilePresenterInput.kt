@@ -21,7 +21,6 @@ interface ProfilePresenterInput {
     fun presentWordsSpoken(wordsCount: Int)
     fun presentAchievement(item: AchievementItem, isNew: Boolean)
     fun presentScrollToStreak()
-    fun presentShareStreak(currentStreakCount: Int)
     fun presentStreakDayCompleted(streakProgress: StreakProgress)
     fun presentUserStreakIconButtonShow(@DrawableRes iconResId: Int)
     fun presentUserStreakIconButtonHide()

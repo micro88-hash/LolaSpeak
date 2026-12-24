@@ -22,13 +22,6 @@ class StreakDayCompletedInteractor(
         )
     }
 
-    override fun requestShareStreak() {
-        if (streakProgress == null) {
-            return
-        }
-        presenter.presentShareStreak(streakProgress.currentStreaksCount)
-    }
-
     override fun requestContinue() {
         val reachedGoal = streakProgress?.reachedGoal
         if (reachedGoal != null) {

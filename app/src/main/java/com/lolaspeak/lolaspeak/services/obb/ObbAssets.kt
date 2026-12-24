@@ -19,8 +19,8 @@ import java.util.zip.ZipFile
  *
  *   models   sherpa/ (offline ASR + TTS), model-en-us/ (Vosk), pronunciada/ (pronunciation scoring), tutor/
  *   images   achievements/, first_launch/, language_test/
- *
- * The database stays in the APK assets (assets/database/).
+ *   videos   video/ (played from the extracted files, see [videoUri])
+ *   data     database/ (the prebuilt Room database and its migration SQL, streamed by BackendDatabase via [open])
  *
  * Images are read from the archive ([open]; Glide: [ObbGlideModelLoader]). Models are native-library inputs
  * that need real files, so they are extracted once to `filesDir/<same relative path>` ([ensureExtracted]).
@@ -32,7 +32,7 @@ object ObbAssets {
 
     /** Top-level folders that live in the OBB (everything else is read from the APK assets). */
     private val OBB_ROOTS = listOf(
-        "achievements/", "first_launch/", "language_test/",
+        "achievements/", "first_launch/", "language_test/", "video/", "database/",
         "sherpa/", "model-en-us/", "pronunciada/", "tutor/",
     )
 
@@ -124,6 +124,22 @@ object ObbAssets {
         }
         return root
     }
+
+    /**
+     * A video of the OBB (`video/<name>.mp4`) as a `file://` Uri of its extracted copy, for ExoPlayer, VideoView or
+     * MediaPlayer. The video folder is extracted at start (Application.prepareObb); a call before that has finished
+     * waits for it. Returns an empty Uri when the OBB is missing, so players just show nothing.
+     */
+    fun videoUri(context: Context, name: String): android.net.Uri {
+        val file = videoFile(context, name) ?: return android.net.Uri.EMPTY
+        return android.net.Uri.fromFile(file)
+    }
+
+    fun videoFile(context: Context, name: String): File? = if (name.isEmpty()) null else runCatching {
+        File(ensureExtracted(context, VIDEO_DIR), "$VIDEO_DIR$name.mp4")
+    }.onFailure { Log.e(TAG, "video $name is not available", it) }.getOrNull()
+
+    const val VIDEO_DIR = "video/"
 
     /** The stamp can outlive the files (cleared storage, partial delete): look at the files too. */
     private fun allExtracted(context: Context, prefix: String): Boolean {

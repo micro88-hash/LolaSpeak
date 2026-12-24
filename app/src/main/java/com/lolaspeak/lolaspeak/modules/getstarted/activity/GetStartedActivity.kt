@@ -58,7 +58,7 @@ class GetStartedActivity : LocalizedActivity(), GetStartedActivityInput {
             view.performHapticFeedback()
             interactor.requestUserLoginModal()
         }
-        setupVideoPlayer(binding.backgroundVideoSurfaceView, R.raw.paywall_background_video)
+        setupVideoPlayer(binding.backgroundVideoSurfaceView, "paywall_background_video")
         binding.achievementsPager.offscreenPageLimit = 2
         binding.achievementsPager.adapter = AppAchievementsAdapter(
             listOf(
@@ -82,13 +82,8 @@ class GetStartedActivity : LocalizedActivity(), GetStartedActivityInput {
         }
     }
 
-    private fun setupVideoPlayer(surfaceView: SurfaceView, videoResource: Int) {
-        val mediaItem = MediaItem.fromUri(
-            Uri.Builder()
-                .scheme("android.resource")
-                .path(videoResource.toString())
-                .build()
-        )
+    private fun setupVideoPlayer(surfaceView: SurfaceView, video: String) {
+        val mediaItem = MediaItem.fromUri(com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(this, video))
         videoPlayer = ExoPlayer.Builder(this).build()
         videoPlayer?.setVideoSurfaceView(surfaceView)
         videoPlayer?.repeatMode = Player.REPEAT_MODE_ONE

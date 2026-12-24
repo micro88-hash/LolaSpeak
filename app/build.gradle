@@ -9,6 +9,9 @@ plugins {
     //alias(libs.plugins.firebase.crashlytics)
 }
 
+def shippedAbis = ["arm64-v8a", "armeabi-v7a", "x86_64"]
+def isReleaseBuild = gradle.startParameter.taskNames.any { it.toLowerCase().contains("release") }
+
 android {
     namespace 'com.lolaspeak.lolaspeak'
     compileSdk 36
@@ -22,8 +25,11 @@ android {
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
-        ndk {
-            abiFilters "arm64-v8a", "armeabi-v7a", "x86_64"
+        // debug: one APK with every ABI; release: one APK per ABI (splits below)
+        if (!isReleaseBuild) {
+            ndk {
+                abiFilters(*shippedAbis)
+            }
         }
         resConfigs "en", "ru", "ja", "ko", "zh"
 
@@ -51,7 +57,21 @@ android {
         }
 
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    // Release: one APK per ABI (each holds only its own native libraries, ~1/3 of the universal APK's).
+    // A phone installs the one of its ABI: arm64-v8a (all current phones), armeabi-v7a (old 32-bit phones),
+    // x86_64 (emulators). For Google Play, prefer an AAB (bundleRelease), which splits the same way by itself.
+    splits {
+        abi {
+            enable isReleaseBuild
+            reset()
+            include(*shippedAbis)
+            universalApk false
         }
     }
 
@@ -74,6 +94,10 @@ android {
     }
 
     packaging {
+        // dex compressed in the APK (AGP stores it uncompressed by default for minSdk >= 28): ~9 MB smaller APK
+        dex {
+            useLegacyPackaging = true
+        }
         jniLibs {
             useLegacyPackaging = true
             // x86 is not shipped (abiFilters); sherpa-onnx and onnxruntime-android both carry an x86 libonnxruntime.so
@@ -83,9 +107,9 @@ android {
 
 }
 
-// The models (sherpa ASR/TTS, Vosk, pronunciada, tutor) and the images (achievements, first_launch, language_test)
-// are not in the APK: they are in one expansion file (OBB, a ZIP with stored entries). obb/content/ holds them
-// with the paths they had as assets (the database stays in app/src/main/assets/database).
+// The models (sherpa ASR/TTS, Vosk, pronunciada, tutor), the images (achievements, first_launch, language_test),
+// the videos (video/) and the database with its migration SQL (database/) are not in the APK: they are in one
+// expansion file (OBB, a ZIP with stored entries). obb/content/ holds them with the paths they had as assets.
 //   ./gradlew :app:packageObb  ->  obb/build/main.<versionCode>.<applicationId>.obb
 // which goes to <storage>/Android/obb/<applicationId>/ (Google Play does it for a published app, see tools/obb).
 tasks.register('packageObb', Zip) {
@@ -163,10 +187,13 @@ dependencies {
     implementation libs.billing
     //implementation libs.jna
     implementation libs.vosk
-    // sherpa-onnx (k2-fsa/sherpa-onnx v2.0.4, official Android AAR, ONNX Runtime linked statically into
-    // libsherpa-onnx-jni.so): offline ASR + TTS for offline mode
-    implementation files('libs/sherpa-onnx-static-link-onnxruntime-2.0.4.aar')
-    // ONNX Runtime Java API (official): the offline tutor engine's MiniLM + T5 grammar models
+    // sherpa-onnx (k2-fsa/sherpa-onnx v2.0.4, official shared-library Android build): offline ASR + TTS for
+    // offline mode. Only libsherpa-onnx-jni.so (7 MB) is in this AAR: it links libonnxruntime.so dynamically and
+    // uses the one of onnxruntime-android below (C API, backward compatible: built against ORT 1.28.2, runs on 1.29).
+    // The former static-link AAR carried a second, private copy of ONNX Runtime inside a 26 MB libsherpa-onnx-jni.so.
+    implementation files('libs/sherpa-onnx-shared-2.0.4.aar')
+    // ONNX Runtime Java API (official): libonnxruntime.so for sherpa-onnx, pronunciation scoring and the offline
+    // tutor engine's MiniLM + T5 grammar models
     implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.29.0'
     implementation libs.flexbox
     implementation libs.play.review

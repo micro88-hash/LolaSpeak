@@ -641,7 +641,7 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
 
     override fun displayFirstEpisodeLocalVideo() {
         try {
-            val uri = ("android.resource://" + packageName + "/" + R.raw.remember_yesterday_16mb).toUri()
+            val uri = com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(this, "remember_yesterday_16mb")
             binding.videoView.setVideoURI(uri)
         } catch (_: Exception) {
         }
@@ -735,7 +735,7 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
         binding.counter.start(
             current,
             total,
-            "android.resource://" + packageName + "/" + R.raw.start_counter,
+            com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(this, "start_counter").toString(),
             object : PracticeCounterComponent.Callback {
                 override fun onSkipClicked() {
                     binding.counter.visibility = View.GONE

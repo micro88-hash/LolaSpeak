@@ -220,9 +220,8 @@ class OnboardingActivity :
         binding.rewindForward.visibility = View.VISIBLE
     }
 
-    override fun displayVideo(rawId: Int) {
-        val uriString = "android.resource://$packageName/$rawId"
-        binding.videoView.setVideoURI(Uri.parse(uriString))
+    override fun displayVideo(name: String) {
+        binding.videoView.setVideoURI(com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(this, name))
     }
 
     override fun displayVideo(uri: Uri) {
@@ -285,32 +284,8 @@ class OnboardingActivity :
         }
     }
 
-    fun getVideoFilePath(name: Int): String {
-        var inputStream: InputStream? = null
-        var outputStream: FileOutputStream? = null
-        try {
-            val path = externalCacheDir!!.absolutePath + "/review-onboard.mp4"
-            inputStream = resources.openRawResource(name)
-            outputStream = FileOutputStream(path)
-            val buffer = ByteArray(1024)
-            var read: Int
-            while (inputStream.read(buffer).also { read = it } > 0) {
-                outputStream.write(buffer, 0, read)
-            }
-            return path
-        } catch (_: Exception) {
-            return ""
-        } finally {
-            try {
-                inputStream?.close()
-            } catch (_: IOException) {
-            }
-            try {
-                outputStream?.close()
-            } catch (_: IOException) {
-            }
-        }
-    }
+    fun getVideoFilePath(name: String): String =
+        com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoFile(this, name)?.absolutePath ?: ""
 
     override fun displaySubtitles(subtitles: SubtitlesService.Subtitles) {
         lastText = subtitles.original

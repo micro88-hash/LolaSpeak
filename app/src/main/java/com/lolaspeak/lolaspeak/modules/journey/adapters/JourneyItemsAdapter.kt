@@ -328,10 +328,7 @@ class JourneyItemsAdapter(
                         bottomMargin = margin
                     }
                     binding.itemImageView.setImageResource(R.color.transparent)
-                    val uri = Uri.Builder()
-                        .scheme("android.resource")
-                        .path(R.raw.pronunciation_cover_video.toString())
-                        .build()
+                    val uri = com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(binding.root.context, "pronunciation_cover_video")
                     playCoverVideo(binding.videoTexture, uri)
                 }
                 JourneyItemType.WORDS, JourneyItemType.WORDS_IN_PROGRESS -> {
@@ -342,10 +339,7 @@ class JourneyItemsAdapter(
                         bottomMargin = margin
                     }
                     binding.itemImageView.setImageResource(R.color.transparent)
-                    val uri = Uri.Builder()
-                        .scheme("android.resource")
-                        .path(R.raw.words_cover_video.toString())
-                        .build()
+                    val uri = com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(binding.root.context, "words_cover_video")
                     playCoverVideo(binding.videoTexture, uri)
                 }
                 JourneyItemType.FREE_SPEAKING -> {

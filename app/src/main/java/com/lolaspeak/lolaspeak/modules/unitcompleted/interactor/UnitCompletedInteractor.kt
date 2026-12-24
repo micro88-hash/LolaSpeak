@@ -130,13 +130,7 @@ class UnitCompletedInteractor(
     }
 
     override fun shareUnitCompleted(imageUrl: String) {
-        presenter.shareAchievement(imageUrl)
         mixpanelAnalytics.ACHIEVEMENTS_SHARE_TODAY_COMPLETED(unitNumber)
-    }
-
-    override fun shareAchievement(item: AchievementItem) {
-        presenter.shareAchievement(item.shareImage)
-        mixpanelAnalytics.ACHIEVEMENTS_SHARE_ACHIEVEMENT(item.kind)
     }
 
     override fun onPageSelected(position: Int) {

@@ -330,16 +330,8 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
     }
 
     override fun playLocalVideo(index: Int) {
-        val rawRes = if (index % 2 == 0) {
-            R.raw.video_mouth_even
-        } else {
-            R.raw.video_mouth_odd
-        }
-        val uri = android.net.Uri.Builder()
-            .scheme("android.resource")
-            .path(rawRes.toString())
-            .build()
-            .toString()
+        val name = if (index % 2 == 0) "video_mouth_even" else "video_mouth_odd"
+        val uri = com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(this, name).toString()
         playVideo(uri)
     }
 

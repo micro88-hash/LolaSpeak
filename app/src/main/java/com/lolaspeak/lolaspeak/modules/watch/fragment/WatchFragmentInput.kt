@@ -26,6 +26,5 @@ interface WatchFragmentInput {
     fun scrollToTop()
     fun displayProfile()
     fun displayLeaderboardResult(data: LeaderboardResultData)
-    fun displayGiftPurchaseScreen()
     fun displayPaywall(source: Source)
 }

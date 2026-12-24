@@ -35,7 +35,6 @@ import com.lolaspeak.lolaspeak.modules.journey.fragment.JourneyFragment
 import com.lolaspeak.lolaspeak.modules.journey.fragment.JourneyFragmentInput
 import com.lolaspeak.lolaspeak.modules.main.MainConfigurator
 import com.lolaspeak.lolaspeak.modules.main.components.BadgesAwareComponent
-import com.lolaspeak.lolaspeak.modules.main.components.GiftForYouModal
 import com.lolaspeak.lolaspeak.modules.main.interactor.MainInteractorInput
 import com.lolaspeak.lolaspeak.modules.main.model.TabItemState
 import com.lolaspeak.lolaspeak.modules.main.router.MainRouterInput
@@ -132,12 +131,6 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
 
         val filter = IntentFilter(StreakAwardActivity.STREAK_AWARD_CONTINUE_ACTION)
         LocalBroadcastManager.getInstance(this).registerReceiver(broadcastReceiver, filter)
-
-        supportFragmentManager.setFragmentResultListener(GiftForYouModal.CONTINUE_RESULT_KEY, this) { _, bundle ->
-            val source = bundle.getSerializable(GiftForYouModal.ACTIVITY_SOURCE_PARAM) as? Source
-                ?: Source.UNKNOWN
-            interactor.requestPaywall(source)
-        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -362,31 +355,8 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         }
     }
 
-    override fun hideGiftBadge() {
-        supportFragmentManager.fragments.filterIsInstance<BadgesAwareComponent>().forEach {
-            it.hideGiftBadge()
-        }
-    }
-
-    override fun showGiftBadge(image: String, text: String) {
-        supportFragmentManager.fragments.filterIsInstance<BadgesAwareComponent>().forEach {
-            it.showGiftBadge(image, text)
-        }
-    }
-
     override fun paywallRequestedFromChildFragment(source: Source) {
         interactor.requestPaywall(source)
-    }
-
-    override fun displayGiftForYouModal(source: Source) {
-        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-            router.openGiftForYouModal(source)
-        }
-    }
-
-    override fun giftPurchaseRequestedFromChildFragment() {
-        hideGiftBadge()
-        router.openGiftPurchaseScreen()
     }
 
     override fun firstLoadStarted() {
