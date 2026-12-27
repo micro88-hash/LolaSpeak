@@ -190,6 +190,9 @@ dependencies {
     // sherpa-onnx (k2-fsa/sherpa-onnx v2.0.4, official shared-library Android build): offline ASR + TTS for
     // offline mode. Only libsherpa-onnx-jni.so (7 MB) is in this AAR: it links libonnxruntime.so dynamically and
     // uses the one of onnxruntime-android below (C API, backward compatible: built against ORT 1.28.2, runs on 1.29).
+    // The library asks the linker for the symbol version node VERS_1.28.2, which onnxruntime-android 1.29.0 does not
+    // export (VERS_1.29.0) -> "cannot locate symbol OrtGetApiBase". The AAR in libs/ has that requirement retargeted
+    // to VERS_1.29.0 (tools/native/sherpa_verneed.py). Redo it when the AAR or the ORT version changes.
     // The former static-link AAR carried a second, private copy of ONNX Runtime inside a 26 MB libsherpa-onnx-jni.so.
     implementation files('libs/sherpa-onnx-shared-2.0.4.aar')
     // ONNX Runtime Java API (official): libonnxruntime.so for sherpa-onnx, pronunciation scoring and the offline

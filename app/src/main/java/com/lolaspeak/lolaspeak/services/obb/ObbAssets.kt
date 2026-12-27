@@ -14,7 +14,7 @@ import java.util.zip.ZipFile
  *
  *     <external storage>/Android/obb/<package>/main.<versionCode>.<package>.obb      (Context.getObbDir())
  *
- * It is a plain ZIP archive (entries stored, not compressed; built by `./gradlew :app:packageObb`, see
+ * It is a plain ZIP archive (deflated entries, read with [ZipFile]; built by `./gradlew :app:packageObb`, see
  * tools/obb/README.md) that holds, with the same relative paths they had as APK assets:
  *
  *   models   sherpa/ (offline ASR + TTS), model-en-us/ (Vosk), pronunciada/ (pronunciation scoring), tutor/
@@ -56,6 +56,19 @@ object ObbAssets {
 
     fun isAvailable(context: Context): Boolean = obbFile(context) != null
 
+    @Volatile
+    private var versionStamp: String? = null
+
+    /**
+     * Identifies the OBB file that is installed (size + date): it changes when the content pack is replaced. Glide
+     * puts it in the cache key of every picture it loads from the OBB, so pictures that were replaced in a new OBB
+     * are not served from the old resource cache (same `file:///android_asset/media/...` address, new picture).
+     */
+    fun version(context: Context): String = versionStamp ?: synchronized(zipLock) {
+        versionStamp ?: (obbFile(context.applicationContext)?.let { "${it.length()}-${it.lastModified()}" } ?: "none")
+            .also { versionStamp = it }
+    }
+
     private fun zip(context: Context): ZipFile {
         val file = obbFile(context) ?: throw ObbMissingException(
             "the content pack main.<version>.${context.packageName}.obb is not in ${context.obbDir}"
@@ -82,6 +95,22 @@ object ObbAssets {
 
     /** Where [ensureExtracted] puts a file of the OBB. */
     fun extractedFile(context: Context, path: String): File = File(context.filesDir, path)
+
+    /**
+     * Copies a text file of the speech models without its carriage returns. Piper's tokens.txt has a line that is a
+     * space and an id ("  3"); with CRLF line ends (a Windows checkout of the repo) sherpa-onnx reads it wrongly
+     * ("Duplicated token 3") and calls exit(-1), which kills the whole app.
+     */
+    private fun copyWithoutCr(input: java.io.InputStream, output: java.io.OutputStream) {
+        val buffer = ByteArray(1 shl 16)
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) break
+            var out = 0
+            for (i in 0 until n) if (buffer[i] != '\r'.code.toByte()) buffer[out++] = buffer[i]
+            output.write(buffer, 0, out)
+        }
+    }
 
     /**
      * Extracts every OBB entry whose path starts with [prefix] (a folder like "sherpa/" or a file) to
@@ -111,7 +140,12 @@ object ObbAssets {
                 val target = File(root, entry.name)
                 target.parentFile?.mkdirs()
                 val tmp = File(target.path + ".tmp")
-                archive.getInputStream(entry).use { input -> tmp.outputStream().use { input.copyTo(it, 1 shl 20) } }
+                archive.getInputStream(entry).use { input ->
+                    tmp.outputStream().use { output ->
+                        if (entry.name.startsWith("sherpa/") && entry.name.endsWith(".txt")) copyWithoutCr(input, output)
+                        else input.copyTo(output, 1 shl 20)
+                    }
+                }
                 if (target.exists()) target.delete()
                 if (!tmp.renameTo(target)) throw IOException("could not extract ${entry.name}")
                 files++
@@ -141,6 +175,37 @@ object ObbAssets {
     }.onFailure { Log.e(TAG, "video $name is not available", it) }.getOrNull()
 
     const val VIDEO_DIR = "video/"
+
+    /** The address of a bundled file in the DB / Glide: `file:///android_asset/<path in the OBB>`. */
+    const val ASSET_URI_PREFIX = "file:///android_asset/"
+
+    fun isBundledUri(source: String?): Boolean = source != null && source.startsWith(ASSET_URI_PREFIX)
+
+    /**
+     * One bundled file of the OBB (a path like "media/pronunciation_phrase_info/audio/audio_5.ogg", or its DB address
+     * `file:///android_asset/media/...`) as a real file that MediaPlayer can open. It is extracted when first asked
+     * for into `cacheDir/obb-media/<OBB version>/<path>` (a new OBB gets a new folder, the old one is deleted), so
+     * the 3,000 recordings are not unpacked at start. Blocking: call it from a background thread. Null when the OBB
+     * or the entry is missing.
+     */
+    fun mediaFile(context: Context, source: String): File? = runCatching {
+        val appContext = context.applicationContext
+        val path = source.removePrefix(ASSET_URI_PREFIX)
+        if (!isObbPath(path)) return@runCatching null
+        val archive = zip(appContext)
+        val entry = archive.getEntry(path) ?: return@runCatching null
+        val root = File(appContext.cacheDir, "obb-media")
+        val dir = File(root, version(appContext))
+        val target = File(dir, path)
+        if (target.exists() && target.length() == entry.size) return@runCatching target
+        if (!dir.exists()) root.listFiles()?.forEach { it.deleteRecursively() }   // files of an older OBB
+        target.parentFile?.mkdirs()
+        val tmp = File(target.path + ".tmp")
+        archive.getInputStream(entry).use { input -> tmp.outputStream().use { input.copyTo(it, 1 shl 16) } }
+        if (target.exists()) target.delete()
+        if (!tmp.renameTo(target)) throw IOException("could not extract $path")
+        target
+    }.onFailure { Log.e(TAG, "$source is not available", it) }.getOrNull()
 
     /** The stamp can outlive the files (cleared storage, partial delete): look at the files too. */
     private fun allExtracted(context: Context, prefix: String): Boolean {

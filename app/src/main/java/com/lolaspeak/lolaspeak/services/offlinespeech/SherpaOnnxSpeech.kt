@@ -36,6 +36,8 @@ object SherpaOnnxSpeech {
     private const val ASR_DIR = "sherpa/asr/moonshine-tiny-en"
     private const val TTS_DIR = "sherpa/tts/arctic"
     private const val ASR_SAMPLE_RATE = 16_000
+    private const val LEAD_IN_SECONDS = 0.4f
+    private const val TRAIL_SECONDS = 0.3f
 
     private val asrMutex = Mutex()
     private val ttsMutex = Mutex()
@@ -88,7 +90,7 @@ object SherpaOnnxSpeech {
         val asr = recognizer(context)
         val stream = asr.createStream()
         try {
-            stream.acceptWaveform(AudioLevel.normalize(samples), sampleRate)
+            stream.acceptWaveform(withSilence(AudioLevel.normalize(samples), sampleRate), sampleRate)
             asr.decode(stream)
             val text = asr.getResult(stream).text.trim()
             Log.d(TAG, "ASR ${"%.1f".format(samples.size / sampleRate.toFloat())} s audio -> '$text' " +
@@ -97,6 +99,19 @@ object SherpaOnnxSpeech {
         } finally {
             stream.release()
         }
+    }
+
+    /**
+     * A recording starts the moment the learner taps the button, often in the middle of the first word. Moonshine
+     * misreads or drops a first word that begins at sample 0 ("I think" came back as "As seen"), so the audio gets
+     * [LEAD_IN_SECONDS] of silence in front and [TRAIL_SECONDS] behind.
+     */
+    internal fun withSilence(samples: FloatArray, sampleRate: Int): FloatArray {
+        val lead = (sampleRate * LEAD_IN_SECONDS).toInt()
+        val trail = (sampleRate * TRAIL_SECONDS).toInt()
+        val out = FloatArray(lead + samples.size + trail)
+        samples.copyInto(out, lead)
+        return out
     }
 
     /** Transcribes a WAV file (PCM 16-bit). */

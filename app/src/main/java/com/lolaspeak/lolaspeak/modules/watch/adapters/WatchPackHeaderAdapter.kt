@@ -26,6 +26,7 @@ import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
 import com.lolaspeak.lolaspeak.networking.model.watchpacks.RecommendedWatchVideo
 import kotlin.math.roundToInt
 import androidx.core.net.toUri
+import com.lolaspeak.lolaspeak.networking.OfflineMode
 
 class WatchPackHeaderAdapter(
     private val context: Context?,
@@ -128,7 +129,7 @@ class WatchPackHeaderAdapter(
         val recommendedWatchVideo =
             recommendedVideosAdapter?.itemList?.getOrNull(pager.currentItem - 1)
         val coverVideo = recommendedWatchVideo?.coverVideo
-        if (view == null || recommendedWatchVideo == null || coverVideo.isNullOrEmpty()) {
+        if (view == null || recommendedWatchVideo == null || coverVideo.isNullOrEmpty() || OfflineMode.isRemoteUrl(coverVideo)) {
             return
         }
         player?.setVideoTextureView(RecommendedWatchVideoItemBinding.bind(view).videoTexture)

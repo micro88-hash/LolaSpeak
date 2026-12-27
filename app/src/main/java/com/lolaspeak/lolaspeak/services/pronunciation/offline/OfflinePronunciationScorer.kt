@@ -37,6 +37,8 @@ object OfflinePronunciationScorer {
     private const val MODEL_FILE = "model.q4.onnx"
     private const val TOKENS_FILE = "zipa_tokens.txt"
     private const val MIN_FRAMES = 9           // the model needs at least 9 feature frames
+    private const val LEAD_IN_SECONDS = 0.4f    // silence put before the recording (see withSilence)
+    private const val TRAIL_SECONDS = 0.2f
     private const val FRAME_SECONDS = 0.02f     // one output frame = 20 ms
     private const val PAUSE_SECONDS = 0.35f     // a gap this long between two sounds is a pause
     private const val ABSENT_BELOW = 0.05f      // a sound the model did not hear at all
@@ -72,7 +74,7 @@ object OfflinePronunciationScorer {
         val (model, vocabulary, ipaTarget) = load(context)
         val chars = ipaTarget.build(transcription)
 
-        val features = frames(com.lolaspeak.lolaspeak.services.offlinespeech.AudioLevel.normalize(samples))
+        val features = frames(withSilence(com.lolaspeak.lolaspeak.services.offlinespeech.AudioLevel.normalize(samples)))
         val frameCount = features.size / KaldiFbank.NUM_BINS
         val out = model.run(
             mapOf(
@@ -183,6 +185,20 @@ object OfflinePronunciationScorer {
             previous = best
         }
         return sb.toString().trim()
+    }
+
+    /**
+     * The recording starts the moment the learner taps the button, often in the middle of the first sound, and the
+     * feature extractor mirrors the signal at the edges. Without some silence before it the model does not hear the
+     * first sound ("aɪm" of "I'm dying" came back as "ɪɛm"), so the recording gets [LEAD_IN_SECONDS] of silence in
+     * front and [TRAIL_SECONDS] behind. The alignment only uses frame differences, so the shift does not matter.
+     */
+    internal fun withSilence(samples: FloatArray): FloatArray {
+        val lead = (KaldiFbank.SAMPLE_RATE * LEAD_IN_SECONDS).toInt()
+        val trail = (KaldiFbank.SAMPLE_RATE * TRAIL_SECONDS).toInt()
+        val out = FloatArray(lead + samples.size + trail)
+        samples.copyInto(out, lead)
+        return out
     }
 
     /** Features, padded with silence up to the model's minimum length. */

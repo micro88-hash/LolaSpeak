@@ -96,7 +96,7 @@ class InnerNotificationBanner private constructor(
 
         if (type == NotificationType.CUSTOM) {
             when {
-                !iconUrl.isNullOrEmpty() -> {
+                !iconUrl.isNullOrEmpty() && !com.lolaspeak.lolaspeak.networking.OfflineMode.isRemoteImage(iconUrl) -> {
                     Glide.with(activity).load(iconUrl).into(binding.icon)
                 }
 

@@ -360,19 +360,9 @@ class PronunciationInteractor(
         presenter.presentScrollProgress(currentPhraseIndex + 1)
         presenter.presentNextButtonText(currentPhraseIndex == phrases.size - 1)
         presenter.presentBottomButtons(currentPhraseIndex == 0)
+        // the mouth clip (the same for every phrase) only plays with the phrase audio: see PronunciationActivity
         presenter.stopVideo()
-        if (phrase.processedResult == null) {
-            val coverVideo = phrase.model.coverVideo
-            if (coverVideo != null && coverVideo.isNotEmpty()) {
-                presenter.playVideo(coverVideo)
-            } else {
-                val coverImage = phrase.model.coverImage
-                if (coverImage == null || coverImage.isEmpty()) {
-                    presenter.playLocalVideo(index)
-                }
-            }
-        }
-        if (currentPhraseIndex == 0 && !localStorage.getPhrasesTapAndSpeakTooltipShown(user.id)) {
+        if (currentPhraseIndex == 0&& !localStorage.getPhrasesTapAndSpeakTooltipShown(user.id)) {
             localStorage.setPhrasesTapAndSpeakTooltipShown(user.id, true)
             presenter.presentTapAndSpeakTooltip()
         }

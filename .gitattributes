@@ -1,0 +1,3 @@
+
+# the OBB content is shipped byte for byte (speech/ASR model text files are parsed by native code, which breaks on CRLF)
+/obb/content/** -text

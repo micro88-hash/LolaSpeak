@@ -10,6 +10,7 @@ import android.view.MotionEvent
 import android.widget.ImageButton
 import androidx.annotation.DrawableRes
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.view.doOnLayout
 import com.lolaspeak.lolaspeak.databinding.NativeSpeakerPlayerBinding
 import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.networking.SimpleFileDownloader
@@ -51,7 +52,7 @@ class NativeSpeakerPlayer @JvmOverloads constructor(
     private var onPlayerStateChanged: ((PlayerState) -> Unit)? = null
     private val isReady = AtomicBoolean(false)
     private val playRequested = AtomicBoolean(false)
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var currentState = PlayerState.STOPPED
 
     init {
@@ -122,6 +123,21 @@ class NativeSpeakerPlayer @JvmOverloads constructor(
      * on-device TTS instead, and it is used when the recording cannot be downloaded.
      */
     fun setAudioUrl(audioUrl: String, fallbackText: String? = null, fallbackVoice: String = "MALE") {
+        if (com.lolaspeak.lolaspeak.services.obb.ObbAssets.isBundledUri(audioUrl)) {
+            // a real recording that is inside the OBB: unpack that one file and play it
+            isReady.set(false)
+            scope.launch {
+                val file = com.lolaspeak.lolaspeak.services.obb.ObbAssets.mediaFile(getContext(), audioUrl)
+                if (file == null) {
+                    if (!fallbackText.isNullOrBlank()) withContext(Dispatchers.Main) { setTtsData(fallbackText, fallbackVoice) }
+                    return@launch
+                }
+                audioBytes = file.readBytes()
+                localAudioPath = file.absolutePath
+                withContext(Dispatchers.Main) { onAudioReady() }
+            }
+            return
+        }
         if (OfflineAudio.replacesSource(audioUrl, fallbackText)) {
             setTtsData(fallbackText.orEmpty(), fallbackVoice)
             return
@@ -162,7 +178,9 @@ class NativeSpeakerPlayer @JvmOverloads constructor(
 
     private fun onAudioReady() {
         audioBytes?.let { bytes ->
-            binding.waveView.setRawData(bytes)
+            // a recycled card can get its audio before it is laid out again: the wave view works out its bars from
+            // its width, so wait for the layout (it showed a row of flat dots otherwise)
+            binding.waveView.doOnLayout { binding.waveView.setRawData(bytes) }
         }
         if (localAudioPath.isNotEmpty()) {
             setupMediaPlayer()
@@ -222,7 +240,11 @@ class NativeSpeakerPlayer @JvmOverloads constructor(
                 mediaPlayer?.setDataSource(localAudioPath)
             } catch (_: Exception) {
             }
-            setCurrentState(PlayerState.STOPPED)
+            // the player has finished and was reset above: calling stop() on it would only log MEDIA_ERROR (-38)
+            // and fire this listener a second time
+            currentState = PlayerState.STOPPED
+            applyStoppedState()
+            onPlayerStateChanged?.invoke(PlayerState.STOPPED)
         }
         mediaPlayer?.setOnErrorListener { _, _, _ -> false }
         mediaPlayer?.setAudioAttributes(
@@ -304,7 +326,13 @@ class NativeSpeakerPlayer @JvmOverloads constructor(
 
     fun stop() {
         requestedProgress = 0f
+        val wasActive = currentState != PlayerState.STOPPED
         applyStoppedState()
+        if (wasActive) {
+            // tell the listeners too (the mouth clip of the pronunciation screen follows the audio)
+            currentState = PlayerState.STOPPED
+            onPlayerStateChanged?.invoke(PlayerState.STOPPED)
+        }
     }
 
     private fun applyStoppedState() {
@@ -349,10 +377,18 @@ class NativeSpeakerPlayer @JvmOverloads constructor(
     fun releaseResources() {
         audioBytes = null
         scope.cancel()
+        // a RecyclerView recycles the card and binds it to another phrase: a cancelled scope would never load that
+        // phrase's audio again (flat waveform, silent speaker button)
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        stopReportingProgress()
+        isReady.set(false)
+        playRequested.set(false)
+        localAudioPath = ""
+        currentState = PlayerState.STOPPED
         try {
             mediaPlayer?.release()
-            mediaPlayer = null
         } catch (_: Exception) {
         }
+        mediaPlayer = null
     }
 }

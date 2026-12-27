@@ -1475,6 +1475,8 @@ class BackendService(
     }
 
     suspend fun sentenceToWords(request: SentenceToWordsRequest?): SentenceToWordsResponse {
+        // the words of a phrase are looked up in the local vocabulary (word_item_data)
+        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "sentenceToWords", "sentence" to request?.sentence) { repoWords.sentenceToWords(request?.sentence.orEmpty()) }
         offlineGuard("sentenceToWords")
         return api.sentenceToWords(request)
     }
@@ -2585,7 +2587,6 @@ class BackendService(
                     position = pack.position,
                     text = pack.text,
                     coverImage = pack.coverImage,
-                    coverVideo = pack.coverVideo,
                     transcription = temp,
                     audio = pack.audio,
                     translation = pack.translation
@@ -2621,7 +2622,6 @@ class BackendService(
                         position = phrase.position,
                         text = phrase.text,
                         coverImage = phrase.coverImage,
-                        coverVideo = phrase.coverVideo,
                         transcription = temp,
                         audio = phrase.audio,
                         translation = phrase.translation
@@ -2690,7 +2690,6 @@ class BackendService(
                         position = phrase.position,
                         text = phrase.text,
                         coverImage = phrase.coverImage,
-                        coverVideo = phrase.coverVideo,
                         transcription = temp,
                         audio = phrase.audio,
                         translation = phrase.translation

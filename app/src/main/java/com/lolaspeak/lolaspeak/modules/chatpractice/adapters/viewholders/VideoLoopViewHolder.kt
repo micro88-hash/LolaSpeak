@@ -17,6 +17,7 @@ import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
 import com.lolaspeak.lolaspeak.helpers.UIHelper
 import com.lolaspeak.lolaspeak.modules.chatpractice.adapters.ChatMessageAdapter
 import com.lolaspeak.lolaspeak.modules.chatpractice.model.ChatMessageItem
+import com.lolaspeak.lolaspeak.networking.OfflineMode
 
 class VideoLoopViewHolder(
     private val binding: ChatVideoLoopItemBinding,
@@ -70,7 +71,7 @@ class VideoLoopViewHolder(
             }
         }
         Glide.with(binding.coverImage)
-            .load(item.coverImage)
+            .load(item.coverImage.takeUnless { com.lolaspeak.lolaspeak.networking.OfflineMode.isRemoteImage(it) })   // no local file: nothing is requested
             .into(object : CustomTarget<Drawable>() {
                 override fun onResourceReady(
                     resource: Drawable,
@@ -112,6 +113,7 @@ class VideoLoopViewHolder(
 
     fun playVideo() {
         val currentItem = item ?: return
+        if (OfflineMode.isRemoteUrl(currentItem.videoSource)) return   // offline: a CDN video cannot be played
         val mediaItem = MediaItem.fromUri(Uri.parse(currentItem.videoSource))
         player?.setMediaItem(mediaItem)
         player?.prepare()

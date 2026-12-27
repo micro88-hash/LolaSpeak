@@ -180,7 +180,7 @@ import java.io.File
         UserPreferencesRow::class,
         LevelCheckResultRow::class,
     ],
-    version = 19,
+    version = 20,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
@@ -245,6 +245,7 @@ abstract class BackendDatabase : RoomDatabase() {
                 migration16To17(context.applicationContext),
                 migration17To18(context.applicationContext),
                 migration18To19(context.applicationContext),
+                migration19To20(context.applicationContext),
             ).build()
         }
 
@@ -740,6 +741,20 @@ abstract class BackendDatabase : RoomDatabase() {
         }
 
         const val LEVEL_CHECK_SQL_ASSET = "database/level_check_v19.sql"
+
+        /**
+         * v20: pronunciation_phrase_info loses its `coverVideo` column: the per-phrase mouth videos are CDN files that
+         * are not shipped, every phrase plays the same bundled clip. The table is rebuilt (SQLite on older Android
+         * has no DROP COLUMN) by assets/database/pronunciation_v20.sql.
+         */
+        private fun migration19To20(context: Context) = object : Migration(19, 20) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                val count = execSqlAsset(context, db, PRONUNCIATION_SQL_ASSET)
+                Log.d("BackendDatabase", "migration 19->20: $count statements from $PRONUNCIATION_SQL_ASSET")
+            }
+        }
+
+        const val PRONUNCIATION_SQL_ASSET = "database/pronunciation_v20.sql"
 
         const val LEVEL_CHECK_RESULT_SCHEMA_SQL =
             "CREATE TABLE IF NOT EXISTS `level_check_result` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +

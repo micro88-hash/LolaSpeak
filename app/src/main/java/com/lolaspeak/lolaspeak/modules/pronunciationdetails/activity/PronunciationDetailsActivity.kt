@@ -44,6 +44,7 @@ import java.util.Locale
 import java.util.UUID
 import kotlin.math.abs
 import kotlin.math.min
+import com.lolaspeak.lolaspeak.networking.OfflineMode
 
 class PronunciationDetailsActivity : LocalizedActivity(), PronunciationDetailsActivityInput {
 
@@ -322,7 +323,7 @@ class PronunciationDetailsActivity : LocalizedActivity(), PronunciationDetailsAc
         DownloadImageTask(binding.symbolWatchButtonCover).execute(imageCover, false) {
             binding.symbolWatchButtonContainer.visibility = View.VISIBLE
         }
-        if (videoCover.isNotEmpty()) {
+        if (videoCover.isNotEmpty() && !OfflineMode.isRemoteUrl(videoCover)) {
             val mediaItem = MediaItem.fromUri(Uri.parse(videoCover))
             symbolWatchCoverPlayer?.setMediaItem(mediaItem)
             symbolWatchCoverPlayer?.prepare()

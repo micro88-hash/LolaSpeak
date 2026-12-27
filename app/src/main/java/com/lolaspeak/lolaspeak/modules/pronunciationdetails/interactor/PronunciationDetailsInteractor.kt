@@ -14,6 +14,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.lolaspeak.lolaspeak.networking.OfflineMode
+import com.lolaspeak.lolaspeak.services.offlinespeech.SherpaOnnxSpeech
+import com.lolaspeak.lolaspeak.services.texttospeech.OfflineAudio
+import kotlinx.coroutines.CoroutineExceptionHandler
+import android.util.Log
+import android.os.Handler
+import android.os.Looper
 
 class PronunciationDetailsInteractor(
     private val presenter: PronunciationDetailsPresenterInput,
@@ -136,28 +143,29 @@ class PronunciationDetailsInteractor(
             }
         }
 
-        launch(Dispatchers.IO) {
+        launch(Dispatchers.IO + CoroutineExceptionHandler { _, e ->
+            Log.e("PronDetails", "loading the words failed", e)
+            Handler(Looper.getMainLooper()).post { close() }
+        }) {
             if (phraseText.isNotEmpty() && phraseId != -1) {
+                // the lookup only tells which words can go to the favorites: the screen itself is built from the
+                // phrase, so it is shown even when the lookup fails (it used to stay empty then)
                 val sentenceToWordsResponse =
                     networking.sentenceToWords(phraseText, phraseId, null)
-                if (sentenceToWordsResponse != null) {
-                    sentenceToWordsResponse.data.forEachIndexed { index, responseItem ->
-                        val word = pronunciationDetailsData.getOrNull(index)
-                        if (word != null) {
-                            word.wordId = responseItem.lemma?.id ?: responseItem.id
-                            word.availableInFavorites = responseItem.favorites
-                        }
-                    }
-                    withContext(Dispatchers.Main) {
-                        presenter.presentPhraseText(phraseText)
-                        presenter.presentWords(pronunciationDetailsData)
+                sentenceToWordsResponse?.data?.forEachIndexed { index, responseItem ->
+                    val word = pronunciationDetailsData.getOrNull(index)
+                    if (word != null) {
+                        word.wordId = responseItem.lemma?.id ?: responseItem.id
+                        word.availableInFavorites = responseItem.favorites
                     }
                 }
                 withContext(Dispatchers.Main) {
+                    presenter.presentPhraseText(phraseText)
+                    presenter.presentWords(pronunciationDetailsData)
                     presenter.presentLoaderState(false)
                 }
             } else {
-                close()
+                withContext(Dispatchers.Main) { close() }
             }
         }
     }
@@ -238,6 +246,16 @@ class PronunciationDetailsInteractor(
 
     override fun playSymbolAudio() {
         val symbol = currentSymbol ?: return
+        if (OfflineMode.enabled) {
+            // offline the recorded sound of the symbol is a CDN URL: the on-device voice says the word it is in
+            val word = currentWord?.word.orEmpty()
+            if (word.isBlank()) return
+            presenter.presentSymbolSoundButtonStop()
+            OfflineAudio.speak(SherpaOnnxSpeech.context(), word) { file ->
+                if (file != null) presenter.presentSymbolAudioPlay(file) else stopSymbolAudio()
+            }
+            return
+        }
         if (symbol.audio.isNotEmpty()) {
             presenter.presentSymbolSoundButtonStop()
             presenter.presentSymbolAudioPlay(symbol.audio)
@@ -262,14 +280,16 @@ class PronunciationDetailsInteractor(
     }
 
     override fun addToFavorites(wordsCollectionKind: WordsCollectionKind, wordsUserPackId: Int) {
-        launch(Dispatchers.IO) {
+        // an exception inside this coroutine would reach the uncaught-exception handler and kill the app
+        launch(Dispatchers.IO + CoroutineExceptionHandler { _, e -> Log.e("PronDetails", "adding the word failed", e) }) {
             val word = currentWord
-            if (word?.wordId != null) {
+            val wordId = word?.wordId
+            if (word != null && wordId != null) {
                 val result = when (wordsCollectionKind) {
                     WordsCollectionKind.FAVORITES ->
-                        networking.addWordToFavorites(word.wordId!!)
+                        networking.addWordToFavorites(wordId)
                     WordsCollectionKind.USER_PACKS ->
-                        networking.addWordToCollection(wordsUserPackId, word.wordId!!)
+                        networking.addWordToCollection(wordsUserPackId, wordId)
                     else -> null
                 }
                 if (result != null && result.ok) {

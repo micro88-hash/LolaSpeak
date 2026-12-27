@@ -57,3 +57,11 @@ app/src/main/res/raw/
 /build_offline_repo/offline_repository/
 /build_offline_repo/requirements/local.properties
 /released_version/
+
+# local media pipeline cache (avatars)
+/tools/media/.cache/
+/tools/media/models/
+__pycache__/
+
+# the built content pack copied next to its sources (285 MB: never commit)
+/obb/*.obb

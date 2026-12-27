@@ -32,6 +32,7 @@ import com.lolaspeak.lolaspeak.modules.journey.model.JourneyItemType
 import com.lolaspeak.lolaspeak.modules.journey.model.JourneySectionResourcesHelper
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 import java.util.Date
+import com.lolaspeak.lolaspeak.networking.OfflineMode
 
 class JourneyItemsAdapter(
     private val player: ExoPlayer?,
@@ -104,6 +105,7 @@ class JourneyItemsAdapter(
 
     private fun playCoverVideo(textureView: TextureView, uri: Uri) {
         stopCoverVideo()
+        if (OfflineMode.isRemoteUrl(uri.toString())) return   // offline: a CDN video cannot be played
         player?.setVideoTextureView(textureView)
         player?.setMediaItem(MediaItem.fromUri(uri))
         player?.prepare()

@@ -2,6 +2,7 @@ package com.lolaspeak.lolaspeak.modules.favoritesadd.interactor
 
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import com.lolaspeak.lolaspeak.modules.favoritesadd.model.FavoritesWordsAddedSource
 import com.lolaspeak.lolaspeak.modules.favoritesadd.model.SelectableWordItem
 import com.lolaspeak.lolaspeak.modules.favoritesadd.model.SentenceToWordsItem
@@ -13,6 +14,7 @@ import com.lolaspeak.lolaspeak.services.analytics.internal_v2.InternalAnalyticsV
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInput
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.AddWordsCollectionKind
 import com.lolaspeak.lolaspeak.services.localstorage.LocalStorageInput
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -50,10 +52,27 @@ class FavoritesAddInteractor(
     private val selectableWordItems: MutableList<SelectableWordItem> = ArrayList()
     private var currentWordIndex: Int = 0
 
+    private companion object {
+        const val TAG = "FavoritesAdd"
+    }
+
+    /**
+     * Nothing thrown inside these coroutines may reach the thread's uncaught-exception handler: that kills the app.
+     * A failed load closes the screen, a failed add / remove puts the buttons back.
+     */
+    private val loadFailureHandler = CoroutineExceptionHandler { _, e ->
+        Log.e(TAG, "loading the words failed", e)
+        Handler(Looper.getMainLooper()).post { close() }
+    }
+    private val actionFailureHandler = CoroutineExceptionHandler { _, e ->
+        Log.e(TAG, "adding / removing the word failed", e)
+        Handler(Looper.getMainLooper()).post { presenter.presentAddRemoveButtons(currentWordItem?.isAdded == true) }
+    }
+
     override fun initialize() {
         if (phraseText.isNotEmpty()) {
             phraseText = Regex("\\s+").replace(phraseText, " ")
-            launch(Dispatchers.IO) {
+            launch(Dispatchers.IO + loadFailureHandler) {
                 val sentenceToWordsResponse = favoritesAddNetworking.sentenceToWords(
                     phraseText,
                     phraseId,
@@ -79,6 +98,8 @@ class FavoritesAddInteractor(
                     val multiWordPhrases = mutableListOf<SentenceToWordsItem>()
                     val singleWords = mutableListOf<SentenceToWordsItem>()
                     favoriteWordItems.forEach { item ->
+                        // a lone "..." / "?!" / double space leaves an empty token: it has no place in the phrase
+                        if (item.word.isBlank()) return@forEach
                         if (item.word.contains(" ")) {
                             multiWordPhrases.add(item)
                         } else {
@@ -95,6 +116,7 @@ class FavoritesAddInteractor(
                     val allRanges = mutableListOf<FoundRange>()
                     for (wordItem in wordsToMap) {
                         val wordLower = wordItem.word.lowercase(Locale.ROOT)
+                        if (wordLower.isEmpty()) continue
                         var searchFrom = 0
                         while (searchFrom <= mutablePhrase.length - wordLower.length) {
                             val start = mutablePhrase.indexOf(wordLower, searchFrom)
@@ -143,7 +165,7 @@ class FavoritesAddInteractor(
                         presenter.presentLoaderState(false)
                     }
                 } else {
-                    close()
+                    withContext(Dispatchers.Main) { close() }
                 }
             }
         } else {
@@ -176,7 +198,7 @@ class FavoritesAddInteractor(
     }
 
     override fun requestAdd() {
-        launch(Dispatchers.IO) {
+        launch(Dispatchers.IO + actionFailureHandler) {
             val itemToAdd = currentWordItem
             if (itemToAdd != null) {
                 sendWordsAddedEvent(itemToAdd.word)
@@ -187,7 +209,7 @@ class FavoritesAddInteractor(
                         favoritesAddNetworking.addWordToCollection(wordsUserPackId, itemToAdd.id)
                     else -> null
                 }
-                if (result != null) {
+                if (result != null && result.ok) {
                     when (wordsCollectionKind) {
                         WordsCollectionKind.FAVORITES -> {
                             internalAnalyticsV2.wordsAddToCollection(itemToAdd.id, null)
@@ -253,7 +275,7 @@ class FavoritesAddInteractor(
     }
 
     override fun requestRemove() {
-        launch(Dispatchers.IO) {
+        launch(Dispatchers.IO + actionFailureHandler) {
             val itemToRemove = currentWordItem
             if (itemToRemove != null) {
                 val result = when (wordsCollectionKind) {

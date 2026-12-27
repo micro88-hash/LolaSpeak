@@ -112,12 +112,14 @@ android {
 
 // The models (sherpa ASR/TTS, Vosk, pronunciada, tutor), the images (achievements, first_launch, language_test),
 // the videos (video/) and the database with its migration SQL (database/) are not in the APK: they are in one
-// expansion file (OBB, a ZIP with stored entries). obb/content/ holds them with the paths they had as assets.
+// expansion file (OBB, a ZIP with deflated entries: models, database and SQL shrink by about a third; the images
+// and videos are compressed already). obb/content/ holds them with the paths they had as assets.
+// ObbAssets reads it with java.util.zip.ZipFile, which handles deflated and stored entries alike.
 //   ./gradlew :app:packageObb  ->  obb/build/main.<versionCode>.<applicationId>.obb
 // which goes to <storage>/Android/obb/<applicationId>/ (Google Play does it for a published app, see tools/obb).
 tasks.register('packageObb', Zip) {
     from rootProject.file('obb/content')
-    entryCompression = ZipEntryCompression.STORED
+    entryCompression = ZipEntryCompression.DEFLATED
     preserveFileTimestamps = false
     reproducibleFileOrder = true
     archiveFileName = "main.${android.defaultConfig.versionCode}.${android.defaultConfig.applicationId}.obb"
@@ -193,6 +195,9 @@ dependencies {
     // sherpa-onnx (k2-fsa/sherpa-onnx v2.0.4, official shared-library Android build): offline ASR + TTS for
     // offline mode. Only libsherpa-onnx-jni.so (7 MB) is in this AAR: it links libonnxruntime.so dynamically and
     // uses the one of onnxruntime-android below (C API, backward compatible: built against ORT 1.28.2, runs on 1.29).
+    // The library asks the linker for the symbol version node VERS_1.28.2, which onnxruntime-android 1.29.0 does not
+    // export (VERS_1.29.0) -> "cannot locate symbol OrtGetApiBase". The AAR in libs/ has that requirement retargeted
+    // to VERS_1.29.0 (tools/native/sherpa_verneed.py). Redo it when the AAR or the ORT version changes.
     // The former static-link AAR carried a second, private copy of ONNX Runtime inside a 26 MB libsherpa-onnx-jni.so.
     implementation files('libs/sherpa-onnx-shared-2.0.4.aar')
     // ONNX Runtime Java API (official): libonnxruntime.so for sherpa-onnx, pronunciation scoring and the offline

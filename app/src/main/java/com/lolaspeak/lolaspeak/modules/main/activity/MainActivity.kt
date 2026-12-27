@@ -41,8 +41,6 @@ import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
 import com.lolaspeak.lolaspeak.modules.speak.fragment.SpeakFragment
 import com.lolaspeak.lolaspeak.modules.streakaward.activity.StreakAwardActivity
 import com.lolaspeak.lolaspeak.modules.streakaward.model.StreaksReachedGoalType
-import com.lolaspeak.lolaspeak.modules.watch.fragment.WatchFragment
-import com.lolaspeak.lolaspeak.modules.watch.fragment.WatchFragmentInput
 import com.lolaspeak.lolaspeak.modules.words.fragment.WordsFragment
 import com.lolaspeak.lolaspeak.modules.words.fragment.WordsFragmentInput
 import com.lolaspeak.lolaspeak.notifications.ScheduledNotificationHelper
@@ -64,11 +62,8 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action != StreakAwardActivity.STREAK_AWARD_CONTINUE_ACTION) return
             val type = intent.getSerializableExtra(StreakAwardActivity.STREAK_AWARD_TYPE) as? StreaksReachedGoalType
-            if (type == StreaksReachedGoalType.VIDEOS) {
-                openWatch()
-            } else {
-                interactor.requestProfileStreak()
-            }
+            // the Watch tab is hidden: a "watched videos" streak goal has nowhere to scroll to
+            interactor.requestProfileStreak()
         }
     }
 
@@ -100,7 +95,7 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         fadeIn = AnimationUtils.loadAnimation(this, android.R.anim.fade_in)
         fadeIn.duration = 150L
 
-        binding.container.offscreenPageLimit = 4
+        binding.container.offscreenPageLimit = 3
         binding.container.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
@@ -179,11 +174,6 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         interactor.trackApplicationOpenedFromNotificationEvent(text)
     }
 
-    private fun openWatch() {
-        interactor.requestNavigationState(TabItemState.WATCH)
-        supportFragmentManager.fragments.filterIsInstance<WatchFragmentInput>().firstOrNull()?.scrollToTop()
-    }
-
     private fun openWordsToLearn() {
         interactor.requestNavigationState(TabItemState.WORDS)
         supportFragmentManager.fragments.filterIsInstance<WordsFragmentInput>().firstOrNull()
@@ -205,7 +195,7 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
                 TabItemState.SPEAK -> 1
                 TabItemState.WORDS -> 2
                 TabItemState.GRAMMAR -> 3
-                TabItemState.WATCH -> 4
+                TabItemState.WATCH -> 0  // the Watch tab is hidden
             }
             if (position == binding.container.currentItem) {
                 if (position == 0) {
@@ -386,7 +376,7 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
     }
 
     private class ScreenSlidePagerAdapter(fa: FragmentActivity) : FragmentStateAdapter(fa) {
-        override fun getItemCount(): Int = 5
+        override fun getItemCount(): Int = 4  // Journey, Speak, Words, Grammar (Watch is hidden)
 
         override fun createFragment(position: Int): Fragment {
             return when (position) {
@@ -394,8 +384,7 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
                 1 -> SpeakFragment()
                 2 -> WordsFragment()
                 3 -> GrammarFragment()
-                4 -> WatchFragment()
-                else -> WatchFragment()
+                else -> JourneyFragment()
             }
         }
     }
