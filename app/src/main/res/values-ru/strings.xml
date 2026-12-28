@@ -53,7 +53,6 @@
     <string name="chats.list.my.topics">Мои темы</string>
     <string name="common.add">Добавить</string>
     <string name="common.all">Все</string>
-    <string name="common.apply">Применять</string>
     <string name="common.apply.icon">Применить иконку</string>
     <string name="common.back">Назад</string>
     <string name="common.cancel">Отмена</string>
@@ -64,7 +63,6 @@
     <string name="common.copy">Копировать</string>
     <string name="common.create">Создать</string>
     <string name="common.delete">Удалить</string>
-    <string name="common.got.it">Понятно</string>
     <string name="common.minutes.short">мин</string>
     <string name="common.next.video">Следующее видео</string>
     <string name="common.no.thanks">Спасибо, нет</string>
@@ -241,23 +239,6 @@
     <string name="screen.favorites.title">Избранное</string>
     <string name="screen.feedback.with.options.textarea.hint">Что бы мы могли улучшить? Нам важны все предложения</string>
     <string name="screen.feedback.with.options.title">Обратная связь</string>
-    <string name="screen.gift.activation.enter.activation.code">Введите код активации</string>
-    <string name="screen.gift.activation.failed.message">Попробуйте еще раз. Если у вас есть вопросы, пожалуйста, свяжитесь с help@lolaspeak.com</string>
-    <string name="screen.gift.activation.failed.title">Подарочный код не может быть проверен</string>
-    <string name="screen.gift.activation.successful.message">Ваш %s месячный план теперь готов к использованию</string>
-    <string name="screen.gift.activation.successful.title">Премиум активирован!</string>
-    <string name="screen.gift.purchase.activation.code">Код активации</string>
-    <string name="screen.gift.purchase.activation.code.hint">После покупки вы получите подарочный сертификат с уникальным кодом активации.</string>
-    <string name="screen.gift.purchase.available.in.profile">Подарочную покупку можно приобрести в Профиле → Настройки, если она вам понадобится позже!</string>
-    <string name="screen.gift.purchase.completed">Покупка завершена</string>
-    <string name="screen.gift.purchase.one.time.purchase.hint">Одноразовая покупка, не продлевается</string>
-    <string name="screen.gift.purchase.saved.in">Подарок сохранен в</string>
-    <string name="screen.gift.purchase.share.hint">Теперь вы можете поделиться ею со своим другом!</string>
-    <string name="screen.gift.purchase.share.text.content">"Поздравляем! Вы получили подарок в размере %1$s Lola Speak Premium!
-
-Чтобы активировать Premium, загрузите Lola Speak на iOS или Android, откройте Профиль → Настройки и введите свой уникальный код активации: %2$s"</string>
-    <string name="screen.gift.purchase.subtitle">Подарите доступ ко всем функциям Lola Speak Premium</string>
-    <string name="screen.gift.purchase.title">Подарите английский язык</string>
     <string name="screen.grammar.difficulty.tooltip">Нажмите, чтобы изменить уровень сложности</string>
     <string name="screen.intonation.description">Насколько выразительно ты говоришь. Варьируй громкость и высоту голоса, чтобы улучшить интонацию.</string>
     <string name="screen.journey.locked.content.hint.text">Пройдите уровни выше, чтобы разблокировать</string>
@@ -308,7 +289,6 @@
     <string name="screen.paywall.purchase.modal.button.label">Начать</string>
     <string name="screen.paywall.purchase.modal.subtitle">Твое шоу начинается!</string>
     <string name="screen.paywall.purchase.modal.title">Давай зажжем!</string>
-    <string name="screen.paywall.special.best">ЛУЧШАЯ ЦЕНА</string>
     <string name="screen.practice.guide.control.next">Далее</string>
     <string name="screen.practice.modal.exit.button.close">Завершить</string>
     <string name="screen.practice.modal.exit.description">Прогресс не будет сохранен</string>
@@ -349,9 +329,6 @@
     <string name="screen.pronunciation.tooltips.mic.tooltip">Нажмите и говорите</string>
     <string name="screen.pronunciation.tooltips.pronunciation.tooltip">Просматривайте отзывы о своем произношении</string>
     <string name="screen.pronunciation.tooltips.translation.tooltip">Удерживайте, чтобы увидеть перевод</string>
-    <string name="screen.purchased.gifts.activated">Активирован</string>
-    <string name="screen.purchased.gifts.gifted.subscription">Подарочная подписка</string>
-    <string name="screen.purchased.gifts.not.activated">Не активировано</string>
     <string name="screen.recent.section.earlier.label">Ранее</string>
     <string name="screen.recent.section.today.label">Сегодня</string>
     <string name="screen.recent.section.yesterday.label">Вчера</string>
@@ -404,11 +381,9 @@
     <string name="screen.settings.cancel.web.subscription.guide.option_3">Нажмите «Отменить подписку»</string>
     <string name="screen.settings.change.difficulty">Изменить сложность</string>
     <string name="screen.settings.change.language.title">Изменить язык</string>
-    <string name="screen.settings.gift.activation">Активация подарка</string>
     <string name="screen.settings.give.a.gift">Сделать подарок</string>
     <string name="screen.settings.journey.settings">Настройки Journey</string>
     <string name="screen.settings.leave.review">Оставить отзыв</string>
-    <string name="screen.settings.purchased.gifts">Купленные подарки</string>
     <string name="screen.settings.report.issue">Сообщить об ошибке</string>
     <string name="screen.settings.terms">Правила и условия</string>
     <string name="screen.speak.filter.all.categories">Все категории</string>

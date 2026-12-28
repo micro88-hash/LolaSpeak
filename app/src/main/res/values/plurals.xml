@@ -72,22 +72,6 @@
         <item quantity="many">minutes of speaking</item>
         <item quantity="other">minutes of speaking</item>
     </plurals>
-    <plurals name="common.plural.months">
-        <item quantity="zero">%s months</item>
-        <item quantity="one">%s month</item>
-        <item quantity="two">%s months</item>
-        <item quantity="few">%s months</item>
-        <item quantity="many">%s months</item>
-        <item quantity="other">%s months</item>
-    </plurals>
-    <plurals name="common.plural.months.of.premium">
-        <item quantity="zero">%s Months of Premium</item>
-        <item quantity="one">%s Month of Premium</item>
-        <item quantity="two">%s Months of Premium</item>
-        <item quantity="few">%s Months of Premium</item>
-        <item quantity="many">%s Months of Premium</item>
-        <item quantity="other">%s Months of Premium</item>
-    </plurals>
     <plurals name="common.plural.new.phrases.without.digits">
         <item quantity="zero">new phrases</item>
         <item quantity="one">new phrase</item>

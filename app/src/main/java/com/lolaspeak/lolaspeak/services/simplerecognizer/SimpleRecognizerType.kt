@@ -1,9 +1,5 @@
 package com.lolaspeak.lolaspeak.services.simplerecognizer
 
-import com.google.android.gms.common.internal.ServiceSpecificExtraArgs
-import kotlin.Unit
-import kotlin.jvm.functions.Function1
-
 interface SimpleRecognizerType {
 
     fun cancel()

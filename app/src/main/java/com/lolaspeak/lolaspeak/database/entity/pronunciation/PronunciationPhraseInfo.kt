@@ -17,7 +17,6 @@ data class PronunciationPhraseInfo(
     val position: Int? = 0,         // added from api
     val text: String,
     val coverImage: String? = "",
-    val coverVideo: String? = "",
     val transcription: String,
     val audio: String? = "",
     val translation: String,
@@ -28,7 +27,6 @@ fun PronunciationPhraseInfo.toPronunciationPhraseEntity(progress: PronunciationP
     text = text,
     position = position,
     coverImage = coverImage,
-    coverVideo = coverVideo,
     transcription = transcription,
     audio = audio,
     translation = transcription,

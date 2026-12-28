@@ -6,7 +6,7 @@ import com.lolaspeak.lolaspeak.modules.practice.services.SubtitlesService.Subtit
 import com.lolaspeak.lolaspeak.networking.model.practice.WordIndex
 
 interface OnboardingPresenterInput {
-    fun presentVideo(rawId: Int)
+    fun presentVideo(name: String)
     fun presentVideo(uri: Uri)
     fun presentCurrentProgress(percents: Int)
     fun presentSubtitles(subtitles: Subtitles)

@@ -91,7 +91,6 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
             BackgroundFactory.primaryButton(this, 12f, 1f)
         binding.usersStreak.setOnShareClickListener {
             binding.usersStreak.performHapticFeedback()
-            interactor.requestShareStreak()
         }
         binding.usersStreak.setOnChangeIconClickListener {
             binding.usersStreak.performHapticFeedback()
@@ -241,10 +240,6 @@ class ProfileActivity : LocalizedActivity(), ProfileActivityInput {
                 UIHelper.dip2px(this, 16f)
             binding.contentScrollView.smoothScrollTo(0, relativeTop)
         }
-    }
-
-    override fun displayShareStreak(currentStreakCount: Int) {
-        router.openShareStreak(currentStreakCount)
     }
 
     override fun displayStreakDayCompleted(streakProgress: StreakProgress) {

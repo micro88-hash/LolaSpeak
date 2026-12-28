@@ -24,5 +24,4 @@ interface SpeakInteractorInput {
     fun requestStudyBuddy(): Unit
     fun requestSearchHistory(): Unit
     fun requestPaywallFromBadge(): Unit
-    fun requestGiftPurchaseScreen(): Unit
 }

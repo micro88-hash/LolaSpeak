@@ -6,7 +6,6 @@ import com.lolaspeak.lolaspeak.helpers.ValidationHelper
 import com.lolaspeak.lolaspeak.modules.englishlevel.networking.EnglishLevelNetworkingInput
 import com.lolaspeak.lolaspeak.modules.familyplanlist.networking.FamilyPlanListNetworkingInput
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
-import com.lolaspeak.lolaspeak.modules.giftpurchaselist.networking.GiftPurchaseListNetworkingInput
 import com.lolaspeak.lolaspeak.modules.journey.model.JourneyFlowType
 import com.lolaspeak.lolaspeak.modules.journey.networking.JourneyNetworkingInput
 import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
@@ -36,7 +35,6 @@ class SettingsInteractor(
     private val presenter: SettingsPresenterInput,
     private val settingsNetworking: SettingsNetworkingInput,
     private val englishLevelNetworking: EnglishLevelNetworkingInput,
-    private val giftPurchaseListNetworking: GiftPurchaseListNetworkingInput,
     private val journeyNetworking: JourneyNetworkingInput,
     private val familyPlanListNetworking: FamilyPlanListNetworkingInput,
     private val internalAnalytics: InternalAnalyticsInput,
@@ -50,7 +48,6 @@ class SettingsInteractor(
 
     private var newJourneyFlow: Boolean = false
     private var subscriptionData: SubscriptionData = SubscriptionData()
-    private var hasGiftPurchases: Boolean = false
     private var hasFamilyPlan: Boolean = false
     private var notificationsPermissionGranted: Boolean = false
     private var currentEnglishLevel: EnglishLevel = EnglishLevel.INTERMEDIATE
@@ -62,13 +59,11 @@ class SettingsInteractor(
         launch(Dispatchers.IO) {
             val subscriptionDataDeferred = async { paywallService.getSubscriptionData() }
             val usersLevelDeferred = async { englishLevelNetworking.getUsersLevel() }
-            val giftPurchaseListDeferred = async { if (OfflineMode.enabled) null else giftPurchaseListNetworking.getGiftPurchaseList() }
             val journeyFlowDeferred = async { journeyNetworking.getJourneyFlowVersion() }
             val familyPlanDeferred = async { if (OfflineMode.enabled) null else familyPlanListNetworking.getFamilyplanData() }
             newJourneyFlow = journeyFlowDeferred.await()?.currentFlow == JourneyFlowType.V3
             subscriptionData = subscriptionDataDeferred.await()
             currentEnglishLevel = EnglishLevel.parse(usersLevelDeferred.await()?.level)
-            hasGiftPurchases = !giftPurchaseListDeferred.await()?.purchases.isNullOrEmpty()
             val familyPlanAvailable = familyPlanDeferred.await()?.available == true
             hasFamilyPlan = remoteConfigService.featureFamilyPlanIsEnabled() && familyPlanAvailable
             withContext(Dispatchers.Main) {
@@ -94,7 +89,6 @@ class SettingsInteractor(
             BuildConfig.VERSION_CODE,
             userId,
             subscriptionData.isSubscribed,
-            hasGiftPurchases,
             newJourneyFlow,
             hasFamilyPlan
         )
@@ -207,28 +201,6 @@ class SettingsInteractor(
             mixpanelAnalytics.WIDGET_ADD(Source.SETTINGS)
         } else {
             mixpanelAnalytics.WIDGET_SKIP(Source.SETTINGS)
-        }
-    }
-
-    override fun requestGiftPurchaseScreen() {
-        presenter.presentGiftPurchaseScreen()
-    }
-
-    override fun requestGiftPurchaseList() {
-        presenter.presentGiftPurchaseList()
-    }
-
-    override fun requestGiftActivationScreen() {
-        presenter.presentGiftActivationScreen()
-    }
-
-    override fun updateGiftPurchases() {
-        if (OfflineMode.enabled) return
-        launch(Dispatchers.IO) {
-            hasGiftPurchases = !giftPurchaseListNetworking.getGiftPurchaseList()?.purchases.isNullOrEmpty()
-            withContext(Dispatchers.Main) {
-                presentMenu()
-            }
         }
     }
 

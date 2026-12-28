@@ -88,7 +88,7 @@ object SherpaOnnxSpeech {
         val asr = recognizer(context)
         val stream = asr.createStream()
         try {
-            stream.acceptWaveform(AudioLevel.normalize(samples), sampleRate)
+            stream.acceptWaveform(withSilence(AudioLevel.normalize(samples), sampleRate), sampleRate)
             asr.decode(stream)
             val text = asr.getResult(stream).text.trim()
             Log.d(TAG, "ASR ${"%.1f".format(samples.size / sampleRate.toFloat())} s audio -> '$text' " +
@@ -99,9 +99,13 @@ object SherpaOnnxSpeech {
         }
     }
 
+    /** The recording with silence in front and behind, as the recognizer gets it (see [SilencePadding]). */
+    internal fun withSilence(samples: FloatArray, sampleRate: Int): FloatArray =
+        SilencePadding.pad(samples, sampleRate, SilencePadding.ASR_TRAIL_SECONDS)
+
     /** Transcribes a WAV file (PCM 16-bit). */
     suspend fun transcribeWav(context: Context, wav: File): String {
-        val audio = WavPcm.read(wav)
+        val audio = WavPcm.read(wav.readBytes())
         return transcribe(context, audio.samples, audio.sampleRate)
     }
 

@@ -184,10 +184,6 @@ class ProfileInteractor(
         presenter.presentSettings()
     }
 
-    override fun requestShareStreak() {
-        presenter.presentShareStreak(currentStreakCount)
-    }
-
     override fun requestChangeIcon() {
         presenter.presentIconChangeModal(lastAvailableIconNumber)
     }
@@ -208,8 +204,7 @@ class ProfileInteractor(
     }
 
     override fun requestCompetitionStart() {
-        mixpanelAnalytics.LEADERBOARD_JOIN_VIEW(LeaderboardSource.PROFILE)
-        presenter.presentCompetitionStart()
+        // the "Join a Weekly League" invitation is hidden (the league needs the server)
     }
 
     override fun requestLeaderboardUserEdit() {

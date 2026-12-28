@@ -42,9 +42,6 @@ class SettingsViewAdapter(
     interface Listener {
         fun onFamilyPlanButtonClicked()
         fun onFamilyPlanToggleButtonClicked()
-        fun onGiveAGiftButtonClicked()
-        fun onPurchasedGiftsButtonClicked()
-        fun onGiftActivationButtonClicked()
         fun onChangeDifficultyButtonClicked()
         fun onJourneySettingsButtonClicked()
         fun onAddWidgetButtonClicked()
@@ -100,9 +97,6 @@ class SettingsViewAdapter(
             holder.bind(settingsItem) { action ->
                 when (action) {
                     SettingsItem.ButtonAction.FAMILY_PLAN -> listener.onFamilyPlanButtonClicked()
-                    SettingsItem.ButtonAction.GIVE_A_GIFT -> listener.onGiveAGiftButtonClicked()
-                    SettingsItem.ButtonAction.PURCHASED_GIFTS -> listener.onPurchasedGiftsButtonClicked()
-                    SettingsItem.ButtonAction.GIFT_ACTIVATION -> listener.onGiftActivationButtonClicked()
                     SettingsItem.ButtonAction.DIFFICULTY -> listener.onChangeDifficultyButtonClicked()
                     SettingsItem.ButtonAction.JOURNEY_SETTINGS -> listener.onJourneySettingsButtonClicked()
                     SettingsItem.ButtonAction.WIDGET -> listener.onAddWidgetButtonClicked()

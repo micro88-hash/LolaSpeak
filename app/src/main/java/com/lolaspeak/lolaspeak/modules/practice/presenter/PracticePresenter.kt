@@ -23,6 +23,10 @@ class PracticePresenter(
         activity.get()!!.displayVideo(url)
     }
 
+    override fun presentEpisodeCover(episodeId: Int) {
+        activity.get()?.displayEpisodeCover(episodeId)
+    }
+
     override fun presentFirstEpisodeLocalVideo() {
         if (activity.get() == null) {
             return

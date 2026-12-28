@@ -8,8 +8,6 @@ data class PronunciationPhrase(
     val position: Int?,             // added from api
     @SerializedName("cover_image")
     val coverImage: String?,
-    @SerializedName("cover_video")
-    val coverVideo: String?,
     val transcription: String,
     val audio: String?,
     val translation: String,

@@ -13,10 +13,6 @@ class StreakDayCompletedPresenter(
         activity.get()?.close()
     }
 
-    override fun presentShareStreak(currentStreaksCount: Int) {
-        activity.get()?.displayShareStreak(currentStreaksCount)
-    }
-
     override fun presentUserStreak(
         currentStreaksCount: Int,
         lastWeek: List<StreakData>,

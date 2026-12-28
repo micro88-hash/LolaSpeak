@@ -1,0 +1,136 @@
+LOCAL IMAGES REPORT (source H:/lola_media)
+
+Images: 1103 files stored (2859 identical ones shared), 4527 rows now point at a local file.
+Size: 86.8 MB in the source folder -> 10.0 MB in the OBB.
+
+WHAT WAS DONE (avatar = photo of a person drawn as a simple avatar, reencoded = same picture, smaller):
+  benefits                           image                      avatar 37, original 46, reencoded 1
+  course_data_info                   background                 avatar 3, original 8
+  course_data_info                   background_136_192         avatar 2
+  course_data_info                   courseCoverImage_136_192   avatar 12
+  course_data_info                   courseTitleImage_190_80    original 11, reencoded 1
+  course_data_info                   overviewCoverImage_375_280 avatar 3, original 9
+  course_data_info                   overviewTitleImage_280_120 original 11, reencoded 1
+  course_data_info                   shareImage                 original 12
+  courses                            coverImage                 avatar 12
+  courses                            titleImage                 original 11, reencoded 1
+  episode_info                       cover                      avatar 106, original 19
+  free_speaking_category_info        image                      avatar 2, original 18
+  free_speaking_category_info        smallImage                 avatar 2, original 18
+  free_speaking_item_info            image                      avatar 260
+  free_speaking_item_info            smallImage                 avatar 260
+  free_speaking_item_info            smallestImage              avatar 260
+  journey_next_section_info          image                      avatar 15
+  journey_section_info_info          image                      avatar 16
+  journey_sections_item_info_info    image                      avatar 16
+  journey_unit_item_info             coverImage                 avatar 68, original 160
+  journey_unit_item_info             largePreviewImage          avatar 160
+  phrase_pack_info                   cover                      avatar 19, original 16
+  pronunciation_phrase_info          coverImage                 original 1259
+  pronunciation_phrase_info          coverVideo                 original 4
+  reading_chat                       cover                      avatar 10, original 90
+  reading_chat                       previewFirstFrame          avatar 100
+  reading_chat_partner_info          cover                      avatar 10
+  speak_phrases_packs_category       cover                      original 7
+  transcription_element              watchImageCover            avatar 40, original 4
+  watch_recommended_video_info       coverImage                 avatar 5
+  watch_video_info                   coverImage                 avatar 263, original 18
+  watch_video_info                   nextVideoCoverImage        avatar 248, original 17
+  watch_youtube_video_info           image                      avatar 41
+  words_build_in_pack_info_info      cover                      original 160, reencoded 1
+
+PHOTOS WITH A PERSON THAT WERE KEPT (no head-and-shoulders avatar possible):
+  benefits                           image                      id 12     face too small
+  benefits                           image                      id 14     face too small
+  course_data_info                   background                 id 2      face too small
+  course_data_info                   background                 id 9      small figures in a scene
+  course_data_info                   overviewCoverImage_375_280 id 9      small figures in a scene
+  course_data_info                   shareImage                 id 1      face too small
+  course_data_info                   shareImage                 id 2      face too small
+  course_data_info                   shareImage                 id 3      face too small
+  course_data_info                   shareImage                 id 4      face too small
+  course_data_info                   shareImage                 id 5      face too small
+  course_data_info                   shareImage                 id 6      face too small
+  course_data_info                   shareImage                 id 7      face too small
+  course_data_info                   shareImage                 id 8      face too small
+  course_data_info                   shareImage                 id 9      face too small
+  course_data_info                   shareImage                 id 10     face too small
+  course_data_info                   shareImage                 id 11     face too small
+  course_data_info                   shareImage                 id 12     face too small
+  episode_info                       cover                      id 99     face too small
+  journey_unit_item_info             coverImage                 id 6      not a person
+  journey_unit_item_info             coverImage                 id 10     face too small
+  journey_unit_item_info             coverImage                 id 18     not a person
+  journey_unit_item_info             coverImage                 id 22     face too small
+  journey_unit_item_info             coverImage                 id 24     face too small
+  journey_unit_item_info             coverImage                 id 28     not a person
+  journey_unit_item_info             coverImage                 id 32     face too small
+  journey_unit_item_info             coverImage                 id 34     face too small
+  journey_unit_item_info             coverImage                 id 48     not a person
+  journey_unit_item_info             coverImage                 id 52     face too small
+  journey_unit_item_info             coverImage                 id 62     face too small
+  journey_unit_item_info             coverImage                 id 68     not a person
+  journey_unit_item_info             coverImage                 id 72     face too small
+  journey_unit_item_info             coverImage                 id 74     face too small
+  journey_unit_item_info             coverImage                 id 102    face too small
+  phrase_pack_info                   cover                      id 11     small figures in a scene
+  phrase_pack_info                   cover                      id 252    not a person
+  phrase_pack_info                   cover                      id 260    not a person
+  reading_chat                       cover                      id 2      face too small
+  reading_chat                       cover                      id 6      not a person
+  reading_chat                       cover                      id 10     face too small
+  reading_chat                       cover                      id 14     face too small
+  reading_chat                       cover                      id 18     not a person
+  reading_chat                       cover                      id 22     face too small
+  reading_chat                       cover                      id 24     face too small
+  reading_chat                       cover                      id 28     not a person
+  reading_chat                       cover                      id 32     face too small
+  reading_chat                       cover                      id 34     face too small
+  reading_chat                       cover                      id 38     not a person
+  reading_chat                       cover                      id 42     face too small
+  reading_chat                       cover                      id 44     face too small
+  reading_chat                       cover                      id 48     not a person
+  reading_chat                       cover                      id 52     face too small
+  reading_chat                       cover                      id 54     face too small
+  reading_chat                       cover                      id 58     not a person
+  reading_chat                       cover                      id 62     face too small
+  reading_chat                       cover                      id 64     face too small
+  reading_chat                       cover                      id 68     not a person
+  reading_chat                       cover                      id 72     face too small
+  reading_chat                       cover                      id 74     face too small
+  reading_chat                       cover                      id 78     not a person
+  reading_chat                       cover                      id 82     face too small
+  reading_chat                       cover                      id 84     face too small
+  reading_chat                       cover                      id 88     not a person
+  reading_chat                       cover                      id 92     face too small
+  reading_chat                       cover                      id 94     face too small
+  reading_chat                       cover                      id 98     not a person
+  reading_chat                       cover                      id 102    face too small
+
+TABLE / COLUMN WITHOUT AN IMAGE FOLDER (rows still use the online URL):
+
+VIDEO FILES IN THE FOLDER (not imported: the image loader does not play videos):
+  episode_data_info_info             nativeVideo            124 files
+  episode_data_info_info             originalSoundTrack     125 files
+  episode_data_info_info             originalSoundTrackWithoutNative 125 files
+  episode_data_info_info             video                  125 files
+  journey_unit_item_info             coverVideo             181 files
+  journey_unit_item_info             largePreviewVideo      95 files
+  pronunciation_phrase_info          audio                  3053 files
+  pronunciation_phrase_info          coverVideo             1258 files
+  reading_chat                       preview                100 files
+  transcription_element              audio                  51 files
+  transcription_element              watchVideoCover        45 files
+
+FOLDERS WITH MISSING IMAGES (some rows of the table have no file):
+  free_speaking_item_info            image                        files=260  rows with url=266   local=260   still online=6
+  free_speaking_item_info            smallImage                   files=260  rows with url=266   local=260   still online=6
+  free_speaking_item_info            smallestImage                files=260  rows with url=266   local=260   still online=6
+  journey_next_section_info          image                        files=15   rows with url=49    local=15    still online=34
+  journey_section_info_info          image                        files=16   rows with url=52    local=16    still online=36
+  journey_sections_item_info_info    image                        files=16   rows with url=52    local=16    still online=36
+  journey_unit_item_info             coverImage                   files=228  rows with url=1154  local=585   still online=569
+  journey_unit_item_info             largePreviewImage            files=160  rows with url=1045  local=368   still online=677
+  pronunciation_phrase_info          coverImage                   files=1259 rows with url=1453  local=1259  still online=194
+  pronunciation_phrase_info          coverVideo                   files=4    rows with url=1456  local=4     still online=1452
+  GENERATED COVERS (rows with no picture): 89

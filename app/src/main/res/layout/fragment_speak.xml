@@ -56,14 +56,6 @@
                             android:layout_marginTop="8.0dp"
                             android:clipChildren="false"
                             android:visibility="gone" />
-
-                        <com.lolaspeak.lolaspeak.modules.main.components.GiftBadge
-                            android:id="@id/giftBadge"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8.0dp"
-                            android:clipChildren="false"
-                            android:visibility="gone" />
                     </FrameLayout>
 
                     <androidx.constraintlayout.widget.ConstraintLayout

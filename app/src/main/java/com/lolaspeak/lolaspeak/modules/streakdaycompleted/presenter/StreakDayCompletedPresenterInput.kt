@@ -7,8 +7,6 @@ interface StreakDayCompletedPresenterInput {
 
     fun close()
 
-    fun presentShareStreak(currentStreaksCount: Int)
-
     fun presentUserStreak(
         currentStreaksCount: Int,
         lastWeek: List<StreakData>,

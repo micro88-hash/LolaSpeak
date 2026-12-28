@@ -27,12 +27,6 @@
     <plurals name="common.plural.minutes.of.speaking.without.digits">
         <item quantity="other">发言时间</item>
     </plurals>
-    <plurals name="common.plural.months">
-        <item quantity="other">%s 几个月</item>
-    </plurals>
-    <plurals name="common.plural.months.of.premium">
-        <item quantity="other">%s 月保费</item>
-    </plurals>
     <plurals name="common.plural.new.phrases.without.digits">
         <item quantity="other">新词组</item>
     </plurals>
