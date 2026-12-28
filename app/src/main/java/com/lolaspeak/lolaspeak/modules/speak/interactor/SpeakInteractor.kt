@@ -481,7 +481,4 @@ class SpeakInteractor(
         presenter.presentPaywall(Source.PAYWALL_BADGE)
     }
 
-    override fun requestGiftPurchaseScreen() {
-        presenter.presentGiftPurchaseScreen()
-    }
 }

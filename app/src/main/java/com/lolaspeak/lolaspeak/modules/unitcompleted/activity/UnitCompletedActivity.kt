@@ -85,10 +85,6 @@ class UnitCompletedActivity : LocalizedActivity(), UnitCompletedActivityInput {
         router.close()
     }
 
-    override fun shareAchievement(shareImageUrl: String) {
-        router.openShareAchievement(shareImageUrl)
-    }
-
     override fun displayViewPager(pages: List<UnitCompletedPage>) {
         val views = ArrayList<View>()
         for (page in pages) {
@@ -118,7 +114,6 @@ class UnitCompletedActivity : LocalizedActivity(), UnitCompletedActivityInput {
                         component.updatePadding(top = getSystemInsets().top)
                         component.showShareButton(true)
                         component.setOnShareClickListener {
-                            interactor.shareAchievement(page.earnedAward!!)
                         }
                         component.showTitle(false)
                         component.setLogo(page.earnedAward.bigImage)

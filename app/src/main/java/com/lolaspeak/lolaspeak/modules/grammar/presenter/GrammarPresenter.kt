@@ -104,7 +104,4 @@ class GrammarPresenter(
         fragment.get()?.displayCurrentTopicBannerData(topic)
     }
 
-    override fun presentGiftPurchaseScreen() {
-        fragment.get()?.displayGiftPurchaseScreen()
-    }
 }

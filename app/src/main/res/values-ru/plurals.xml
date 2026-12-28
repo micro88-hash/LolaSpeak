@@ -54,18 +54,6 @@
         <item quantity="many">минут речи</item>
         <item quantity="other">минуты речи</item>
     </plurals>
-    <plurals name="common.plural.months">
-        <item quantity="one">%s месяц</item>
-        <item quantity="few">%s месяца</item>
-        <item quantity="many">%s месяцев</item>
-        <item quantity="other">%s месяцев</item>
-    </plurals>
-    <plurals name="common.plural.months.of.premium">
-        <item quantity="one">%s месяц Premium</item>
-        <item quantity="few">%s месяца Premium</item>
-        <item quantity="many">%s месяцев Premium</item>
-        <item quantity="other">%s месяцев Premium</item>
-    </plurals>
     <plurals name="common.plural.new.phrases.without.digits">
         <item quantity="one">новая фраза</item>
         <item quantity="few">новые фразы</item>

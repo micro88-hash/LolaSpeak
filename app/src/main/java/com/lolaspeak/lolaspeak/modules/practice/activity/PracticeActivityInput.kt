@@ -31,6 +31,8 @@ interface PracticeActivityInput {
         collectionId: Int
     )
     fun displayFirstEpisodeLocalVideo()
+
+    fun displayEpisodeCover(episodeId: Int)
     fun displayHiddenWords(words: List<WordIndex>)
     fun displayIssueReportModal(episodeId: Int)
     fun displayMode(mode: PracticeMode)

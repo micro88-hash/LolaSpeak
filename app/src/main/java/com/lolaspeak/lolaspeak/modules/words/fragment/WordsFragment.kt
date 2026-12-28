@@ -165,10 +165,6 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
                 it.performHapticFeedback()
                 interactor.requestPaywallFromBadge()
             }
-            headerBinding.giftBadge.setOnClickListener {
-                it.performHapticFeedback()
-                interactor.requestGiftPurchaseScreen()
-            }
             headerBinding.profileButton.setOnClickListener {
                 it.performHapticFeedback()
                 interactor.requestProfile()
@@ -541,10 +537,6 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
         router.openLeaderboardResult(data)
     }
 
-    override fun displayGiftPurchaseScreen() {
-        router.openGiftPurchaseScreen()
-    }
-
     override fun showPaywallBadge(
         currentPaywallType: PaywallType,
         trialAvailable: Boolean,
@@ -566,13 +558,4 @@ class WordsFragment : Fragment(), WordsFragmentInput, BadgesAwareComponent {
         paywallBadge.setData(PaywallType.NONE, false, 0L, 0)
     }
 
-    override fun showGiftBadge(image: String, text: String) {
-        val giftBadge = wordsHeaderAdapter?.binding?.giftBadge ?: return
-        giftBadge.visible()
-        giftBadge.setData(image, text)
-    }
-
-    override fun hideGiftBadge() {
-        wordsHeaderAdapter?.binding?.giftBadge?.gone()
-    }
 }

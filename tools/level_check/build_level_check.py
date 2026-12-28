@@ -1,7 +1,7 @@
 """
 Offline content of the level check ("Welcome! Let's confirm your level", LevelCheckActivity): the questions are
 the DB table asset_json row  level_check/questions.json , added by migration 18 -> 19 from
-app/src/main/assets/database/level_check_v19.sql (this script's output). The user's answers and the result are
+obb/content/database/level_check_v19.sql (this script's output). The user's answers and the result are
 kept in the table level_check_result (LevelCheckRepository).
 
 Source: tools/level_check/level_check_content.json (questions of the current app, read from a screen recording).
@@ -13,7 +13,7 @@ import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SOURCE = os.path.join(ROOT, "tools", "level_check", "level_check_content.json")
-OUT = os.path.join(ROOT, "app", "src", "main", "assets", "database", "level_check_v19.sql")
+OUT = os.path.join(ROOT, "obb", "content", "database", "level_check_v19.sql")
 
 
 def sql_str(text):

@@ -51,7 +51,7 @@ class HallOfFameCarouselAdapter :
 
         fun bind(item: AchievementItem) {
             Glide.with(binding.achievementImage.context)
-                .load(item.image)
+                .load(item.image.takeUnless { com.lolaspeak.lolaspeak.networking.OfflineMode.isRemoteImage(it) })   // no local file: nothing is requested
                 .into(binding.achievementImage)
             binding.root.setOnClickListener {
                 onItemClick?.invoke(item)

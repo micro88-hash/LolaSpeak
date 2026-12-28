@@ -12,9 +12,6 @@ import com.lolaspeak.lolaspeak.modules.feedback.fragment.FeedbackFragment
 import com.lolaspeak.lolaspeak.modules.feedback.model.FeedbackDialogKind
 import com.lolaspeak.lolaspeak.modules.feedback.model.IssueReportSource
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
-import com.lolaspeak.lolaspeak.modules.giftactivation.activity.GiftActivationActivity
-import com.lolaspeak.lolaspeak.modules.giftpurchase.activity.GiftPurchaseActivity
-import com.lolaspeak.lolaspeak.modules.giftpurchaselist.activity.GiftPurchaseListActivity
 import com.lolaspeak.lolaspeak.modules.journeysettings.activity.JourneySettingsActivity
 import com.lolaspeak.lolaspeak.modules.main.activity.MainActivity
 import com.lolaspeak.lolaspeak.modules.paywall.activity.PaywallActivity
@@ -65,22 +62,6 @@ class SettingsRouter(
         val settingsActivity = activity.get() ?: return
         DailyWordsWidgetModal.newInstance(true)
             .show(settingsActivity.supportFragmentManager, DailyWordsWidgetModal.TAG)
-    }
-
-    override fun openGiftPurchaseScreen(launcher: ActivityResultLauncher<Intent>) {
-        val intent = Intent(activity.get(), GiftPurchaseActivity::class.java)
-        intent.putExtra(GiftPurchaseActivity.ACTIVITY_SOURCE_EXTRA, Source.SETTINGS)
-        launcher.launch(intent)
-    }
-
-    override fun openGiftPurchaseList() {
-        val intent = Intent(activity.get(), GiftPurchaseListActivity::class.java)
-        activity.get()?.startActivity(intent)
-    }
-
-    override fun openGiftActivationScreen() {
-        val intent = Intent(activity.get(), GiftActivationActivity::class.java)
-        activity.get()?.startActivity(intent)
     }
 
     override fun openFamilyPlanListScreen() {

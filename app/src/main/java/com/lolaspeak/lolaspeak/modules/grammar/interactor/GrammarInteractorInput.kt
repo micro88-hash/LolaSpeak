@@ -16,7 +16,6 @@ interface GrammarInteractorInput {
     fun onResume(): Unit
     fun onSearchTopicClicked(item: GrammarSearchItem): Unit
     fun onTopicClicked(position: Int): Unit
-    fun requestGiftPurchaseScreen(): Unit
     fun requestHeaderState(state: GrammarHeaderState): Unit
     fun requestLevel(position: Int): Unit
     fun requestPaywallFromBadge(): Unit

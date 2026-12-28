@@ -7,6 +7,5 @@ interface UnitCompletedInteractorInput {
     fun close(): Unit
     fun initialize(): Unit
     fun onPageSelected(position: Int): Unit
-    fun shareAchievement(item: AchievementItem): Unit
     fun shareUnitCompleted(imageUrl: String): Unit
 }

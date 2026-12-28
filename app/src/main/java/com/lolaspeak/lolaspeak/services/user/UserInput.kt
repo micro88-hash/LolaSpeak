@@ -15,8 +15,6 @@ interface UserInput {
 
     suspend fun delete(): Boolean
 
-    fun revenueCatLogIn()
-
     fun sendSignInLink(email: String, packageName: String, callback: AuthorizationCallback)
 
     fun logout(callback: AuthorizationCallback)

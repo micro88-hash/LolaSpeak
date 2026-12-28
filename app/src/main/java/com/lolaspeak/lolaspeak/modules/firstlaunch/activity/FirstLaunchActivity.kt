@@ -20,7 +20,6 @@ import com.lolaspeak.lolaspeak.extensions.hideKeyboard
 import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.extensions.visible
 import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
-import com.lolaspeak.lolaspeak.helpers.InAppReviewHelper
 import com.lolaspeak.lolaspeak.helpers.UIHelper
 import com.lolaspeak.lolaspeak.modules.englishlevel.activity.EnglishLevelActivity
 import com.lolaspeak.lolaspeak.modules.firstlaunch.FirstLaunchConfigurator
@@ -209,13 +208,6 @@ class FirstLaunchActivity : LocalizedActivity(), FirstLaunchActivityInput {
             null
         }
         personalizationViewHolder?.startPersonalizing(topics)
-        Handler(Looper.getMainLooper()).postDelayed({
-            try {
-                InAppReviewHelper.launchReviewFlow(this) { }
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }, 1000L)
     }
 
     override fun displayNameStep(position: Int) {

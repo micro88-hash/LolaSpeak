@@ -43,8 +43,6 @@ interface PronunciationActivityInput {
     fun hideLoader(): Unit
     fun hideReplayButtonPlay(): Unit
     fun hideReplayButtonStop(): Unit
-    fun playLocalVideo(index: Int): Unit
-    fun playVideo(coverVideo: String): Unit
     fun releaseResources(): Unit
     fun setActivityResult(pronunciationScore: Int, completedCount: Int): Unit
     fun setPronunciationCardSoundsEnabled(value: Boolean): Unit

@@ -36,7 +36,7 @@ class OfflinePronunciationScorerTest {
     private fun speech(phrase: Phrase, voice: String = "FEMALE"): FloatArray {
         val file = File(context.cacheDir, "prn-${phrase.text.hashCode()}-$voice.wav").apply { delete() }
         assertTrue("TTS failed", runBlocking { SherpaOnnxSpeech.synthesizeToWav(context, phrase.text, voice, file) })
-        val audio = WavPcm.read(file)
+        val audio = WavPcm.read(file.readBytes())
         return resample(audio.samples, audio.sampleRate, 16_000)
     }
 

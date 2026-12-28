@@ -1,5 +1,5 @@
 """
-Builds app/src/main/assets/database/asset_json_v14.sql from tools/json_assets/*.json.
+Builds obb/content/database/asset_json_v14.sql from tools/json_assets/*.json.
 
 The app's JSON files (Lottie animations, onboarding course data) are not shipped as asset files any more:
 they live in the DB table asset_json (name, data), filled by migration 13 -> 14 from this SQL file and
@@ -11,7 +11,7 @@ import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 SRC = os.path.join(ROOT, "tools", "json_assets")
-OUT = os.path.join(ROOT, "app", "src", "main", "assets", "database", "asset_json_v14.sql")
+OUT = os.path.join(ROOT, "obb", "content", "database", "asset_json_v14.sql")
 
 
 def sql_str(t):
