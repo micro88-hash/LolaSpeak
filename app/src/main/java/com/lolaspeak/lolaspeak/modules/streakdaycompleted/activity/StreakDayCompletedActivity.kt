@@ -43,11 +43,16 @@ class StreakDayCompletedActivity : LocalizedActivity(), StreakDayCompletedActivi
         }
         binding.usersStreakComponent.hideIconButton()
         binding.usersStreakComponent.setOnShareClickListener {
+            interactor.requestShareStreak()
         }
     }
 
     override fun close() {
         router.close()
+    }
+
+    override fun displayShareStreak(currentStreaksCount: Int) {
+        router.openShareStreak(currentStreaksCount)
     }
 
     override fun displayUserStreak(

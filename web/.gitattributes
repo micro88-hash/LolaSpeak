@@ -1,3 +1,0 @@
-* text=auto eol=lf
-/content-dist/** -text
-*.ps1 text eol=crlf

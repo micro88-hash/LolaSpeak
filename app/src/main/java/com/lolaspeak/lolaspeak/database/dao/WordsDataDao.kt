@@ -210,10 +210,6 @@ interface WordsDataDao {
     @Query("SELECT * FROM word_item_data WHERE id IN (:wordIds)")
     suspend fun getWords(wordIds: List<Int>): List<WordItemData>
 
-    /** The vocabulary entry of a written word ([word] is lower case; the shortest id wins when there are several). */
-    @Query("SELECT * FROM word_item_data WHERE LOWER(word) = :word ORDER BY id ASC LIMIT 1")
-    suspend fun getWordByText(word: String): WordItemData?
-
     @Query("SELECT * FROM sentence_item_data WHERE wordPackId = :wordId")
     suspend fun getSentencesForWord(wordId: Int): List<SentenceItemData>
 

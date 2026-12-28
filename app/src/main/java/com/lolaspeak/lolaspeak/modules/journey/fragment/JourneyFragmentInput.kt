@@ -31,6 +31,7 @@ interface JourneyFragmentInput {
     fun displayFeedbackModal(dialogKind: FeedbackDialogKind, episodeId: Int, courseId: Int)
     fun displayFiveStarRateModal(journeyItemTypeSettingsMode: JourneyItemTypeSettingsMode, journeyItemType: JourneyItemType?)
     fun displayFutureJourneyContentHint()
+    fun displayGiftPurchaseScreen()
     fun displayHeader(isNewFlow: Boolean)
     fun displayInstantScrollToPosition(index: Int, isUnitItem: Boolean)
     fun displayJourneyFlowNotification(type: JourneyItemType)

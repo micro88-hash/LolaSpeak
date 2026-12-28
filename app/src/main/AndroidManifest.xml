@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="com.android.vending.BILLING" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!--
@@ -33,14 +34,23 @@
     </queries>
     -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" />
+    <uses-permission android:name="com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE" />
     <!--<uses-permission android:name="com.google.android.gms.permission.AD_ID"/>-->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="com.google.android.providers.gsf.permission.READ_GSERVICES" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_CUSTOM_AUDIENCE" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_TOPICS" />
 
     <permission
         android:name="com.lolaspeak.lolaspeak.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
         android:protectionLevel="signature" />
 
     <uses-permission android:name="com.lolaspeak.lolaspeak.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+    <uses-permission android:name="com.samsung.android.mapsagent.permission.READ_APP_INFO" />
+    <uses-permission android:name="com.huawei.appmarket.service.commondata.permission.GET_COMMON_DATA" />
 
     <application
         android:name="com.lolaspeak.lolaspeak.LolaSpeakApplication"
@@ -316,6 +326,18 @@
             android:windowSoftInputMode="adjustResize"
             tools:replace="android:configChanges" />
         <activity
+            android:name="com.lolaspeak.lolaspeak.modules.watchlist.activity.WatchListActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.youtubelist.activity.YoutubeListActivity"
+            android:configChanges="locale|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent"
+            tools:replace="android:configChanges" />
+        <activity
             android:name="com.lolaspeak.lolaspeak.modules.courselist.activity.CourseListActivity"
             android:configChanges="locale|orientation"
             android:exported="false"
@@ -332,6 +354,12 @@
             android:configChanges="locale|orientation"
             android:exported="false"
             android:theme="@style/Theme.Transparent"
+            tools:replace="android:configChanges" />
+        <activity
+            android:name="com.lolaspeak.lolaspeak.modules.youtubevideo.activity.YoutubeVideoActivity"
+            android:configChanges="locale|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize"
+            android:exported="false"
+            android:screenOrientation="fullSensor"
             tools:replace="android:configChanges" />
         <activity
             android:name="com.lolaspeak.lolaspeak.modules.pronunciation.activity.PronunciationActivity"
@@ -611,6 +639,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <!--        <meta-data android:name="io.sentry.dsn" android:value="https://19d6660f01cb4c3193c6435c54bb8384@o222208.ingest.sentry.io/6491965"/>-->
+        <!--        <meta-data android:name="io.sentry.traces.sample-rate" android:value="1.0"/>-->
+        <!--        <meta-data android:name="io.sentry.traces.activity.enable" android:value="false"/>-->
+        <!--        <meta-data android:name="io.sentry.anr.enabled" android:value="true"/>-->
+        <!--        <meta-data android:name="io.sentry.anr.foreground.only" android:value="true"/>-->
         <receiver
             android:name="com.lolaspeak.lolaspeak.receivers.ApplicationUpdateReceiver"
             android:exported="false">
@@ -674,6 +707,21 @@
             android:value="true" />
         -->
 
+        <!--
+        <meta-data
+            android:name="com.appsflyer.FacebookApplicationId"
+            android:value="@string/facebook_app_id" />
+        <meta-data
+            android:name="com.facebook.sdk.ApplicationId"
+            android:value="@string/facebook_app_id" />
+        <meta-data
+            android:name="com.facebook.sdk.ClientToken"
+            android:value="@string/facebook_client_token" />
+        <meta-data
+            android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled"
+            android:value="true" />
+        -->
+
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="com.lolaspeak.lolaspeak.androidx-startup"
@@ -692,6 +740,26 @@
                 android:value="androidx.startup" />
         </provider>
 
+        <activity
+            android:name="com.facebook.FacebookActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize"
+            android:theme="@style/com_facebook_activity_theme"
+            tools:replace="android:configChanges" />
+        <activity android:name="com.facebook.CustomTabMainActivity" />
+        <activity
+            android:name="com.facebook.CustomTabActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="cct.com.lolaspeak.lolaspeak"
+                    android:scheme="fbconnect" />
+            </intent-filter>
+        </activity>
         <!--        <activity android:excludeFromRecents="true" android:exported="true" android:launchMode="singleTask" android:name="com.google.firebase.auth.internal.GenericIdpActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar">-->
         <!--            <intent-filter>-->
         <!--                <action android:name="android.intent.action.VIEW"/>-->
@@ -799,6 +867,8 @@
         <!--            </intent-filter>-->
         <!--        </receiver>-->
         <!--        <service android:directBootAware="true" android:exported="false" android:name="androidx.room.MultiInstanceInvalidationService"/>-->
+        <!--        <provider android:authorities="com.lolaspeak.lolaspeak.SentryInitProvider" android:exported="false" android:name="io.sentry.android.core.SentryInitProvider"/>-->
+        <!--        <provider android:authorities="com.lolaspeak.lolaspeak.SentryPerformanceProvider" android:exported="false" android:initOrder="200" android:name="io.sentry.android.core.SentryPerformanceProvider"/>-->
         <!--        <provider android:authorities="com.lolaspeak.lolaspeak.FacebookInitProvider" android:exported="false" android:name="com.facebook.internal.FacebookInitProvider"/>-->
         <!--        <receiver android:exported="false" android:name="com.facebook.CurrentAccessTokenExpirationBroadcastReceiver">-->
         <!--            <intent-filter>-->

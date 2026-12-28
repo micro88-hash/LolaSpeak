@@ -199,4 +199,8 @@ class SpeakRouter(
         }
     }
 
+    override fun openGiftPurchaseScreen() {
+        val mainActivityInput = fragment.get()?.activity as? MainActivityInput ?: return
+        mainActivityInput.giftPurchaseRequestedFromChildFragment()
+    }
 }

@@ -10,6 +10,8 @@ interface MainRouterInput {
     fun openFirstLaunchActivity()
     fun openPaywall(source: Source)
     fun openWinbackOffer(source: Source, isFirstOffer: Boolean)
+    fun openGiftForYouModal(source: Source)
     fun openProfileStreak()
     fun restartMainActivity()
+    fun openGiftPurchaseScreen()
 }

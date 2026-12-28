@@ -1,6 +1,7 @@
 package com.lolaspeak.lolaspeak.helpers
 
 import android.os.CountDownTimer
+import com.facebook.appevents.AppEventsConstants
 
 class CountDownTimerHelper {
     private var onFinishListener: (() -> Unit)? = null
@@ -53,7 +54,7 @@ class CountDownTimerHelper {
 
     private fun formatTimeComponent(value: Long): String =
         if (value < 10) {
-            "0" + value
+            AppEventsConstants.EVENT_PARAM_VALUE_NO + value
         } else {
             value.toString()
         }

@@ -79,10 +79,10 @@ class RewardActivity : LocalizedActivity(), RewardActivityInput {
         binding.tryAgain.setOnClickListener { interactor.requestToRepeat() }
 
         binding.correctWordsScreen.negativeVideoView.setVideoURI(
-            com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(this, "smoke_black")
+            Uri.parse("android.resource://$packageName/${R.raw.smoke_black}")
         )
         binding.correctWordsScreen.videoView.setVideoURI(
-            com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(this, "explosion_with_audio")
+            Uri.parse("android.resource://$packageName/${R.raw.explosion_with_audio}")
         )
         binding.correctWordsScreen.oscarProgress.post { calculateVideoBackgroundPosition() }
         binding.correctWordsScreen.correctWordsContinueArrow.setOnClickListener {
@@ -299,7 +299,7 @@ class RewardActivity : LocalizedActivity(), RewardActivityInput {
             mediaPlayer.start()
         }
         correctWordsScreen.congratulationVideoView.setVideoURI(
-            com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(this@RewardActivity, "oscar_congratulation_v1")
+            Uri.parse("android.resource://$packageName/${R.raw.oscar_congratulation_v1}")
         )
     }
 

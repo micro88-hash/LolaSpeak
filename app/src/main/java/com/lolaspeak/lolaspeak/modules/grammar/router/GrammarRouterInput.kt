@@ -24,4 +24,5 @@ interface GrammarRouterInput {
     fun openGrammarTopic(launcher: ActivityResultLauncher<Intent>, id: Int, programId: Int)
     fun openGrammarSpeaking(launcher: ActivityResultLauncher<Intent>, id: Int, programId: Int)
     fun openFeedbackModal()
+    fun openGiftPurchaseScreen()
 }

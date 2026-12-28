@@ -130,6 +130,14 @@
                 app:tabTag="nav_grammar"
                 app:tabText="@string/screen.grammar.header" />
 
+            <com.lolaspeak.lolaspeak.components.CustomTabItem
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:tabAlphaNormal="0.6"
+                app:tabAlphaSelected="0.93"
+                app:tabIconNormal="@drawable/ic_nav_watch"
+                app:tabTag="nav_watch"
+                app:tabText="@string/screen.watch.header" />
         </com.lolaspeak.lolaspeak.components.CustomTabLayout>
     </com.lolaspeak.lolaspeak.components.EdgeToEdgeConstraintLayout>
 

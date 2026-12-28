@@ -330,4 +330,8 @@ class JourneyRouter(
         activity.startActivity(intent)
     }
 
+    override fun openGiftPurchaseScreen() {
+        val mainActivityInput = fragment.get()?.activity as? MainActivityInput ?: return
+        mainActivityInput.giftPurchaseRequestedFromChildFragment()
+    }
 }

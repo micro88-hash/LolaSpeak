@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.RecyclerView
+import com.facebook.login.widget.ToolTipPopup
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.DailyWordsWidgetModal
 import com.lolaspeak.lolaspeak.components.FiveStarRateModal
@@ -222,6 +223,10 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
         b.paywallBadge.setOnClickListener {
             it.performHapticFeedback()
             interactor.requestPaywall(Source.PAYWALL_BADGE)
+        }
+        b.giftBadge.setOnClickListener {
+            it.performHapticFeedback()
+            interactor.requestGiftPurchaseScreen()
         }
         b.streakButton.setOnClickListener {
             it.performHapticFeedback()
@@ -466,6 +471,10 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
         router.openLeaderboardResult(data)
     }
 
+    override fun displayGiftPurchaseScreen() {
+        router.openGiftPurchaseScreen()
+    }
+
     override fun displayJourneyItems(items: List<JourneyItem>) {
         journeyItemsAdapter.submitList(items)
     }
@@ -564,7 +573,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
             if (stringRes == 0 || !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@postDelayed
             InnerNotificationBanner.Builder(activity)
                 .type(InnerNotificationBanner.NotificationType.POINTER)
-                .duration(InnerNotificationBanner.LONG_DURATION_MS)
+                .duration(ToolTipPopup.DEFAULT_POPUP_DISPLAY_TIME)
                 .title(getString(stringRes))
                 .show()
         }, 300L)
@@ -724,9 +733,20 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
         }
     }
 
+    override fun showGiftBadge(image: String, text: String) {
+        binding?.giftBadge?.apply {
+            visibility = View.VISIBLE
+            setData(image, text)
+        }
+    }
+
+    override fun hideGiftBadge() {
+        binding?.giftBadge?.visibility = View.GONE
+    }
+
     private fun scrollTopOffset(isUnitItem: Boolean): Int {
         val b = binding ?: return 0
-        val badgeVisible = b.paywallBadge.visibility == View.VISIBLE
+        val badgeVisible = b.paywallBadge.visibility == View.VISIBLE || b.giftBadge.visibility == View.VISIBLE
         return when {
             badgeVisible && isUnitItem -> unitScrollTopOffsetWithBadge
             badgeVisible -> itemScrollTopOffsetWithBadge

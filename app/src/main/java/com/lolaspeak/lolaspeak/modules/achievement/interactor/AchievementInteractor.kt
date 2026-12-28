@@ -34,6 +34,7 @@ class AchievementInteractor(
         if (achievementItem == null) {
             return
         }
+        presenter.shareAchievement(achievementItem.shareImage)
         if (achievementItem.kind == AchievementKind.LOSCAR_AWARDS) {
             mixpanelAnalytics.ACHIEVEMENTS_SHARE_LOSCAR(achievementItem.courseId.toString())
             return

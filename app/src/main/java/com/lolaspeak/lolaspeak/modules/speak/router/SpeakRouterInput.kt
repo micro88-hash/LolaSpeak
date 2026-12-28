@@ -31,4 +31,5 @@ interface SpeakRouterInput {
     fun openGrammarExercise(launcher: ActivityResultLauncher<Intent>, aiContentId: Int)
     fun openGrammarSpeaking(aiContentId: Int)
     fun openSearchHistory(searchText: String = "", selectedTab: Int = -1)
+    fun openGiftPurchaseScreen()
 }

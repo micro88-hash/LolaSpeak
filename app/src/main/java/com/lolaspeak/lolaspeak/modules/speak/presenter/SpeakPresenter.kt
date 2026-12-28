@@ -161,4 +161,7 @@ class SpeakPresenter(
         fragment.get()?.displaySearchHistoryButton(visible)
     }
 
+    override fun presentGiftPurchaseScreen() {
+        fragment.get()?.displayGiftPurchaseScreen()
+    }
 }

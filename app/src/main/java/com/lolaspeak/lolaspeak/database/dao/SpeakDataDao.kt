@@ -651,10 +651,6 @@ interface SpeakDataDao {
     @Query("SELECT courseId FROM episode_info WHERE id = :episodeId")
     suspend fun findCourseIdForEpisode(episodeId: Int): Int?
 
-    /** The episode picture (a bundled `file:///android_asset/media/episode_info/...` URI in the offline DB). */
-    @Query("SELECT cover FROM episode_info WHERE id = :episodeId")
-    suspend fun findEpisodeCover(episodeId: Int): String?
-
     @Query("SELECT COUNT(*) FROM episode_info WHERE courseId = :courseId")
     suspend fun countCourseEpisodes(courseId: Int): Int
 

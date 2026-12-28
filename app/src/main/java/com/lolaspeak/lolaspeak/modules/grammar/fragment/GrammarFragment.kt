@@ -130,6 +130,10 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
             it.performHapticFeedback()
             interactor.requestPaywallFromBadge()
         }
+        b.giftBadge.setOnClickListener {
+            it.performHapticFeedback()
+            interactor.requestGiftPurchaseScreen()
+        }
         b.profileButton.setOnClickListener {
             it.performHapticFeedback()
             interactor.requestProfile()
@@ -531,6 +535,10 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
         }
     }
 
+    override fun displayGiftPurchaseScreen() {
+        router.openGiftPurchaseScreen()
+    }
+
     override fun showPaywallBadge(
         currentPaywallType: PaywallType,
         trialAvailable: Boolean,
@@ -550,6 +558,16 @@ class GrammarFragment : Fragment(), GrammarFragmentInput, BadgesAwareComponent {
         val b = binding ?: return
         b.paywallBadge.visibility = View.GONE
         b.paywallBadge.setData(PaywallType.NONE)
+    }
+
+    override fun showGiftBadge(image: String, text: String) {
+        val b = binding ?: return
+        b.giftBadge.visibility = View.VISIBLE
+        b.giftBadge.setData(image, text)
+    }
+
+    override fun hideGiftBadge() {
+        binding?.giftBadge?.visibility = View.GONE
     }
 
     companion object {

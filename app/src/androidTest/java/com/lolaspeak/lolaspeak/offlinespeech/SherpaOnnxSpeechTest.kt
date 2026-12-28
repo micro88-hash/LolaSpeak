@@ -41,7 +41,7 @@ class SherpaOnnxSpeechTest {
             val out = File(appContext.cacheDir, "tts-test-$voice.wav").apply { delete() }
             val ok = SherpaOnnxSpeech.synthesizeToWav(appContext, "Nice to meet you! I have 2 tickets.", voice, out)
             assertTrue("TTS failed for $voice", ok && out.length() > 44)
-            val audio = WavPcm.read(out.readBytes())
+            val audio = WavPcm.read(out)
             val seconds = audio.samples.size / audio.sampleRate.toFloat()
             Log.i(TAG, "TTS $voice -> ${out.length()} bytes, ${audio.sampleRate} Hz, $seconds s")
             assertEquals(22050, audio.sampleRate)

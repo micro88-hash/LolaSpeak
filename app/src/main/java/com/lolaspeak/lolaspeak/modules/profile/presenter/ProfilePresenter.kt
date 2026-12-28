@@ -55,6 +55,10 @@ class ProfilePresenter(
         activity.get()?.displayScrollToStreak()
     }
 
+    override fun presentShareStreak(currentStreakCount: Int) {
+        activity.get()?.displayShareStreak(currentStreakCount)
+    }
+
     override fun presentStreakDayCompleted(streakProgress: StreakProgress) {
         activity.get()?.displayStreakDayCompleted(streakProgress)
     }

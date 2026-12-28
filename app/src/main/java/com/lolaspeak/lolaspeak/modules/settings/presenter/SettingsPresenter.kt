@@ -56,6 +56,7 @@ class SettingsPresenter(
         versionCode: Int,
         userID: String,
         isSubscribed: Boolean,
+        hasGiftPurchases: Boolean,
         newJourneyFlow: Boolean,
         hasFamilyPlan: Boolean
     ) {
@@ -85,8 +86,15 @@ class SettingsPresenter(
         items.add(SettingsItem.PushNotification(notificationIsEnabled, dailyNotificationTime))
 
         if (menuType == SettingsMenuType.LOLA_SPEAK) {
+            if (isSubscribed)
+                items.add(SettingsItem.Button(resources.getString(R.string.screen_settings_give_a_gift), SettingsItem.ButtonAction.GIVE_A_GIFT, true))
+            else
+                items.add(SettingsItem.Button(resources.getString(R.string.screen_settings_gift_activation), SettingsItem.ButtonAction.GIFT_ACTIVATION))
+            if (hasGiftPurchases)
+                items.add(SettingsItem.Button(resources.getString(R.string.screen_settings_purchased_gifts), SettingsItem.ButtonAction.PURCHASED_GIFTS))
             items.add(SettingsItem.Button(resources.getString(R.string.screen_settings_change_difficulty), SettingsItem.ButtonAction.DIFFICULTY))
         }
+
 
         if (menuType == SettingsMenuType.LOLA_SPEAK) {
             if (newJourneyFlow)
@@ -141,6 +149,18 @@ class SettingsPresenter(
 
     override fun presentDailyWordsWidgetModal() {
         activity.get()?.displayDailyWordsWidgetModal()
+    }
+
+    override fun presentGiftPurchaseScreen() {
+        activity.get()?.displayGiftPurchaseScreen()
+    }
+
+    override fun presentGiftPurchaseList() {
+        activity.get()?.displayGiftPurchaseList()
+    }
+
+    override fun presentGiftActivationScreen() {
+        activity.get()?.displayGiftActivationScreen()
     }
 
     override fun presentFamilyPlanListScreen() {

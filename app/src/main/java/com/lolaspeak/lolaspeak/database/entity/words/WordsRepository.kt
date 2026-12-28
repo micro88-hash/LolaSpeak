@@ -59,8 +59,6 @@ import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordsToLearnD
 import com.lolaspeak.lolaspeak.networking.model.words.wordstolearn.WordsToLearnItem
 import java.util.Calendar
 import java.util.Locale
-import com.lolaspeak.lolaspeak.networking.model.favorites.SentenceToWordsResponse
-import com.lolaspeak.lolaspeak.networking.model.favorites.SentenceToWordsResponseItem
 import kotlin.math.roundToInt
 import com.lolaspeak.lolaspeak.networking.model.words.packs.WordsBuiltInPackResponse as NetworkWordsBuiltInPackResponse
 
@@ -671,92 +669,6 @@ class WordsRepository(private val db: BackendDatabase) {
         val index = parts.indexOfFirst { it.contains("***") }
         val token = if (index >= 0 && parts.size == full.size) full[index] else word.word
         return token.noPunctuation.ifBlank { word.word }
-    }
-
-    /*****
-     * Sentence -> words (pronunciation details, "add words" of a phrase)
-     *****/
-
-    /**
-     * What the server's sentence_to_words answered: one item per word of [sentence], in the order of the sentence
-     * (the pronunciation details screen pairs them by position, so a word that is not in the vocabulary still gets an
-     * item, with favorites = false). The words are split like PronunciationDetailsInteractor does it. A form that
-     * is not in the vocabulary itself (plural, past, -ing, 's, n't) is answered with its base word as the lemma.
-     */
-    suspend fun sentenceToWords(sentence: String): SentenceToWordsResponse {
-        // one item per token, empty ones included: the pronunciation details screen matches the items to its own
-        // words by position (the favorites screen skips the empty ones)
-        val tokens = sentence.trim().replace(Regex("[.,:;?!]"), "").split(" ")
-        return SentenceToWordsResponse(
-            tokens.mapIndexed { index, token ->
-                val entry = findVocabularyWord(token)
-                if (entry == null) {
-                    SentenceToWordsResponseItem(
-                        id = -(index + 1), favorites = false, word = token, lemma = null,
-                        transcription = null, translation = null, voiceOver = null, description = null,
-                    )
-                } else {
-                    SentenceToWordsResponseItem(
-                        id = entry.id,
-                        favorites = true,
-                        word = token,
-                        lemma = if (entry.word.equals(token, ignoreCase = true)) null
-                        else SentenceToWordsResponseItem.Lemma(base = entry.word, type = null, id = entry.id),
-                        transcription = entry.transcription?.ifBlank { null },
-                        translation = entry.translation?.ifBlank { null },
-                        voiceOver = entry.audio?.ifBlank { null },
-                        description = entry.description?.filter { it.isNotBlank() },
-                    )
-                }
-            },
-        )
-    }
-
-    private suspend fun findVocabularyWord(token: String): WordItemData? {
-        val word = token.trim().trim('"', '\u201c', '\u201d', '(', ')', '-').lowercase(Locale.ROOT).replace('\u2019', '\'')
-        if (word.isEmpty()) return null
-        for (candidate in wordCandidates(word)) {
-            dao.getWordByText(candidate)?.let { return it }
-        }
-        return null
-    }
-
-    /** The word itself first, then the base forms it could be (kept short: the vocabulary is the filter). */
-    private fun wordCandidates(word: String): List<String> {
-        val out = LinkedHashSet<String>()
-        out += word
-        var base = word
-        for (suffix in listOf("'s", "n't", "'re", "'ll", "'ve", "'d", "'m")) {
-            if (base.endsWith(suffix) && base.length > suffix.length) {
-                base = base.removeSuffix(suffix)
-                out += base
-                if (suffix == "n't") {
-                    // can't -> can, won't -> will, don't -> do
-                    if (base == "ca") out += "can" else if (base == "wo") out += "will"
-                }
-                break
-            }
-        }
-        val b = base
-        fun add(s: String) { if (s.length >= 2) out += s }
-        when {
-            b.endsWith("ies") -> add(b.dropLast(3) + "y")
-            b.endsWith("ves") -> { add(b.dropLast(3) + "f"); add(b.dropLast(3) + "fe") }
-            b.endsWith("es") -> { add(b.dropLast(2)); add(b.dropLast(1)) }
-            b.endsWith("s") && !b.endsWith("ss") -> add(b.dropLast(1))
-        }
-        when {
-            b.endsWith("ied") -> add(b.dropLast(3) + "y")
-            b.endsWith("ed") -> {
-                add(b.dropLast(2)); add(b.dropLast(1))
-                if (b.length > 4 && b[b.length - 3] == b[b.length - 4]) add(b.dropLast(3))
-            }
-            b.endsWith("ing") -> {
-                add(b.dropLast(3)); add(b.dropLast(3) + "e")
-                if (b.length > 5 && b[b.length - 4] == b[b.length - 5]) add(b.dropLast(4))
-            }
-        }
-        return out.toList()
     }
 
     /*****

@@ -2,6 +2,7 @@
 
 import android.util.Log
 import com.danikula.videocache.HttpProxyCacheServer
+import com.google.firebase.auth.FirebaseAuth
 import com.lolaspeak.lolaspeak.extensions.cleaned
 import com.lolaspeak.lolaspeak.extensions.getRecognizedWordsIndices
 import com.lolaspeak.lolaspeak.modules.favoritesadd.model.FavoritesWordsAddedSource
@@ -42,7 +43,6 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlin.text.Regex
 import kotlinx.coroutines.CoroutineScope
-import com.lolaspeak.lolaspeak.services.obb.EpisodeMedia
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -128,9 +128,7 @@ class PracticeInteractor(
                 presenter.leaveEpisode()
                 return@launch
             }
-            // Offline the episode is its soundtrack in the OBB (EpisodeMedia); only a CDN file goes through the cache.
-            val audioOnly = EpisodeMedia.isBundled(video)
-            val proxiedVideo = if (audioOnly) video else proxy.getProxyUrl(video)
+            val proxiedVideo = proxy.getProxyUrl(video)
             episodeData.video = proxiedVideo
             internalAnalyticsV2.episodeStart(
                 episodeId,
@@ -142,10 +140,7 @@ class PracticeInteractor(
                 requestInitialPracticeMode()
                 presenter.presentCounter(episodeData.name, nonePauseMode)
                 presenter.prepareAudioTracks(episodeData.timeline)
-                if (audioOnly) {
-                    presenter.presentEpisodeCover(episodeId)
-                    presenter.presentVideo(proxiedVideo)
-                } else if (episodeData.name == FIRST_EPISODE_NAME) {
+                if (episodeData.name == FIRST_EPISODE_NAME) {
                     presenter.presentFirstEpisodeLocalVideo()
                 } else {
                     presenter.presentVideo(proxiedVideo)
@@ -799,7 +794,8 @@ class PracticeInteractor(
         segmentId: Int
     ) {
         launch(Dispatchers.IO) {
-            val destPath = "audio-files/local/pronunciation/${phraseProgress.phraseID}.wav"
+            val uid = FirebaseAuth.getInstance().uid
+            val destPath = "audio-files/$uid/pronunciation/${phraseProgress.phraseID}.wav"
 
             val audioUrl = UploadService.uploadFile(filePath, destPath) ?: return@launch
 

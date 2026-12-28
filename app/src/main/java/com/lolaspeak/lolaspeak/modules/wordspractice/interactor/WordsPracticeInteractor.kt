@@ -10,9 +10,6 @@ import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordsPracticeItemKind
 import com.lolaspeak.lolaspeak.modules.wordspractice.model.WordsPracticeItemResult
 import com.lolaspeak.lolaspeak.modules.wordspractice.networking.WordsPracticeNetworkingInput
 import com.lolaspeak.lolaspeak.modules.wordspractice.presenter.WordsPracticePresenterInput
-import com.lolaspeak.lolaspeak.networking.OfflineMode
-import com.lolaspeak.lolaspeak.services.offlinespeech.SherpaOnnxSpeech
-import com.lolaspeak.lolaspeak.services.texttospeech.OfflineAudio
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarExerciseType
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarHistoryRequest
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarNextPractice
@@ -487,17 +484,6 @@ class WordsPracticeInteractor(
 
     override fun requestWordAudio(wordAudioItem: WordAudioItem) {
         val audio = wordAudioItem.audio
-        if (OfflineMode.enabled && wordAudioItem.text.isNotBlank()) {
-            // offline the recording is a CDN URL: the on-device voice says the word / sentence
-            OfflineAudio.speak(SherpaOnnxSpeech.context(), wordAudioItem.text) { file ->
-                when {
-                    file != null -> presenter.presentVoiceOver(file)
-                    audio.isNullOrEmpty() -> presenter.presentTextToSpeech(wordAudioItem.text)
-                    else -> presenter.presentWordAudioDone()
-                }
-            }
-            return
-        }
         if (audio.isNullOrEmpty()) {
             presenter.presentTextToSpeech(wordAudioItem.text)
         } else {

@@ -1089,8 +1089,8 @@ class SpeakRepository(private val db: BackendDatabase) {
             userPhrases.isNotEmpty() && userPhrases.all { it.progressId != null }
         }
         // all the goals of the conversation were reached
-        // (the progress row is keyed by the topic id = the journey item's content id, not by the chat room id)
-        "FREE_SPEAKING" -> dao.getFreeSpeakingProgress(item.id)?.completed == true
+        "FREE_SPEAKING" -> dao.getFreeSpeakingItemChatMap(item.id)
+            ?.let { dao.getFreeSpeakingProgress(it.chatId)?.completed } == true
         else -> false
     }
 

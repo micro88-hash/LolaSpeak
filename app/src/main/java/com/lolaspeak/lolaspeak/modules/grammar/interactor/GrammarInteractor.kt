@@ -399,4 +399,7 @@ class GrammarInteractor(
         presenter.presentPaywall(Source.PAYWALL_BADGE)
     }
 
+    override fun requestGiftPurchaseScreen() {
+        presenter.presentGiftPurchaseScreen()
+    }
 }

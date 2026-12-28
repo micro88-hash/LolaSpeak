@@ -140,7 +140,11 @@ import com.lolaspeak.lolaspeak.networking.model.firstlaunch.UsernameRequest
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.UsersLevelRequest
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.WhysRequest
 import com.lolaspeak.lolaspeak.networking.model.firstlaunch.WhysResponse
+import com.lolaspeak.lolaspeak.networking.model.gift.GiftCodeActivationResponse
+import com.lolaspeak.lolaspeak.networking.model.gift.GiftCodeGenerationParams
+import com.lolaspeak.lolaspeak.networking.model.gift.GiftCodeGenerationResponse
 import com.lolaspeak.lolaspeak.networking.model.gift.GiftPromoListResponse
+import com.lolaspeak.lolaspeak.networking.model.gift.GiftPurchaseListResponse
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarExerciseType
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarHistoryRequest
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarProgramResponse
@@ -607,9 +611,27 @@ class BackendService(
      * Gift & Promo Module
      *****/
 
+    suspend fun activateGiftCode(code: String): GiftCodeActivationResponse {
+        offlineGuard("activateGiftCode")
+        return api.activateGiftCode(code)
+    }
+
+    suspend fun generateGiftCode(
+        purchaseId: String?,
+        params: GiftCodeGenerationParams?
+    ): GiftCodeGenerationResponse {
+        offlineGuard("generateGiftCode")
+        return api.generateGiftCode(purchaseId, params)
+    }
+
     suspend fun getGiftPromoList(): GiftPromoListResponse {
         if (USE_MAIN_DB) return DbLog.call(DbLog.TAG_APP_STATE, "getGiftPromoList") { repoAppState.getGiftPromoList() }
         return api.getGiftPromoList()
+    }
+
+    suspend fun getGiftPurchaseList(): GiftPurchaseListResponse {
+        offlineGuard("getGiftPurchaseList")
+        return api.getGiftPurchaseList()
     }
 
     /*****
@@ -1475,8 +1497,6 @@ class BackendService(
     }
 
     suspend fun sentenceToWords(request: SentenceToWordsRequest?): SentenceToWordsResponse {
-        // the words of a phrase are looked up in the local vocabulary (word_item_data)
-        if (USE_WORDS_DB) return DbLog.call(DbLog.TAG_WORDS, "sentenceToWords", "sentence" to request?.sentence) { repoWords.sentenceToWords(request?.sentence.orEmpty()) }
         offlineGuard("sentenceToWords")
         return api.sentenceToWords(request)
     }
@@ -2587,6 +2607,7 @@ class BackendService(
                     position = pack.position,
                     text = pack.text,
                     coverImage = pack.coverImage,
+                    coverVideo = pack.coverVideo,
                     transcription = temp,
                     audio = pack.audio,
                     translation = pack.translation
@@ -2622,6 +2643,7 @@ class BackendService(
                         position = phrase.position,
                         text = phrase.text,
                         coverImage = phrase.coverImage,
+                        coverVideo = phrase.coverVideo,
                         transcription = temp,
                         audio = phrase.audio,
                         translation = phrase.translation
@@ -2690,6 +2712,7 @@ class BackendService(
                         position = phrase.position,
                         text = phrase.text,
                         coverImage = phrase.coverImage,
+                        coverVideo = phrase.coverVideo,
                         transcription = temp,
                         audio = phrase.audio,
                         translation = phrase.translation

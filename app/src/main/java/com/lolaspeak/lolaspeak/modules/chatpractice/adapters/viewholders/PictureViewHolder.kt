@@ -31,7 +31,7 @@ class PictureViewHolder(
     override fun bind(item: ChatMessageItem) {
         this.item = item
         Glide.with(binding.pictureImageView)
-            .load(item.coverImage.takeUnless { com.lolaspeak.lolaspeak.networking.OfflineMode.isRemoteImage(it) })   // no local file: nothing is requested
+            .load(item.coverImage)
             .into(object : CustomTarget<Drawable>() {
                 override fun onResourceReady(
                     resource: Drawable,

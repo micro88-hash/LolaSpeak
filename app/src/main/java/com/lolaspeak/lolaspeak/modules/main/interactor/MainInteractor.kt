@@ -31,7 +31,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import android.os.SystemClock
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -55,8 +54,6 @@ class MainInteractor(
 
     private val user: UserInput = User()
     private var loaderMessageJob: Job? = null
-    /** When the "Welcome!" / "Welcome back!" title was shown ([MIN_WELCOME_MS] keeps it readable). */
-    private var welcomeShownAt = 0L
     private var initializationComplete = false
     private var lastShownPaywall: MutableSet<PaywallType> = LinkedHashSet()
     private var navigationState: TabItemState = TabItemState.JOURNEY
@@ -67,7 +64,6 @@ class MainInteractor(
             if (!user.userHasAuthorized()) {
                 withContext(Dispatchers.Main) {
                     presenter.presentLoaderTitle("Welcome!", false)
-                    welcomeShownAt = SystemClock.elapsedRealtime()
                     playLoaderMessageAnimation()
                 }
                 user.authorize()
@@ -84,18 +80,13 @@ class MainInteractor(
                 withContext(Dispatchers.Main) {
                     if (healthCheckResponse?.onboardingFinished == true) {
                         presenter.presentLoaderTitle("Welcome back!", false)
-                        welcomeShownAt = SystemClock.elapsedRealtime()
                         playLoaderMessageAnimation()
                     } else {
                         presenter.presentLoaderTitle("", true)
                     }
                 }
             }
-            // even when everything is ready at once, the welcome title stays on screen long enough to be read
-            if (welcomeShownAt != 0L) {
-                val remaining = MIN_WELCOME_MS - (SystemClock.elapsedRealtime() - welcomeShownAt)
-                if (remaining > 0) delay(remaining)
-            }
+            user.revenueCatLogIn()
             checkSoftAndForceUpdate()
         }
     }
@@ -298,6 +289,7 @@ class MainInteractor(
             if (!user.userHasAuthorized()) {
                 user.authorize()
             }
+            user.revenueCatLogIn()
             healthCheckResponse = networking.healthCheck()
             val subscriptionData = paywallService.getSubscriptionData()
             val isWebOrFamily =
@@ -350,6 +342,7 @@ class MainInteractor(
                 lastShownPaywall.add(PaywallType.BEST_OFFER)
                 lastShownPaywall.add(PaywallType.SPECIAL_OFFER)
                 withContext(Dispatchers.Main) {
+                    presenter.presentGiftForYouModal(source)
                 }
                 return
             }
@@ -399,10 +392,13 @@ class MainInteractor(
         if (currentPaywallInfo.isSubscribed && currentPaywallInfo.giftPromoList.isNotEmpty()) {
             val giftPromo = currentPaywallInfo.giftPromoList.first()
             if (!localStorage.getGiftPromoViewed(user.id, giftPromo.id)) {
+                presenter.showGiftBadge(giftPromo.image ?: "", giftPromo.title)
                 return
             }
+            presenter.hideGiftBadge()
             return
         }
+        presenter.hideGiftBadge()
     }
 
     override fun paywallBadgeTimeExpired() {
@@ -494,11 +490,9 @@ class MainInteractor(
     }
 
     companion object {
-        /** The "Welcome!" / "Welcome back!" title stays at least this long (ms), even if everything is ready sooner. */
-        private const val MIN_WELCOME_MS = 5500L
         private val loaderMessages = listOf(
             "Personalizing content...",
-            "Preparing interactive videos...",
+            "Downloading interactive videos...",
             "Preparing your pronunciation pack...",
             "Translating subtitles...",
             "Adding music...",

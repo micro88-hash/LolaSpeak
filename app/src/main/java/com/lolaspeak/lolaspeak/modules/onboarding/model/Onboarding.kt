@@ -27,12 +27,11 @@ enum class Onboarding {
             }
         }
 
-    /** Video of the OBB (video/<name>.mp4). */
-    val fileName: String
+    val fileName: Int
         get() {
             return when (this) {
-                INTRO -> "onboarding_intro"
-                REVIEW -> "onboarding_review"
+                INTRO -> R.raw.onboarding_intro
+                REVIEW -> R.raw.onboarding_review
             }
         }
 

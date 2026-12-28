@@ -16,7 +16,6 @@ import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.core.view.WindowCompat
-import androidx.lifecycle.lifecycleScope
 import com.google.android.material.tabs.TabLayout
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
@@ -29,8 +28,6 @@ import com.lolaspeak.lolaspeak.modules.practice.services.SubtitlesService
 import com.lolaspeak.lolaspeak.modules.review.ReviewConfiguration
 import com.lolaspeak.lolaspeak.modules.review.interactor.ReviewInteractorInput
 import com.lolaspeak.lolaspeak.modules.review.router.ReviewRouterInput
-import com.lolaspeak.lolaspeak.networking.model.episodeinfo.EpisodeInfoData
-import com.lolaspeak.lolaspeak.services.obb.EpisodeMedia
 import java.io.File
 
 class ReviewActivity :
@@ -215,25 +212,16 @@ class ReviewActivity :
         }
         mediaPlayer = mp
         mp.setOnSeekCompleteListener(this)
-        if (EpisodeMedia.isAudioOnly(mp.videoWidth, mp.videoHeight)) {
-            // Audio-only episode: the episode picture stands in for the video.
-            if (binding.audioCover.visibility != View.VISIBLE) {
-                val episode: EpisodeInfoData? = intent.getParcelableExtra(EPISODE_EXTRA)
-                if (episode != null) EpisodeMedia.showCover(lifecycleScope, binding.audioCover, episode.id)
-            }
-        } else if (binding.videoView.width > 0 && binding.videoView.height > 0) {
-            binding.audioCover.visibility = View.GONE
-            val videoWidth = mp.videoWidth.toFloat()
-            val videoHeight = mp.videoHeight.toFloat()
-            val videoAspect = videoWidth / videoHeight
-            val viewWidth = binding.videoView.width.toFloat()
-            val viewHeight = binding.videoView.height.toFloat()
-            val scale = videoAspect / (viewWidth / viewHeight)
-            if (scale >= 1.0f) {
-                binding.videoView.scaleX = scale
-            } else {
-                binding.videoView.scaleY = 1.0f / scale
-            }
+        val videoWidth = mediaPlayer!!.videoWidth.toFloat()
+        val videoHeight = mediaPlayer!!.videoHeight.toFloat()
+        val videoAspect = videoWidth / videoHeight
+        val viewWidth = binding.videoView.width.toFloat()
+        val viewHeight = binding.videoView.height.toFloat()
+        val scale = videoAspect / (viewWidth / viewHeight)
+        if (scale >= 1.0f) {
+            binding.videoView.scaleX = scale
+        } else {
+            binding.videoView.scaleY = 1.0f / scale
         }
         interactor.requestPlay()
     }

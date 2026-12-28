@@ -6,5 +6,7 @@ interface StreakDayCompletedRouterInput {
 
     fun close()
 
+    fun openShareStreak(currentStreaksCount: Int)
+
     fun openStreakAward(reachedGoal: StreaksReachedGoal)
 }
