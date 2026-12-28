@@ -13,7 +13,6 @@ interface JourneyInteractorInput {
     fun onViewCreated(): Unit
     fun openJourneyItem(item: JourneyItem): Unit
     fun requestCompetitionStart(source: LeaderboardSource): Unit
-    fun requestGiftPurchaseScreen(): Unit
     fun requestJourneySettingsActivity(): Unit
     fun requestLeaderboard(): Unit
     fun requestNextSection(nextSection: JourneyNextSectionItem): Unit

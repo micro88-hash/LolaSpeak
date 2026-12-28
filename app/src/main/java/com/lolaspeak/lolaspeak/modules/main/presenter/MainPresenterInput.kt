@@ -29,9 +29,6 @@ interface MainPresenterInput {
         expirationMillis: Long,
         discount: Int
     )
-    fun hideGiftBadge()
-    fun showGiftBadge(image: String, text: String)
-    fun presentGiftForYouModal(source: Source)
     fun presentProfileStreak()
     fun presentMainActivityRestart()
     fun presentWordsToLearn()

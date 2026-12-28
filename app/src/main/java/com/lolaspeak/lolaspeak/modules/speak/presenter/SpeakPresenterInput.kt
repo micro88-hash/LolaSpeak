@@ -51,5 +51,4 @@ interface SpeakPresenterInput {
     fun presentGrammarSpeaking(aiContentId: Int)
     fun presentSearchHistory(searchText: String = "", selectedTab: Int = -1)
     fun presentSearchHistoryButton(visible: Boolean)
-    fun presentGiftPurchaseScreen()
 }

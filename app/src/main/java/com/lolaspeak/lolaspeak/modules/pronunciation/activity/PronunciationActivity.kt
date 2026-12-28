@@ -17,7 +17,6 @@ import android.view.animation.Animation
 import android.view.animation.AnimationUtils
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.constraintlayout.widget.ConstraintLayout
-import androidx.core.net.toUri
 import androidx.core.view.doOnLayout
 import androidx.core.view.get
 import androidx.core.view.isVisible
@@ -313,34 +312,48 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
         router.openWordsCollectionSelector(wordsCollectionSelectorLauncher)
     }
 
-    override fun stopVideo() {
-        player?.clearVideoSurface()
-        player?.stop()
+    override fun stopVideo() = stopMouthVideo()
+
+    /**
+     * Every phrase has the same mouth clip (video/video_mouth.mp4 of the OBB, played from its extracted file; there
+     * are no per-phrase videos). It moves only while the phrase audio plays (speaker / snail button of the card, at
+     * the same speed as the audio) and stops with it: the card then shows the closed mouth (poster) again.
+     */
+    private fun startMouthVideo(speed: Float) {
+        val mouthPlayer = player ?: return
+        if (isFinishing || isDestroyed) return
+        val holder = getViewHolder(binding.phrasePager.currentItem) ?: return
+        if (holder.showsResult || !holder.itemView.isAttachedToWindow) return
+        val uri = com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(this, MOUTH_VIDEO)
+        if (uri == android.net.Uri.EMPTY) return
+        holder.videoTexture.visibility = View.VISIBLE
+        mouthPlayer.setVideoTextureView(holder.videoTexture)
+        mouthPlayer.setMediaItem(MediaItem.fromUri(uri))
+        mouthPlayer.setPlaybackSpeed(speed)
+        mouthPlayer.prepare()
+        mouthPlayer.play()
     }
 
-    override fun playVideo(coverVideo: String) {
-        val videoTexture = getViewHolder(binding.phrasePager.currentItem)?.videoTexture
-        if (videoTexture != null) {
-            videoTexture.visibility = View.VISIBLE
-            player?.setVideoTextureView(videoTexture)
-            player?.setMediaItem(MediaItem.fromUri(coverVideo.toUri()))
-            player?.prepare()
-            player?.play()
+    private fun pauseMouthVideo() {
+        player?.pause()
+    }
+
+    /** Stops the decoder, lets go of the TextureView and shows the poster (closed mouth) of every card again. */
+    private fun stopMouthVideo() {
+        player?.let {
+            it.clearVideoSurface()
+            it.stop()
+        }
+        for (i in 0 until adapter.itemCount) {
+            getViewHolder(i)?.videoTexture?.visibility = View.INVISIBLE
         }
     }
 
-    override fun playLocalVideo(index: Int) {
-        val rawRes = if (index % 2 == 0) {
-            R.raw.video_mouth_even
-        } else {
-            R.raw.video_mouth_odd
-        }
-        val uri = android.net.Uri.Builder()
-            .scheme("android.resource")
-            .path(rawRes.toString())
-            .build()
-            .toString()
-        playVideo(uri)
+    override fun onPause() {
+        super.onPause()
+        // a decoder feeding a TextureView of a screen that is covered by another one (collections, favorites,
+        // details...) is what stalled the UI thread in the graphics stack (ANR): never leave it running
+        stopMouthVideo()
     }
 
     override fun displayTapAndSpeakTooltip() {
@@ -432,8 +445,18 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
     }
 
     override fun releaseResources() {
+        // Stop the looping mouth video and detach its surface before the screen goes away: closing with a live
+        // decoder feeding a TextureView stalled the UI thread in the graphics stack (ANR on the emulator).
+        player?.let {
+            it.clearVideoSurface()
+            it.stop()
+            it.release()
+        }
+        player = null
         for (i in 0 until adapter.itemCount) {
-            getViewHolder(i)?.releaseResources()
+            val holder = getViewHolder(i) ?: continue
+            holder.videoTexture.visibility = View.GONE
+            holder.releaseResources()
         }
     }
 
@@ -455,8 +478,16 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
     override fun displayPhases(phrases: List<PronunciationPhraseItem>, translationsEnabled: Boolean) {
         adapter = PronunciationPhrasesAdapter(phrases, translationsEnabled)
         adapter.setOnFavoritesClicked { interactor.requestWordsCollectionSelector() }
-        adapter.setOnNativeSpeakerNormal { interactor.onNativeSpeakerNormal() }
-        adapter.setOnNativeSpeakerSlow { interactor.onNativeSpeakerSlow() }
+        adapter.setOnNativeSpeakerNormal {
+            interactor.onNativeSpeakerNormal()
+            startMouthVideo(1f)
+        }
+        adapter.setOnNativeSpeakerSlow {
+            interactor.onNativeSpeakerSlow()
+            startMouthVideo(MOUTH_VIDEO_SLOW_SPEED)
+        }
+        adapter.setOnNativeSpeakerPaused { pauseMouthVideo() }
+        adapter.setOnNativeSpeakerStopped { stopMouthVideo() }
         adapter.setOnTranslationViewed { interactor.onTranslationViewed() }
         adapter.setOnWordClicked { word -> interactor.onWordClicked(word) }
         binding.phrasePager.adapter = adapter
@@ -691,5 +722,9 @@ class PronunciationActivity : LocalizedActivity(), PronunciationActivityInput {
         const val COMPLETED_PHRASES_COUNT_EXTRA = "COMPLETED_PHRASES_COUNT_EXTRA"
 
         private const val PROGRESS_ANIMATION_DURATION = 1500
+
+        /** The looping mouth clip of every phrase (OBB video/video_mouth.mp4). */
+        private const val MOUTH_VIDEO = "video_mouth"
+        private const val MOUTH_VIDEO_SLOW_SPEED = 0.5f  // like the slow audio of NativeSpeakerPlayer
     }
 }

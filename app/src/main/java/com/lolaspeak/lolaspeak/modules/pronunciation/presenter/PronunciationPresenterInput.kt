@@ -57,8 +57,6 @@ interface PronunciationPresenterInput {
         wordsUserPackId: Int,
     )
     fun stopVideo()
-    fun playVideo(coverVideo: String)
-    fun playLocalVideo(index: Int)
     fun presentTapAndSpeakTooltip()
     fun presentFirstResultTooltips()
     fun presentSecondPhraseTooltips(translationsEnabled: Boolean)

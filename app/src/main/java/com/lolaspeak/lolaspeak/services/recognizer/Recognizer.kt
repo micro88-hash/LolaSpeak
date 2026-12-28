@@ -34,6 +34,7 @@ class Recognizer(
     private var offlineRecognitionPending = false
     private var peakAmplitude = 0
     private var recorder: MediaRecorder? = null
+    private var pcmRecorder: PcmWavRecorder? = null
     private var speechService: SpeechService? = null
     private var recognizer: org.vosk.Recognizer? = null
     private val recognizedWordIndices = HashSet<Int>()
@@ -52,7 +53,10 @@ class Recognizer(
                 PERMISSIONS_REQUEST_RECORD_AUDIO,
             )
         }
-        initModel(activity)
+        // The on-device ASR (offline mode) does not use the 68 MB Vosk model: do not load it for nothing.
+        if (!com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) {
+            initModel(activity)
+        }
     }
 
     private fun initModel(activity: Activity) {
@@ -153,6 +157,18 @@ class Recognizer(
 
     private fun startRecording() {
         stopRecording()
+        if (com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) {
+            // the on-device models want 16 kHz PCM, and the AAC encoder of MediaRecorder swallows the first word
+            try {
+                pcmRecorder = PcmWavRecorder(filePath).also { it.start() }
+                callback?.onRecognitionStart()
+                speechAmplitudeHandler.postDelayed({ getCurrentAmplitude() }, POLL_INTERVAL_MS)
+            } catch (e: Exception) {
+                pcmRecorder = null
+                callback?.onError("Starting recorder exception: ${e.message}")
+            }
+            return
+        }
         try {
             val mediaRecorder = MediaRecorder().also { recorder = it }
             mediaRecorder.setAudioSource(MediaRecorder.AudioSource.MIC)
@@ -173,14 +189,15 @@ class Recognizer(
 
     private fun getCurrentAmplitude() {
         val mediaRecorder = recorder
-        if (mediaRecorder == null || !recognitionInProcess) {
+        val pcm = pcmRecorder
+        if ((mediaRecorder == null && pcm == null) || !recognitionInProcess) {
             return
         }
 
         var amplitude = 0
         var isSpeaking = false
         try {
-            amplitude = mediaRecorder.maxAmplitude
+            amplitude = pcm?.takeMaxAmplitude() ?: mediaRecorder!!.maxAmplitude
             if (amplitude > peakAmplitude) peakAmplitude = amplitude
             // relative to the loudest sound heard: on a quiet microphone the later words are far below a fixed level
             isSpeaking = amplitude > maxOf(MIN_SPEECH_AMPLITUDE, minOf(MINIMAL_AMPLITUDE, (peakAmplitude * RELATIVE_SPEECH_LEVEL).toInt()))
@@ -198,6 +215,10 @@ class Recognizer(
 
     private fun stopRecording() {
         stopAmplitudeTimer()
+        pcmRecorder?.let { pcm ->
+            pcmRecorder = null
+            pcm.stop()
+        }
         recorder?.let { mediaRecorder ->
             try {
                 mediaRecorder.stop()
@@ -284,7 +305,7 @@ class Recognizer(
         if (recognitionInProcess) {
             return
         }
-        if (withRecognition && VoskModelHelper.recognitionModel == null) {
+        if (withRecognition && !com.lolaspeak.lolaspeak.networking.OfflineMode.enabled && VoskModelHelper.recognitionModel == null) {
             callback?.onError("Recognition init exception: recognitionModel is null")
             return
         }

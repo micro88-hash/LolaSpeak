@@ -59,6 +59,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 import androidx.core.net.toUri
+import com.lolaspeak.lolaspeak.networking.OfflineMode
 
 class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.DismissListener {
 
@@ -244,6 +245,7 @@ class TipsActivity : LocalizedActivity(), TipsActivityInput, FeedbackFragment.Di
     }
 
     override fun displayVideo(src: String) {
+        if (OfflineMode.isRemoteUrl(src)) return   // offline: a CDN video cannot be played
         val mediaItem = MediaItem.fromUri(src.toUri())
         player?.playWhenReady = false
         player?.setMediaItem(mediaItem)

@@ -14,6 +14,7 @@ import com.lolaspeak.lolaspeak.modules.readingchats.model.ChatDifficulty
 import com.lolaspeak.lolaspeak.modules.readingchats.model.ChatPreviewItem
 import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 import kotlin.math.roundToInt
+import com.lolaspeak.lolaspeak.networking.OfflineMode
 
 class ChatPreviewAdapter(
     private var data: List<ChatPreviewItem>,
@@ -93,6 +94,7 @@ class ChatPreviewAdapter(
 
         fun playVideo(player: ExoPlayer?) {
             val previewItem = item ?: return
+            if (OfflineMode.isRemoteUrl(previewItem.preview)) return   // offline: a CDN video cannot be played
             if (player != null) {
                 player.addListener(this)
             }

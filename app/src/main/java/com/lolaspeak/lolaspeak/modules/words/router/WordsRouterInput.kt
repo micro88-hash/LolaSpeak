@@ -37,5 +37,4 @@ interface WordsRouterInput {
     fun openWordsCollectionList()
     fun openWordsCollectionAdd()
     fun openLeaderboardResult(data: LeaderboardResultData)
-    fun openGiftPurchaseScreen()
 }

@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.facebook.login.widget.ToolTipPopup
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.InnerNotificationBanner
 import com.lolaspeak.lolaspeak.components.KeyboardAwareBottomSheetDialogFragment
@@ -18,7 +17,6 @@ import com.lolaspeak.lolaspeak.databinding.FragmentFeedbackBinding
 import com.lolaspeak.lolaspeak.extensions.hideKeyboard
 import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
-import com.lolaspeak.lolaspeak.helpers.InAppReviewHelper
 import com.lolaspeak.lolaspeak.modules.feedback.FeedbackConfigurator
 import com.lolaspeak.lolaspeak.modules.feedback.interactor.FeedbackInteractorInput
 import com.lolaspeak.lolaspeak.modules.feedback.model.FeedbackDialogKind
@@ -289,10 +287,7 @@ class FeedbackFragment : KeyboardAwareBottomSheetDialogFragment(), FeedbackFragm
     }
 
     override fun displayInAppReview() {
-        try {
-            InAppReviewHelper.launchReviewFlow(requireActivity()) {}
-        } catch (_: Exception) {
-        }
+        // The Google Play in-app review dialog needs the Play Store and a network: nothing to show offline.
     }
 
     override fun displayGratitudeBanner() {
@@ -300,7 +295,7 @@ class FeedbackFragment : KeyboardAwareBottomSheetDialogFragment(), FeedbackFragm
         binding.sendButton.performHapticFeedback()
         InnerNotificationBanner.Builder(activity)
             .type(InnerNotificationBanner.NotificationType.SUCCESS)
-            .duration(ToolTipPopup.DEFAULT_POPUP_DISPLAY_TIME)
+            .duration(InnerNotificationBanner.LONG_DURATION_MS)
             .title(getString(R.string.banner_issue_gratitude_title))
             .message(getString(R.string.banner_issue_gratitude_subtitle))
             .show()

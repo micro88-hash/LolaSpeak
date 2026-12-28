@@ -7,7 +7,6 @@ import com.google.gson.GsonBuilder
 import com.lolaspeak.lolaspeak.BuildConfig
 import com.lolaspeak.lolaspeak.helpers.DeviceInfoUtils
 import com.lolaspeak.lolaspeak.modules.studybuddy.model.StudyBuddyWordResult
-import com.lolaspeak.lolaspeak.networking.TokenAuthenticator
 import com.lolaspeak.lolaspeak.networking.TokenInterceptor
 import com.lolaspeak.lolaspeak.networking.model.studybuddy.StudyBuddyWord
 import com.lolaspeak.lolaspeak.services.analytics.internal_v2.model.ApplicationInfo
@@ -474,7 +473,6 @@ class InternalAnalyticsV2(
                 .readTimeout(2, TimeUnit.MINUTES)
                 .writeTimeout(2, TimeUnit.MINUTES)
                 .addInterceptor(TokenInterceptor())
-                .authenticator(TokenAuthenticator())
                 .build()
         }
 

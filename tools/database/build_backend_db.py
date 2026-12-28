@@ -7,23 +7,37 @@ Steps:
   1. copy db/backend.db (the content DB, version 14)
   2. run db/reset_progress.sql (removes all user progress, default app state)
   3. apply the later Room migrations exactly as BackendDatabase does:
-       14 -> 15  app/src/main/assets/database/asset_json_v15.sql (English test content, language list)
+       14 -> 15  obb/content/database/asset_json_v15.sql (English test content, language list)
        15 -> 16  table language_test_result (BackendDatabase.LANGUAGE_TEST_RESULT_SCHEMA_SQL)
-       16 -> 17  app/src/main/assets/database/word_cefr_v17.sql (cefrLevel of words, tools/words/build_word_cefr.py),
+       16 -> 17  obb/content/database/word_cefr_v17.sql (cefrLevel of words, tools/words/build_word_cefr.py),
                  native language Korean (BackendDatabase.NATIVE_LANGUAGE_SQL)
        17 -> 18  table user_preferences (BackendDatabase.USER_PREFERENCES_SCHEMA_SQL) and
-                 app/src/main/assets/database/first_launch_v18.sql (questionnaire content, tools/first_launch/build_first_launch.py)
+                 obb/content/database/first_launch_v18.sql (questionnaire content, tools/first_launch/build_first_launch.py)
        18 -> 19  table level_check_result (BackendDatabase.LEVEL_CHECK_RESULT_SCHEMA_SQL) and
-                 app/src/main/assets/database/level_check_v19.sql (level check questions, tools/level_check/build_level_check.py)
+                 obb/content/database/level_check_v19.sql (level check questions, tools/level_check/build_level_check.py)
+       19 -> 20  pronunciation_phrase_info is rebuilt without its coverVideo column
+                 (obb/content/database/pronunciation_v20.sql)
+       20 -> 21  episodes play as audio only: episode_data_info_info.video / nativeVideo point at
+                 obb/content/episode/ (BackendDatabase.EPISODE_AUDIO_SQL, tools/media/build_episode_audio.py)
   4. content patch (not a Room migration): tools/words/word_descriptions.sql, the short first-meaning description of
      every word that had none or a wrong one (tools/words/build_word_descriptions.py)
-  5. stamp it as the current Room version: PRAGMA user_version and room_master_table identity hash
+  5. local images: tools/database/local_media.sql points the image columns at the files of the OBB (media/),
+     built by tools/media/build_local_media.py (statements for a column that no longer exists are skipped)
+  5b. real pronunciation audio: tools/database/pronunciation_audio.sql points pronunciation_phrase_info.audio at the
+     Opus files of the OBB (media/pronunciation_phrase_info/audio/), built by tools/media/build_pronunciation_audio.py
+     (run it after build_local_media.py, which rebuilds the media folder)
+  6. Reading Chat dialogues: tools/database/reading_chat_phrases.json.gz (tools/database/export_reading_chats.py) is
+     imported into chat_phrase_info / chat_phrase_content, the content DB has none; after step 5 the actor pictures of the
+     partner lines (CDN files) are replaced by the avatar of the chat partner
+  7. stamp it as the current Room version: PRAGMA user_version and room_master_table identity hash
      (read from the generated BackendDatabase_Impl.kt, so build the app once first)
-  6. VACUUM, then write db/<name>.db and app/src/main/assets/database/<name>.db
+  8. VACUUM, then write db/<name>.db and obb/content/database/<name>.db
 
 Afterwards point BackendDatabase.ASSET_DATABASE to "database/<name>.db".
 When a new migration is added, add its step to MIGRATIONS below.
 """
+import gzip
+import json
 import os
 import re
 import shutil
@@ -33,12 +47,15 @@ import sys
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SOURCE_DB = os.path.join(ROOT, "db", "backend.db")
 RESET_SQL = os.path.join(ROOT, "db", "reset_progress.sql")
-ASSETS = os.path.join(ROOT, "app", "src", "main", "assets", "database")
+ASSETS = os.path.join(ROOT, "obb", "content", "database")
 DATABASE_KT = os.path.join(ROOT, "app", "src", "main", "java", "com", "lolaspeak", "lolaspeak", "database", "BackendDatabase.kt")
 ROOM_IMPL = os.path.join(ROOT, "app", "build", "generated", "ksp", "debug", "kotlin", "com", "lolaspeak", "lolaspeak",
                          "database", "BackendDatabase_Impl.kt")
 
 WORD_DESCRIPTIONS_SQL = os.path.join(ROOT, "tools", "words", "word_descriptions.sql")
+LOCAL_MEDIA_SQL = os.path.join(ROOT, "tools", "database", "local_media.sql")
+PRONUNCIATION_AUDIO_SQL = os.path.join(ROOT, "tools", "database", "pronunciation_audio.sql")
+READING_CHATS = os.path.join(ROOT, "tools", "database", "reading_chat_phrases.json.gz")
 
 SOURCE_VERSION = 14
 
@@ -66,6 +83,8 @@ MIGRATIONS = [
     (17, lambda: sql_asset_lines("word_cefr_v17.sql") + [kotlin_string_const("NATIVE_LANGUAGE_SQL")]),
     (18, lambda: [kotlin_string_const("USER_PREFERENCES_SCHEMA_SQL")] + sql_asset_lines("first_launch_v18.sql")),
     (19, lambda: [kotlin_string_const("LEVEL_CHECK_RESULT_SCHEMA_SQL")] + sql_asset_lines("level_check_v19.sql")),
+    (20, lambda: sql_asset_lines("pronunciation_v20.sql")),
+    (21, lambda: [kotlin_string_const("EPISODE_AUDIO_SQL")]),
 ]
 
 
@@ -77,6 +96,40 @@ def room_identity():
     identity = re.search(r"INSERT OR REPLACE INTO room_master_table \(id,identity_hash\) VALUES\(42, '([0-9a-f]{32})'\)", impl)
     version = re.search(r"@Database\([\s\S]*?version = (\d+)", open(DATABASE_KT, encoding="utf-8").read())
     return int(version.group(1)), identity.group(1)
+
+
+def column_exists(con, update_statement):
+    """False for an `UPDATE `table` SET `column`=...` of a column that the table no longer has."""
+    match = re.match(r"UPDATE `(\w+)` SET `(\w+)`=", update_statement)
+    if not match:
+        return True
+    return any(row[1] == match.group(2) for row in con.execute(f"PRAGMA table_info(`{match.group(1)}`)"))
+
+
+def import_reading_chats(con):
+    """The dialogues of the Reading Chats (they are not in db/backend.db), without any progress."""
+    with gzip.open(READING_CHATS, "rt", encoding="utf-8") as fh:
+        data = json.load(fh)
+    for table, part in data.items():
+        columns = part["columns"]
+        marks = ",".join("?" * len(columns))
+        con.executemany(f"INSERT OR REPLACE INTO {table} ({','.join(columns)}) VALUES ({marks})", part["rows"])
+        print(f"reading chats: {len(part['rows'])} rows -> {table}")
+
+
+def local_partner_covers(con):
+    """Offline the actor video / picture of a partner line (CDN) cannot be shown: its picture is the partner's avatar."""
+    cursor = con.execute("""
+        UPDATE chat_phrase_content SET coverSource = (
+            SELECT p.cover FROM chat_phrase_info i
+              JOIN reading_chat r ON r.id = i.chatId
+              JOIN reading_chat_partner_info p ON p.id = r.partnerId
+             WHERE i.id = chat_phrase_content.phraseId AND i.chatDifficulty = chat_phrase_content.chatDifficulty)
+        WHERE coverSource LIKE 'http%'
+          AND EXISTS (SELECT 1 FROM chat_phrase_info i WHERE i.id = chat_phrase_content.phraseId
+                        AND i.chatDifficulty = chat_phrase_content.chatDifficulty AND i.isUserPhrase = 0)
+    """)
+    print(f"reading chats: {cursor.rowcount} partner pictures -> avatar of the partner")
 
 
 def main():
@@ -110,6 +163,28 @@ def main():
         for statement in descriptions:
             con.execute(statement)
     print(f"word descriptions: {len(descriptions)} statements")
+
+    with con:
+        import_reading_chats(con)
+
+    with con:
+        images = [line.rstrip("\r\n") for line in open(LOCAL_MEDIA_SQL, encoding="utf-8")
+                  if line.strip() and not line.startswith("--")]
+        skipped = 0
+        for statement in images:
+            if not column_exists(con, statement):
+                skipped += 1
+                continue
+            con.execute(statement)
+    print(f"local image paths: {len(images) - skipped} statements ({skipped} skipped: their column was removed)")
+    with con:
+        audio = [line.rstrip("\r\n") for line in open(PRONUNCIATION_AUDIO_SQL, encoding="utf-8")
+                 if line.strip() and not line.startswith("--")]
+        for statement in audio:
+            con.execute(statement)
+    print(f"pronunciation audio: {len(audio)} phrases point at a bundled recording")
+    with con:
+        local_partner_covers(con)
 
     with con:
         con.execute(f"PRAGMA user_version = {version}")

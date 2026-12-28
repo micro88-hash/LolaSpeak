@@ -4,8 +4,6 @@ interface StreakDayCompletedInteractorInput {
 
     fun initialize()
 
-    fun requestShareStreak()
-
     fun requestContinue()
 
     fun close()

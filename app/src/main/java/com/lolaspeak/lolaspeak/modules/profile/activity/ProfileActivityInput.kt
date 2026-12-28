@@ -21,7 +21,6 @@ interface ProfileActivityInput {
     fun displayCourse(courseId: Int)
     fun displayAchievement(item: AchievementItem, isNew: Boolean)
     fun displayScrollToStreak()
-    fun displayShareStreak(currentStreakCount: Int)
     fun displayStreakDayCompleted(streakProgress: StreakProgress)
     fun displayUserStreakIconButtonShow(iconResId: Int)
     fun displayUserStreakIconButtonHide()

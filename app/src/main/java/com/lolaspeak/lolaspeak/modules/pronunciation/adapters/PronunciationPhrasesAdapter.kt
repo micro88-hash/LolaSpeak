@@ -17,9 +17,7 @@ import com.lolaspeak.lolaspeak.extensions.performHapticFeedback
 import com.lolaspeak.lolaspeak.extensions.setText
 import com.lolaspeak.lolaspeak.helpers.BackgroundFactory
 import com.lolaspeak.lolaspeak.modules.pronunciation.model.PronunciationPhraseItem
-import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 import com.lolaspeak.lolaspeak.networking.model.practice.WordIndex
-import com.lolaspeak.lolaspeak.networking.model.pronunciation.PronunciationPhrase
 import com.lolaspeak.lolaspeak.services.pronunciation.model.ProcessedPronunciationResult
 import kotlin.math.roundToInt
 
@@ -31,6 +29,8 @@ class PronunciationPhrasesAdapter(
     private var onFavoritesClicked: (() -> Unit)? = null
     private var onNativeSpeakerNormal: (() -> Unit)? = null
     private var onNativeSpeakerSlow: (() -> Unit)? = null
+    private var onNativeSpeakerPaused: (() -> Unit)? = null
+    private var onNativeSpeakerStopped: (() -> Unit)? = null
     private var onTranslationViewed: (() -> Unit)? = null
     private var onWordClicked: ((String) -> Unit)? = null
 
@@ -44,6 +44,14 @@ class PronunciationPhrasesAdapter(
 
     fun setOnNativeSpeakerSlow(listener: () -> Unit) {
         onNativeSpeakerSlow = listener
+    }
+
+    fun setOnNativeSpeakerPaused(listener: () -> Unit) {
+        onNativeSpeakerPaused = listener
+    }
+
+    fun setOnNativeSpeakerStopped(listener: () -> Unit) {
+        onNativeSpeakerStopped = listener
     }
 
     fun setOnTranslationViewed(listener: () -> Unit) {
@@ -102,7 +110,9 @@ class PronunciationPhrasesAdapter(
                 when (state) {
                     NativeSpeakerPlayer.PlayerState.PLAYING_NORMALLY -> onNativeSpeakerNormal?.invoke()
                     NativeSpeakerPlayer.PlayerState.PLAYING_SLOWLY -> onNativeSpeakerSlow?.invoke()
-                    else -> Unit
+                    NativeSpeakerPlayer.PlayerState.PAUSED_IN_NORMAL_MODE,
+                    NativeSpeakerPlayer.PlayerState.PAUSED_IN_SLOW_MODE -> onNativeSpeakerPaused?.invoke()
+                    NativeSpeakerPlayer.PlayerState.STOPPED -> onNativeSpeakerStopped?.invoke()
                 }
             }
         }
@@ -111,14 +121,19 @@ class PronunciationPhrasesAdapter(
             binding.pronunciationPlayer.releaseResources()
         }
 
+        /** The card shows the score ring instead of the mouth (a phrase that has a result). */
+        var showsResult = false
+            private set
+
         fun bind(phrase: PronunciationPhraseItem) {
             val processedResult = phrase.processedResult
+            showsResult = processedResult != null
             if (processedResult == null) {
                 binding.pronunciationProgress.setDuration(0)
                 binding.pronunciationProgress.setProgress(0)
                 binding.pronunciationProgress.visibility = View.INVISIBLE
                 binding.phraseTranscription.text = phrase.model.transcription.cleaned
-                showStaticImage(phrase.model)
+                showMouthPoster()
             } else {
                 showPronunciationProgress(processedResult.score.roundToInt(), 0)
                 binding.phraseTranscription.setPronunciationResult(processedResult)
@@ -163,6 +178,7 @@ class PronunciationPhrasesAdapter(
             get() = binding.translateButton
 
         fun showPronunciationProgress(progress: Int, duration: Int) {
+            showsResult = true
             binding.imageView.visibility = View.INVISIBLE
             binding.videoTexture.visibility = View.INVISIBLE
             binding.pronunciationProgress.visibility = View.VISIBLE
@@ -170,21 +186,11 @@ class PronunciationPhrasesAdapter(
             binding.pronunciationProgress.setProgress(progress)
         }
 
-        private fun showStaticImage(phrase: PronunciationPhrase) {
+        /** The poster of the mouth clip: what is there until the video draws its first frame. */
+        private fun showMouthPoster() {
             binding.imageView.visibility = View.VISIBLE
-            val coverImage = phrase.coverImage
-            val coverVideo = phrase.coverVideo
-            if (coverImage.isNullOrEmpty() && coverVideo.isNullOrEmpty()) {
-                binding.imageView.setImageResource(
-                    if (bindingAdapterPosition % 2 == 0) {
-                        R.drawable.video_mouth_even
-                    } else {
-                        R.drawable.video_mouth_odd
-                    },
-                )
-                return
-            }
-            DownloadImageTask(binding.imageView).execute(phrase.coverImage)
+            binding.videoTexture.visibility = View.VISIBLE
+            binding.imageView.setImageResource(R.drawable.video_mouth)
         }
 
         fun stopAudioPlayer() {

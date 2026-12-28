@@ -39,6 +39,12 @@ class RoundMediaPlayer @JvmOverloads constructor(
     private var onClickListener: OnClickListener? = null
     private var currentMediaType = MediaType.VIDEO
 
+    /**
+     * Maps the player position to the time line of the subtitles. Offline the video of a partner line is replaced by
+     * the on-device voice saying it, which is not as long as the recording the word times were measured on.
+     */
+    var positionScale = 1f
+
     init {
         cardElevation = 0f
         radius = UIHelper.dip2px(context, 2000f).toFloat()
@@ -194,7 +200,7 @@ class RoundMediaPlayer @JvmOverloads constructor(
             ((exoPlayer.currentPosition.toFloat() / exoPlayer.duration) * 10000).roundToInt(),
             true,
         )
-        onPositionListener?.invoke(exoPlayer.currentPosition / 1000f)
+        onPositionListener?.invoke(exoPlayer.currentPosition / 1000f * positionScale)
         postDelayed({ getCurrentPlayerPosition() }, POLL_INTERVAL_MS)
     }
 

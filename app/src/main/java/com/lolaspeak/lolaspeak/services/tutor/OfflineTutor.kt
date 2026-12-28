@@ -7,6 +7,7 @@ import com.lolaspeak.engine.bridge.EngineConfig
 import com.lolaspeak.engine.bridge.EngineHost
 import com.lolaspeak.lolaspeak.database.BackendDatabase
 import com.lolaspeak.lolaspeak.database.entity.tutor.TutorContentLoader
+import com.lolaspeak.lolaspeak.database.entity.tutor.TutorCustomContent
 import com.lolaspeak.engine.dialogue.LearnerContext
 import com.lolaspeak.engine.dialogue.SessionParams
 import com.lolaspeak.engine.dialogue.SessionState
@@ -15,6 +16,7 @@ import com.lolaspeak.engine.grammar.GrammarCorrection
 import com.lolaspeak.engine.model.CefrLevel
 import com.lolaspeak.engine.model.CorrectionFrequency
 import com.lolaspeak.engine.model.EngineSettings
+import com.lolaspeak.engine.onnx.OrtOnnxFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -68,15 +70,17 @@ object OfflineTutor {
         // content: the tutor_* tables of the local DB (v13)
         val loader = TutorContentLoader(BackendDatabase.getInstance(context))
         check(loader.hasContent()) { "tutor content tables are empty" }
-        val (content, stats) = loader.load()
-        Log.d(TAG, "tutor content from DB: $stats")
+        // your own templates / questions (docs/AI_CHAT_CONTENT.md) on top of the DB content
+        val custom = TutorCustomContent.parse(TutorCustomContent.files(context))
+        val (content, stats) = loader.load(custom)
+        Log.d(TAG, "tutor content from DB + ${custom.size} custom files: $stats")
         val config = EngineConfig(
             contentDir = "",  // not used: content comes from the DB
             modelsDir = File(base, "models").absolutePath,
             cacheDir = File(base, "models").absolutePath,
             threads = if (Runtime.getRuntime().availableProcessors() >= 8) 4 else 2,
         )
-        val engine = EngineHost.create(config, content, loader.vectorCache())
+        val engine = EngineHost.create(OrtOnnxFactory, config, content, loader.vectorCache())
         val info = engine.info
         if (info.contentProblems.isNotEmpty()) Log.w(TAG, "content problems: ${info.contentProblems.take(10)}")
         info.semanticError?.let { Log.w(TAG, "sentence model unavailable, lexical fallback: $it") }

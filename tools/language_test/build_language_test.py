@@ -5,7 +5,7 @@ The test screens (LanguageTestActivity) read the server answers of
     GET /api/v1/vocab_test    GET /api/v1/grammar-test    GET /api/v1/lex-test
 In offline mode these answers come from the DB table asset_json, rows
     language_test/vocab_test.json   language_test/grammar_test.json   language_test/lex_test.json
-added by migration 14 -> 15 from app/src/main/assets/database/asset_json_v15.sql (this script's output).
+added by migration 14 -> 15 from obb/content/database/asset_json_v15.sql (this script's output).
 
 The same SQL also seeds the app language list (GET /api/v1/languages, app_state_info "supported_languages",
 INSERT OR IGNORE so a list cached from the server is kept). There is no language selection screen (English is
@@ -28,8 +28,8 @@ import urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SOURCE = os.path.join(ROOT, "tools", "language_test", "test_content_web.json")
-IMAGES = os.path.join(ROOT, "app", "src", "main", "assets", "language_test")
-OUT = os.path.join(ROOT, "app", "src", "main", "assets", "database", "asset_json_v15.sql")
+IMAGES = os.path.join(ROOT, "obb", "content", "language_test")
+OUT = os.path.join(ROOT, "obb", "content", "database", "asset_json_v15.sql")
 ASSET_URI = "file:///android_asset/language_test/"
 
 

@@ -50,5 +50,4 @@ interface WordsFragmentInput {
     fun displayWordsCollectionList()
     fun displayWordsCollectionAdd()
     fun displayLeaderboardResult(data: LeaderboardResultData)
-    fun displayGiftPurchaseScreen()
 }

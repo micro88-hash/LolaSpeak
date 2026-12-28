@@ -3,12 +3,10 @@ package com.lolaspeak.lolaspeak.services.analytics.internal
 import android.content.Context
 import android.content.res.Resources
 import android.os.Build
-import com.google.firebase.auth.FirebaseAuth
 import com.google.gson.GsonBuilder
 import com.google.gson.annotations.SerializedName
 import com.lolaspeak.lolaspeak.helpers.DeviceInfoUtils
 import com.lolaspeak.lolaspeak.modules.firstlaunch.model.EnglishLevel
-import com.lolaspeak.lolaspeak.networking.TokenAuthenticator
 import com.lolaspeak.lolaspeak.networking.TokenInterceptor
 import com.lolaspeak.lolaspeak.networking.model.common.OkResponse
 import java.lang.ref.WeakReference
@@ -514,8 +512,7 @@ class InternalAnalytics(
             }
         }
 
-        private val userCreationDateMillis: Long?
-            get() = FirebaseAuth.getInstance().currentUser?.metadata?.creationTimestamp
+        private val userCreationDateMillis: Long? = null
 
         private val httpClient: OkHttpClient by lazy {
             OkHttpClient.Builder()
@@ -523,7 +520,6 @@ class InternalAnalytics(
                 .readTimeout(2, TimeUnit.MINUTES)
                 .writeTimeout(2, TimeUnit.MINUTES)
                 .addInterceptor(TokenInterceptor())
-                .authenticator(TokenAuthenticator())
                 .build()
         }
 
