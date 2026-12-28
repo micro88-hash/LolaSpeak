@@ -23,6 +23,7 @@ interface SettingsPresenterInput {
         versionCode: Int,
         userID: String,
         isSubscribed: Boolean,
+        hasGiftPurchases: Boolean,
         newJourneyFlow: Boolean,
         hasFamilyPlan: Boolean
     )
@@ -34,6 +35,9 @@ interface SettingsPresenterInput {
     fun presentCancelSubscription()
     fun presentFaqList()
     fun presentDailyWordsWidgetModal()
+    fun presentGiftPurchaseScreen()
+    fun presentGiftPurchaseList()
+    fun presentGiftActivationScreen()
     fun presentFamilyPlanListScreen()
     fun presentPaywall()
     fun presentWinbackOffer()

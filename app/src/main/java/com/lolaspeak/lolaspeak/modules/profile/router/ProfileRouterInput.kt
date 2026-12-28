@@ -9,6 +9,7 @@ interface ProfileRouterInput {
     fun openCourse(id: Int)
     fun openAchievement(item: AchievementItem, isNew: Boolean)
     fun openStreakDayCompleted(streakProgress: StreakProgress)
+    fun openShareStreak(streakCount: Int)
     fun openIconChangeModal(lastAvailableIconNumber: Int)
     fun openLeaderboard()
     fun openCompetitionStart()

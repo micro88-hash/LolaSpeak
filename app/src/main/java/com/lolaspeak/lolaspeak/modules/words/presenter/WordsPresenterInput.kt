@@ -50,4 +50,5 @@ interface WordsPresenterInput {
     fun presentWordsCollectionList()
     fun presentWordsCollectionAdd()
     fun presentLeaderboardResult(data: LeaderboardResultData)
+    fun presentGiftPurchaseScreen()
 }

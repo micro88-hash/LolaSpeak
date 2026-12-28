@@ -33,9 +33,7 @@ data class ChatMessageItem(
     val partnerMessageTheme: PartnerMessageTheme = PartnerMessageTheme.DEFAULT,
     var freeSpeakingCompletedTasksCount: Int = 0,
     val freeSpeakingPartnerImage: String = "",
-    var showAudioOnly: Boolean = false,
-    /** On-device voice that says a partner line offline (its video is a CDN file), see OfflineAudio.partnerVoice. */
-    var voice: String = "MALE",
+    var showAudioOnly: Boolean = false
 ) {
     val messageWords: List<String>
         get() = text.split(" ")

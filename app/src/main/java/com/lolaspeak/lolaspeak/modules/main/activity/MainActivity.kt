@@ -21,6 +21,7 @@ import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.lolaspeak.lolaspeak.BuildConfig
 import com.lolaspeak.lolaspeak.R
+import com.lolaspeak.lolaspeak.networking.ApiTraceInterceptor
 import com.lolaspeak.lolaspeak.components.InnerNotificationBanner
 import com.lolaspeak.lolaspeak.components.LocalizedActivity
 import com.lolaspeak.lolaspeak.databinding.ActivityMainBinding
@@ -34,6 +35,7 @@ import com.lolaspeak.lolaspeak.modules.journey.fragment.JourneyFragment
 import com.lolaspeak.lolaspeak.modules.journey.fragment.JourneyFragmentInput
 import com.lolaspeak.lolaspeak.modules.main.MainConfigurator
 import com.lolaspeak.lolaspeak.modules.main.components.BadgesAwareComponent
+import com.lolaspeak.lolaspeak.modules.main.components.GiftForYouModal
 import com.lolaspeak.lolaspeak.modules.main.interactor.MainInteractorInput
 import com.lolaspeak.lolaspeak.modules.main.model.TabItemState
 import com.lolaspeak.lolaspeak.modules.main.router.MainRouterInput
@@ -41,6 +43,8 @@ import com.lolaspeak.lolaspeak.modules.paywall.model.PaywallType
 import com.lolaspeak.lolaspeak.modules.speak.fragment.SpeakFragment
 import com.lolaspeak.lolaspeak.modules.streakaward.activity.StreakAwardActivity
 import com.lolaspeak.lolaspeak.modules.streakaward.model.StreaksReachedGoalType
+import com.lolaspeak.lolaspeak.modules.watch.fragment.WatchFragment
+import com.lolaspeak.lolaspeak.modules.watch.fragment.WatchFragmentInput
 import com.lolaspeak.lolaspeak.modules.words.fragment.WordsFragment
 import com.lolaspeak.lolaspeak.modules.words.fragment.WordsFragmentInput
 import com.lolaspeak.lolaspeak.notifications.ScheduledNotificationHelper
@@ -62,8 +66,11 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action != StreakAwardActivity.STREAK_AWARD_CONTINUE_ACTION) return
             val type = intent.getSerializableExtra(StreakAwardActivity.STREAK_AWARD_TYPE) as? StreaksReachedGoalType
-            // the Watch tab is hidden: a "watched videos" streak goal has nowhere to scroll to
-            interactor.requestProfileStreak()
+            if (type == StreaksReachedGoalType.VIDEOS) {
+                openWatch()
+            } else {
+                interactor.requestProfileStreak()
+            }
         }
     }
 
@@ -76,10 +83,11 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         interactor.initialize()
         trackAppNotificationEvent(intent)
 
-        // Dev START / Stop buttons (API capture): debug builds that talk to the server only, never in release
-        val devApiCapture = BuildConfig.DEBUG && !com.lolaspeak.lolaspeak.networking.OfflineMode.enabled
-        binding.actionStart.isVisible = devApiCapture
-        binding.actionStop.isVisible = devApiCapture
+        // Dev START / Stop buttons (API capture): only when the app talks to the server,
+        // hidden in the simulated offline mode (ApiTraceInterceptor.SIMULATE_OFFLINE, debug builds).
+        val online = !(BuildConfig.DEBUG && ApiTraceInterceptor.SIMULATE_OFFLINE)
+        binding.actionStart.isVisible = online
+        binding.actionStop.isVisible = online
         binding.actionStart.setOnClickListener { interactor.actionStart() }
         binding.actionStop.setOnClickListener { interactor.actionStop() }
     }
@@ -95,7 +103,7 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         fadeIn = AnimationUtils.loadAnimation(this, android.R.anim.fade_in)
         fadeIn.duration = 150L
 
-        binding.container.offscreenPageLimit = 3
+        binding.container.offscreenPageLimit = 4
         binding.container.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 super.onPageSelected(position)
@@ -124,6 +132,12 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
 
         val filter = IntentFilter(StreakAwardActivity.STREAK_AWARD_CONTINUE_ACTION)
         LocalBroadcastManager.getInstance(this).registerReceiver(broadcastReceiver, filter)
+
+        supportFragmentManager.setFragmentResultListener(GiftForYouModal.CONTINUE_RESULT_KEY, this) { _, bundle ->
+            val source = bundle.getSerializable(GiftForYouModal.ACTIVITY_SOURCE_PARAM) as? Source
+                ?: Source.UNKNOWN
+            interactor.requestPaywall(source)
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -174,6 +188,11 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         interactor.trackApplicationOpenedFromNotificationEvent(text)
     }
 
+    private fun openWatch() {
+        interactor.requestNavigationState(TabItemState.WATCH)
+        supportFragmentManager.fragments.filterIsInstance<WatchFragmentInput>().firstOrNull()?.scrollToTop()
+    }
+
     private fun openWordsToLearn() {
         interactor.requestNavigationState(TabItemState.WORDS)
         supportFragmentManager.fragments.filterIsInstance<WordsFragmentInput>().firstOrNull()
@@ -195,7 +214,7 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
                 TabItemState.SPEAK -> 1
                 TabItemState.WORDS -> 2
                 TabItemState.GRAMMAR -> 3
-                TabItemState.WATCH -> 0  // the Watch tab is hidden
+                TabItemState.WATCH -> 4
             }
             if (position == binding.container.currentItem) {
                 if (position == 0) {
@@ -343,8 +362,31 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
         }
     }
 
+    override fun hideGiftBadge() {
+        supportFragmentManager.fragments.filterIsInstance<BadgesAwareComponent>().forEach {
+            it.hideGiftBadge()
+        }
+    }
+
+    override fun showGiftBadge(image: String, text: String) {
+        supportFragmentManager.fragments.filterIsInstance<BadgesAwareComponent>().forEach {
+            it.showGiftBadge(image, text)
+        }
+    }
+
     override fun paywallRequestedFromChildFragment(source: Source) {
         interactor.requestPaywall(source)
+    }
+
+    override fun displayGiftForYouModal(source: Source) {
+        if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            router.openGiftForYouModal(source)
+        }
+    }
+
+    override fun giftPurchaseRequestedFromChildFragment() {
+        hideGiftBadge()
+        router.openGiftPurchaseScreen()
     }
 
     override fun firstLoadStarted() {
@@ -376,7 +418,7 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
     }
 
     private class ScreenSlidePagerAdapter(fa: FragmentActivity) : FragmentStateAdapter(fa) {
-        override fun getItemCount(): Int = 4  // Journey, Speak, Words, Grammar (Watch is hidden)
+        override fun getItemCount(): Int = 5
 
         override fun createFragment(position: Int): Fragment {
             return when (position) {
@@ -384,7 +426,8 @@ class MainActivity : LocalizedActivity(), MainActivityInput {
                 1 -> SpeakFragment()
                 2 -> WordsFragment()
                 3 -> GrammarFragment()
-                else -> JourneyFragment()
+                4 -> WatchFragment()
+                else -> WatchFragment()
             }
         }
     }

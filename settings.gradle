@@ -1,28 +1,28 @@
-// OFFLINE BUILD: all plugins and libraries come from the local Maven repository below.
-// No network repository (google, mavenCentral, jitpack, plugin portal) is configured, so a missing
-// artifact fails the build instead of being downloaded. To add a library, copy it into H:/maven-repo
-// (Maven layout: group/path/artifact/version/artifact-version.pom|module|jar|aar).
-// Gradle itself comes from H:/gradle_server (see gradle/wrapper/gradle-wrapper.properties).
-// The URL is repeated on purpose: the pluginManagement block cannot see variables of this script.
 pluginManagement {
     repositories {
-        maven {
-            name = 'localMaven'
-            url = uri('file:///H:/maven-repo')
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
         }
+        mavenCentral()
+        gradlePluginPortal()
     }
+}
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        maven {
-            name = 'localMaven'
-            url = uri('file:///H:/maven-repo')
-        }
+        google()
+        mavenCentral()
+        maven { url 'https://jitpack.io' }
     }
 }
 
 rootProject.name = "Lola Speak"
 include ':app'
 include ':videocache'
-include ':shared'

@@ -6,6 +6,7 @@ interface ProfileInteractorInput {
     fun initialize()
     fun onResume()
     fun openSettings()
+    fun requestShareStreak()
     fun requestChangeIcon()
     fun requestCurrentIconUpdate()
     fun requestClose()

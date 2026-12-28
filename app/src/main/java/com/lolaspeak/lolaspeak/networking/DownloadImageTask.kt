@@ -25,11 +25,6 @@ class DownloadImageTask(private var bmImage: ImageView) {
             return
         }
         if (!isValidContextForGlide(context)) return
-        if (OfflineMode.isRemoteImage(imageUrl)) {   // offline mode never loads from the network: this image has no local file
-            bmImage.setImageResource(R.color.transparent)
-            complete?.invoke()
-            return
-        }
 
         val request = Glide.with(context).load(imageUrl)
         if (animate) {
@@ -63,7 +58,7 @@ class DownloadImageTask(private var bmImage: ImageView) {
 
     companion object {
         fun preload(context: Context, imageUrl: String?) {
-            if (isValidContextForGlide(context) && !imageUrl.isNullOrEmpty() && !OfflineMode.isRemoteImage(imageUrl)) {
+            if (isValidContextForGlide(context) && !imageUrl.isNullOrEmpty()) {
                 Glide.with(context).load(imageUrl).preload()
             }
         }

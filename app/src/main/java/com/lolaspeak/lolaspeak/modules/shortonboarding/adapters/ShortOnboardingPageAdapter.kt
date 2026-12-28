@@ -126,7 +126,7 @@ class ShortOnboardingPageAdapter :
     ) : RecyclerView.ViewHolder(root) {
 
         private var player: ExoPlayer? = null
-        private var currentVideo: String? = null
+        private var currentVideoResId: Int = -1
 
         private val loopListener = object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -160,8 +160,8 @@ class ShortOnboardingPageAdapter :
         }
 
         fun bind(item: ShortOnboardingPageItem) {
-            fun videoUri(name: String): Uri =
-                com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(itemView.context, name)
+            fun resIdToUri(resId: Int): Uri =
+                Uri.Builder().scheme("android.resource").path(resId.toString()).build()
 
             val context = itemView.context
             val systemInsets = context.getSystemInsets()
@@ -171,8 +171,8 @@ class ShortOnboardingPageAdapter :
                 edgeToEdgeContentContainer.paddingRight,
                 systemInsets.bottom
             )
-            val bgVideo = item.type.bgVideo
-            val loopVideo = item.type.loopVideo
+            val bgVideoResId = item.type.bgVideoResId
+            val loopVideoResId = item.type.loopVideoResId
             if (player == null) {
                 player = ExoPlayer.Builder(context).build().apply {
                     repeatMode = Player.REPEAT_MODE_OFF
@@ -182,21 +182,21 @@ class ShortOnboardingPageAdapter :
                     addListener(loopListener)
                 }
             }
-            if (currentVideo != bgVideo) {
+            if (currentVideoResId != bgVideoResId) {
                 player?.let { exoPlayer ->
-                    if (loopVideo.isNotEmpty()) {
+                    if (loopVideoResId != 0) {
                         exoPlayer.setMediaItems(
                             listOf(
-                                MediaItem.fromUri(videoUri(bgVideo)),
-                                MediaItem.fromUri(videoUri(loopVideo))
+                                MediaItem.fromUri(resIdToUri(bgVideoResId)),
+                                MediaItem.fromUri(resIdToUri(loopVideoResId))
                             )
                         )
                     } else {
-                        exoPlayer.setMediaItem(MediaItem.fromUri(videoUri(bgVideo)))
+                        exoPlayer.setMediaItem(MediaItem.fromUri(resIdToUri(bgVideoResId)))
                     }
                     exoPlayer.prepare()
                 }
-                currentVideo = bgVideo
+                currentVideoResId = bgVideoResId
             }
         }
 
@@ -234,7 +234,7 @@ class ShortOnboardingPageAdapter :
             itemView.removeCallbacks(startRunnable)
             player?.release()
             player = null
-            currentVideo = null
+            currentVideoResId = -1
         }
     }
 

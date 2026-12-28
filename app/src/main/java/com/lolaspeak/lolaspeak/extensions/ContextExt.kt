@@ -175,10 +175,6 @@ fun Context.getBitmap(@DrawableRes drawableId: Int): Bitmap? {
 }
 
 fun Context.getDrawableFromUrl(url: String, callback: (Drawable?) -> Unit) {
-    if (url.isEmpty() || com.lolaspeak.lolaspeak.networking.OfflineMode.isRemoteImage(url)) {
-        callback.invoke(null)   // no local file for this image
-        return
-    }
     Glide.with(this)
         .load(url)
         .into(object: CustomTarget<Drawable>() {
@@ -205,8 +201,7 @@ fun Context.isMediaVolumeMuted(): Boolean {
 }
 
 suspend fun Context.getDrawableFromUrl(url: String): Drawable? =
-    if (url.isEmpty() || com.lolaspeak.lolaspeak.networking.OfflineMode.isRemoteImage(url)) null   // no local file
-    else suspendCancellableCoroutine { cont ->
+    suspendCancellableCoroutine { cont ->
 
         val target = object : CustomTarget<Drawable>() {
 

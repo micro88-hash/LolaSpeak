@@ -354,6 +354,16 @@
     <id name="collectionsText" />
     <id name="column" />
     <id name="column_reverse" />
+    <id name="com_facebook_body_frame" />
+    <id name="com_facebook_button_xout" />
+    <id name="com_facebook_device_auth_instructions" />
+    <id name="com_facebook_fragment_container" />
+    <id name="com_facebook_login_fragment_progress_bar" />
+    <id name="com_facebook_smart_instructions_0" />
+    <id name="com_facebook_smart_instructions_or" />
+    <id name="com_facebook_tooltip_bubble_view_bottom_pointer" />
+    <id name="com_facebook_tooltip_bubble_view_text_body" />
+    <id name="com_facebook_tooltip_bubble_view_top_pointer" />
     <id name="completedIcon" />
     <id name="completedImage" />
     <id name="completedTick" />

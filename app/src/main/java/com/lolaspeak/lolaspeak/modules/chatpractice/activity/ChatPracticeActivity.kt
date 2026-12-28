@@ -704,7 +704,7 @@ class ChatPracticeActivity : LocalizedActivity(), ChatPracticeActivityInput {
                     controls.playAudioButton.visibility = View.GONE
                     controls.playSlowAudioButton.visibility = View.GONE
                     controls.sampleIntonationPlayer.visibility = View.VISIBLE
-                    controls.sampleIntonationPlayer.setData(nextPhrase.audioSource, nextPhrase.imageSource, nextPhrase.text)
+                    controls.sampleIntonationPlayer.setData(nextPhrase.audioSource, nextPhrase.imageSource)
                 } else {
                     controls.phraseUIContainer.background = readingChatTaskContainerNormal
                     controls.playAudioButton.visibility = View.VISIBLE

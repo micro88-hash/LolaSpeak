@@ -26,7 +26,7 @@ object ReviewConfiguration {
             getEpisode(activity),
             getSource(activity),
             getEpisodeMode(activity),
-            DownloaderService(activity.cacheDir, activity.applicationContext)
+            DownloaderService(activity.cacheDir)
         )
         activity.configure(interactor, router)
     }

@@ -1,9 +1,25 @@
 package com.lolaspeak.lolaspeak.database.entity.tutor
 
 import com.lolaspeak.engine.bridge.VectorCacheStore
+import com.lolaspeak.engine.content.CategoryDef
 import com.lolaspeak.engine.content.ContentBundle
+import com.lolaspeak.engine.content.EntityDef
+import com.lolaspeak.engine.content.ErrorPatternDef
+import com.lolaspeak.engine.content.GrammarContent
+import com.lolaspeak.engine.content.GrammarRuleDef
+import com.lolaspeak.engine.content.IntentDef
+import com.lolaspeak.engine.content.LexiconDef
+import com.lolaspeak.engine.content.QuestionDef
+import com.lolaspeak.engine.content.ScenarioDef
+import com.lolaspeak.engine.content.TemplateDef
+import com.lolaspeak.engine.content.TopicContent
+import com.lolaspeak.engine.content.TopicDef
+import com.lolaspeak.engine.content.VocabDef
 import com.lolaspeak.lolaspeak.database.BackendDatabase
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonElement
 
 /**
  * Builds the offline tutor engine's content (ContentBundle) from the tutor_* tables of the local DB (v13),
@@ -12,6 +28,7 @@ import kotlinx.coroutines.runBlocking
 class TutorContentLoader(private val db: BackendDatabase) {
 
     private val dao by lazy { db.tutorContentDao() }
+    private val json = ContentBundle.json
 
     class Stats(val topics: Int, val scenarios: Int, val questions: Int, val templates: Int, val intents: Int,
                 val entities: Int, val vocabulary: Int, val grammarRules: Int, val millis: Long) {
@@ -22,29 +39,50 @@ class TutorContentLoader(private val db: BackendDatabase) {
     /** True when the content tables have been filled. */
     suspend fun hasContent(): Boolean = dao.countQuestions() > 0
 
-    /**
-     * The content of the DB, with the custom files (TutorCustomContent: the JSON files of the OBB folder tutor/custom/ and of the device
-     * folder tutor_custom/) applied on top when [custom] is given.
-     */
-    suspend fun load(custom: List<TutorCustomFile> = emptyList()): Pair<ContentBundle, Stats> {
+    suspend fun load(): Pair<ContentBundle, Stats> {
         val t0 = System.currentTimeMillis()
-        val tables = TutorTables(
-            topics = dao.topics().map { TutorRow(it.data) },
-            scenarios = dao.scenarios().map { TutorRow(it.data, it.topic) },
-            questions = dao.questions().map { TutorRow(it.data, it.topic) },
-            templates = dao.templates().map { TutorRow(it.data) },
-            intents = dao.intents().map { TutorRow(it.data) },
-            entityCategories = dao.entityCategories().map { TutorRow(it.data) },
-            entities = dao.entities().map { TutorRow(it.data) },
-            vocabulary = dao.vocabulary().map { TutorRow(it.data) },
-            grammarRules = dao.grammarRules().map { TutorRow(it.data) },
-            grammarPatterns = dao.grammarPatterns().map { TutorRow(it.data) },
-            lexicon = dao.lexicon().map { TutorRow(it.data, it.name) },
-            version = dao.info(INFO_VERSION)?.toIntOrNull() ?: 1,
+        val topics = dao.topics().map { decode(TopicDef.serializer(), it.data, "topic ${it.id}") }
+        val scenarioRows = dao.scenarios()
+        val questionRows = dao.questions()
+
+        // questions + scenarios per topic, in authored order (the engine's TopicContent)
+        val order = LinkedHashSet<String>()
+        questionRows.forEach { order += it.topic }
+        scenarioRows.forEach { order += it.topic }
+        val questionsByTopic = questionRows.groupBy({ it.topic }) { decode(QuestionDef.serializer(), it.data, "question ${it.id}") }
+        val scenariosByTopic = scenarioRows.groupBy({ it.topic }) { decode(ScenarioDef.serializer(), it.data, "scenario ${it.id}") }
+        val topicContents = order.map { topic ->
+            TopicContent(topic = topic, scenarios = scenariosByTopic[topic].orEmpty(), questions = questionsByTopic[topic].orEmpty())
+        }
+
+        val templates = dao.templates().map { decode(TemplateDef.serializer(), it.data, "template ${it.id}") }
+        val intents = dao.intents().map { decode(IntentDef.serializer(), it.data, "intent ${it.id}") }
+        val categories = dao.entityCategories().map { decode(CategoryDef.serializer(), it.data, "category ${it.id}") }
+        val entities = dao.entities().map { decode(EntityDef.serializer(), it.data, "entity ${it.id}") }
+        val vocabulary = dao.vocabulary().map { decode(VocabDef.serializer(), it.data, "word ${it.word}") }
+        val grammar = GrammarContent(
+            rules = dao.grammarRules().map { decode(GrammarRuleDef.serializer(), it.data, "rule ${it.id}") },
+            patterns = dao.grammarPatterns().map { decode(ErrorPatternDef.serializer(), it.data, "pattern ${it.id}") },
         )
-        val bundle = TutorContentBuilder.build(tables, custom)
-        val stats = Stats(bundle.topics.size, bundle.scenarioById.size, bundle.questions.size, bundle.templates.size,
-            bundle.intents.size, bundle.entities.size, bundle.vocabulary.size, bundle.grammar.rules.size, System.currentTimeMillis() - t0)
+        // the lexicon is stored one word list / map per row
+        val lexiconFields: Map<String, JsonElement> = dao.lexicon().associate { it.name to json.parseToJsonElement(it.data) }
+        val lexicon = json.decodeFromJsonElement(LexiconDef.serializer(), JsonObject(lexiconFields))
+        val version = dao.info(INFO_VERSION)?.toIntOrNull() ?: 1
+
+        val bundle = ContentBundle(
+            version = version,
+            topics = topics,
+            topicContents = topicContents,
+            templates = templates,
+            intents = intents,
+            categories = categories,
+            entities = entities,
+            vocabulary = vocabulary,
+            grammar = grammar,
+            lexicon = lexicon,
+        )
+        val stats = Stats(topics.size, scenarioRows.size, questionRows.size, templates.size, intents.size, entities.size,
+            vocabulary.size, grammar.rules.size, System.currentTimeMillis() - t0)
         return bundle to stats
     }
 
@@ -55,6 +93,13 @@ class TutorContentLoader(private val db: BackendDatabase) {
             dao.saveVectorCache(TutorVectorCacheRow(modelId, bytes, System.currentTimeMillis()))
         }
     }
+
+    private fun <T> decode(serializer: KSerializer<T>, data: String, what: String): T =
+        try {
+            json.decodeFromString(serializer, data)
+        } catch (e: Exception) {
+            throw IllegalStateException("tutor content: bad $what: ${e.message}", e)
+        }
 
     companion object {
         const val INFO_VERSION = "version"

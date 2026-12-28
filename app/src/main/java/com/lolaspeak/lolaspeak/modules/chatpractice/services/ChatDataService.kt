@@ -32,7 +32,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
-import com.lolaspeak.lolaspeak.services.texttospeech.OfflineAudio
 
 class ChatDataService(
     private val chatPracticeNetworking: ChatPracticeNetworkingInput,
@@ -51,7 +50,6 @@ class ChatDataService(
     private var freeSpeakingPartnerImage = ""
     private var freeSpeakingPartnerVoice = ""
     private var translationsEnabled = true
-    private var partnerVoice = "MALE"
 
     fun setTranslationsEnabled(enabled: Boolean) {
         translationsEnabled = enabled
@@ -69,7 +67,6 @@ class ChatDataService(
         val chatDetails = chatPracticeNetworking.getChatDetails(chatId, chatDifficulty.toString())
             ?: return null
         partnerMessageTheme = PartnerMessageTheme.parse(chatDetails.theme)
-        partnerVoice = OfflineAudio.partnerVoice(chatDetails.partner.name)
 
         val userPhrases = chatDetails.phrases.filter { it.isUserPhrase }
         val audioUrls = userPhrases.mapNotNull { it.progress?.audioSource }
@@ -470,10 +467,7 @@ class ChatDataService(
 
     private suspend fun precacheUsersMediaData(urls: List<String>) {
         for (url in urls) {
-            // the learner's own recordings are local files here (offline build): the proxy only knows http(s) sources,
-            // asking it for a file path just fails (MalformedURLException) after a slow round trip per phrase
-            if (!url.startsWith("http", ignoreCase = true)) continue
-            if (!proxy.isCached(url)) {
+            if (url.isNotEmpty() && !proxy.isCached(url)) {
                 coroutineScope {
                     launch(Dispatchers.IO) {
                         proxy.cacheUrlAsync(url)
@@ -484,7 +478,6 @@ class ChatDataService(
     }
 
     private fun setPartnerMessageFields(message: ChatMessageItem, phrase: ChatPhrase) {
-        message.voice = partnerVoice
         when (message.contentType) {
             ChatPhraseContentType.WATCH_VIDEO -> {
                 message.watchVideoId = phrase.content.id ?: 0

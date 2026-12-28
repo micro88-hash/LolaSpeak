@@ -30,4 +30,5 @@ interface WordsInteractorInput {
     fun requestWordsCollectionList()
     fun requestWordsCollectionAdd()
     fun requestPaywallFromBadge()
+    fun requestGiftPurchaseScreen()
 }

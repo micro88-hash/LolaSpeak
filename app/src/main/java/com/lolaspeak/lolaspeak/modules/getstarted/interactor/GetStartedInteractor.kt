@@ -1,5 +1,7 @@
 package com.lolaspeak.lolaspeak.modules.getstarted.interactor
 
+import com.google.firebase.Firebase
+import com.google.firebase.analytics.analytics
 import com.lolaspeak.lolaspeak.modules.getstarted.presenter.GetStartedPresenterInput
 import com.lolaspeak.lolaspeak.services.analytics.internal.InternalAnalyticsInput
 import com.lolaspeak.lolaspeak.services.analytics.internal_v2.InternalAnalyticsV2Input
@@ -12,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
 class GetStartedInteractor(
@@ -52,8 +55,11 @@ class GetStartedInteractor(
                     it.screenDiagInch
                 )
             }
-            // no Firebase Analytics app-instance id in the offline app
-            val instanceId: String? = null
+            var instanceId: String? = null
+            try {
+                instanceId = Firebase.analytics.appInstanceId.await()
+            } catch (_: Exception) {
+            }
             internalAnalytics.setInstanceId(instanceId)
             internalAnalyticsV2.firstLaunch(instanceId)
         }

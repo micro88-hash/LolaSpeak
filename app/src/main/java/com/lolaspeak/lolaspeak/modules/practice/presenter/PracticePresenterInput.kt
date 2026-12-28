@@ -38,9 +38,6 @@ interface PracticePresenterInput {
         wordsUserPackId: Int
     )
     fun presentFirstEpisodeLocalVideo()
-
-    /** Audio-only episode: the episode picture stands in for the video. */
-    fun presentEpisodeCover(episodeId: Int)
     fun presentHiddenWords(indices: List<WordIndex>)
     fun presentIssueReportModal(episodeId: Int)
     fun presentModesSetting(visible: Boolean)

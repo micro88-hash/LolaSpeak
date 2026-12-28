@@ -23,9 +23,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.lolaspeak.lolaspeak.networking.OfflineMode
-import com.lolaspeak.lolaspeak.services.offlinespeech.SherpaOnnxSpeech
-import com.lolaspeak.lolaspeak.services.texttospeech.OfflineAudio
 
 class WordsListInteractor(
     private val presenter: WordsListPresenterInput,
@@ -310,13 +307,7 @@ class WordsListInteractor(
             wordsItems.getOrNull(previousPlayingIndex)?.isPlaying = false
         }
         val itemToPlay = wordsItems.getOrNull(position)
-        if (itemToPlay != null && OfflineMode.enabled && itemToPlay.text.isNotBlank()) {
-            // offline the recording is a CDN URL: the on-device voice says the word
-            itemToPlay.isPlaying = true
-            OfflineAudio.speak(SherpaOnnxSpeech.context(), itemToPlay.text) { file ->
-                if (file != null) presenter.presentPlay(file) else requestAudioFinished()
-            }
-        } else if (itemToPlay != null && itemToPlay.voiceOver.isNotEmpty()) {
+        if (itemToPlay != null && itemToPlay.voiceOver.isNotEmpty()) {
             itemToPlay.isPlaying = true
             presenter.presentPlay(itemToPlay.voiceOver)
         }

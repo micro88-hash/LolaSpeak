@@ -180,7 +180,7 @@ import java.io.File
         UserPreferencesRow::class,
         LevelCheckResultRow::class,
     ],
-    version = 21,
+    version = 19,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
@@ -245,15 +245,13 @@ abstract class BackendDatabase : RoomDatabase() {
                 migration16To17(context.applicationContext),
                 migration17To18(context.applicationContext),
                 migration18To19(context.applicationContext),
-                migration19To20(context.applicationContext),
-                MIGRATION_20_21,
             ).build()
         }
 
-        private const val ASSET_DATABASE = "database/backend_no_tran.db" // build_backend_db.py, then strip_translations.py
+        private const val ASSET_DATABASE = "database/backend_2026_12_23.db" // built by tools/database/build_backend_db.py
 
         /**
-         * First start: copy the bundled DB (in the OBB, folder database/) to [databaseFile]; Room then runs the migrations up to the
+         * First start: copy the bundled DB to [databaseFile]; Room then runs the migrations up to the
          * current version. Room's createFromAsset() can't be used because it copies into the internal
          * cache dir and renames the file, and a rename can't cross into external storage
          * ("Failed to move intermediate file").
@@ -262,7 +260,7 @@ abstract class BackendDatabase : RoomDatabase() {
             if (databaseFile.exists()) return
             databaseFile.parentFile?.mkdirs()
             val tmp = File(databaseFile.parentFile, databaseFile.name + ".tmp")
-            com.lolaspeak.lolaspeak.services.obb.ObbAssets.open(context, ASSET_DATABASE).use { input ->
+            context.assets.open(ASSET_DATABASE).use { input ->
                 tmp.outputStream().use { output -> input.copyTo(output) }
             }
             if (!tmp.renameTo(databaseFile)) {
@@ -743,37 +741,6 @@ abstract class BackendDatabase : RoomDatabase() {
 
         const val LEVEL_CHECK_SQL_ASSET = "database/level_check_v19.sql"
 
-        /**
-         * v20: pronunciation_phrase_info loses its `coverVideo` column: the per-phrase mouth videos are CDN files that
-         * are not shipped, every phrase plays the same bundled clip. The table is rebuilt (SQLite on older Android
-         * has no DROP COLUMN) by assets/database/pronunciation_v20.sql.
-         */
-        private fun migration19To20(context: Context) = object : Migration(19, 20) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                val count = execSqlAsset(context, db, PRONUNCIATION_SQL_ASSET)
-                Log.d("BackendDatabase", "migration 19->20: $count statements from $PRONUNCIATION_SQL_ASSET")
-            }
-        }
-
-        const val PRONUNCIATION_SQL_ASSET = "database/pronunciation_v20.sql"
-
-        /**
-         * v21: the episodes play as audio only. `video` / `nativeVideo` of episode_data_info_info point at the
-         * soundtracks in the OBB (episode/audio_<id>.m4a: learner lines silent; episode/native_<id>.m4a: lines
-         * spoken), built by tools/media/build_episode_audio.py from the row id. No schema change.
-         */
-        val MIGRATION_20_21 = object : Migration(20, 21) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(EPISODE_AUDIO_SQL)
-                Log.d("BackendDatabase", "migration 20->21: episodes play their bundled soundtracks")
-            }
-        }
-
-        const val EPISODE_AUDIO_SQL =
-            "UPDATE `episode_data_info_info` SET " +
-                "`video` = 'file:///android_asset/episode/audio_' || `id` || '.m4a', " +
-                "`nativeVideo` = 'file:///android_asset/episode/native_' || `id` || '.m4a'"
-
         const val LEVEL_CHECK_RESULT_SCHEMA_SQL =
             "CREATE TABLE IF NOT EXISTS `level_check_result` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
                 "`started_at` INTEGER NOT NULL, `finished_at` INTEGER, `status` TEXT NOT NULL, `declared_level` TEXT, " +
@@ -823,10 +790,10 @@ abstract class BackendDatabase : RoomDatabase() {
             "CREATE TABLE IF NOT EXISTS `tutor_vector_cache` (`modelId` TEXT NOT NULL, `data` BLOB NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`modelId`))",
         )
 
-        /** Runs an SQL file of the OBB (folder database/) that has one statement per line. */
+        /** Runs an asset SQL file that has one statement per line. */
         private fun execSqlAsset(context: Context, db: SupportSQLiteDatabase, asset: String): Int {
             var count = 0
-            com.lolaspeak.lolaspeak.services.obb.ObbAssets.open(context, asset).bufferedReader(Charsets.UTF_8).useLines { lines ->
+            context.assets.open(asset).bufferedReader(Charsets.UTF_8).useLines { lines ->
                 lines.filter { it.isNotBlank() && !it.startsWith("--") }.forEach {
                     db.execSQL(it)
                     count++

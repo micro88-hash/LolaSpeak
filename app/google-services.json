@@ -1,0 +1,35 @@
+{
+  "project_info": {
+    "project_number": "862111453467",
+    "firebase_url": "https://byeaccent-f29ee.firebaseio.com",
+    "project_id": "byeaccent-f29ee",
+    "storage_bucket": "byeaccent-f29ee.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:862111453467:android:3727d3728fa92a081e03be",
+        "android_client_info": {
+          "package_name": "com.lolaspeak.lolaspeak"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "862111453467-bpcqnflklgk61qcpcf0cl01j1j5n2eeb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCp2FQ_oy3ZZn1L4JwTqX9XPTjir3yQPr8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

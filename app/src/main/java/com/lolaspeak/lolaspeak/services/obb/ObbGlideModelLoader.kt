@@ -23,7 +23,7 @@ class ObbGlideModelLoader(private val context: Context) : ModelLoader<String, In
         model.startsWith(ASSET_URI_PREFIX) && ObbAssets.isObbPath(model.removePrefix(ASSET_URI_PREFIX))
 
     override fun buildLoadData(model: String, width: Int, height: Int, options: Options): ModelLoader.LoadData<InputStream> =
-        ModelLoader.LoadData(ObjectKey(model + "@" + ObbAssets.version(context)), Fetcher(context, model.removePrefix(ASSET_URI_PREFIX)))
+        ModelLoader.LoadData(ObjectKey(model), Fetcher(context, model.removePrefix(ASSET_URI_PREFIX)))
 
     private class Fetcher(private val context: Context, private val path: String) : DataFetcher<InputStream> {
         private var stream: InputStream? = null

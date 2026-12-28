@@ -25,6 +25,9 @@ sealed class SettingsItem {
     enum class ButtonAction {
         WIDGET,
         FAMILY_PLAN,
+        GIVE_A_GIFT,
+        PURCHASED_GIFTS,
+        GIFT_ACTIVATION,
         DIFFICULTY,
         TERMS,
         FAQ,

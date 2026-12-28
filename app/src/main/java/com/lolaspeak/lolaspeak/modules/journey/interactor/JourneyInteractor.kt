@@ -160,8 +160,15 @@ class JourneyInteractor(
             }
 
             if (returningFromPractice && prevHighlightedIndex != highlightedIndex) {
-                // the "Join a Weekly League" invitation that used to open here is hidden
-                checkNewJourneyFeedbackNeeded()
+                val prevItem = journeyItems.getOrNull(prevHighlightedIndex - 1)
+                if (leaderboardMyXp != null && !leaderboardMyXp.assigned && prevItem != null &&
+                    prevItem.unitNumber == 1 &&
+                    (prevItem.type == JourneyItemType.UNIT || prevItem.type == JourneyItemType.UNIT_NEW)
+                ) {
+                    requestCompetitionStart(LeaderboardSource.JOURNEY_ITEM_2)
+                } else {
+                    checkNewJourneyFeedbackNeeded()
+                }
             } else {
                 checkLockedItem()
             }
@@ -715,8 +722,11 @@ class JourneyInteractor(
     }
 
     override fun requestCompetitionStart(source: LeaderboardSource) {
-        // the "Join a Weekly League" invitation is hidden (the league needs the server)
+        mixpanelAnalytics.LEADERBOARD_JOIN_VIEW(source)
+        presenter.presentCompetitionStart()
     }
+
+    override fun requestGiftPurchaseScreen() = presenter.presentGiftPurchaseScreen()
 
     override fun showFiveStarRateFeedback() {
         presenter.presentFiveStarRateModal(

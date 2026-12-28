@@ -32,7 +32,6 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.lifecycleScope
 import com.airbnb.lottie.LottieDrawable
 import com.bumptech.glide.Glide
 import com.lolaspeak.lolaspeak.R
@@ -68,7 +67,6 @@ import com.lolaspeak.lolaspeak.modules.words.model.WordsCollectionKind
 import com.lolaspeak.lolaspeak.modules.wordscollectionlist.activity.WordsCollectionListActivity
 import com.lolaspeak.lolaspeak.networking.model.practice.WordIndex
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.PermissionsResult
-import com.lolaspeak.lolaspeak.services.obb.EpisodeMedia
 import com.skydoves.balloon.BalloonAlign
 import java.util.Locale
 import java.util.UUID
@@ -611,18 +609,13 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
     }
 
     override fun onPrepared(player: MediaPlayer) {
-        // An audio-only episode has no picture size (0 x 0): nothing to scale, the cover is shown instead.
-        if (!EpisodeMedia.isAudioOnly(player.videoWidth, player.videoHeight) &&
-            binding.videoView.width > 0 && binding.videoView.height > 0
-        ) {
-            val videoRatio = player.videoWidth.toFloat() / player.videoHeight.toFloat()
-            val viewRatio = binding.videoView.width.toFloat() / binding.videoView.height.toFloat()
-            val scale = videoRatio / viewRatio
-            if (scale >= 1.0f) {
-                binding.videoView.scaleX = scale
-            } else {
-                binding.videoView.scaleY = 1.0f / scale
-            }
+        val videoRatio = player.videoWidth.toFloat() / player.videoHeight.toFloat()
+        val viewRatio = binding.videoView.width.toFloat() / binding.videoView.height.toFloat()
+        val scale = videoRatio / viewRatio
+        if (scale >= 1.0f) {
+            binding.videoView.scaleX = scale
+        } else {
+            binding.videoView.scaleY = 1.0f / scale
         }
         mediaPlayer = player
         player.setOnSeekCompleteListener {
@@ -640,30 +633,15 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
     }
 
     override fun displayVideo(url: String) {
-        if (EpisodeMedia.isBundled(url)) {
-            EpisodeMedia.resolveThen(lifecycleScope, this, url) { uri ->
-                if (!destroyed) {
-                    try {
-                        binding.videoView.setVideoURI(uri)
-                    } catch (_: Exception) {
-                    }
-                }
-            }
-            return
-        }
         try {
             binding.videoView.setVideoURI(Uri.parse(url))
         } catch (_: Exception) {
         }
     }
 
-    override fun displayEpisodeCover(episodeId: Int) {
-        EpisodeMedia.showCover(lifecycleScope, binding.audioCover, episodeId)
-    }
-
     override fun displayFirstEpisodeLocalVideo() {
         try {
-            val uri = com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(this, "remember_yesterday_16mb")
+            val uri = ("android.resource://" + packageName + "/" + R.raw.remember_yesterday_16mb).toUri()
             binding.videoView.setVideoURI(uri)
         } catch (_: Exception) {
         }
@@ -757,7 +735,7 @@ class PracticeActivity : LocalizedActivity(), PracticeActivityInput,
         binding.counter.start(
             current,
             total,
-            com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(this, "start_counter").toString(),
+            "android.resource://" + packageName + "/" + R.raw.start_counter,
             object : PracticeCounterComponent.Callback {
                 override fun onSkipClicked() {
                     binding.counter.visibility = View.GONE

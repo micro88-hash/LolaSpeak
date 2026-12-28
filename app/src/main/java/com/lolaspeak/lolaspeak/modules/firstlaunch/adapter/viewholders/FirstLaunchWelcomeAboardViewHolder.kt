@@ -39,7 +39,12 @@ class FirstLaunchWelcomeAboardViewHolder(
             volume = 0f
             setVideoSurfaceView(binding.videoTexture)
             setMediaItem(
-                MediaItem.fromUri(com.lolaspeak.lolaspeak.services.obb.ObbAssets.videoUri(binding.root.context, "onboarding_graph")),
+                MediaItem.fromUri(
+                    Uri.Builder()
+                        .scheme("android.resource")
+                        .path(R.raw.onboarding_graph.toString())
+                        .build(),
+                ),
             )
             prepare()
         }

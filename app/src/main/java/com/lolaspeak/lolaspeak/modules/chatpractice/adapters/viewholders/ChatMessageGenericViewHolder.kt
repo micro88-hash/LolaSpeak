@@ -38,7 +38,6 @@ import com.lolaspeak.lolaspeak.networking.DownloadImageTask
 import com.lolaspeak.lolaspeak.networking.model.common.AlignedTextItem
 import java.io.IOException
 import java.util.Locale
-import com.lolaspeak.lolaspeak.networking.OfflineMode
 
 class ChatMessageGenericViewHolder(
     private val binding: ChatMessageGenericItemBinding,
@@ -371,17 +370,11 @@ class ChatMessageGenericViewHolder(
     private fun playItemVideo() {
         resetSubtitles()
         val currentItem = item ?: return
-        binding.mediaPlayer.positionScale = 1f
-        val remoteVideo = OfflineMode.isRemoteUrl(currentItem.videoSource)
-        val remoteAudio = currentItem.audioSource.isEmpty() || OfflineMode.isRemoteUrl(currentItem.audioSource)
-        if (currentItem.videoSource.isNotEmpty() && !remoteVideo) {
+        if (currentItem.videoSource.isNotEmpty()) {
             binding.mediaPlayer.setMediaItem(
                 currentItem.videoSource,
                 RoundMediaPlayer.MediaType.VIDEO,
             )
-        } else if (OfflineMode.enabled && remoteAudio && currentItem.text.isNotBlank()) {
-            playItemWithOnDeviceVoice(currentItem)
-            return
         } else {
             binding.mediaPlayer.setMediaItem(
                 currentItem.audioSource,
@@ -390,37 +383,6 @@ class ChatMessageGenericViewHolder(
         }
         binding.mediaPlayer.play()
     }
-
-    /**
-     * Offline the video / recording of a partner line is a CDN file: the line is said by the on-device voice (the
-     * partner's picture stays in the round player). If it cannot be generated the line is skipped so the chat goes on.
-     */
-    private fun playItemWithOnDeviceVoice(currentItem: ChatMessageItem) {
-        OfflineAudio.speak(itemView.context, currentItem.text, currentItem.voice) { file ->
-            val stillCurrent = item === currentItem && currentItem.currentState == MessageViewState.LARGE_VIDEO_PLAYER
-            if (!stillCurrent) return@speak
-            if (file == null) {
-                binding.mediaPlayer.stop()
-                onVideoCompleted()
-                return@speak
-            }
-            val spoken = wavSeconds(file)
-            val timed = currentItem.alignedTextItems.maxOfOrNull { it.end } ?: 0f
-            binding.mediaPlayer.positionScale = if (spoken > 0f && timed > 0f) timed / spoken else 1f
-            binding.mediaPlayer.setMediaItem(file, RoundMediaPlayer.MediaType.AUDIO)
-            binding.mediaPlayer.play()
-        }
-    }
-
-    /** Length of a PCM WAV file in seconds (byte rate in its 44-byte header), 0 when it cannot be read. */
-    private fun wavSeconds(path: String): Float = runCatching {
-        java.io.RandomAccessFile(path, "r").use { wav ->
-            val header = ByteArray(WAV_HEADER_BYTES)
-            wav.readFully(header)
-            val byteRate = java.nio.ByteBuffer.wrap(header, 28, 4).order(java.nio.ByteOrder.LITTLE_ENDIAN).int
-            if (byteRate > 0) (wav.length() - WAV_HEADER_BYTES).toFloat() / byteRate else 0f
-        }
-    }.getOrDefault(0f)
 
     private fun resetSubtitles() {
         subtitlesViews.forEach { it.text = "" }
@@ -786,7 +748,6 @@ class ChatMessageGenericViewHolder(
     }
 
     companion object {
-        private const val WAV_HEADER_BYTES = 44
         private const val INITIAL_PLAYER_SIZE = 64f
         private const val LARGE_PLAYER_X = 12f
         private const val MINIMIZED_PLAYER_SIZE = 64f

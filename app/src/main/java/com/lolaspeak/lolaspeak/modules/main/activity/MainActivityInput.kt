@@ -29,7 +29,11 @@ interface MainActivityInput {
         expirationMillis: Long,
         discount: Int
     )
+    fun hideGiftBadge()
+    fun showGiftBadge(image: String, text: String)
     fun paywallRequestedFromChildFragment(source: Source)
+    fun displayGiftForYouModal(source: Source)
+    fun giftPurchaseRequestedFromChildFragment()
     fun firstLoadStarted()
     fun firstLoadCompleted()
     fun displayProfileStreak()

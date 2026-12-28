@@ -71,6 +71,7 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
 
     private val giveAGiftResultLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            interactor.updateGiftPurchases()
         }
 
     private val journeySettingsResultLauncher =
@@ -225,6 +226,18 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
         interactor.requestFamilyPlanPaywall()
     }
 
+    override fun onGiveAGiftButtonClicked() {
+        interactor.requestGiftPurchaseScreen()
+    }
+
+    override fun onPurchasedGiftsButtonClicked() {
+        interactor.requestGiftPurchaseList()
+    }
+
+    override fun onGiftActivationButtonClicked() {
+        interactor.requestGiftActivationScreen()
+    }
+
     override fun disableNotification() {
         ScheduledNotificationHelper.cancelDailyNotifications(this)
     }
@@ -340,6 +353,18 @@ class SettingsActivity : LocalizedActivity(), SettingsActivityInput, SettingsVie
 
     override fun displayDailyWordsWidgetModal() {
         router.openDailyWordsWidgetModal()
+    }
+
+    override fun displayGiftPurchaseScreen() {
+        router.openGiftPurchaseScreen(giveAGiftResultLauncher)
+    }
+
+    override fun displayGiftPurchaseList() {
+        router.openGiftPurchaseList()
+    }
+
+    override fun displayGiftActivationScreen() {
+        router.openGiftActivationScreen()
     }
 
     override fun displayFamilyPlanListScreen() {

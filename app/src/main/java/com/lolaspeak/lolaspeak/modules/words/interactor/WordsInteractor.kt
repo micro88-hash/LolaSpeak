@@ -436,6 +436,10 @@ class WordsInteractor(
         presenter.presentPaywall(Source.PAYWALL_BADGE)
     }
 
+    override fun requestGiftPurchaseScreen() {
+        presenter.presentGiftPurchaseScreen()
+    }
+
     private fun WordsAchievement.toAchievementItem(level: Int): AchievementItem {
         return AchievementItem(
             kind = AchievementKind.UNSPEAKABLE,

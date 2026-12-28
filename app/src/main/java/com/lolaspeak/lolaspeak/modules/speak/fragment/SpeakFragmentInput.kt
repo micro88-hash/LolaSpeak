@@ -48,4 +48,5 @@ interface SpeakFragmentInput {
     fun displayGrammarSpeaking(aiContentId: Int): Unit
     fun displaySearchHistory(searchText: String = "", selectedTab: Int = -1): Unit
     fun displaySearchHistoryButton(visible: Boolean): Unit
+    fun displayGiftPurchaseScreen(): Unit
 }

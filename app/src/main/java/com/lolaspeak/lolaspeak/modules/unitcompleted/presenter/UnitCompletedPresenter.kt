@@ -12,6 +12,10 @@ class UnitCompletedPresenter(
         activity.get()?.close()
     }
 
+    override fun shareAchievement(shareImageUrl: String) {
+        activity.get()?.shareAchievement(shareImageUrl)
+    }
+
     override fun presentViewPager(pages: List<UnitCompletedPage>) {
         activity.get()?.displayViewPager(pages)
     }

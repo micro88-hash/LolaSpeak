@@ -21,8 +21,6 @@ import com.bumptech.glide.request.transition.Transition
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.databinding.IntonationPlayerBinding
 import kotlin.math.roundToInt
-import com.lolaspeak.lolaspeak.services.texttospeech.OfflineAudio
-import java.io.File
 
 class IntonationPlayer @JvmOverloads constructor(
     context: Context,
@@ -34,7 +32,6 @@ class IntonationPlayer @JvmOverloads constructor(
         IntonationPlayerBinding.inflate(LayoutInflater.from(context), this)
 
     private var onAudioPlayListener: (() -> Unit)? = null
-    private var audioRequest = 0
     private var player: ExoPlayer? = null
     private var valueAnimator: ValueAnimator? = null
     private val progressHandler = Handler(Looper.getMainLooper())
@@ -104,7 +101,6 @@ class IntonationPlayer @JvmOverloads constructor(
     }
 
     private fun playAudio() {
-        if (player?.mediaItemCount == 0) return   // offline voice is still being generated
         onAudioPlayListener?.invoke()
         binding.playButton.setImageResource(R.drawable.ic_stop_intonation)
         player?.seekTo(0L)
@@ -115,27 +111,13 @@ class IntonationPlayer @JvmOverloads constructor(
         player?.pause()
     }
 
-    /**
-     * [fallbackText] is what the recording says: offline (the recording is a CDN URL) it is spoken by the
-     * on-device voice instead.
-     */
-    fun setData(audioSource: String, imageSource: String, fallbackText: String? = null) {
+    fun setData(audioSource: String, imageSource: String) {
+        val mediaItem = MediaItem.fromUri(Uri.parse(audioSource))
         player?.playWhenReady = false
-        val request = ++audioRequest
-        if (OfflineAudio.replacesSource(audioSource, fallbackText)) {
-            player?.clearMediaItems()
-            OfflineAudio.speak(context, fallbackText.orEmpty()) { file ->
-                if (file != null && request == audioRequest) {
-                    player?.setMediaItem(MediaItem.fromUri(Uri.fromFile(File(file))))
-                    player?.prepare()
-                }
-            }
-        } else {
-            player?.setMediaItem(MediaItem.fromUri(Uri.parse(audioSource)))
-            player?.prepare()
-        }
+        player?.setMediaItem(mediaItem)
+        player?.prepare()
         Glide.with(this)
-            .load(imageSource.takeUnless { com.lolaspeak.lolaspeak.networking.OfflineMode.isRemoteImage(it) })   // no local file: nothing is requested
+            .load(imageSource)
             .into(object : CustomTarget<Drawable>() {
                 override fun onResourceReady(resource: Drawable, transition: Transition<in Drawable>?) {
                     binding.intonationImage.setImageDrawable(resource)

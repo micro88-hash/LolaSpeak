@@ -182,6 +182,14 @@ class PronunciationPresenter(
         activity.get()?.stopVideo()
     }
 
+    override fun playVideo(coverVideo: String) {
+        activity.get()?.playVideo(coverVideo)
+    }
+
+    override fun playLocalVideo(index: Int) {
+        activity.get()?.playLocalVideo(index)
+    }
+
     override fun presentTapAndSpeakTooltip() {
         activity.get()?.displayTapAndSpeakTooltip()
     }
