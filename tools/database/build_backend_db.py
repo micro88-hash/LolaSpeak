@@ -17,6 +17,8 @@ Steps:
                  obb/content/database/level_check_v19.sql (level check questions, tools/level_check/build_level_check.py)
        19 -> 20  pronunciation_phrase_info is rebuilt without its coverVideo column
                  (obb/content/database/pronunciation_v20.sql)
+       20 -> 21  episodes play as audio only: episode_data_info_info.video / nativeVideo point at
+                 obb/content/episode/ (BackendDatabase.EPISODE_AUDIO_SQL, tools/media/build_episode_audio.py)
   4. content patch (not a Room migration): tools/words/word_descriptions.sql, the short first-meaning description of
      every word that had none or a wrong one (tools/words/build_word_descriptions.py)
   5. local images: tools/database/local_media.sql points the image columns at the files of the OBB (media/),
@@ -82,6 +84,7 @@ MIGRATIONS = [
     (18, lambda: [kotlin_string_const("USER_PREFERENCES_SCHEMA_SQL")] + sql_asset_lines("first_launch_v18.sql")),
     (19, lambda: [kotlin_string_const("LEVEL_CHECK_RESULT_SCHEMA_SQL")] + sql_asset_lines("level_check_v19.sql")),
     (20, lambda: sql_asset_lines("pronunciation_v20.sql")),
+    (21, lambda: [kotlin_string_const("EPISODE_AUDIO_SQL")]),
 ]
 
 

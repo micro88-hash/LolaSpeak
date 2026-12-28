@@ -27,7 +27,6 @@ import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.RecyclerView
-import com.facebook.login.widget.ToolTipPopup
 import com.lolaspeak.lolaspeak.R
 import com.lolaspeak.lolaspeak.components.DailyWordsWidgetModal
 import com.lolaspeak.lolaspeak.components.FiveStarRateModal
@@ -565,7 +564,7 @@ class JourneyFragment : Fragment(), JourneyFragmentInput, BadgesAwareComponent {
             if (stringRes == 0 || !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return@postDelayed
             InnerNotificationBanner.Builder(activity)
                 .type(InnerNotificationBanner.NotificationType.POINTER)
-                .duration(ToolTipPopup.DEFAULT_POPUP_DISPLAY_TIME)
+                .duration(InnerNotificationBanner.LONG_DURATION_MS)
                 .title(getString(stringRes))
                 .show()
         }, 300L)

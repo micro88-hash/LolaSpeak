@@ -91,7 +91,6 @@ class MainInteractor(
                     }
                 }
             }
-            user.revenueCatLogIn()
             // even when everything is ready at once, the welcome title stays on screen long enough to be read
             if (welcomeShownAt != 0L) {
                 val remaining = MIN_WELCOME_MS - (SystemClock.elapsedRealtime() - welcomeShownAt)
@@ -299,7 +298,6 @@ class MainInteractor(
             if (!user.userHasAuthorized()) {
                 user.authorize()
             }
-            user.revenueCatLogIn()
             healthCheckResponse = networking.healthCheck()
             val subscriptionData = paywallService.getSubscriptionData()
             val isWebOrFamily =

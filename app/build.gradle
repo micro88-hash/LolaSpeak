@@ -4,7 +4,6 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.google.services)
     //alias(libs.plugins.sentry.android)
     //alias(libs.plugins.firebase.crashlytics)
 }
@@ -34,7 +33,9 @@ android {
         resConfigs "en", "ru", "ja", "ko", "zh"
 
         // Offline mode: the app runs on the local DB and on-device models only and never calls the backend server
-        // (debug AND release). Set to "false" to build the online app again.
+        // (debug AND release). The online-only SDKs (Firebase, RevenueCat, Facebook, Mixpanel, AppsFlyer, YouTube
+        // player, Play review/billing) are no longer part of this build; to bring the online app back, restore them
+        // from git history and set this flag to "false".
         buildConfigField "boolean", "OFFLINE_MODE", "true"
         buildConfigField "boolean", "IS_CHALLENGE_APP", "false"
         buildConfigField "boolean", "IS_DEV_BACKEND", "false"
@@ -42,11 +43,6 @@ android {
         buildConfigField "String", "FLAVOR", "\"lolaspeakProd\""
         buildConfigField "String", "FLAVOR_backend", "\"prod\""
         buildConfigField "String", "FLAVOR_product", "\"lolaspeak\""
-        buildConfigField "String", "AUTH_DOMAIN", "\"lolaspeak.page.link\""
-        buildConfigField "String", "AUTH_LINK", "\"https://lolaspeak.page.link/NLtk\""
-        buildConfigField "String", "FLASHFUND_API_KEY", "\"4075edae2cc3664a0382a3b38d6721d3f2e549080978a97608d6982499962906\""
-        buildConfigField "String", "FLASHFUND_BASE_URL", "\"https://flashfundme.com\""
-        buildConfigField "String", "MIXPANEL_TOKEN", "\"a2c41319d673e7b2e9ee492b6c3ab20b\""
         buildConfigField "String", "NOTIFICATION_CHANNEL_ID", "\"lola.lola.local\""
         buildConfigField "String", "NOTIFICATION_CHANNEL_NAME", "\"Lola Speak\""
         buildConfigField "String", "SERVER_URL", "\"https://lolametaverse.com:88\""
@@ -128,11 +124,12 @@ tasks.register('packageObb', Zip) {
 
 dependencies {
     implementation project(':videocache')
+    // tutor engine + pronunciation / speech core: the same code runs in the web and PC versions (Kotlin/JS)
+    implementation project(':shared')
     //implementation(files("libs/ffmpeg-kit-v1.0.7.aar"))
     implementation libs.ffmpeg
     implementation libs.kotlin.stdlib
     implementation libs.kotlinx.coroutines.android
-    implementation libs.kotlinx.coroutines.play.services
     implementation libs.kotlinx.serialization.json
 
     implementation libs.androidx.core.ktx
@@ -150,23 +147,11 @@ dependencies {
     implementation libs.androidx.media3.common
     implementation libs.androidx.emoji2.emojipicker
     implementation libs.androidx.localbroadcastmanager
-    implementation libs.androidx.exifinterface
-    implementation libs.androidx.swiperefreshlayout
-    implementation libs.androidx.credentials
-    implementation libs.androidx.credentials.play.services
     implementation libs.androidx.work.ktx
     implementation libs.androidx.room.runtime
     implementation libs.androidx.room.ktx
     ksp libs.androidx.room.compiler
 
-    implementation platform(libs.firebase.bom)
-    implementation libs.firebase.analytics
-    implementation libs.firebase.auth
-    implementation libs.firebase.messaging
-    implementation libs.firebase.config
-    implementation libs.firebase.storage
-    implementation libs.play.services.auth
-    implementation libs.play.services.location
 
     implementation libs.retrofit
     implementation libs.retrofit.converter.gson
@@ -176,20 +161,12 @@ dependencies {
 
     implementation libs.glide
     implementation libs.lottie
-    implementation libs.facebook.core
-    implementation libs.facebook.login
-    implementation libs.facebook.share
-    implementation libs.revenuecat
 //    implementation libs.sentry.android
-    implementation libs.mixpanel
-    implementation libs.appsflyer
     implementation libs.permissionx
     implementation libs.balloon
     implementation libs.slidr
-    implementation libs.youtube.player
     implementation libs.looping.viewpager
     implementation libs.swipe
-    implementation libs.billing
     //implementation libs.jna
     implementation libs.vosk
     // sherpa-onnx (k2-fsa/sherpa-onnx v2.0.4, official shared-library Android build): offline ASR + TTS for
@@ -204,7 +181,6 @@ dependencies {
     // tutor engine's MiniLM + T5 grammar models
     implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.29.0'
     implementation libs.flexbox
-    implementation libs.play.review
     implementation libs.audiowave
 //    implementation libs.slf4j.android
 //    implementation libs.videocache

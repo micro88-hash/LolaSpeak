@@ -21,6 +21,8 @@ import java.util.zip.ZipFile
  *   images   achievements/, first_launch/, language_test/, media/<table>/<column>/<column>_<id>.<ext> (the images of
  *            the content tables; the DB holds `file:///android_asset/media/...`, see tools/media/build_local_media.py)
  *   videos   video/ (played from the extracted files, see [videoUri])
+ *   episodes episode/audio_<id>.m4a, episode/native_<id>.m4a (the episodes play as audio only, see EpisodeMedia;
+ *            extracted one at a time by [mediaFile])
  *   data     database/ (the prebuilt Room database and its migration SQL, streamed by BackendDatabase via [open])
  *
  * Images are read from the archive ([open]; Glide: [ObbGlideModelLoader]). Models are native-library inputs
@@ -34,7 +36,7 @@ object ObbAssets {
     /** Top-level folders that live in the OBB (everything else is read from the APK assets). */
     private val OBB_ROOTS = listOf(
         "achievements/", "first_launch/", "language_test/", "video/", "database/", "media/",
-        "sherpa/", "model-en-us/", "pronunciada/", "tutor/",
+        "sherpa/", "model-en-us/", "pronunciada/", "tutor/", "episode/",
     )
 
     private val extractLocks = ConcurrentHashMap<String, Any>()
@@ -91,6 +93,16 @@ object ObbAssets {
         val archive = zip(context)
         val entry = archive.getEntry(path) ?: throw FileNotFoundException("$path is not in the OBB")
         return archive.getInputStream(entry)
+    }
+
+    /** The paths of the files of the OBB under [prefix] (a folder like "tutor/custom/"); empty without an OBB. */
+    fun list(context: Context, prefix: String): List<String> {
+        val archive = runCatching { zip(context.applicationContext) }.getOrNull() ?: return emptyList()
+        val result = ArrayList<String>()
+        for (entry in archive.entries()) {
+            if (!entry.isDirectory && entry.name.startsWith(prefix)) result += entry.name
+        }
+        return result
     }
 
     /** Where [ensureExtracted] puts a file of the OBB. */

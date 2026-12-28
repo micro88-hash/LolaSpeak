@@ -107,7 +107,6 @@
     <string name="daily.words.widget.description">Never miss the word of the day</string>
     <string name="daily.words.widget.modal.description">Want to see new words everyday right on your Home Screen?</string>
     <string name="daily.words.widget.title">Daily Words</string>
-    <string name="default_web_client_id">862111453467-bpcqnflklgk61qcpcf0cl01j1j5n2eeb.apps.googleusercontent.com</string>
     <string name="english.level.advanced">Advanced</string>
     <string name="english.level.advanced.subtitle">I speak with confidence</string>
     <string name="english.level.zero">Starting from Zero</string>
@@ -151,13 +150,6 @@ You earned a Loscar!"</string>
     <!--<string name="fcm_fallback_notification_channel_label">Miscellaneous</string>-->
     <string name="feedback.first.chat.completed.placeholder">What would you change? We read every response!</string>
     <string name="feedback.first.chat.completed.title">Did you like your first chat?</string>
-    <!--<string name="firebase_database_url">https://byeaccent-f29ee.firebaseio.com</string>-->
-    <!--<string name="gcm_defaultSenderId">862111453467</string>-->
-    <!--<string name="google_api_key">AIzaSyCp2FQ_oy3ZZn1L4JwTqX9XPTjir3yQPr8</string>-->
-    <!--<string name="google_app_id">1:862111453467:android:3727d3728fa92a081e03be</string>-->
-    <!--<string name="google_crash_reporting_api_key">AIzaSyCp2FQ_oy3ZZn1L4JwTqX9XPTjir3yQPr8</string>-->
-    <!--<string name="google_storage_bucket">byeaccent-f29ee.appspot.com</string>-->
-    <!--<string name="project_id">byeaccent-f29ee</string>-->
     <!--<string name="hide_bottom_view_on_scroll_behavior">com.google.android.material.behavior.HideBottomViewOnScrollBehavior</string>-->
     <string name="grammar.kind.exercises">Exercises</string>
     <string name="grammar.kind.speaking">Speaking</string>

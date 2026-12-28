@@ -160,6 +160,9 @@ class InnerNotificationBanner private constructor(
     }
 
     companion object {
+        /** Duration for banners that carry a sentence the user has to read. */
+        const val LONG_DURATION_MS = 6_000L
+
         private var currentBannerRef: WeakReference<InnerNotificationBanner>? = null
 
         fun close() {

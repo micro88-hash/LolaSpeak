@@ -53,7 +53,10 @@ class Recognizer(
                 PERMISSIONS_REQUEST_RECORD_AUDIO,
             )
         }
-        initModel(activity)
+        // The on-device ASR (offline mode) does not use the 68 MB Vosk model: do not load it for nothing.
+        if (!com.lolaspeak.lolaspeak.networking.OfflineMode.enabled) {
+            initModel(activity)
+        }
     }
 
     private fun initModel(activity: Activity) {
@@ -302,7 +305,7 @@ class Recognizer(
         if (recognitionInProcess) {
             return
         }
-        if (withRecognition && VoskModelHelper.recognitionModel == null) {
+        if (withRecognition && !com.lolaspeak.lolaspeak.networking.OfflineMode.enabled && VoskModelHelper.recognitionModel == null) {
             callback?.onError("Recognition init exception: recognitionModel is null")
             return
         }

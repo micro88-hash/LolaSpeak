@@ -1,0 +1,3 @@
+{ "name": "@lola/data", "version": "1.0.0", "private": true, "type": "module", "main": "./src/index.ts", "types": "./src/index.ts",
+  "scripts": { "typecheck": "tsc -p ." },
+  "dependencies": { "@lola/platform": "workspace:*", "@sqlite.org/sqlite-wasm": "3.55.0-build1" } }

@@ -3,7 +3,6 @@ package com.lolaspeak.lolaspeak.modules.pronunciation.interactor
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import com.danikula.videocache.HttpProxyCacheServer
-import com.google.firebase.auth.FirebaseAuth
 import com.lolaspeak.lolaspeak.extensions.cleaned
 import com.lolaspeak.lolaspeak.extensions.getRecognizedWordsIndices
 import com.lolaspeak.lolaspeak.modules.favoritesadd.model.FavoritesWordsAddedSource
@@ -404,8 +403,7 @@ class PronunciationInteractor(
         recordedFileUploadSuccessCallback = ::onRecordedFileUploadSuccess
         networkRequestInProgress.set(true)
         launch(Dispatchers.IO) {
-            val uid = FirebaseAuth.getInstance().uid
-            val destinationPath = "audio-files/$uid/pronunciation/${phraseProgress.phraseID}.wav"
+            val destinationPath = "audio-files/local/pronunciation/${phraseProgress.phraseID}.wav"
             val uploadedUrl = UploadService.uploadFile(filePath, destinationPath)
             if (uploadedUrl != null) {
                 phraseProgress.audioFile = uploadedUrl

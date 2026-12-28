@@ -1,10 +1,8 @@
 package com.lolaspeak.lolaspeak.services.analytics.mixpanel
 
 import android.content.Context
-import com.lolaspeak.lolaspeak.BuildConfig
 import com.lolaspeak.lolaspeak.modules.achievement.model.AchievementKind
 import com.lolaspeak.lolaspeak.networking.model.grammar.GrammarExerciseType
-import com.lolaspeak.lolaspeak.services.analytics.flashfund.FlashFundAnalytics
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.AddWordsCollectionKind
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.EpisodeMode
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.GrammarExerciseSource
@@ -20,25 +18,17 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.StudyBuddyTaskK
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.TrainingSetting
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.WidgetAppOpenedSource
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.WordsCollectionsSourceKind
-import com.mixpanel.android.mpmetrics.MixpanelAPI
 import org.json.JSONException
 import org.json.JSONObject
 
 class MixpanelAnalytics private constructor(context: Context) : MixpanelAnalyticsInput {
 
-    private val mixpanel: MixpanelAPI = MixpanelAPI.getInstance(context, BuildConfig.MIXPANEL_TOKEN, false)
-    private val flashFund = FlashFundAnalytics(context)
     private var inactiveEvents: List<String> = emptyList()
     private var mixpanelEnabled: Boolean = true
 
+    /** Offline app: analytics events are never sent anywhere (no Mixpanel / FlashFund SDK is shipped). */
+    @Suppress("UNUSED_PARAMETER")
     private fun trackEvent(event: String, props: JSONObject?) {
-        /*
-        if (inactiveEvents.contains(event)) return
-        if (mixpanelEnabled) {
-            mixpanel.track(event, props)
-        }
-        flashFund.track(event, props)
-        */
     }
 
     override fun setInactiveEvents(inactiveEvents: List<String>) {

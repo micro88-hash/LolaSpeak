@@ -1,7 +1,7 @@
 LOCAL IMAGES REPORT (source H:/lola_media)
 
-Images: 1118 files stored (2844 identical ones shared), 4527 rows now point at a local file.
-Size: 86.8 MB in the source folder -> 10.6 MB in the OBB.
+Images: 1103 files stored (2859 identical ones shared), 4527 rows now point at a local file.
+Size: 86.8 MB in the source folder -> 10.0 MB in the OBB.
 
 WHAT WAS DONE (avatar = photo of a person drawn as a simple avatar, reencoded = same picture, smaller):
   benefits                           image                      avatar 37, original 46, reencoded 1
@@ -21,8 +21,8 @@ WHAT WAS DONE (avatar = photo of a person drawn as a simple avatar, reencoded = 
   free_speaking_item_info            smallImage                 avatar 260
   free_speaking_item_info            smallestImage              avatar 260
   journey_next_section_info          image                      avatar 15
-  journey_section_info_info          image                      original 16
-  journey_sections_item_info_info    image                      original 16
+  journey_section_info_info          image                      avatar 16
+  journey_sections_item_info_info    image                      avatar 16
   journey_unit_item_info             coverImage                 avatar 68, original 160
   journey_unit_item_info             largePreviewImage          avatar 160
   phrase_pack_info                   cover                      avatar 19, original 16
@@ -110,6 +110,10 @@ PHOTOS WITH A PERSON THAT WERE KEPT (no head-and-shoulders avatar possible):
 TABLE / COLUMN WITHOUT AN IMAGE FOLDER (rows still use the online URL):
 
 VIDEO FILES IN THE FOLDER (not imported: the image loader does not play videos):
+  episode_data_info_info             nativeVideo            124 files
+  episode_data_info_info             originalSoundTrack     125 files
+  episode_data_info_info             originalSoundTrackWithoutNative 125 files
+  episode_data_info_info             video                  125 files
   journey_unit_item_info             coverVideo             181 files
   journey_unit_item_info             largePreviewVideo      95 files
   pronunciation_phrase_info          audio                  3053 files

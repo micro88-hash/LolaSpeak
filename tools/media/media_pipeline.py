@@ -20,16 +20,19 @@ CACHE_DIR = os.path.join(HERE, ".cache")
 
 # folders (table/column) whose pictures are not photos of people to replace: kept as they are (only re-encoded)
 KEEP_PHOTOS = {
-    "journey_section_info_info/image",            # collages of several tiles (people, food, objects ...)
-    "journey_sections_item_info_info/image",
     "words_build_in_pack_info_info/cover",        # emoji
     "speak_phrases_packs_category/cover",         # icons
     "free_speaking_category_info/image",          # topic icons
     "free_speaking_category_info/smallImage",
 }
-# folder -> layout ("portrait" | "composite"); the others are chosen by the size of the face
+# folder -> layout ("portrait" | "composite" | "collage"); the others are chosen by the size of the face
+#   collage: the journey section pictures (5 rounded tiles: people, food, objects ...); only the people's tiles become
+#   avatars (tools/media/collage.py)
 FORCE_MODE = {
     "watch_youtube_video_info/image": "composite",      # covers with text and graphics: the text stays
+    "journey_section_info_info/image": "collage",
+    "journey_sections_item_info_info/image": "collage",
+    "journey_next_section_info/image": "collage",
 }
 # single pictures of a kept folder that are converted anyway:  (folder, id) -> layout
 #   "Culture" (a marble bust) and "About You" (a photo in a speech bubble) are topic icons that show a person
@@ -88,7 +91,10 @@ def avatar_of(path, folder, number):
     import avatarize
     data = open(path, "rb").read()
     mode = FORCE_ONE.get((folder, str(number))) or FORCE_MODE.get(folder, "auto")
+    import collage
     key = "%s_v%d_%s" % (hashlib.sha1(data).hexdigest(), avatarize.VERSION, mode)
+    if mode == "collage":
+        key += "%d" % collage.VERSION
     cache = os.path.join(CACHE_DIR, "avatars")
     os.makedirs(cache, exist_ok=True)
     hit, none = os.path.join(cache, key + ".webp"), os.path.join(cache, key + ".none")
@@ -98,9 +104,12 @@ def avatar_of(path, folder, number):
         return None, open(none, encoding="utf-8").read()
     im = Image.open(path)
     im.load()
-    res = avatarizer().convert(im.convert("RGBA"), folder=folder, mode=mode)
+    if mode == "collage":
+        res = collage.convert(im.convert("RGBA"), avatarizer())
+    else:
+        res = avatarizer().convert(im.convert("RGBA"), folder=folder, mode=mode)
     if res is None:
-        reason = avatarizer().last_reason or "no face"
+        reason = "no person in the collage" if mode == "collage" else (avatarizer().last_reason or "no face")
         open(none, "w", encoding="utf-8").write(reason)
         return None, reason
     image, info = res

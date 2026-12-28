@@ -15,6 +15,7 @@ import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.EpisodeMode
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.model.Source
 import com.lolaspeak.lolaspeak.services.downloader.DownloaderServiceInput
 import com.lolaspeak.lolaspeak.services.localstorage.LocalStorageInput
+import com.lolaspeak.lolaspeak.services.obb.EpisodeMedia
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -88,8 +89,10 @@ class ReviewInteractor(
                 val progressFiltered = progress.filter { !it.file.isNullOrEmpty() }
 
                 if (progressFiltered.isEmpty()) {
+                    // A bundled soundtrack (file:///android_asset/episode/...) is played from its extracted copy.
+                    val playable = downloaderService.downloadFile(video, null)
                     withContext(Dispatchers.Main) {
-                        presenter.presentVideo(episodeData.video!!, isNative)
+                        if (playable == null) requestClose() else presenter.presentVideo(playable, isNative)
                     }
                     return@withContext
                 }
@@ -129,8 +132,13 @@ class ReviewInteractor(
                     append('"')
                 }
 
-                val exe =
-                    "-y $inputsSection -filter_complex $filterSection -map 0:v -map [a] -c:v copy -f mp4 -async 1 $filePath"
+                // Audio-only episode (EpisodeMedia): the result is the mixed soundtrack alone (AAC in MP4).
+                val outputSection = if (EpisodeMedia.isBundled(video)) {
+                    "-map [a] -c:a aac -b:a 96k -f mp4"
+                } else {
+                    "-map 0:v -map [a] -c:v copy -f mp4 -async 1"
+                }
+                val exe = "-y $inputsSection -filter_complex $filterSection $outputSection $filePath"
 
                 try {
                     FFmpegKitConfig.enableStatisticsCallback { statistics ->
@@ -284,7 +292,15 @@ class ReviewInteractor(
         this.isNative = isNative
         needToSeek = true
         if (isNative) {
-            presenter.presentVideo(episodeData?.nativeVideo ?: "", isNative)
+            val native = episodeData?.nativeVideo ?: ""
+            if (EpisodeMedia.isBundled(native)) {
+                launch(Dispatchers.IO) {
+                    val playable = downloaderService.downloadFile(native, null) ?: ""
+                    withContext(Dispatchers.Main) { presenter.presentVideo(playable, true) }
+                }
+            } else {
+                presenter.presentVideo(native, isNative)
+            }
         } else {
             presenter.presentVideo(filePath, isNative)
         }

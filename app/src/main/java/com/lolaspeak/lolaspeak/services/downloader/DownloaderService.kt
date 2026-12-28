@@ -1,7 +1,10 @@
 package com.lolaspeak.lolaspeak.services.downloader
 
+import android.content.Context
+import android.net.Uri
 import androidx.media3.common.MimeTypes
 import com.google.common.net.HttpHeaders
+import com.lolaspeak.lolaspeak.services.obb.ObbAssets
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +19,7 @@ import okio.sink
 
 class DownloaderService(
     private val downloadDir: File,
+    private val context: Context? = null,
 ) : DownloaderServiceInput {
 
     private val client = OkHttpClient()
@@ -25,6 +29,17 @@ class DownloaderService(
         withContext(Dispatchers.IO) {
             try {
                 downloadedFiles[url]?.let { return@withContext it }
+
+                // A file of the OBB (`file:///android_asset/episode/...`): its extracted copy. Not put in
+                // downloadedFiles, so cleanup() does not delete the shared extraction cache.
+                if (ObbAssets.isBundledUri(url)) {
+                    val appContext = context ?: return@withContext null
+                    return@withContext ObbAssets.mediaFile(appContext, url)?.absolutePath
+                }
+
+                if (url.startsWith("file://")) {
+                    return@withContext Uri.parse(url).path
+                }
 
                 if (!url.startsWith("http")) {
                     return@withContext url

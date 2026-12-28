@@ -180,7 +180,7 @@ import java.io.File
         UserPreferencesRow::class,
         LevelCheckResultRow::class,
     ],
-    version = 20,
+    version = 21,
     exportSchema = false,
 )
 @TypeConverters(EnumConverters::class, DateConverter::class, GrammarConverter::class)
@@ -246,10 +246,11 @@ abstract class BackendDatabase : RoomDatabase() {
                 migration17To18(context.applicationContext),
                 migration18To19(context.applicationContext),
                 migration19To20(context.applicationContext),
+                MIGRATION_20_21,
             ).build()
         }
 
-        private const val ASSET_DATABASE = "database/backend_2026_12_25.db" // built by tools/database/build_backend_db.py
+        private const val ASSET_DATABASE = "database/backend_no_tran.db" // build_backend_db.py, then strip_translations.py
 
         /**
          * First start: copy the bundled DB (in the OBB, folder database/) to [databaseFile]; Room then runs the migrations up to the
@@ -755,6 +756,23 @@ abstract class BackendDatabase : RoomDatabase() {
         }
 
         const val PRONUNCIATION_SQL_ASSET = "database/pronunciation_v20.sql"
+
+        /**
+         * v21: the episodes play as audio only. `video` / `nativeVideo` of episode_data_info_info point at the
+         * soundtracks in the OBB (episode/audio_<id>.m4a: learner lines silent; episode/native_<id>.m4a: lines
+         * spoken), built by tools/media/build_episode_audio.py from the row id. No schema change.
+         */
+        val MIGRATION_20_21 = object : Migration(20, 21) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(EPISODE_AUDIO_SQL)
+                Log.d("BackendDatabase", "migration 20->21: episodes play their bundled soundtracks")
+            }
+        }
+
+        const val EPISODE_AUDIO_SQL =
+            "UPDATE `episode_data_info_info` SET " +
+                "`video` = 'file:///android_asset/episode/audio_' || `id` || '.m4a', " +
+                "`nativeVideo` = 'file:///android_asset/episode/native_' || `id` || '.m4a'"
 
         const val LEVEL_CHECK_RESULT_SCHEMA_SQL =
             "CREATE TABLE IF NOT EXISTS `level_check_result` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +

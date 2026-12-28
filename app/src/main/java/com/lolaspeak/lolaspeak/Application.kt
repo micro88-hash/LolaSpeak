@@ -6,13 +6,9 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import com.danikula.videocache.HttpProxyCacheServer
-import com.facebook.login.widget.ToolTipPopup
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.messaging.FirebaseMessaging
 import com.lolaspeak.lolaspeak.components.InnerNotificationBanner
 import com.lolaspeak.lolaspeak.database.BackendDatabase
 import com.lolaspeak.lolaspeak.networking.NetworkApi
-import com.lolaspeak.lolaspeak.networking.model.notifications.FcmTokenData
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalytics
 import com.lolaspeak.lolaspeak.services.analytics.mixpanel.MixpanelAnalyticsInput
 import com.lolaspeak.lolaspeak.services.localstorage.LocalStorage
@@ -21,7 +17,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 
 open class Application : android.app.Application(), CoroutineScope by MainScope() {
 
@@ -69,14 +64,6 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
 
     override fun onCreate() {
         super.onCreate()
-        FirebaseAuth.getInstance().addAuthStateListener { auth ->
-            val user = auth.currentUser
-            Log.e("APP", "Auth User = $user")
-        }
-        FirebaseAuth.getInstance().currentUser?.let { firebaseUser ->
-            Log.e("APP", "Firebase User ID: ${firebaseUser.uid}, Email: ${firebaseUser.email}")
-            //Sentry.setUser(User().apply { id = firebaseUser.uid })
-        }
         registerActivityLifecycleCallbacks(activityLifecycleCallbacks)
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
@@ -101,7 +88,6 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
             }
         }
         NetworkApi.INSTANCE.onConnectionError = ::onConnectionError
-        //initializeFCM()
     }
 
     /**
@@ -131,16 +117,6 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
         }
     }
 
-    private fun initializeFCM() {
-        launch(Dispatchers.IO) {
-            try {
-                val token = FirebaseMessaging.getInstance().token.await()
-                NetworkApi.INSTANCE.service.registerFcmToken(FcmTokenData(token))
-            } catch (_: Exception) {
-            }
-        }
-    }
-
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         // free the offline speech + tutor models (a few hundred MB native memory) when the system needs memory
@@ -162,7 +138,7 @@ open class Application : android.app.Application(), CoroutineScope by MainScope(
 
             InnerNotificationBanner.Builder(activity)
                 .type(InnerNotificationBanner.NotificationType.ERROR)
-                .duration(ToolTipPopup.DEFAULT_POPUP_DISPLAY_TIME)
+                .duration(InnerNotificationBanner.LONG_DURATION_MS)
                 .title(activity.getString(R.string.connection_lost_title))
                 .message(activity.getString(R.string.connection_lost_message))
                 .show()
