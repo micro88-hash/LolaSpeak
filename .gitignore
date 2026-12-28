@@ -65,3 +65,12 @@ __pycache__/
 
 # the built content pack copied next to its sources (285 MB: never commit)
 /obb/*.obb
+
+# databases that contain translations (non-English text): kept on the developer's machine only, never uploaded.
+# Only databases without them are published (db/backend_no_tran.db and the copies in the published package).
+/db/backend.db
+/db/backend_*.db
+!/db/backend_no_tran.db
+/db/backend_old.db*
+/db/words/*.db
+/db/words/*.db-*
